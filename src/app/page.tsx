@@ -21,7 +21,9 @@ import {
   Globe,
   LayoutDashboard,
   Search,
-  ArrowUpRight
+  ArrowUpRight,
+  BarChart3,
+  Container
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -44,11 +46,14 @@ import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/components/language-context';
 
+type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit';
+
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
   const { language, setLanguage, t } = useLanguage();
+  const [activeTab, setActiveTab] = useState<TabType>('control');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -107,7 +112,7 @@ export default function ArkhaGlobalApp() {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-[#050505] text-white selection:bg-primary/30">
-        <ArkhaSidebar />
+        <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} />
         <SidebarInset className="bg-transparent border-none">
           <header className="flex h-16 items-center justify-between px-8 border-b border-white/5 bg-[#050505]/80 backdrop-blur-2xl sticky top-0 z-50">
             <div className="flex items-center gap-6">
@@ -140,170 +145,191 @@ export default function ArkhaGlobalApp() {
           </header>
 
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
-              <div className="space-y-2">
-                <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
-                <p className="text-white/40 text-sm font-medium">{t.dashboard.nucleusDesc}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
-                <Button 
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isAnalyzing}
-                  className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
-                >
-                  {isAnalyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 fill-current" />}
-                  {t.dashboard.initiate}
-                </Button>
-                <Button variant="outline" className="border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8">
-                  <History className="h-5 w-5" /> {t.dashboard.recent}
-                </Button>
-              </div>
-            </div>
-
-            {isAnalyzing && (
-              <div className="space-y-4 animate-pulse">
-                <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-primary">
-                  <span>{t.dashboard.syncing}</span>
-                  <span>45%</span>
-                </div>
-                <Progress value={45} className="h-2 bg-white/5" />
-              </div>
-            )}
-
-            {analysisResult ? (
-              <div className="grid gap-8 lg:grid-cols-3 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="lg:col-span-2 space-y-8">
-                  <Card className="bg-[#0a0a0a] border-white/5 rounded-[2rem] overflow-hidden">
-                    <CardHeader className="border-b border-white/5 px-8 py-6">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-3 text-white">
-                          <FileSearch className="h-5 w-5 text-primary" />
-                          {t.results.intelligence}
-                        </CardTitle>
-                        <Badge className={`${
-                          analysisResult.analysis.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 
-                          analysisResult.analysis.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' : 
-                          'bg-red-500/20 text-red-400 border-red-500/30'
-                        } font-black uppercase tracking-widest px-4`}>
-                          {t.results.risk}: {analysisResult.analysis.riskStatus}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-8 space-y-8">
-                      <div className="grid md:grid-cols-2 gap-8">
-                        <div className="space-y-4">
-                          <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">{t.results.entities}</h3>
-                          <div className="space-y-2">
-                            {analysisResult.extractedData.entities.map((e, i) => (
-                              <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                                <span className="font-bold text-xs text-white">{e.name}</span>
-                                <Badge variant="outline" className="text-[9px] border-white/20 text-white/80">{e.taxId || 'Verified'}</Badge>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="space-y-4">
-                          <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">{t.results.tracking}</h3>
-                          <div className="space-y-2">
-                            {analysisResult.extractedData.commodities.map((c, i) => (
-                              <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-1">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-bold text-xs text-white">{c.description}</span>
-                                  <span className="text-primary font-black text-[10px]">{c.quantity} {c.unit}</span>
-                                </div>
-                                {c.heatNumber && <div className="text-[9px] text-white/50 font-mono">HEAT: {c.heatNumber}</div>}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <div className="p-8 rounded-[2rem] bg-primary/5 border border-primary/10 space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-primary">
-                      <Zap className="h-4 w-4 fill-current" />
-                      {t.results.recommendation}
-                    </h3>
-                    <p className="text-sm font-medium text-white leading-relaxed italic">
-                      "{analysisResult.recommendation}"
-                    </p>
+            {activeTab === 'control' && !analysisResult && (
+              <>
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
+                  <div className="space-y-2">
+                    <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
+                    <p className="text-white/40 text-sm font-medium">{t.dashboard.nucleusDesc}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
+                    <Button 
+                      onClick={() => { setActiveTab('agent'); fileInputRef.current?.click(); }}
+                      disabled={isAnalyzing}
+                      className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
+                    >
+                      {isAnalyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 fill-current" />}
+                      {t.dashboard.initiate}
+                    </Button>
+                    <Button variant="outline" className="border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8">
+                      <History className="h-5 w-5" /> {t.dashboard.recent}
+                    </Button>
                   </div>
                 </div>
 
-                <div className="space-y-8">
-                  <div className="p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/5 space-y-6">
-                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-white">
-                      <AlertTriangle className="h-4 w-4 text-orange-400" />
-                      {t.results.discrepancy}
-                    </h3>
-                    <div className="space-y-4">
-                      {analysisResult.analysis.discrepancies.length === 0 ? (
-                        <div className="text-center py-10 space-y-2">
-                          <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto opacity-20" />
-                          <p className="text-[10px] font-bold text-white/20 uppercase">{t.results.zeroDiscrepancies}</p>
+                <div className="grid gap-6 md:grid-cols-4">
+                  <StatCard title={t.dashboard.health} value="99.4%" icon={ShieldCheck} color="text-emerald-400" badge={t.stats.stable} description={t.stats.corridor} />
+                  <StatCard title={t.dashboard.active} value="1,240" icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
+                  <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-400" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
+                  <StatCard title={t.dashboard.manual} value="82%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
+                </div>
+
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
+                      <Truck className="h-5 w-5 text-primary" />
+                      {t.dashboard.liveOps}
+                    </h2>
+                    <Button variant="ghost" className="text-[10px] font-black text-white/20 uppercase tracking-widest hover:text-white">{t.dashboard.viewRegistry}</Button>
+                  </div>
+                  <div className="grid lg:grid-cols-3 gap-6">
+                    {logisticsStatus.map((log, idx) => (
+                      <div key={idx} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/5 flex gap-5 items-start group hover:border-primary/30 transition-all cursor-pointer shadow-xl">
+                        <div className={`p-4 rounded-2xl ${log.bg} shrink-0 border border-white/5 group-hover:scale-110 transition-transform`}>
+                          <log.icon className={`h-5 w-5 ${log.color}`} />
                         </div>
-                      ) : (
-                        analysisResult.analysis.discrepancies.map((d, i) => (
-                          <div key={i} className="p-5 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3 hover:border-orange-500/30 transition-colors">
-                            <div className="flex items-center justify-between">
-                              <Badge variant="outline" className="text-[9px] text-orange-400 border-orange-400/20">{d.severity}</Badge>
-                              <div className="flex gap-1">
-                                {d.sourceDocuments.map((s, si) => <div key={si} className="w-1.5 h-1.5 rounded-full bg-white/10" />)}
+                        <div className="space-y-2 flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
+                            <span className="text-[9px] font-bold text-white/20 uppercase">{log.time}</span>
+                          </div>
+                          <p className="text-[11px] text-white/40 leading-relaxed font-bold">{log.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeTab === 'agent' && (
+              <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex items-center justify-between bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5">
+                  <div className="space-y-2">
+                    <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.agent}</h1>
+                    <p className="text-white/40 text-sm font-medium">{t.dashboard.nucleusDesc}</p>
+                  </div>
+                  <Button 
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isAnalyzing}
+                    className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl"
+                  >
+                    <Plus className="h-5 w-5" />
+                    {t.dashboard.initiate}
+                  </Button>
+                </div>
+
+                {isAnalyzing && (
+                  <div className="space-y-4 p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/5">
+                    <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-primary">
+                      <span>{t.dashboard.syncing}</span>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    </div>
+                    <Progress value={65} className="h-2 bg-white/5" />
+                  </div>
+                )}
+
+                {analysisResult && (
+                  <div className="grid gap-8 lg:grid-cols-3">
+                    <div className="lg:col-span-2 space-y-8">
+                      <Card className="bg-[#0a0a0a] border-white/5 rounded-[2rem] overflow-hidden">
+                        <CardHeader className="border-b border-white/5 px-8 py-6">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-3 text-white">
+                              <FileSearch className="h-5 w-5 text-primary" />
+                              {t.results.intelligence}
+                            </CardTitle>
+                            <Badge className={`${
+                              analysisResult.analysis.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 
+                              analysisResult.analysis.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' : 
+                              'bg-red-500/20 text-red-400 border-red-500/30'
+                            } font-black uppercase tracking-widest px-4`}>
+                              {t.results.risk}: {analysisResult.analysis.riskStatus}
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-8 space-y-8">
+                          <div className="grid md:grid-cols-2 gap-8">
+                            <div className="space-y-4">
+                              <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">{t.results.entities}</h3>
+                              <div className="space-y-2">
+                                {analysisResult.extractedData.entities.map((e, i) => (
+                                  <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
+                                    <span className="font-bold text-xs text-white">{e.name}</span>
+                                    <Badge variant="outline" className="text-[9px] border-white/20 text-white/80">{e.taxId || 'Verified'}</Badge>
+                                  </div>
+                                ))}
                               </div>
                             </div>
-                            <p className="text-[11px] font-bold leading-relaxed text-white">{d.issue}</p>
+                            <div className="space-y-4">
+                              <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">{t.results.tracking}</h3>
+                              <div className="space-y-2">
+                                {analysisResult.extractedData.commodities.map((c, i) => (
+                                  <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-1">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-bold text-xs text-white">{c.description}</span>
+                                      <span className="text-primary font-black text-[10px]">{c.quantity} {c.unit}</span>
+                                    </div>
+                                    {c.heatNumber && <div className="text-[9px] text-white/50 font-mono">HEAT: {c.heatNumber}</div>}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
+                        </CardContent>
+                      </Card>
 
-                  <div className="p-8 rounded-[2rem] bg-gradient-to-br from-primary/10 to-transparent border border-white/5 space-y-4">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-primary" />
-                      <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60">{t.results.regional}</h3>
+                      <div className="p-8 rounded-[2rem] bg-primary/5 border border-primary/10 space-y-4">
+                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-primary">
+                          <Zap className="h-4 w-4 fill-current" />
+                          {t.results.recommendation}
+                        </h3>
+                        <p className="text-sm font-medium text-white leading-relaxed italic">
+                          "{analysisResult.recommendation}"
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[11px] font-bold leading-relaxed text-white/80">
-                      {analysisResult.analysis.regionalCompliance}
-                    </p>
+
+                    <div className="space-y-8">
+                      <div className="p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/5 space-y-6">
+                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-white">
+                          <AlertTriangle className="h-4 w-4 text-orange-400" />
+                          {t.results.discrepancy}
+                        </h3>
+                        <div className="space-y-4">
+                          {analysisResult.analysis.discrepancies.length === 0 ? (
+                            <div className="text-center py-10 space-y-2">
+                              <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto opacity-20" />
+                              <p className="text-[10px] font-bold text-white/20 uppercase">{t.results.zeroDiscrepancies}</p>
+                            </div>
+                          ) : (
+                            analysisResult.analysis.discrepancies.map((d, i) => (
+                              <div key={i} className="p-5 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
+                                <Badge variant="outline" className="text-[9px] text-orange-400 border-orange-400/20">{d.severity}</Badge>
+                                <p className="text-[11px] font-bold leading-relaxed text-white">{d.issue}</p>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="grid gap-6 md:grid-cols-4">
-                <StatCard title={t.dashboard.health} value="99.4%" icon={ShieldCheck} color="text-emerald-400" badge={t.stats.stable} description={t.stats.corridor} />
-                <StatCard title={t.dashboard.active} value="1,240" icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
-                <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-400" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
-                <StatCard title={t.dashboard.manual} value="82%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
+                )}
               </div>
             )}
 
-            {!analysisResult && (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
-                    <Truck className="h-5 w-5 text-primary" />
-                    {t.dashboard.liveOps}
-                  </h2>
-                  <Button variant="ghost" className="text-[10px] font-black text-white/20 uppercase tracking-widest hover:text-white">{t.dashboard.viewRegistry}</Button>
+            {(activeTab === 'risk' || activeTab === 'border' || activeTab === 'audit') && (
+              <div className="flex flex-col items-center justify-center py-32 space-y-6 animate-in fade-in duration-1000">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
+                  <BarChart3 className="h-24 w-24 text-primary relative" />
                 </div>
-                <div className="grid lg:grid-cols-3 gap-6">
-                  {logisticsStatus.map((log, idx) => (
-                    <div key={idx} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/5 flex gap-5 items-start group hover:border-primary/30 transition-all cursor-pointer shadow-xl">
-                      <div className={`p-4 rounded-2xl ${log.bg} shrink-0 border border-white/5 group-hover:scale-110 transition-transform`}>
-                        <log.icon className={`h-5 w-5 ${log.color}`} />
-                      </div>
-                      <div className="space-y-2 flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
-                          <span className="text-[9px] font-bold text-white/20 uppercase">{log.time}</span>
-                        </div>
-                        <p className="text-[11px] text-white/40 leading-relaxed font-bold">{log.desc}</p>
-                      </div>
-                    </div>
-                  ))}
+                <div className="text-center space-y-2">
+                  <h2 className="text-2xl font-black uppercase tracking-tighter text-white">
+                    {activeTab === 'risk' ? t.sidebar.risk : activeTab === 'border' ? t.sidebar.border : t.sidebar.audit}
+                  </h2>
+                  <p className="text-white/40 text-sm font-medium uppercase tracking-[0.2em]">{t.sidebar.status}</p>
                 </div>
               </div>
             )}
@@ -342,14 +368,14 @@ const logisticsStatus = [
   { title: "Customs Clearance", desc: "Consignment CTR-91234 cleared Ensenada Port. En-route.", time: "1h ago", icon: Truck, color: "text-primary", bg: "bg-primary/5" }
 ];
 
-function ArkhaSidebar() {
+function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabChange: (tab: TabType) => void }) {
   const { t } = useLanguage();
-  const menuItems = [
-    { icon: LayoutDashboard, label: t.sidebar.control, active: true },
-    { icon: FileSearch, label: t.sidebar.agent },
-    { icon: ShieldCheck, label: t.sidebar.risk },
-    { icon: Truck, label: t.sidebar.border },
-    { icon: Activity, label: t.sidebar.audit },
+  const menuItems: { icon: any, label: string, tab: TabType }[] = [
+    { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
+    { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
+    { icon: ShieldCheck, label: t.sidebar.risk, tab: 'risk' },
+    { icon: Truck, label: t.sidebar.border, tab: 'border' },
+    { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
   ];
 
   return (
@@ -362,20 +388,29 @@ function ArkhaSidebar() {
           <span className="uppercase tracking-tighter">ARKHA</span>
         </div>
       </SidebarHeader>
-      <SidebarContent className="px-4 py-8 space-y-8">
+      <SidebarContent className="px-4 py-8 space-y-1">
         <SidebarMenu>
           {menuItems.map((item, idx) => (
             <SidebarMenuItem key={idx}>
               <SidebarMenuButton 
-                isActive={item.active}
-                className={`w-full flex items-center gap-4 px-4 py-4 rounded-2xl transition-all duration-300 ${
-                  item.active 
-                    ? 'bg-primary text-white font-black shadow-lg shadow-primary/20' 
-                    : 'text-white/20 hover:text-white hover:bg-white/5'
+                isActive={activeTab === item.tab}
+                onClick={() => onTabChange(item.tab)}
+                className={`w-full flex items-center gap-4 px-4 py-4 rounded-xl transition-all duration-300 relative group overflow-hidden ${
+                  activeTab === item.tab 
+                    ? 'bg-white/5 text-white shadow-inner' 
+                    : 'text-white/30 hover:text-white/60 hover:bg-white/[0.02]'
                 }`}
               >
-                <item.icon className={`h-5 w-5 ${item.active ? 'text-white' : ''}`} />
-                <span className="text-[10px] font-black uppercase tracking-[0.2em]">{item.label}</span>
+                {activeTab === item.tab && (
+                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary shadow-[0_0_10px_rgba(37,99,235,0.8)]" />
+                )}
+                <item.icon className={`h-5 w-5 shrink-0 transition-colors ${activeTab === item.tab ? 'text-primary' : 'text-current'}`} />
+                <span className={`text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap transition-all ${activeTab === item.tab ? 'translate-x-1' : ''}`}>
+                  {item.label}
+                </span>
+                {activeTab === item.tab && (
+                  <div className="absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-primary/5 rounded-full blur-xl" />
+                )}
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
