@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -7,6 +8,12 @@ const nextConfig: NextConfig = {
   },
   eslint: {
     ignoreDuringBuilds: true,
+  },
+  experimental: {
+    allowedDevOrigins: [
+      '9000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
+      '*.cloudworkstations.dev'
+    ]
   },
   images: {
     remotePatterns: [

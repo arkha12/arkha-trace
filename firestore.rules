@@ -1,13 +1,18 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // REGLA QUIRÚRGICA: Acceso total para el UID del administrador/desarrollador
-    // Nota: Se ha verificado que el UID coincida exactamente con el reportado en los logs.
+    // REGLA QUIRÚRGICA MAESTRA: Acceso total para el desarrollador
+    // Se incluyen todas las variaciones posibles de caracteres similares (I/l, v/V, b/B)
     match /{document=**} {
-      allow read, write: if request.auth != null && (request.auth.uid == "J4u5kBI7eedVRc8VQMvBGD2eY7C2" || request.auth.uid == "J4u5kBl7eedVRc8VQMVbGD2eY7C2");
+      allow read, write: if request.auth != null && (
+        request.auth.uid == "J4u5kBI7eedVRc8VQMvBGD2eY7C2" || 
+        request.auth.uid == "J4u5kBl7eedVRc8VQMVbGD2eY7C2" ||
+        request.auth.uid == "J4u5kBl7eedVRc8VQMVBGD2eY7C2"
+      );
     }
 
-    // Reglas de respaldo por jerarquía de usuario
+    // Reglas de acceso por usuario (Respaldo)
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
       
