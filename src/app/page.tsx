@@ -1,37 +1,27 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { useUser, useFirestore, useMemoFirebase, useFirebase } from '@/firebase';
+import { useUser, useFirebase } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
-  Rocket, 
+  Truck, 
+  Plus, 
+  Loader2, 
+  Bell, 
+  ShieldCheck, 
+  Activity, 
+  History, 
+  AlertTriangle, 
+  MapPin, 
+  CheckCircle2, 
+  FileSearch, 
+  Zap,
+  Globe,
   LayoutDashboard,
-  FileText,
-  Truck,
-  Box,
-  Plus,
-  Loader2,
-  ChevronRight,
-  HardHat,
-  Diamond,
-  Flame,
   Search,
-  Bell,
-  ArrowUpRight,
-  ShieldCheck,
-  Microscope,
-  Activity,
-  Upload,
-  History,
-  AlertTriangle,
-  Clock,
-  MapPin,
-  CheckCircle2,
-  AlertCircle,
-  FileSearch,
-  Zap
+  ArrowUpRight
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -47,17 +37,18 @@ import {
   SidebarInset
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { runComplianceAnalysis, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
-import { collection, doc, serverTimestamp } from 'firebase/firestore';
+import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Progress } from '@/components/ui/progress';
+import { useLanguage } from '@/components/language-context';
 
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
+  const { language, setLanguage, t } = useLanguage();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,7 +71,8 @@ export default function ArkhaGlobalApp() {
     try {
       const docs = await Promise.all(documentPromises);
       const result = await runComplianceAnalysis({
-        documents: docs.map(d => ({ dataUri: d.dataUri }))
+        documents: docs.map(d => ({ dataUri: d.dataUri })),
+        language: language
       });
 
       setAnalysisResult(result);
@@ -95,14 +87,14 @@ export default function ArkhaGlobalApp() {
       });
 
       toast({
-        title: "Compliance Analysis Ready",
-        description: `Status: ${result.analysis.riskStatus}. ${result.analysis.discrepancies.length} discrepancies found.`,
+        title: language === 'es' ? "Análisis Completado" : "Analysis Ready",
+        description: `Status: ${result.analysis.riskStatus}.`,
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Analysis Failure",
-        description: "Could not synchronize intelligence nucleus. Please check document clarity.",
+        title: language === 'es' ? "Fallo en Análisis" : "Analysis Failure",
+        description: "Error synchronizing intelligence core.",
       });
     } finally {
       setIsAnalyzing(false);
@@ -123,14 +115,19 @@ export default function ArkhaGlobalApp() {
               <div className="flex items-center gap-3">
                 <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">CORE 1.5 FLASH</Badge>
                 <div className="h-4 w-px bg-white/10" />
-                <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Global Intelligence Hub</span>
+                <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">{t.dashboard.nucleus} {t.dashboard.nucleusSpan}</span>
               </div>
             </div>
             <div className="flex items-center gap-5">
-              <div className="hidden lg:flex flex-col items-end">
-                <span className="text-[10px] font-black text-emerald-400 uppercase tracking-tighter">System Synchronized</span>
-                <span className="text-[9px] font-medium text-white/20">OTAY MESA PORT SECURE</span>
-              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-white/40 hover:text-white text-[10px] font-black uppercase tracking-widest"
+                onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
+              >
+                <Globe className="h-4 w-4 mr-2" />
+                {language === 'es' ? 'EN' : 'ES'}
+              </Button>
               <Button variant="ghost" size="icon" className="text-white/40 hover:text-white hover:bg-white/5 relative">
                 <Bell className="h-5 w-5" />
                 <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-primary rounded-full" />
@@ -145,8 +142,8 @@ export default function ArkhaGlobalApp() {
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
               <div className="space-y-2">
-                <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">Universal Compliance <span className="text-primary">Nucleus</span></h1>
-                <p className="text-white/40 text-sm font-medium">Cross-border document validation and discrepancy detection engine.</p>
+                <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
+                <p className="text-white/40 text-sm font-medium">{t.dashboard.nucleusDesc}</p>
               </div>
               <div className="flex items-center gap-3">
                 <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
@@ -156,10 +153,10 @@ export default function ArkhaGlobalApp() {
                   className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
                 >
                   {isAnalyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 fill-current" />}
-                  INITIATE AUDIT
+                  {t.dashboard.initiate}
                 </Button>
                 <Button variant="outline" className="border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8">
-                  <History className="h-5 w-5" /> RECENT
+                  <History className="h-5 w-5" /> {t.dashboard.recent}
                 </Button>
               </div>
             </div>
@@ -167,7 +164,7 @@ export default function ArkhaGlobalApp() {
             {isAnalyzing && (
               <div className="space-y-4 animate-pulse">
                 <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-primary">
-                  <span>Synchronizing Multi-Document Data...</span>
+                  <span>{t.dashboard.syncing}</span>
                   <span>45%</span>
                 </div>
                 <Progress value={45} className="h-2 bg-white/5" />
@@ -182,21 +179,21 @@ export default function ArkhaGlobalApp() {
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-3 text-white">
                           <FileSearch className="h-5 w-5 text-primary" />
-                          Extracted Intelligence
+                          {t.results.intelligence}
                         </CardTitle>
                         <Badge className={`${
                           analysisResult.analysis.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 
                           analysisResult.analysis.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' : 
                           'bg-red-500/20 text-red-400 border-red-500/30'
                         } font-black uppercase tracking-widest px-4`}>
-                          RISK: {analysisResult.analysis.riskStatus}
+                          {t.results.risk}: {analysisResult.analysis.riskStatus}
                         </Badge>
                       </div>
                     </CardHeader>
                     <CardContent className="p-8 space-y-8">
                       <div className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-4">
-                          <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">Involved Entities</h3>
+                          <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">{t.results.entities}</h3>
                           <div className="space-y-2">
                             {analysisResult.extractedData.entities.map((e, i) => (
                               <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
@@ -207,7 +204,7 @@ export default function ArkhaGlobalApp() {
                           </div>
                         </div>
                         <div className="space-y-4">
-                          <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">Commodity Tracking</h3>
+                          <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">{t.results.tracking}</h3>
                           <div className="space-y-2">
                             {analysisResult.extractedData.commodities.map((c, i) => (
                               <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-1">
@@ -227,7 +224,7 @@ export default function ArkhaGlobalApp() {
                   <div className="p-8 rounded-[2rem] bg-primary/5 border border-primary/10 space-y-4">
                     <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-primary">
                       <Zap className="h-4 w-4 fill-current" />
-                      Strategic Recommendation
+                      {t.results.recommendation}
                     </h3>
                     <p className="text-sm font-medium text-white leading-relaxed italic">
                       "{analysisResult.recommendation}"
@@ -239,13 +236,13 @@ export default function ArkhaGlobalApp() {
                   <div className="p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/5 space-y-6">
                     <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-white">
                       <AlertTriangle className="h-4 w-4 text-orange-400" />
-                      Discrepancy Engine
+                      {t.results.discrepancy}
                     </h3>
                     <div className="space-y-4">
                       {analysisResult.analysis.discrepancies.length === 0 ? (
                         <div className="text-center py-10 space-y-2">
                           <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto opacity-20" />
-                          <p className="text-[10px] font-bold text-white/20 uppercase">Zero Discrepancies Detected</p>
+                          <p className="text-[10px] font-bold text-white/20 uppercase">{t.results.zeroDiscrepancies}</p>
                         </div>
                       ) : (
                         analysisResult.analysis.discrepancies.map((d, i) => (
@@ -266,7 +263,7 @@ export default function ArkhaGlobalApp() {
                   <div className="p-8 rounded-[2rem] bg-gradient-to-br from-primary/10 to-transparent border border-white/5 space-y-4">
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-primary" />
-                      <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60">Regional Intelligence</h3>
+                      <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60">{t.results.regional}</h3>
                     </div>
                     <p className="text-[11px] font-bold leading-relaxed text-white/80">
                       {analysisResult.analysis.regionalCompliance}
@@ -276,10 +273,10 @@ export default function ArkhaGlobalApp() {
               </div>
             ) : (
               <div className="grid gap-6 md:grid-cols-4">
-                <StatCard title="Compliance Health" value="99.4%" icon={ShieldCheck} color="text-emerald-400" badge="STABLE" description="Tijuana Corridor" />
-                <StatCard title="Active Invoices" value="1,240" icon={FileText} color="text-primary" badge="+12% AVG" description="Live Customs Flow" />
-                <StatCard title="Risk Mitigation" value="24/7" icon={Zap} color="text-orange-400" badge="AI-ENABLED" description="Autonomous Review" />
-                <StatCard title="Manual Offset" value="82%" icon={Activity} color="text-cyan-400" badge="SAVED" description="Operational Efficiency" />
+                <StatCard title={t.dashboard.health} value="99.4%" icon={ShieldCheck} color="text-emerald-400" badge={t.stats.stable} description={t.stats.corridor} />
+                <StatCard title={t.dashboard.active} value="1,240" icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
+                <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-400" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
+                <StatCard title={t.dashboard.manual} value="82%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
               </div>
             )}
 
@@ -288,9 +285,9 @@ export default function ArkhaGlobalApp() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
                     <Truck className="h-5 w-5 text-primary" />
-                    Live Operations Monitor
+                    {t.dashboard.liveOps}
                   </h2>
-                  <Button variant="ghost" className="text-[10px] font-black text-white/20 uppercase tracking-widest hover:text-white">View Full Registry</Button>
+                  <Button variant="ghost" className="text-[10px] font-black text-white/20 uppercase tracking-widest hover:text-white">{t.dashboard.viewRegistry}</Button>
                 </div>
                 <div className="grid lg:grid-cols-3 gap-6">
                   {logisticsStatus.map((log, idx) => (
@@ -346,12 +343,13 @@ const logisticsStatus = [
 ];
 
 function ArkhaSidebar() {
+  const { t } = useLanguage();
   const menuItems = [
-    { icon: LayoutDashboard, label: 'Control Center', active: true },
-    { icon: FileSearch, label: 'Compliance Agent' },
-    { icon: ShieldCheck, label: 'Risk Monitor' },
-    { icon: Truck, label: 'Border Logistics' },
-    { icon: Activity, label: 'Universal Audit' },
+    { icon: LayoutDashboard, label: t.sidebar.control, active: true },
+    { icon: FileSearch, label: t.sidebar.agent },
+    { icon: ShieldCheck, label: t.sidebar.risk },
+    { icon: Truck, label: t.sidebar.border },
+    { icon: Activity, label: t.sidebar.audit },
   ];
 
   return (
@@ -387,9 +385,9 @@ function ArkhaSidebar() {
         <div className="p-6 rounded-[1.5rem] bg-white/5 border border-white/5 space-y-3">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse" />
-            <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">Global Ops</span>
+            <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">{t.sidebar.globalOps}</span>
           </div>
-          <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest leading-relaxed">Intelligence core at 100% capacity.</p>
+          <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest leading-relaxed">{t.sidebar.status}</p>
         </div>
       </SidebarFooter>
     </Sidebar>
@@ -397,6 +395,7 @@ function ArkhaSidebar() {
 }
 
 function LandingPage({ onStart }: { onStart: () => void }) {
+  const { language, setLanguage, t } = useLanguage();
   return (
     <div className="flex flex-col min-h-screen bg-[#050505] text-white selection:bg-primary/30 font-body">
       <nav className="container mx-auto px-10 h-28 flex items-center justify-between">
@@ -407,9 +406,25 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <span>ARKHA</span>
         </div>
         <div className="flex items-center gap-8">
-          <button className="text-white/40 hover:text-white font-black text-[11px] uppercase tracking-[0.3em] transition-colors" onClick={onStart}>Intelligence Hub</button>
+          <div className="hidden lg:flex items-center gap-8 mr-8">
+            <button className="text-white/40 hover:text-white font-black text-[10px] uppercase tracking-[0.3em] transition-colors">{t.nav.marketplace}</button>
+            <button className="text-white/40 hover:text-white font-black text-[10px] uppercase tracking-[0.3em] transition-colors">{t.nav.rfqs}</button>
+            <button className="text-white/40 hover:text-white font-black text-[10px] uppercase tracking-[0.3em] transition-colors">{t.nav.suppliers}</button>
+            <button className="text-white/40 hover:text-white font-black text-[10px] uppercase tracking-[0.3em] transition-colors">{t.nav.logistics}</button>
+            <button className="text-white/40 hover:text-white font-black text-[10px] uppercase tracking-[0.3em] transition-colors">{t.nav.about}</button>
+          </div>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="text-white/40 hover:text-white text-[10px] font-black uppercase tracking-widest"
+            onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
+          >
+            <Globe className="h-4 w-4 mr-2" />
+            {language === 'es' ? 'EN' : 'ES'}
+          </Button>
+          <button className="text-white/40 hover:text-white font-black text-[11px] uppercase tracking-[0.3em] transition-colors" onClick={onStart}>{t.nav.login}</button>
           <Button className="bg-primary hover:bg-primary/90 text-white font-black rounded-2xl px-10 h-14 shadow-2xl shadow-primary/30" onClick={onStart}>
-            ACTIVATE NUCLEUS
+            {t.nav.activate}
           </Button>
         </div>
       </nav>
@@ -417,31 +432,30 @@ function LandingPage({ onStart }: { onStart: () => void }) {
       <main className="flex-1 container mx-auto px-10 py-16 lg:py-32">
         <div className="max-w-5xl mb-32 space-y-12">
           <Badge variant="outline" className="text-primary border-primary/30 bg-primary/10 px-6 py-2 font-black text-[11px] tracking-[0.5em] uppercase rounded-full">
-            Autonomous Commerce Intelligence
+            {t.hero.badge}
           </Badge>
           <h1 className="text-8xl lg:text-[11rem] font-black tracking-tighter leading-[0.8] uppercase">
-            THE NUCLEUS <br />
-            <span className="text-primary">OF TRADE</span>
+            {t.hero.title1} <br />
+            <span className="text-primary">{t.hero.title2}</span>
           </h1>
           <p className="text-3xl text-white/30 max-w-3xl font-bold leading-tight">
-            Eliminating border bureaucracy through <span className="text-white">Universal Compliance Intelligence</span>. Real-time discrepancy detection for Tijuana's logistics.
+            {t.hero.desc}
           </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-10">
-          {[
-            { title: "Compliance Agent", desc: "Cross-references Invoices, Packing Lists and MTCs in seconds.", icon: <FileSearch className="h-8 w-8 text-primary" /> },
-            { title: "Risk Monitor", desc: "Predictive aduanal risk detection based on document integrity.", icon: <ShieldCheck className="h-8 w-8 text-primary" /> },
-            { title: "Autonomous Ops", desc: "Zero-touch documentation flow for international trade.", icon: <Zap className="h-8 w-8 text-primary" /> }
-          ].map((item, idx) => (
-            <div key={idx} className="group p-12 rounded-[3rem] bg-[#0a0a0a] border border-white/5 hover:border-primary/50 transition-all duration-700 cursor-pointer flex flex-col gap-10 shadow-2xl">
-              <div className="p-6 bg-primary/5 w-fit rounded-2xl group-hover:bg-primary/20 transition-all group-hover:scale-110">{item.icon}</div>
-              <div className="space-y-4">
-                <h3 className="text-3xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{item.title}</h3>
-                <p className="text-white/30 text-base leading-relaxed font-bold">{item.desc}</p>
-              </div>
-            </div>
-          ))}
+          <FeatureCard title={t.features.agent.title} desc={t.features.agent.desc} icon={<FileSearch className="h-8 w-8 text-primary" />} />
+          <FeatureCard title={t.features.risk.title} desc={t.features.risk.desc} icon={<ShieldCheck className="h-8 w-8 text-primary" />} />
+          <FeatureCard title={t.features.ops.title} desc={t.features.ops.desc} icon={<Zap className="h-8 w-8 text-primary" />} />
+        </div>
+
+        <div className="mt-40 grid md:grid-cols-3 lg:grid-cols-6 gap-6">
+          <CommodityCard title={language === 'es' ? "Acero" : "Steel"} icon="🏗️" />
+          <CommodityCard title={language === 'es' ? "Cemento" : "Cement"} icon="🧱" />
+          <CommodityCard title={language === 'es' ? "Petroquímica" : "Petrochemical"} icon="🧪" />
+          <CommodityCard title={language === 'es' ? "Maquinaria" : "Machinery"} icon="🚜" />
+          <CommodityCard title={language === 'es' ? "Minerales" : "Minerals"} icon="💎" />
+          <CommodityCard title={language === 'es' ? "Energía" : "Energy"} icon="⚡" />
         </div>
       </main>
 
@@ -456,6 +470,27 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           </p>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function FeatureCard({ title, desc, icon }: any) {
+  return (
+    <div className="group p-12 rounded-[3rem] bg-[#0a0a0a] border border-white/5 hover:border-primary/50 transition-all duration-700 cursor-pointer flex flex-col gap-10 shadow-2xl">
+      <div className="p-6 bg-primary/5 w-fit rounded-2xl group-hover:bg-primary/20 transition-all group-hover:scale-110">{icon}</div>
+      <div className="space-y-4">
+        <h3 className="text-3xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
+        <p className="text-white/30 text-base leading-relaxed font-bold">{desc}</p>
+      </div>
+    </div>
+  );
+}
+
+function CommodityCard({ title, icon }: { title: string, icon: string }) {
+  return (
+    <div className="p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/5 hover:bg-white/5 transition-all text-center space-y-4 group cursor-pointer">
+      <div className="text-4xl group-hover:scale-110 transition-transform">{icon}</div>
+      <div className="text-[10px] font-black uppercase tracking-widest text-white/40 group-hover:text-white transition-colors">{title}</div>
     </div>
   );
 }

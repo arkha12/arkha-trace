@@ -13,6 +13,7 @@ const ComplianceInputSchema = z.object({
     type: z.enum(['INVOICE', 'PACKING_LIST', 'QUALITY_CERTIFICATE', 'OTHER']).optional(),
   })),
   context: z.string().optional().describe("Contexto adicional de la operación (ej. Cruce Otay Mesa)."),
+  language: z.enum(['es', 'en']).default('es').describe("Idioma para el análisis y recomendaciones."),
 });
 export type ComplianceInput = z.infer<typeof ComplianceInputSchema>;
 
@@ -54,6 +55,8 @@ const compliancePrompt = ai.definePrompt({
   prompt: `Eres el núcleo de inteligencia de ARKHA Global, una plataforma de Comercio Autónomo basada en Tijuana.
 
 Tu Misión: Actuar como un Agente de Cumplimiento Universal. Tu objetivo no es solo leer documentos, sino validar la integridad de las operaciones logísticas.
+
+Idioma de respuesta: {{{language}}} (Responde todo el análisis, discrepancias y recomendaciones en este idioma).
 
 Tus Capacidades:
 1. Procesamiento de Documentos: Extrae datos de Facturas, Listas de Empaque y Certificados de Calidad.
