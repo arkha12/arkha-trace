@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useState } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, useAuth } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 export default function ArkhaApp() {
   const { user, isUserLoading } = useUser();
   const { firestore } = useFirestore();
+  const auth = useAuth();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -49,7 +49,7 @@ export default function ArkhaApp() {
   }
 
   if (!user) {
-    return <LandingPage onStart={() => initiateAnonymousSignIn(useAuth())} />;
+    return <LandingPage onStart={() => initiateAnonymousSignIn(auth)} />;
   }
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
