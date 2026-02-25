@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -594,7 +593,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
   return (
     <div className="flex flex-col min-h-screen bg-[#050505] text-white selection:bg-primary/30 font-body">
       <nav className="container mx-auto px-10 h-28 flex items-center justify-between">
-        <div className="flex items-center gap-4 font-black text-3xl tracking-tighter">
+        <div className="flex items-center gap-4 font-black text-3xl tracking-tighter text-white">
           <div className="bg-primary/10 p-2.5 rounded-xl border border-primary/20 ring-8 ring-primary/5">
             <Zap className="h-7 w-7 text-primary fill-current" />
           </div>
@@ -629,7 +628,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <Badge variant="outline" className="text-primary border-primary/30 bg-primary/10 px-6 py-2 font-black text-[11px] tracking-[0.5em] uppercase rounded-full">
             {t.hero.badge}
           </Badge>
-          <h1 className="text-8xl lg:text-[11rem] font-black tracking-tighter leading-[0.8] uppercase">
+          <h1 className="text-8xl lg:text-[11rem] font-black tracking-tighter leading-[0.8] uppercase text-white">
             {t.hero.title1} <br />
             <span className="text-primary">{t.hero.title2}</span>
           </h1>
@@ -656,7 +655,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
 
       <footer className="border-t border-white/5 py-24 bg-[#050505]">
         <div className="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-12">
-          <div className="flex items-center gap-3 font-black text-2xl opacity-40">
+          <div className="flex items-center gap-3 font-black text-2xl opacity-40 text-white">
             <Zap className="h-6 w-6" />
             <span>ARKHA GLOBAL</span>
           </div>
@@ -673,9 +672,9 @@ function FeatureCard({ title, desc, icon }: any) {
   return (
     <div className="group p-12 rounded-[3rem] bg-[#0a0a0a] border border-white/5 hover:border-primary/50 transition-all duration-700 cursor-pointer flex flex-col gap-10 shadow-2xl">
       <div className="p-6 bg-primary/5 w-fit rounded-2xl group-hover:bg-primary/20 transition-all group-hover:scale-110">{icon}</div>
-      <div className="space-y-4">
-        <h3 className="text-3xl font-black uppercase tracking-tight group-hover:text-primary transition-colors text-white">{title}</h3>
-        <p className="text-white text-base leading-relaxed font-bold opacity-70">{desc}</p>
+      <div className="space-y-4 text-white">
+        <h3 className="text-3xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
+        <p className="text-base leading-relaxed font-bold opacity-70">{desc}</p>
       </div>
     </div>
   );

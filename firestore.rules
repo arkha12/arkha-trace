@@ -1,9 +1,8 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Regla de acceso universal para el usuario propietario
-    // Permite lectura y escritura en el documento del usuario y CUALQUIER subcolección anidada (auditorías, certificados, etc.)
+    // Regla universal: Permite cualquier operación en /users/{userId} y sus subcolecciones
+    // siempre que el UID del token de autenticación coincida con el userId de la ruta.
     match /users/{userId}/{allPaths=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
