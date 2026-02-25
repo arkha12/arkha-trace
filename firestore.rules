@@ -1,10 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Regla universal: Permite cualquier operación en /users/{userId} y sus subcolecciones
-    // siempre que el UID del token de autenticación coincida con el userId de la ruta.
-    match /users/{userId}/{allPaths=**} {
+    // Reglas explícitas para el perfil de usuario y sus subcolecciones críticas
+    match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Permitir acceso total a las subcolecciones de auditoría y certificados
+      match /complianceAudits/{auditId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      match /millTestCertificates/{mtcId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Regla recursiva de respaldo para cualquier otra subcolección futura
+      match /{allPaths=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }
