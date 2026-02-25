@@ -16,13 +16,22 @@ import {
   Plus,
   Loader2,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  HardHat,
+  Box,
+  Droplets,
+  Factory,
+  Diamond,
+  Flame,
+  Search,
+  Menu,
+  ChevronRight
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { collection, doc } from 'firebase/firestore';
 import { extractMTC } from '@/ai/flows/extract-mtc-flow';
-import { setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ArkhaApp() {
@@ -69,14 +78,13 @@ export default function ArkhaApp() {
         });
 
         // Business Logic: Check compliance against dummy standard (A36)
-        // Carbon Max: 0.25, Manganese: 0.80-1.20
         const isCompliant = extractedData.carbon <= 0.26 && extractedData.manganese >= 0.80;
         
         const mtcId = doc(collection(firestore, 'temp')).id;
         const mtcData = {
           id: mtcId,
           fileName: file.name,
-          storagePath: `certificates/${mtcId}`, // Placeholder
+          storagePath: `certificates/${mtcId}`,
           uploadTimestamp: new Date().toISOString(),
           uploadedByUserId: user.uid,
           heatNumber: extractedData.heatNumber,
@@ -92,11 +100,9 @@ export default function ArkhaApp() {
           processingDurationSeconds: 4.2
         };
 
-        // Save to Firestore
         const mtcRef = doc(firestore, 'users', user.uid, 'millTestCertificates', mtcId);
         setDocumentNonBlocking(mtcRef, mtcData, { merge: true });
 
-        // Add Audit Log
         const logId = doc(collection(firestore, 'temp')).id;
         const logRef = doc(firestore, 'users', user.uid, 'millTestCertificates', mtcId, 'auditLogs', logId);
         setDocumentNonBlocking(logRef, {
@@ -151,7 +157,6 @@ export default function ArkhaApp() {
       </header>
 
       <main className="flex-1 container px-4 py-8 mx-auto space-y-8">
-        {/* Dashboard Stats */}
         <div className="grid gap-4 md:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -188,16 +193,14 @@ export default function ArkhaApp() {
           </Card>
         </div>
 
-        {/* Action & List Area */}
         <div className="grid gap-8 lg:grid-cols-3">
-          {/* Uploader */}
           <Card className="lg:col-span-1 border-dashed border-2 bg-muted/20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Upload className="h-5 w-5 text-primary" />
                 Ingesta de MTC
               </CardTitle>
-              <CardDescription>Sube un PDF o imagen del certificado (Aceros Arequipa, Ternium, etc.)</CardDescription>
+              <CardDescription>Sube un PDF o imagen del certificado</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center py-10">
               <div className="w-full relative">
@@ -230,7 +233,6 @@ export default function ArkhaApp() {
             </CardContent>
           </Card>
 
-          {/* List */}
           <Card className="lg:col-span-2">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -286,7 +288,7 @@ export default function ArkhaApp() {
             <span className="text-sm font-semibold tracking-tighter">ARKHA</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} ARKHA Autonomous Commerce. Tijuana-Logistics Engine.
+            © {new Date().getFullYear()} ARKHA Autonomous Commerce.
           </p>
         </div>
       </footer>
@@ -295,43 +297,130 @@ export default function ArkhaApp() {
 }
 
 function LandingPage({ onStart }: { onStart: () => void }) {
+  const commodities = [
+    {
+      title: "Steel",
+      description: "Coils, beams, plates and structural profiles.",
+      icon: <HardHat className="h-8 w-8 text-primary" />,
+    },
+    {
+      title: "Cement & Clinker",
+      description: "Bulk and bagged cement and clinker for construction and infrastructure.",
+      icon: <Box className="h-8 w-8 text-primary" />,
+    },
+    {
+      title: "Petrochemicals",
+      description: "Urea, polymers and industrial feedstocks.",
+      icon: <Droplets className="h-8 w-8 text-primary" />,
+    },
+    {
+      title: "Machinery",
+      description: "Heavy machinery for mining and infrastructure projects.",
+      icon: <Factory className="h-8 w-8 text-primary" />,
+    },
+    {
+      title: "Minerals",
+      description: "Iron ore, aggregates and industrial minerals.",
+      icon: <Diamond className="h-8 w-8 text-primary" />,
+    },
+    {
+      title: "Energy Products",
+      description: "Fuel oil, diesel and other energy products (subject to regulations).",
+      icon: <Flame className="h-8 w-8 text-primary" />,
+    }
+  ];
+
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="container mx-auto h-16 flex items-center justify-between px-4">
-        <div className="flex items-center gap-2 font-bold text-xl text-primary">
-          <Rocket className="h-6 w-6" />
+    <div className="flex flex-col min-h-screen bg-[#0a0a0b] text-white">
+      {/* Top Nav based on image */}
+      <nav className="container mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="flex items-center gap-2 font-bold text-2xl tracking-tighter">
+          <Rocket className="h-6 w-6 text-primary" />
           <span>ARKHA</span>
         </div>
-        <Button onClick={onStart}>Entrar al Dashboard</Button>
-      </header>
-
-      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 space-y-8 max-w-4xl mx-auto">
-        <Badge variant="secondary" className="px-4 py-1 text-primary">Próxima Generación de Logística</Badge>
-        <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tight">
-          Comercio <span className="text-primary underline">Autónomo</span> para el Acero
-        </h1>
-        <p className="text-xl text-muted-foreground max-w-2xl">
-          ARKHA automatiza el control de calidad y procesos aduaneros mediante IA, transformando burocracia documental en decisiones en tiempo real.
-        </p>
-        <div className="grid sm:grid-cols-3 gap-6 w-full pt-8">
-          <div className="flex flex-col items-center p-6 bg-card rounded-xl border shadow-sm">
-            <Zap className="h-10 w-10 text-primary mb-4" />
-            <h3 className="font-bold">Extracción MTC</h3>
-            <p className="text-xs text-muted-foreground mt-2">Vision AI para lectura automática de certificados Ternium.</p>
-          </div>
-          <div className="flex flex-col items-center p-6 bg-card rounded-xl border shadow-sm">
-            <ShieldCheck className="h-10 w-10 text-primary mb-4" />
-            <h3 className="font-bold">Compliance ASTM</h3>
-            <p className="text-xs text-muted-foreground mt-2">Validación química instantánea contra normas internacionales.</p>
-          </div>
-          <div className="flex flex-col items-center p-6 bg-card rounded-xl border shadow-sm">
-            <BarChart3 className="h-10 w-10 text-primary mb-4" />
-            <h3 className="font-bold">Trazabilidad Total</h3>
-            <p className="text-xs text-muted-foreground mt-2">Heat Number tracking vinculado a inventario digital.</p>
-          </div>
+        
+        <div className="hidden md:flex items-center gap-1 bg-[#1a1a1c] px-4 py-2 rounded-full border border-white/5">
+          {["Marketplace", "RFQs", "Suppliers", "Logistics", "About"].map((item) => (
+            <Button key={item} variant="ghost" className="text-white/60 hover:text-white hover:bg-white/5 text-sm">
+              {item}
+            </Button>
+          ))}
         </div>
-        <Button size="lg" className="mt-8 px-12" onClick={onStart}>Comenzar ahora</Button>
+
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" className="text-white/60 hover:text-white" onClick={onStart}>
+            Login
+          </Button>
+          <Button className="bg-primary hover:bg-primary/90 text-white font-semibold rounded-lg px-6" onClick={onStart}>
+            Dashboard
+          </Button>
+        </div>
+      </nav>
+
+      <main className="flex-1 container mx-auto px-6 py-12 lg:py-24">
+        <div className="max-w-3xl mb-16">
+          <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 mb-6 px-4 py-1">
+            Plataforma de Comercio Autónomo
+          </Badge>
+          <h1 className="text-5xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]">
+            Global Commodities, <br />
+            <span className="text-primary">Autonomous</span> Logistics.
+          </h1>
+          <p className="text-xl text-white/50 max-w-2xl leading-relaxed">
+            ARKHA automatiza la cadena de suministro para industrias pesadas. Desde la validación química hasta el despacho aduanero, impulsado por IA.
+          </p>
+        </div>
+
+        {/* Commodity Grid based on image */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {commodities.map((item, idx) => (
+            <div 
+              key={idx} 
+              className="group p-8 rounded-2xl bg-[#141416] border border-white/5 hover:border-primary/50 transition-all duration-300 cursor-pointer flex flex-col gap-6"
+            >
+              <div className="p-3 bg-primary/10 w-fit rounded-xl group-hover:bg-primary/20 transition-colors">
+                {item.icon}
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold group-hover:text-primary transition-colors">{item.title}</h3>
+                <p className="text-white/50 text-sm leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+              <div className="mt-auto pt-4 flex items-center text-primary font-medium text-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                Ver soluciones <ChevronRight className="h-4 w-4 ml-1" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-24 p-12 rounded-3xl bg-gradient-to-br from-primary/20 to-transparent border border-primary/10 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-bold mb-4">¿Listo para automatizar su cadena de suministro?</h2>
+            <p className="text-white/60">Únase a los líderes de la industria que ya están reduciendo costos operativos y tiempos de espera con ARKHA.</p>
+          </div>
+          <Button size="lg" className="bg-white text-black hover:bg-white/90 px-8 h-14 text-lg font-bold" onClick={onStart}>
+            Solicitar Demo
+          </Button>
+        </div>
       </main>
+
+      <footer className="border-t border-white/5 py-12 bg-[#0a0a0b]">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="flex items-center gap-2 font-bold text-xl opacity-60">
+            <Rocket className="h-5 w-5" />
+            <span>ARKHA</span>
+          </div>
+          <div className="flex gap-8 text-white/40 text-sm">
+            <a href="#" className="hover:text-white">Términos</a>
+            <a href="#" className="hover:text-white">Privacidad</a>
+            <a href="#" className="hover:text-white">Contacto</a>
+          </div>
+          <p className="text-white/20 text-xs">
+            © {new Date().getFullYear()} ARKHA Autonomous Commerce. Tijuana Logistics Engine.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
