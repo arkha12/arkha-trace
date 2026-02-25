@@ -7,21 +7,13 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
+    // Regla maestra para usuarios y todas sus subcolecciones (auditorías, certificados, etc.)
     match /users/{userId} {
-      allow get, create, update: if isOwner(userId);
-
-      // Reglas para la subcolección de auditorías de cumplimiento
-      match /complianceAudits/{auditId} {
-        allow read, write: if isOwner(userId);
-      }
-
-      // Reglas para la subcolección de certificados de molino (MTC)
-      match /millTestCertificates/{mtcId} {
-        allow read, write: if isOwner(userId);
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      
+      // Asegura que cualquier subcolección anidada herede los permisos del propietario
+      match /{allPaths=**} {
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
       }
     }
   }
