@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * ARKHA SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy: 
+     * This ruleset enforces a strict user-ownership model combined with a global administrative 
+     * layer for industry standards. It leverages "Authorization Independence" by ensuring 
+     * subcollections contain the necessary parent IDs or owner IDs directly on the document, 
+     * avoiding expensive get() calls.
+     *
+     * Data Structure:
+     * - /users/{userId}: Private user profiles.
+     * - /app_roles_admins/{userId}: Role-based access control via document existence.
+     * - /complianceStandards/{standardId}: Global industry benchmarks (e.g., ASTM A36).
+     * - /users/{userId}/millTestCertificates/{mtcId}: User-specific steel certificates.
+     * - /users/{userId}/millTestCertificates/{mtcId}/auditLogs/{logId}: Automated AI logs.
+     *
+     * Key Security Decisions:
+     * 1. Ownership Enforcement: All data under /users/{userId} is restricted to that specific user.
+     * 2. Admin Elevation: Users present in /app_roles_admins can modify global compliance standards.
+     * 3. Denormalization: Audit logs include 'mtcOwnerId' or rely on path-based UID for O(1) authorization.
+     * 4. Prototyping Flexibility: Data types and full schema shapes are not validated to allow 
+     *    rapid iteration of the Gemini 1.5 Flash extraction logic.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user matches the provided ID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Verifies a document exists and the user is the owner. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Checks if the user has an entry in the admin roles collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/app_roles_admins/$(request.auth.uid));
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for the root User profile documents.
+     * @path /users/{userId}
+     * @allow (create) User 'abc' creates document /users/abc.
+     * @deny (list) User 'abc' attempts to list all documents in /users.
+     * @principle Ownership and Self-Creation.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Users cannot be listed for privacy.
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for Global Administrative Roles. Document existence = Admin status.
+     * @path /app_roles_admins/{userId}
+     * @allow (get) Admin 'admin_1' checks their own role status.
+     * @deny (create) User 'abc' attempts to make themselves an admin.
+     * @principle Database-wide Access Control (DBAC) via existence checks.
+     */
+    match /app_roles_admins/{userId} {
+      allow get: if isSignedIn(); // Allow checking status to determine UI views.
+      allow list: if isAdmin();
+      allow create, update, delete: if false; // Managed via Admin SDK or Cloud Functions only.
+    }
+
+    /**
+     * @description Industry standards used for AI validation. Readable by all, writable by admins.
+     * @path /complianceStandards/{standardId}
+     * @allow (get) Any signed-in user reads ASTM A36 standard.
+     * @deny (update) A standard user attempts to modify chemical limits.
+     * @principle Public Read with Admin-Only Writes.
+     */
+    match /complianceStandards/{standardId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin() && resource != null; 
+      // Note: create does not use resource != null, but for admins we allow broad management.
+      allow create: if isAdmin();
+    }
+
+    /**
+     * @description Mill Test Certificates (MTC) uploaded by users.
+     * @path /users/{userId}/millTestCertificates/{mtcId}
+     * @allow (create) User 'abc' uploads a certificate where uploadedByUserId is 'abc'.
+     * @deny (update) User 'abc' tries to change the uploadedByUserId to 'def'.
+     * @principle Relational Integrity and Ownership.
+     */
+    match /users/{userId}/millTestCertificates/{mtcId} {
+      allow get, list: if isOwner(userId);
+      
+      allow create: if isOwner(userId) 
+                    && request.resource.data.uploadedByUserId == userId;
+      
+      allow update: if isExistingOwner(userId) 
+                    && request.resource.data.uploadedByUserId == resource.data.uploadedByUserId;
+      
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Audit logs for specific certificates.
+     * @path /users/{userId}/millTestCertificates/{mtcId}/auditLogs/{logId}
+     * @allow (list) User 'abc' views all logs for their certificate.
+     * @deny (create) User 'abc' creates a log for user 'def''s certificate.
+     * @principle Subcollection access via path-based authorization.
+     */
+    match /users/{userId}/millTestCertificates/{mtcId}/auditLogs/{logId} {
+      allow get, list: if isOwner(userId);
+      
+      // Usually written by Cloud Functions, but user-owned for prototyping purposes.
+      allow create: if isOwner(userId) 
+                    && request.resource.data.mtcId == mtcId;
+                    
+      allow update: if isExistingOwner(userId) 
+                    && request.resource.data.mtcId == resource.data.mtcId;
+                    
+      allow delete: if isExistingOwner(userId);
+    }
+
+  }
+}
