@@ -5,8 +5,8 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'ARKHA | Comercio Autónomo de Acero',
-  description: 'Automatización logística y control de calidad con IA para la industria del acero.',
+  title: 'ARKHA | Autonomous Commerce Platform',
+  description: 'Automatización logística y control de calidad con IA para la industria del acero en la frontera de Tijuana.',
 };
 
 export default function RootLayout({
