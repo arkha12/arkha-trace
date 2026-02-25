@@ -13,14 +13,16 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get, create, update: if isOwner(userId);
-    }
 
-    match /users/{userId}/complianceAudits/{auditId} {
-      allow get, list, create, update: if isOwner(userId);
-    }
+      // Reglas para la subcolección de auditorías de cumplimiento
+      match /complianceAudits/{auditId} {
+        allow read, write: if isOwner(userId);
+      }
 
-    match /users/{userId}/millTestCertificates/{mtcId} {
-      allow get, list, create, update, delete: if isOwner(userId);
+      // Reglas para la subcolección de certificados de molino (MTC)
+      match /millTestCertificates/{mtcId} {
+        allow read, write: if isOwner(userId);
+      }
     }
   }
 }
