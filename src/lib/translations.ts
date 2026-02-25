@@ -1,3 +1,4 @@
+
 export const translations = {
   es: {
     nav: {
@@ -26,6 +27,7 @@ export const translations = {
       risk: "Monitor de Riesgo",
       border: "Logística Fronteriza",
       audit: "Auditoría Universal",
+      expert: "Validación Experta",
       globalOps: "Ops Globales",
       status: "Núcleo de inteligencia al 100%."
     },
@@ -41,7 +43,12 @@ export const translations = {
       mitigation: "Mitigación de Riesgo",
       manual: "Ahorro Manual",
       liveOps: "Monitor de Operaciones en Vivo",
-      viewRegistry: "Ver Registro Completo"
+      viewRegistry: "Ver Registro Completo",
+      recentAudits: "Auditorías Recientes",
+      pendingReview: "Pendiente de Revisión Experta",
+      noPending: "No hay casos pendientes de validación.",
+      approve: "Aprobar Manualmente",
+      notes: "Notas del Experto"
     },
     stats: {
       stable: "ESTABLE",
@@ -90,6 +97,7 @@ export const translations = {
       risk: "Risk Monitor",
       border: "Border Logistics",
       audit: "Universal Audit",
+      expert: "Expert Validation",
       globalOps: "Global Ops",
       status: "Intelligence core at 100% capacity."
     },
@@ -105,7 +113,12 @@ export const translations = {
       mitigation: "Risk Mitigation",
       manual: "Manual Offset",
       liveOps: "Live Operations Monitor",
-      viewRegistry: "View Full Registry"
+      viewRegistry: "View Full Registry",
+      recentAudits: "Recent Audits",
+      pendingReview: "Pending Expert Review",
+      noPending: "No cases pending validation.",
+      approve: "Approve Manually",
+      notes: "Expert Notes"
     },
     stats: {
       stable: "STABLE",

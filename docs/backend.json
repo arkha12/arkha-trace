@@ -29,6 +29,15 @@
         },
         "regionalContext": {
           "type": "string"
+        },
+        "manualReviewRequired": {
+          "type": "boolean"
+        },
+        "validatedByExpert": {
+          "type": "boolean"
+        },
+        "expertNotes": {
+          "type": "string"
         }
       },
       "required": [

@@ -3,11 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * ARKHA SECURITY RULES
-     * Enforces ownership for user-specific data and global read access for standards.
-     */
-
     function isSignedIn() {
       return request.auth != null;
     }
@@ -16,42 +11,16 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/app_roles_admins/$(request.auth.uid));
-    }
-
-    // --- COLLECTION RULES ---
-
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
+      allow get, create, update: if isOwner(userId);
     }
 
-    match /app_roles_admins/{userId} {
-      allow get: if isSignedIn();
-    }
-
-    /**
-     * @description Compliance audits for universal trade operations.
-     */
     match /users/{userId}/complianceAudits/{auditId} {
-      allow get, list, create: if isOwner(userId);
+      allow get, list, create, update: if isOwner(userId);
     }
 
-    /**
-     * @description Mill Test Certificates (MTC).
-     */
     match /users/{userId}/millTestCertificates/{mtcId} {
       allow get, list, create, update, delete: if isOwner(userId);
-    }
-
-    /**
-     * @description Global compliance standards.
-     */
-    match /complianceStandards/{standardId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
     }
   }
 }

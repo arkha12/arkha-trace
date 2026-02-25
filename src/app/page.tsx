@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
-import { useUser, useFirebase } from '@/firebase';
+import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +24,9 @@ import {
   Search,
   ArrowUpRight,
   BarChart3,
-  Container
+  Container,
+  Clock,
+  UserCheck
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -41,12 +44,13 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { runComplianceAnalysis, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
-import { collection, serverTimestamp } from 'firebase/firestore';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, query, orderBy, limit, serverTimestamp, doc, where } from 'firebase/firestore';
+import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/components/language-context';
+import { format } from 'date-fns';
 
-type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit';
+type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert';
 
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
@@ -57,6 +61,29 @@ export default function ArkhaGlobalApp() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Real-time Feed: Last 5 audits
+  const recentAuditsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+      collection(firestore, 'users', user.uid, 'complianceAudits'),
+      orderBy('timestamp', 'desc'),
+      limit(5)
+    );
+  }, [firestore, user?.uid]);
+  const { data: recentAudits } = useCollection(recentAuditsQuery);
+
+  // Expert Validation: Audits with high/critical risk pending review
+  const pendingReviewQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+      collection(firestore, 'users', user.uid, 'complianceAudits'),
+      where('validatedByExpert', '==', false),
+      where('riskStatus', 'in', ['HIGH', 'CRITICAL']),
+      orderBy('timestamp', 'desc')
+    );
+  }, [firestore, user?.uid]);
+  const { data: pendingAudits } = useCollection(pendingReviewQuery);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -82,18 +109,24 @@ export default function ArkhaGlobalApp() {
 
       setAnalysisResult(result);
       
+      const risk = result.analysis.riskStatus;
+      const requiresReview = risk === 'HIGH' || risk === 'CRITICAL';
+
       addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'complianceAudits'), {
         timestamp: serverTimestamp(),
-        riskStatus: result.analysis.riskStatus,
+        riskStatus: risk,
         discrepanciesCount: result.analysis.discrepancies.length,
         processedBy: 'ARKHA_CORE_AGENT',
         recommendation: result.recommendation,
-        regionalContext: 'TIJUANA_BORDER_OPS'
+        regionalContext: 'TIJUANA_BORDER_OPS',
+        manualReviewRequired: requiresReview,
+        validatedByExpert: false,
+        expertNotes: ''
       });
 
       toast({
         title: language === 'es' ? "Análisis Completado" : "Analysis Ready",
-        description: `Status: ${result.analysis.riskStatus}.`,
+        description: `Status: ${risk}. ${requiresReview ? (language === 'es' ? "Requiere validación experta." : "Expert validation required.") : ""}`,
       });
     } catch (error) {
       toast({
@@ -104,6 +137,18 @@ export default function ArkhaGlobalApp() {
     } finally {
       setIsAnalyzing(false);
     }
+  };
+
+  const handleExpertValidation = (auditId: string) => {
+    if (!user || !firestore) return;
+    updateDocumentNonBlocking(doc(firestore, 'users', user.uid, 'complianceAudits', auditId), {
+      validatedByExpert: true,
+      expertNotes: 'Validated by Coparmex Regional Lead'
+    });
+    toast({
+      title: language === 'es' ? "Validación Exitosa" : "Validation Successful",
+      description: language === 'es' ? "Operación aprobada por experto." : "Operation approved by expert.",
+    });
   };
 
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-[#050505]"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -118,7 +163,7 @@ export default function ArkhaGlobalApp() {
             <div className="flex items-center gap-6">
               <SidebarTrigger className="text-white/40 hover:text-white transition-colors" />
               <div className="flex items-center gap-3">
-                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">CORE 1.5 FLASH</Badge>
+                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">ARKHA CORE v2.1</Badge>
                 <div className="h-4 w-px bg-white/10" />
                 <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">{t.dashboard.nucleus} {t.dashboard.nucleusSpan}</span>
               </div>
@@ -145,7 +190,7 @@ export default function ArkhaGlobalApp() {
           </header>
 
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
-            {activeTab === 'control' && !analysisResult && (
+            {activeTab === 'control' && (
               <>
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
                   <div className="space-y-2">
@@ -162,8 +207,15 @@ export default function ArkhaGlobalApp() {
                       {isAnalyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 fill-current" />}
                       {t.dashboard.initiate}
                     </Button>
-                    <Button variant="outline" className="border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8">
-                      <History className="h-5 w-5" /> {t.dashboard.recent}
+                    <Button variant="outline" onClick={() => setActiveTab('expert')} className="border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8 relative">
+                      <UserCheck className="h-5 w-5" /> 
+                      {t.sidebar.expert}
+                      {pendingAudits && pendingAudits.length > 0 && (
+                        <span className="absolute -top-1 -right-1 flex h-4 w-4">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-[8px] items-center justify-center font-black">{pendingAudits.length}</span>
+                        </span>
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -175,29 +227,76 @@ export default function ArkhaGlobalApp() {
                   <StatCard title={t.dashboard.manual} value="82%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
 
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
-                      <Truck className="h-5 w-5 text-primary" />
-                      {t.dashboard.liveOps}
-                    </h2>
-                    <Button variant="ghost" className="text-[10px] font-black text-white/20 uppercase tracking-widest hover:text-white">{t.dashboard.viewRegistry}</Button>
-                  </div>
-                  <div className="grid lg:grid-cols-3 gap-6">
-                    {logisticsStatus.map((log, idx) => (
-                      <div key={idx} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/5 flex gap-5 items-start group hover:border-primary/30 transition-all cursor-pointer shadow-xl">
-                        <div className={`p-4 rounded-2xl ${log.bg} shrink-0 border border-white/5 group-hover:scale-110 transition-transform`}>
-                          <log.icon className={`h-5 w-5 ${log.color}`} />
-                        </div>
-                        <div className="space-y-2 flex-1">
-                          <div className="flex items-center justify-between">
-                            <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
-                            <span className="text-[9px] font-bold text-white/20 uppercase">{log.time}</span>
+                <div className="grid lg:grid-cols-2 gap-8">
+                  {/* Real-time Activity Feed */}
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
+                        <Clock className="h-5 w-5 text-primary" />
+                        {t.dashboard.recentAudits}
+                      </h2>
+                    </div>
+                    <div className="space-y-4">
+                      {recentAudits?.map((audit) => (
+                        <div key={audit.id} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/5 flex gap-5 items-center group hover:border-primary/30 transition-all shadow-xl">
+                          <div className={`p-4 rounded-2xl shrink-0 border border-white/5 ${
+                            audit.riskStatus === 'LOW' ? 'bg-emerald-400/5' : 
+                            audit.riskStatus === 'MEDIUM' ? 'bg-orange-400/5' : 'bg-red-400/5'
+                          }`}>
+                            {audit.riskStatus === 'LOW' ? (
+                              <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                            ) : (
+                              <AlertTriangle className="h-5 w-5 text-orange-400" />
+                            )}
                           </div>
-                          <p className="text-[11px] text-white/40 leading-relaxed font-bold">{log.desc}</p>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-1">
+                              <h4 className="text-[10px] font-black text-white uppercase tracking-wider">
+                                {audit.processedBy}
+                              </h4>
+                              <span className="text-[9px] font-bold text-white/20 uppercase">
+                                {audit.timestamp ? format(audit.timestamp.toDate(), 'HH:mm:ss') : '...'}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-white/40 leading-relaxed font-bold truncate max-w-[300px]">
+                              {audit.recommendation}
+                            </p>
+                          </div>
+                          <Badge className={`${
+                            audit.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400' : 
+                            audit.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400' : 'bg-red-500/20 text-red-400'
+                          } font-black text-[9px]`}>
+                            {audit.riskStatus}
+                          </Badge>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Border Ops Feed */}
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
+                        <MapPin className="h-5 w-5 text-primary" />
+                        {t.dashboard.liveOps}
+                      </h2>
+                    </div>
+                    <div className="space-y-4">
+                      {logisticsStatus.map((log, idx) => (
+                        <div key={idx} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/5 flex gap-5 items-center group hover:border-primary/30 transition-all shadow-xl">
+                          <div className={`p-4 rounded-2xl ${log.bg} shrink-0 border border-white/5 group-hover:scale-110 transition-transform`}>
+                            <log.icon className={`h-5 w-5 ${log.color}`} />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                              <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
+                              <span className="text-[9px] font-bold text-white/20 uppercase">{log.time}</span>
+                            </div>
+                            <p className="text-[11px] text-white/40 leading-relaxed font-bold">{log.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </>
@@ -319,6 +418,69 @@ export default function ArkhaGlobalApp() {
               </div>
             )}
 
+            {activeTab === 'expert' && (
+              <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
+                <div className="flex flex-col gap-2">
+                  <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.expert}</h1>
+                  <p className="text-white/40 text-sm font-medium uppercase tracking-widest">{t.dashboard.pendingReview}</p>
+                </div>
+
+                <div className="grid gap-6">
+                  {(!pendingAudits || pendingAudits.length === 0) ? (
+                    <div className="flex flex-col items-center justify-center py-20 bg-[#0a0a0a] rounded-[2rem] border border-white/5 space-y-4">
+                      <CheckCircle2 className="h-16 w-16 text-emerald-400 opacity-20" />
+                      <p className="text-white/20 font-black uppercase tracking-widest">{t.dashboard.noPending}</p>
+                    </div>
+                  ) : (
+                    pendingAudits.map((audit) => (
+                      <Card key={audit.id} className="bg-[#0a0a0a] border-white/5 rounded-[2rem] overflow-hidden group hover:border-primary/30 transition-all">
+                        <CardContent className="p-8">
+                          <div className="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
+                            <div className="shrink-0 p-6 rounded-3xl bg-red-400/5 border border-red-400/10">
+                              <AlertTriangle className="h-8 w-8 text-red-400" />
+                            </div>
+                            <div className="flex-1 space-y-4">
+                              <div className="flex items-center gap-3">
+                                <Badge className="bg-red-500/20 text-red-400 font-black uppercase tracking-widest px-3">{audit.riskStatus}</Badge>
+                                <span className="text-[10px] font-black text-white/20 uppercase tracking-widest">
+                                  {audit.timestamp ? format(audit.timestamp.toDate(), 'PPP p') : '...'}
+                                </span>
+                              </div>
+                              <div className="space-y-2">
+                                <h3 className="text-sm font-black text-white uppercase tracking-widest">{t.results.recommendation}</h3>
+                                <p className="text-sm font-medium text-white/60 leading-relaxed italic">"{audit.recommendation}"</p>
+                              </div>
+                              <div className="pt-4 flex items-center gap-4">
+                                <Button 
+                                  onClick={() => handleExpertValidation(audit.id)}
+                                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-8 rounded-xl gap-2"
+                                >
+                                  <CheckCircle2 className="h-4 w-4" />
+                                  {t.dashboard.approve}
+                                </Button>
+                              </div>
+                            </div>
+                            <div className="w-full lg:w-72 p-6 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
+                              <h4 className="text-[10px] font-black text-white/40 uppercase tracking-widest flex items-center gap-2">
+                                <MapPin className="h-3 w-3" />
+                                {t.results.regional}
+                              </h4>
+                              <p className="text-[10px] font-bold text-white/60 uppercase">{audit.regionalContext}</p>
+                              <div className="h-px bg-white/5 w-full" />
+                              <div className="flex items-center justify-between">
+                                <span className="text-[9px] font-black text-white/20 uppercase">Issues Found</span>
+                                <span className="text-[9px] font-black text-red-400">{audit.discrepanciesCount}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
             {(activeTab === 'risk' || activeTab === 'border' || activeTab === 'audit') && (
               <div className="flex flex-col items-center justify-center py-32 space-y-6 animate-in fade-in duration-1000">
                 <div className="relative">
@@ -373,6 +535,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
+    { icon: UserCheck, label: t.sidebar.expert, tab: 'expert' },
     { icon: ShieldCheck, label: t.sidebar.risk, tab: 'risk' },
     { icon: Truck, label: t.sidebar.border, tab: 'border' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
@@ -408,9 +571,6 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
                 <span className={`text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap transition-all ${activeTab === item.tab ? 'translate-x-1' : ''}`}>
                   {item.label}
                 </span>
-                {activeTab === item.tab && (
-                  <div className="absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-primary/5 rounded-full blur-xl" />
-                )}
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
