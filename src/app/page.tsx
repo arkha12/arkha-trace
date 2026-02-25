@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rocket, Code, Layout, Sparkles, ArrowRight, Github } from "lucide-react";
@@ -15,7 +14,7 @@ export default function Home() {
         <div className="container flex h-16 items-center justify-between px-4 mx-auto">
           <div className="flex items-center gap-2 font-bold text-xl tracking-tight">
             <Rocket className="h-6 w-6 text-primary" />
-            <span>StudioApp</span>
+            <span>Arkha</span>
           </div>
           <nav className="hidden md:flex gap-6 text-sm font-medium">
             <a href="#" className="transition-colors hover:text-primary">Características</a>
@@ -118,7 +117,7 @@ export default function Home() {
             <div className="bg-primary rounded-3xl p-8 md:p-16 flex flex-col items-center text-center space-y-6 text-primary-foreground">
               <h2 className="text-3xl md:text-5xl font-bold">¿Listo para dar el siguiente paso?</h2>
               <p className="text-lg md:text-xl opacity-90 max-w-2xl">
-                Únete a miles de desarrolladores que ya están construyendo sus sueños con nuestra plataforma.
+                Únete a miles de desarrolladores que ya están construyendo sus sueños con Arkha.
               </p>
               <Button size="lg" variant="secondary" className="px-10 h-14 text-lg">
                 Crear cuenta gratuita
@@ -132,7 +131,7 @@ export default function Home() {
         <div className="container px-4 mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex items-center gap-2 font-bold text-lg">
             <Rocket className="h-5 w-5 text-primary" />
-            <span>StudioApp</span>
+            <span>Arkha</span>
           </div>
           <div className="flex gap-8 text-sm text-muted-foreground">
             <a href="#" className="hover:text-primary transition-colors">Privacidad</a>
@@ -140,7 +139,7 @@ export default function Home() {
             <a href="#" className="hover:text-primary transition-colors">Contacto</a>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Firebase Studio. Todos los derechos reservados.
+            © {new Date().getFullYear()} Arkha. Todos los derechos reservados.
           </p>
         </div>
       </footer>
