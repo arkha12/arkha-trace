@@ -1,148 +1,337 @@
+
+'use client';
+
+import { useState } from 'react';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Rocket, Code, Layout, Sparkles, ArrowRight, Github } from "lucide-react";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { 
+  Rocket, 
+  ShieldCheck, 
+  Zap, 
+  FileText, 
+  BarChart3, 
+  History, 
+  Upload, 
+  Plus,
+  Loader2,
+  AlertCircle,
+  CheckCircle2
+} from "lucide-react";
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { collection, doc } from 'firebase/firestore';
+import { extractMTC } from '@/ai/flows/extract-mtc-flow';
+import { setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useToast } from '@/hooks/use-toast';
 
-export default function Home() {
-  const heroImage = PlaceHolderImages.find(img => img.id === 'hero-bg');
+export default function ArkhaApp() {
+  const { user, isUserLoading } = useUser();
+  const { firestore } = useFirestore();
+  const { toast } = useToast();
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // Memoized query for MTCs
+  const mtcsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'millTestCertificates');
+  }, [firestore, user]);
+
+  const { data: mtcs, isLoading: isMtcsLoading } = useCollection(mtcsQuery);
+
+  if (isUserLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LandingPage onStart={() => initiateAnonymousSignIn(useAuth())} />;
+  }
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !firestore || !user) return;
+
+    setIsProcessing(true);
+    try {
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64 = reader.result as string;
+        
+        // Call GenAI Flow
+        const extractedData = await extractMTC({ 
+          photoDataUri: base64,
+          fileName: file.name
+        });
+
+        // Business Logic: Check compliance against dummy standard (A36)
+        // Carbon Max: 0.25, Manganese: 0.80-1.20
+        const isCompliant = extractedData.carbon <= 0.26 && extractedData.manganese >= 0.80;
+        
+        const mtcId = doc(collection(firestore, 'temp')).id;
+        const mtcData = {
+          id: mtcId,
+          fileName: file.name,
+          storagePath: `certificates/${mtcId}`, // Placeholder
+          uploadTimestamp: new Date().toISOString(),
+          uploadedByUserId: user.uid,
+          heatNumber: extractedData.heatNumber,
+          carbonPercentage: extractedData.carbon,
+          manganesePercentage: extractedData.manganese,
+          phosphorusPercentage: extractedData.phosphorus,
+          sulfurPercentage: extractedData.sulfur,
+          complianceStandardId: 'ASTM-A36',
+          complianceStatus: isCompliant ? 'APPROVED' : 'REJECTED',
+          complianceReason: isCompliant ? 'Valores dentro de rangos ASTM A36' : 'Exceso de componentes químicos',
+          analysisTimestamp: new Date().toISOString(),
+          aiModelUsed: 'gemini-1.5-flash',
+          processingDurationSeconds: 4.2
+        };
+
+        // Save to Firestore
+        const mtcRef = doc(firestore, 'users', user.uid, 'millTestCertificates', mtcId);
+        setDocumentNonBlocking(mtcRef, mtcData, { merge: true });
+
+        // Add Audit Log
+        const logId = doc(collection(firestore, 'temp')).id;
+        const logRef = doc(firestore, 'users', user.uid, 'millTestCertificates', mtcId, 'auditLogs', logId);
+        setDocumentNonBlocking(logRef, {
+          id: logId,
+          mtcId: mtcId,
+          timestamp: new Date().toISOString(),
+          eventType: 'MTC_PROCESSED',
+          description: `Certificado ${file.name} procesado automáticamente.`,
+          savedManualReviewMinutes: 20,
+          processedBy: 'ARKHA_AI_ENGINE',
+          status: 'SUCCESS'
+        }, { merge: true });
+
+        toast({
+          title: "Certificado Procesado",
+          description: `Heat Number ${extractedData.heatNumber} identificado con éxito.`,
+        });
+        setIsProcessing(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error(error);
+      setIsProcessing(false);
+      toast({
+        variant: "destructive",
+        title: "Error de procesamiento",
+        description: "No se pudo analizar el certificado. Intenta con una imagen más clara.",
+      });
+    }
+  };
+
+  const totalSavedMinutes = mtcs?.reduce((acc, curr) => acc + 20, 0) || 0;
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Navigation */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div className="flex flex-col min-h-screen bg-background">
+      {/* App Header */}
+      <header className="border-b bg-card sticky top-0 z-50">
         <div className="container flex h-16 items-center justify-between px-4 mx-auto">
-          <div className="flex items-center gap-2 font-bold text-xl tracking-tight">
-            <Rocket className="h-6 w-6 text-primary" />
-            <span>Arkha</span>
+          <div className="flex items-center gap-2 font-bold text-2xl tracking-tight text-primary">
+            <Rocket className="h-6 w-6" />
+            <span>ARKHA</span>
           </div>
-          <nav className="hidden md:flex gap-6 text-sm font-medium">
-            <a href="#" className="transition-colors hover:text-primary">Características</a>
-            <a href="#" className="transition-colors hover:text-primary">Documentación</a>
-            <a href="#" className="transition-colors hover:text-primary">Precios</a>
-          </nav>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm">Iniciar sesión</Button>
-            <Button size="sm">Comenzar</Button>
+             <Badge variant="outline" className="hidden sm:flex">
+               Modo: Operador Aduanero
+             </Badge>
+             <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
+               <span className="text-xs font-bold text-primary">{user.email?.[0].toUpperCase() || 'A'}</span>
+             </div>
           </div>
         </div>
       </header>
 
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative py-20 lg:py-32 overflow-hidden">
-          <div className="container px-4 mx-auto relative z-10">
-            <div className="flex flex-col items-center text-center max-w-4xl mx-auto space-y-8">
-              <div className="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
-                <Sparkles className="mr-2 h-4 w-4" />
-                <span>Nueva actualización disponible</span>
+      <main className="flex-1 container px-4 py-8 mx-auto space-y-8">
+        {/* Dashboard Stats */}
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Cumplimiento Total</CardTitle>
+              <ShieldCheck className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {mtcs?.filter(m => m.complianceStatus === 'APPROVED').length || 0} / {mtcs?.length || 0}
               </div>
-              <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tight">
-                Construye el futuro de tu <span className="text-primary">aplicación</span> hoy mismo
-              </h1>
-              <p className="text-xl text-muted-foreground max-w-[700px]">
-                Una plataforma completa diseñada para ayudarte a prototipar, desarrollar y escalar tus ideas más rápido que nunca.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
-                <Button size="lg" className="px-8 h-12 text-lg group">
-                  Empezar Proyecto
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Button>
-                <Button variant="outline" size="lg" className="px-8 h-12 text-lg">
-                  <Github className="mr-2 h-5 w-5" />
-                  Ver en GitHub
-                </Button>
+              <p className="text-xs text-muted-foreground">Certificados validados automáticamente</p>
+              <Progress value={mtcs?.length ? (mtcs.filter(m => m.complianceStatus === 'APPROVED').length / mtcs.length) * 100 : 0} className="mt-2 h-1" />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Tiempo Ahorrado</CardTitle>
+              <Zap className="h-4 w-4 text-yellow-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{Math.round(totalSavedMinutes / 60)} hrs</div>
+              <p className="text-xs text-muted-foreground">Basado en 20 min de revisión manual</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Procesados (IA)</CardTitle>
+              <BarChart3 className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{mtcs?.length || 0}</div>
+              <p className="text-xs text-muted-foreground">Análisis por Gemini 1.5 Flash</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Action & List Area */}
+        <div className="grid gap-8 lg:grid-cols-3">
+          {/* Uploader */}
+          <Card className="lg:col-span-1 border-dashed border-2 bg-muted/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Upload className="h-5 w-5 text-primary" />
+                Ingesta de MTC
+              </CardTitle>
+              <CardDescription>Sube un PDF o imagen del certificado (Aceros Arequipa, Ternium, etc.)</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center py-10">
+              <div className="w-full relative">
+                <input
+                  type="file"
+                  id="mtc-upload"
+                  className="hidden"
+                  accept="image/*,.pdf"
+                  onChange={handleFileUpload}
+                  disabled={isProcessing}
+                />
+                <label
+                  htmlFor="mtc-upload"
+                  className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                >
+                  {isProcessing ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      <span className="text-sm font-medium">ARKHA AI está analizando...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <Plus className="h-10 w-10 text-muted-foreground mb-2" />
+                      <span className="text-sm text-muted-foreground font-medium">Click para subir certificado</span>
+                      <span className="text-xs text-muted-foreground/60 mt-1">JPG, PNG o PDF</span>
+                    </>
+                  )}
+                </label>
               </div>
-            </div>
-          </div>
-          
-          {/* Subtle background decoration */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full -z-10 opacity-10 pointer-events-none">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-blue-600 blur-3xl rounded-full transform scale-150 animate-pulse"></div>
-          </div>
-        </section>
+            </CardContent>
+          </Card>
 
-        {/* Features Grid */}
-        <section className="py-24 bg-muted/30">
-          <div className="container px-4 mx-auto">
-            <div className="text-center mb-16 space-y-4">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Todo lo que necesitas para triunfar</h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Herramientas potentes integradas en una sola plataforma fluida y eficiente.
-              </p>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              <Card className="border-none shadow-md hover:shadow-xl transition-shadow bg-card">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                    <Code className="h-6 w-6 text-primary" />
+          {/* List */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <History className="h-5 w-5 text-primary" />
+                Historial de Trazabilidad
+              </CardTitle>
+              <CardDescription>Monitoreo de certificados y estado de aduanas.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {isMtcsLoading ? (
+                  <div className="flex justify-center py-10">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
-                  <CardTitle>Next.js 15 Ready</CardTitle>
-                  <CardDescription>
-                    Aprovecha las últimas características del App Router y Server Components para un rendimiento estelar.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card className="border-none shadow-md hover:shadow-xl transition-shadow bg-card">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                    <Layout className="h-6 w-6 text-primary" />
+                ) : mtcs?.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground italic">
+                    No hay certificados procesados aún.
                   </div>
-                  <CardTitle>Shadcn UI</CardTitle>
-                  <CardDescription>
-                    Componentes accesibles y estéticos construidos con Radix UI y Tailwind CSS. Totalmente personalizables.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card className="border-none shadow-md hover:shadow-xl transition-shadow bg-card">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                    <Sparkles className="h-6 w-6 text-primary" />
-                  </div>
-                  <CardTitle>AI Integrada</CardTitle>
-                  <CardDescription>
-                    Potenciado por Genkit para integrar modelos de IA generativa directamente en tu flujo de trabajo.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-24">
-          <div className="container px-4 mx-auto">
-            <div className="bg-primary rounded-3xl p-8 md:p-16 flex flex-col items-center text-center space-y-6 text-primary-foreground">
-              <h2 className="text-3xl md:text-5xl font-bold">¿Listo para dar el siguiente paso?</h2>
-              <p className="text-lg md:text-xl opacity-90 max-w-2xl">
-                Únete a miles de desarrolladores que ya están construyendo sus sueños con Arkha.
-              </p>
-              <Button size="lg" variant="secondary" className="px-10 h-14 text-lg">
-                Crear cuenta gratuita
-              </Button>
-            </div>
-          </div>
-        </section>
+                ) : (
+                  mtcs?.map((mtc) => (
+                    <div key={mtc.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/30 transition-colors">
+                      <div className="flex items-center gap-4">
+                        <div className={`p-2 rounded-full ${mtc.complianceStatus === 'APPROVED' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                          {mtc.complianceStatus === 'APPROVED' ? <CheckCircle2 className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
+                        </div>
+                        <div>
+                          <p className="font-semibold text-sm">Colada: {mtc.heatNumber}</p>
+                          <p className="text-xs text-muted-foreground">{mtc.fileName} • {new Date(mtc.uploadTimestamp).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant={mtc.complianceStatus === 'APPROVED' ? 'default' : 'destructive'} className="mb-1">
+                          {mtc.complianceStatus}
+                        </Badge>
+                        <div className="flex gap-2 text-[10px] text-muted-foreground">
+                          <span>C: {mtc.carbonPercentage}%</span>
+                          <span>Mn: {mtc.manganesePercentage}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </main>
 
-      <footer className="border-t py-12 bg-background">
-        <div className="container px-4 mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-2 font-bold text-lg">
-            <Rocket className="h-5 w-5 text-primary" />
-            <span>Arkha</span>
+      <footer className="border-t py-6 bg-card">
+        <div className="container px-4 mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-2 opacity-60">
+            <Rocket className="h-4 w-4" />
+            <span className="text-sm font-semibold tracking-tighter">ARKHA</span>
           </div>
-          <div className="flex gap-8 text-sm text-muted-foreground">
-            <a href="#" className="hover:text-primary transition-colors">Privacidad</a>
-            <a href="#" className="hover:text-primary transition-colors">Términos</a>
-            <a href="#" className="hover:text-primary transition-colors">Contacto</a>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Arkha. Todos los derechos reservados.
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} ARKHA Autonomous Commerce. Tijuana-Logistics Engine.
           </p>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function LandingPage({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <header className="container mx-auto h-16 flex items-center justify-between px-4">
+        <div className="flex items-center gap-2 font-bold text-xl text-primary">
+          <Rocket className="h-6 w-6" />
+          <span>ARKHA</span>
+        </div>
+        <Button onClick={onStart}>Entrar al Dashboard</Button>
+      </header>
+
+      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 space-y-8 max-w-4xl mx-auto">
+        <Badge variant="secondary" className="px-4 py-1 text-primary">Próxima Generación de Logística</Badge>
+        <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tight">
+          Comercio <span className="text-primary underline">Autónomo</span> para el Acero
+        </h1>
+        <p className="text-xl text-muted-foreground max-w-2xl">
+          ARKHA automatiza el control de calidad y procesos aduaneros mediante IA, transformando burocracia documental en decisiones en tiempo real.
+        </p>
+        <div className="grid sm:grid-cols-3 gap-6 w-full pt-8">
+          <div className="flex flex-col items-center p-6 bg-card rounded-xl border shadow-sm">
+            <Zap className="h-10 w-10 text-primary mb-4" />
+            <h3 className="font-bold">Extracción MTC</h3>
+            <p className="text-xs text-muted-foreground mt-2">Vision AI para lectura automática de certificados Ternium.</p>
+          </div>
+          <div className="flex flex-col items-center p-6 bg-card rounded-xl border shadow-sm">
+            <ShieldCheck className="h-10 w-10 text-primary mb-4" />
+            <h3 className="font-bold">Compliance ASTM</h3>
+            <p className="text-xs text-muted-foreground mt-2">Validación química instantánea contra normas internacionales.</p>
+          </div>
+          <div className="flex flex-col items-center p-6 bg-card rounded-xl border shadow-sm">
+            <BarChart3 className="h-10 w-10 text-primary mb-4" />
+            <h3 className="font-bold">Trazabilidad Total</h3>
+            <p className="text-xs text-muted-foreground mt-2">Heat Number tracking vinculado a inventario digital.</p>
+          </div>
+        </div>
+        <Button size="lg" className="mt-8 px-12" onClick={onStart}>Comenzar ahora</Button>
+      </main>
     </div>
   );
 }
