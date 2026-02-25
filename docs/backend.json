@@ -1,5 +1,42 @@
+
 {
   "entities": {
+    "ComplianceAudit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ComplianceAudit",
+      "type": "object",
+      "description": "Registro de un análisis de cumplimiento universal realizado por el Agente de ARKHA, incluyendo estatus de riesgo y recomendaciones estratégicas.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "riskStatus": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        },
+        "discrepanciesCount": {
+          "type": "number"
+        },
+        "processedBy": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "regionalContext": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "timestamp",
+        "riskStatus",
+        "processedBy"
+      ]
+    },
     "MillTestCertificate": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "MillTestCertificate",
@@ -7,210 +44,40 @@
       "description": "Represents a Mill Test Certificate (MTC) uploaded to the ARKHA platform, including its extracted data, AI analysis results, and compliance status against specified standards.",
       "properties": {
         "id": {
-          "type": "string",
-          "description": "Unique identifier for the MillTestCertificate entity."
+          "type": "string"
         },
         "fileName": {
-          "type": "string",
-          "description": "The original file name of the uploaded Mill Test Certificate document."
+          "type": "string"
         },
         "storagePath": {
-          "type": "string",
-          "description": "The path or URI where the MTC document is stored within Firebase Storage."
+          "type": "string"
         },
         "uploadTimestamp": {
           "type": "string",
-          "description": "The date and time when the MTC document was uploaded to the system.",
           "format": "date-time"
         },
         "uploadedByUserId": {
-          "type": "string",
-          "description": "The unique identifier of the user who uploaded the MTC. (Relationship: User 1:N MillTestCertificate)"
+          "type": "string"
         },
         "heatNumber": {
-          "type": "string",
-          "description": "The unique Heat Number (Número de Colada) extracted from the MTC."
+          "type": "string"
         },
         "carbonPercentage": {
-          "type": "number",
-          "description": "The extracted percentage of Carbon (C) from the MTC's chemical analysis."
+          "type": "number"
         },
         "manganesePercentage": {
-          "type": "number",
-          "description": "The extracted percentage of Manganese (Mn) from the MTC's chemical analysis."
+          "type": "number"
         },
         "phosphorusPercentage": {
-          "type": "number",
-          "description": "The extracted percentage of Phosphorus (P) from the MTC's chemical analysis."
+          "type": "number"
         },
         "sulfurPercentage": {
-          "type": "number",
-          "description": "The extracted percentage of Sulfur (S) from the MTC's chemical analysis."
-        },
-        "complianceStandardId": {
-          "type": "string",
-          "description": "Reference to the ComplianceStandard entity used for validating this MTC. (Relationship: ComplianceStandard 1:N MillTestCertificate)"
+          "type": "number"
         },
         "complianceStatus": {
-          "type": "string",
-          "description": "The overall compliance status of the MTC against the specified standard (e.g., 'APPROVED', 'REJECTED', 'PENDING_REVIEW')."
-        },
-        "complianceReason": {
-          "type": "string",
-          "description": "A detailed explanation or message for the determined compliance status, especially for 'REJECTED' or 'PENDING_REVIEW' outcomes."
-        },
-        "analysisTimestamp": {
-          "type": "string",
-          "description": "The date and time when the AI analysis of the MTC was completed.",
-          "format": "date-time"
-        },
-        "aiModelUsed": {
-          "type": "string",
-          "description": "The specific AI model used for extracting data and performing compliance analysis (e.g., 'gemini-1.5-flash')."
-        },
-        "processingDurationSeconds": {
-          "type": "number",
-          "description": "The total duration in seconds taken by the AI system to process and analyze the MTC document."
+          "type": "string"
         }
-      },
-      "required": [
-        "id",
-        "fileName",
-        "storagePath",
-        "uploadTimestamp",
-        "uploadedByUserId",
-        "heatNumber",
-        "carbonPercentage",
-        "manganesePercentage",
-        "phosphorusPercentage",
-        "sulfurPercentage",
-        "complianceStandardId",
-        "complianceStatus",
-        "analysisTimestamp",
-        "aiModelUsed",
-        "processingDurationSeconds"
-      ]
-    },
-    "ComplianceStandard": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ComplianceStandard",
-      "type": "object",
-      "description": "Defines the chemical and mechanical property limits for specific industry standards (e.g., ASTM A36) used to validate Mill Test Certificates.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the ComplianceStandard entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The official name or designation of the international standard (e.g., 'ASTM A36', 'EN 10204')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed descriptive text providing information and context about the compliance standard."
-        },
-        "carbonMax": {
-          "type": "number",
-          "description": "The maximum allowed Carbon (C) percentage according to this standard."
-        },
-        "manganeseMin": {
-          "type": "number",
-          "description": "The minimum allowed Manganese (Mn) percentage according to this standard."
-        },
-        "manganeseMax": {
-          "type": "number",
-          "description": "The maximum allowed Manganese (Mn) percentage according to this standard."
-        },
-        "phosphorusMax": {
-          "type": "number",
-          "description": "The maximum allowed Phosphorus (P) percentage according to this standard."
-        },
-        "sulfurMax": {
-          "type": "number",
-          "description": "The maximum allowed Sulfur (S) percentage according to this standard."
-        },
-        "isActive": {
-          "type": "boolean",
-          "description": "Indicates whether this compliance standard definition is currently active and can be used for MTC validation."
-        },
-        "creationTimestamp": {
-          "type": "string",
-          "description": "The date and time when this compliance standard definition was first created in the system.",
-          "format": "date-time"
-        },
-        "lastUpdatedTimestamp": {
-          "type": "string",
-          "description": "The date and time when this compliance standard definition was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "carbonMax",
-        "manganeseMin",
-        "manganeseMax",
-        "phosphorusMax",
-        "sulfurMax",
-        "isActive",
-        "creationTimestamp"
-      ]
-    },
-    "AuditLog": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AuditLog",
-      "type": "object",
-      "description": "Records automated actions and outcomes related to MTC processing, including calculated time savings, for auditing, reporting, and dashboard display purposes.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AuditLog entry."
-        },
-        "mtcId": {
-          "type": "string",
-          "description": "Reference to the MillTestCertificate entity that triggered or is associated with this audit log entry. (Relationship: MillTestCertificate 1:N AuditLog)"
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "The date and time when this audit log entry was recorded.",
-          "format": "date-time"
-        },
-        "eventType": {
-          "type": "string",
-          "description": "Describes the type of event being logged (e.g., 'MTC_PROCESSED', 'STANDARD_UPDATED', 'ERROR_OCCURRED')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed narrative describing the event that occurred, providing context for the log entry."
-        },
-        "savedManualReviewMinutes": {
-          "type": "number",
-          "description": "The estimated number of minutes of manual review time saved by the automated processing of the associated MTC document (assumed 20 minutes per document)."
-        },
-        "processedBy": {
-          "type": "string",
-          "description": "Identifies the system component or user responsible for generating this audit log entry (e.g., 'AI_CLOUD_FUNCTION', 'ADMIN_USER')."
-        },
-        "status": {
-          "type": "string",
-          "description": "The outcome or status of the logged event (e.g., 'SUCCESS', 'FAILED', 'WARNING', 'PENDING')."
-        },
-        "relatedEntityId": {
-          "type": "string",
-          "description": "An optional reference to the ID of another entity relevant to the log entry, if not the MTC (e.g., a ComplianceStandard ID if a standard was modified)."
-        }
-      },
-      "required": [
-        "id",
-        "mtcId",
-        "timestamp",
-        "eventType",
-        "description",
-        "savedManualReviewMinutes",
-        "processedBy",
-        "status"
-      ]
+      }
     }
   },
   "auth": {
@@ -220,100 +87,13 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profile data. The `userId` parameter corresponds to `request.auth.uid` from Firebase Authentication. This serves as the root for all user-specific data.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/app_roles_admins/{userId}",
-        "definition": {
-          "entityName": "AppRoleAdmin",
-          "schema": {
-            "$ref": "#/backend/entities/AppRoleAdmin"
-          },
-          "description": "Dedicated collection for managing global administrative or expert roles. The existence of a document for a specific `userId` in this collection grants elevated permissions (DBAC via existence check).",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the user with an admin/expert role."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/complianceStandards/{standardId}",
-        "definition": {
-          "entityName": "ComplianceStandard",
-          "schema": {
-            "$ref": "#/backend/entities/ComplianceStandard"
-          },
-          "description": "A top-level collection defining global industry compliance standards (e.g., ASTM A36) used for validating Mill Test Certificates. Accessible to all authenticated users, writable only by administrators/experts.",
-          "params": [
-            {
-              "name": "standardId",
-              "description": "The unique identifier for a specific compliance standard."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/millTestCertificates/{mtcId}",
-        "definition": {
-          "entityName": "MillTestCertificate",
-          "schema": {
-            "$ref": "#/backend/entities/MillTestCertificate"
-          },
-          "description": "Stores individual Mill Test Certificates uploaded by a specific user. The `userId` in the path represents the owner. The document also includes `uploadedByUserId` for explicit authorization at the document level, ensuring authorization independence for rules.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the user who owns this MTC."
-            },
-            {
-              "name": "mtcId",
-              "description": "The unique identifier for the Mill Test Certificate."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/millTestCertificates/{mtcId}/auditLogs/{logId}",
-        "definition": {
-          "entityName": "AuditLog",
-          "schema": {
-            "$ref": "#/backend/entities/AuditLog"
-          },
-          "description": "Records automated processing events and time savings for a specific Mill Test Certificate. It includes `mtcOwnerId` (denormalized from the parent MTC's `uploadedByUserId`) to achieve authorization independence, allowing atomic security checks without requiring `get()` operations on the parent MTC.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the user who owns the parent MTC."
-            },
-            {
-              "name": "mtcId",
-              "description": "The unique identifier for the parent Mill Test Certificate."
-            },
-            {
-              "name": "logId",
-              "description": "The unique identifier for the audit log entry."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure for ARKHA Trace is designed around core principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure security, scalability, and debuggability. \n\n**Authorization Independence:** This is critically achieved through strategic denormalization. For user-specific data like `MillTestCertificates`, ownership is explicitly defined by the path `/users/{userId}/millTestCertificates/{mtcId}` where `{userId}` directly corresponds to `request.auth.uid`. Furthermore, the `MillTestCertificate` document itself includes an `uploadedByUserId` field, providing a redundant but robust authorization context at the document level. For `AuditLogs`, which are subcollections of `MillTestCertificates`, the parent MTC's owner (`uploadedByUserId`) is denormalized as `mtcOwnerId` into each `AuditLog` document. This means that authorization rules for `AuditLog` documents can check `resource.data.mtcOwnerId == request.auth.uid` without ever needing a `get()` call to the parent `MillTestCertificate` document, ensuring atomic operations and preventing security rule complexity. `ComplianceStandards` are global and do not depend on parent attributes for access.\n\n**QAPs (Queries as Authorization Primitives):** The structure facilitates secure and efficient `list` operations (QAPs). By segregating user-owned data under `/users/{userId}/...`, any authenticated user can only query their own MTCs and associated `AuditLogs` via queries like `firestore.collection('users').doc(request.auth.uid).collection('millTestCertificates')`. This ensures that security rules do not act as filters over broad collections, which is inefficient and insecure. Global `ComplianceStandards` can be listed by all authenticated users, with write access restricted by role checks on the `/app_roles_admins/{userId}` collection. The `app_roles_admins` collection itself uses 'existence over content' for global role-based access control (DBAC).\n\n**Structural Segregation & Access Modeling:**\n*   **User Profiles (`/users/{userId}`):** Serves as the root for all user-specific data, making path-based ownership clear.\n*   **Global Roles (`/app_roles_admins/{userId}`):** A dedicated top-level collection for admin/expert roles, allowing for simple existence checks in security rules for elevated privileges.\n*   **Compliance Standards (`/complianceStandards/{standardId}`):** A top-level collection for global, shared standards. These are generally readable by all authenticated users, but writable only by designated 'admin' or 'expert' users (checked against `app_roles_admins`).\n*   **User-Owned MTCs (`/users/{userId}/millTestCertificates/{mtcId}`):** This hierarchical structure clearly indicates that MTCs belong to a specific user, whose ID is embedded in the path. The `uploadedByUserId` field within the document further reinforces this ownership for authorization independence. This is a secure and performant pattern for `1:N` user-owned data.\n*   **MTC-Specific Audit Logs (`/users/{userId}/millTestCertificates/{mtcId}/auditLogs/{logId}`):** This nested subcollection places audit logs directly under their respective MTCs, inheriting the `userId` context from the path. The denormalized `mtcOwnerId` in each `AuditLog` document ensures security rules can validate access without querying parent documents. The `mtcId` in the path ensures that queries for audit logs are always within the context of a specific MTC.\n\nThis design prioritizes explicit authorization contexts, minimizes rule complexity, and supports efficient data retrieval patterns, all while strictly adhering to the core design principles."
+    "/users/{userId}/complianceAudits/{auditId}": {
+      "schema": "ComplianceAudit",
+      "description": "Historial de auditorías de cumplimiento universal realizadas por el usuario."
+    },
+    "/users/{userId}/millTestCertificates/{mtcId}": {
+      "schema": "MillTestCertificate",
+      "description": "Certificados de molino procesados por el usuario."
+    }
   }
 }
