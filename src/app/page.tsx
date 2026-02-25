@@ -193,7 +193,7 @@ export default function ArkhaGlobalApp() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
                   <div className="space-y-2">
                     <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
-                    <p className="text-white text-sm font-bold">{t.dashboard.nucleusDesc}</p>
+                    <p className="text-white text-sm font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
@@ -251,11 +251,11 @@ export default function ArkhaGlobalApp() {
                               <h4 className="text-[10px] font-black text-white uppercase tracking-wider">
                                 {audit.processedBy}
                               </h4>
-                              <span className="text-[9px] font-bold text-white uppercase">
+                              <span className="text-[10px] font-black text-white uppercase tracking-widest">
                                 {audit.timestamp ? format(audit.timestamp.toDate(), 'HH:mm:ss') : '...'}
                               </span>
                             </div>
-                            <p className="text-[11px] text-white leading-relaxed font-bold truncate max-w-[300px]">
+                            <p className="text-[12px] text-white leading-relaxed font-bold">
                               {audit.recommendation}
                             </p>
                           </div>
@@ -286,9 +286,9 @@ export default function ArkhaGlobalApp() {
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
-                              <span className="text-[9px] font-bold text-white uppercase">{log.time}</span>
+                              <span className="text-[10px] font-black text-white uppercase tracking-widest">{log.time}</span>
                             </div>
-                            <p className="text-[11px] text-white leading-relaxed font-bold">{log.desc}</p>
+                            <p className="text-[12px] text-white leading-relaxed font-bold">{log.desc}</p>
                           </div>
                         </div>
                       ))}
@@ -303,7 +303,7 @@ export default function ArkhaGlobalApp() {
                 <div className="flex items-center justify-between bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/10">
                   <div className="space-y-2">
                     <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.agent}</h1>
-                    <p className="text-white text-sm font-bold">{t.dashboard.nucleusDesc}</p>
+                    <p className="text-white text-sm font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <Button 
                     onClick={() => fileInputRef.current?.click()}
@@ -352,7 +352,7 @@ export default function ArkhaGlobalApp() {
                                 {analysisResult.extractedData.entities.map((e, i) => (
                                   <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
                                     <span className="font-bold text-sm text-white">{e.name}</span>
-                                    <Badge variant="outline" className="text-[9px] border-white text-white font-black">{e.taxId || 'VERIFIED'}</Badge>
+                                    <Badge variant="outline" className="text-[10px] border-white text-white font-black">{e.taxId || 'VERIFIED'}</Badge>
                                   </div>
                                 ))}
                               </div>
@@ -366,7 +366,7 @@ export default function ArkhaGlobalApp() {
                                       <span className="font-bold text-sm text-white">{c.description}</span>
                                       <span className="text-primary font-black text-xs">{c.quantity} {c.unit}</span>
                                     </div>
-                                    {c.heatNumber && <div className="text-[10px] text-white font-mono font-bold">HEAT: {c.heatNumber}</div>}
+                                    {c.heatNumber && <div className="text-[10px] text-white font-mono font-black uppercase tracking-widest">HEAT: {c.heatNumber}</div>}
                                   </div>
                                 ))}
                               </div>
@@ -401,7 +401,7 @@ export default function ArkhaGlobalApp() {
                           ) : (
                             analysisResult.analysis.discrepancies.map((d, i) => (
                               <div key={i} className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                                <Badge variant="outline" className="text-[9px] text-orange-400 border-orange-400 font-black">{d.severity}</Badge>
+                                <Badge variant="outline" className="text-[10px] text-orange-400 border-orange-400 font-black">{d.severity}</Badge>
                                 <p className="text-[12px] font-bold leading-relaxed text-white">{d.issue}</p>
                               </div>
                             ))
@@ -443,7 +443,7 @@ export default function ArkhaGlobalApp() {
                                 </span>
                               </div>
                               <div className="space-y-2">
-                                <h3 className="text-sm font-black text-white uppercase tracking-widest">{t.results.recommendation}</h3>
+                                <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em]">{t.results.recommendation}</h3>
                                 <p className="text-lg font-bold text-white leading-relaxed italic">"{audit.recommendation}"</p>
                               </div>
                               <div className="pt-4 flex items-center gap-4">
@@ -461,11 +461,11 @@ export default function ArkhaGlobalApp() {
                                 <MapPin className="h-4 w-4 text-primary" />
                                 {t.results.regional}
                               </h4>
-                              <p className="text-[11px] font-black text-white uppercase">{audit.regionalContext}</p>
+                              <p className="text-[11px] font-black text-white uppercase tracking-widest">{audit.regionalContext}</p>
                               <div className="h-px bg-white/10 w-full" />
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-black text-white uppercase">Issues Found</span>
-                                <span className="text-[10px] font-black text-red-400">{audit.discrepanciesCount}</span>
+                                <span className="text-[10px] font-black text-white uppercase tracking-widest">Issues Found</span>
+                                <span className="text-[10px] font-black text-red-400 uppercase tracking-widest">{audit.discrepanciesCount}</span>
                               </div>
                             </div>
                           </div>
@@ -578,7 +578,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.8)] animate-pulse" />
             <span className="text-[11px] font-black text-white uppercase tracking-widest">{t.sidebar.globalOps}</span>
           </div>
-          <p className="text-[10px] font-black text-white uppercase tracking-widest leading-relaxed">{t.sidebar.status}</p>
+          <p className="text-[10px] font-black text-white uppercase tracking-[0.2em] leading-relaxed">{t.sidebar.status}</p>
         </div>
       </SidebarFooter>
     </Sidebar>
