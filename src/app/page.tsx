@@ -85,7 +85,6 @@ export default function ArkhaGlobalApp() {
 
       setAnalysisResult(result);
       
-      // Registro en el Audit Log de ARKHA
       addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'complianceAudits'), {
         timestamp: serverTimestamp(),
         riskStatus: result.analysis.riskStatus,
@@ -146,7 +145,7 @@ export default function ArkhaGlobalApp() {
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
               <div className="space-y-2">
-                <h1 className="text-4xl font-black tracking-tighter uppercase leading-none">Universal Compliance <span className="text-primary">Nucleus</span></h1>
+                <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">Universal Compliance <span className="text-primary">Nucleus</span></h1>
                 <p className="text-white/40 text-sm font-medium">Cross-border document validation and discrepancy detection engine.</p>
               </div>
               <div className="flex items-center gap-3">
@@ -181,7 +180,7 @@ export default function ArkhaGlobalApp() {
                   <Card className="bg-[#0a0a0a] border-white/5 rounded-[2rem] overflow-hidden">
                     <CardHeader className="border-b border-white/5 px-8 py-6">
                       <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-3">
+                        <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-3 text-white">
                           <FileSearch className="h-5 w-5 text-primary" />
                           Extracted Intelligence
                         </CardTitle>
@@ -201,8 +200,8 @@ export default function ArkhaGlobalApp() {
                           <div className="space-y-2">
                             {analysisResult.extractedData.entities.map((e, i) => (
                               <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                                <span className="font-bold text-xs">{e.name}</span>
-                                <Badge variant="outline" className="text-[9px] border-white/10">{e.taxId || 'Verified'}</Badge>
+                                <span className="font-bold text-xs text-white">{e.name}</span>
+                                <Badge variant="outline" className="text-[9px] border-white/20 text-white/80">{e.taxId || 'Verified'}</Badge>
                               </div>
                             ))}
                           </div>
@@ -213,10 +212,10 @@ export default function ArkhaGlobalApp() {
                             {analysisResult.extractedData.commodities.map((c, i) => (
                               <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-1">
                                 <div className="flex items-center justify-between">
-                                  <span className="font-bold text-xs">{c.description}</span>
+                                  <span className="font-bold text-xs text-white">{c.description}</span>
                                   <span className="text-primary font-black text-[10px]">{c.quantity} {c.unit}</span>
                                 </div>
-                                {c.heatNumber && <div className="text-[9px] text-white/30 font-mono">HEAT: {c.heatNumber}</div>}
+                                {c.heatNumber && <div className="text-[9px] text-white/50 font-mono">HEAT: {c.heatNumber}</div>}
                               </div>
                             ))}
                           </div>
@@ -226,11 +225,11 @@ export default function ArkhaGlobalApp() {
                   </Card>
 
                   <div className="p-8 rounded-[2rem] bg-primary/5 border border-primary/10 space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                      <Zap className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-primary">
+                      <Zap className="h-4 w-4 fill-current" />
                       Strategic Recommendation
                     </h3>
-                    <p className="text-sm font-medium text-white/80 leading-relaxed italic">
+                    <p className="text-sm font-medium text-white leading-relaxed italic">
                       "{analysisResult.recommendation}"
                     </p>
                   </div>
@@ -238,7 +237,7 @@ export default function ArkhaGlobalApp() {
 
                 <div className="space-y-8">
                   <div className="p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/5 space-y-6">
-                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-white">
                       <AlertTriangle className="h-4 w-4 text-orange-400" />
                       Discrepancy Engine
                     </h3>
@@ -257,7 +256,7 @@ export default function ArkhaGlobalApp() {
                                 {d.sourceDocuments.map((s, si) => <div key={si} className="w-1.5 h-1.5 rounded-full bg-white/10" />)}
                               </div>
                             </div>
-                            <p className="text-[11px] font-bold leading-relaxed">{d.issue}</p>
+                            <p className="text-[11px] font-bold leading-relaxed text-white">{d.issue}</p>
                           </div>
                         ))
                       )}
@@ -267,9 +266,9 @@ export default function ArkhaGlobalApp() {
                   <div className="p-8 rounded-[2rem] bg-gradient-to-br from-primary/10 to-transparent border border-white/5 space-y-4">
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-primary" />
-                      <h3 className="text-[10px] font-black uppercase tracking-widest text-white/40">Regional Intelligence</h3>
+                      <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60">Regional Intelligence</h3>
                     </div>
-                    <p className="text-[11px] font-bold leading-relaxed text-white/60">
+                    <p className="text-[11px] font-bold leading-relaxed text-white/80">
                       {analysisResult.analysis.regionalCompliance}
                     </p>
                   </div>
@@ -287,7 +286,7 @@ export default function ArkhaGlobalApp() {
             {!analysisResult && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                  <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
                     <Truck className="h-5 w-5 text-primary" />
                     Live Operations Monitor
                   </h2>
@@ -328,7 +327,7 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
         </div>
       </CardHeader>
       <CardContent className="px-6 pb-6">
-        <div className="text-4xl font-black tracking-tighter mb-2">{value}</div>
+        <div className="text-4xl font-black tracking-tighter mb-2 text-white">{value}</div>
         <div className="flex flex-col gap-1.5">
           <Badge variant="outline" className={`text-[9px] font-black px-3 py-0.5 rounded-full border-white/5 bg-white/5 ${color} uppercase tracking-widest`}>
             {badge}
