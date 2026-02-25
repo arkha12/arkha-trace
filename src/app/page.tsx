@@ -192,7 +192,7 @@ export default function ArkhaGlobalApp() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
                   <div className="space-y-2">
                     <h1 className="text-4xl font-black tracking-tighter uppercase leading-none text-white">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
-                    <p className="text-white text-sm font-bold opacity-90">{t.dashboard.nucleusDesc}</p>
+                    <p className="text-white text-sm font-bold">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
@@ -250,7 +250,7 @@ export default function ArkhaGlobalApp() {
                               <h4 className="text-[10px] font-black text-white uppercase tracking-wider">
                                 {audit.processedBy}
                               </h4>
-                              <span className="text-[9px] font-bold text-white uppercase opacity-90">
+                              <span className="text-[9px] font-bold text-white uppercase">
                                 {audit.timestamp ? format(audit.timestamp.toDate(), 'HH:mm:ss') : '...'}
                               </span>
                             </div>
@@ -285,7 +285,7 @@ export default function ArkhaGlobalApp() {
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
-                              <span className="text-[9px] font-bold text-white uppercase opacity-90">{log.time}</span>
+                              <span className="text-[9px] font-bold text-white uppercase">{log.time}</span>
                             </div>
                             <p className="text-[11px] text-white leading-relaxed font-bold">{log.desc}</p>
                           </div>
@@ -302,7 +302,7 @@ export default function ArkhaGlobalApp() {
                 <div className="flex items-center justify-between bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/10">
                   <div className="space-y-2">
                     <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.agent}</h1>
-                    <p className="text-white text-sm font-bold opacity-90">{t.dashboard.nucleusDesc}</p>
+                    <p className="text-white text-sm font-bold">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <Button 
                     onClick={() => fileInputRef.current?.click()}
@@ -417,14 +417,14 @@ export default function ArkhaGlobalApp() {
               <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
                 <div className="flex flex-col gap-2">
                   <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.expert}</h1>
-                  <p className="text-white text-sm font-bold uppercase tracking-widest opacity-90">{t.dashboard.pendingReview}</p>
+                  <p className="text-white text-sm font-bold uppercase tracking-widest">{t.dashboard.pendingReview}</p>
                 </div>
 
                 <div className="grid gap-6">
                   {(!pendingAudits || pendingAudits.length === 0) ? (
                     <div className="flex flex-col items-center justify-center py-24 bg-[#0a0a0a] rounded-[2rem] border border-white/10 space-y-4 shadow-inner">
                       <CheckCircle2 className="h-20 w-20 text-emerald-400 opacity-20" />
-                      <p className="text-white font-black uppercase tracking-widest opacity-60 text-sm">{t.dashboard.noPending}</p>
+                      <p className="text-white font-black uppercase tracking-widest text-sm">{t.dashboard.noPending}</p>
                     </div>
                   ) : (
                     pendingAudits.map((audit) => (
@@ -437,7 +437,7 @@ export default function ArkhaGlobalApp() {
                             <div className="flex-1 space-y-4">
                               <div className="flex items-center gap-3">
                                 <Badge className="bg-red-500/20 text-red-400 font-black uppercase tracking-widest px-4 py-1">{audit.riskStatus}</Badge>
-                                <span className="text-[10px] font-black text-white uppercase tracking-widest opacity-90">
+                                <span className="text-[10px] font-black text-white uppercase tracking-widest">
                                   {audit.timestamp ? format(audit.timestamp.toDate(), 'PPP p') : '...'}
                                 </span>
                               </div>
@@ -463,7 +463,7 @@ export default function ArkhaGlobalApp() {
                               <p className="text-[11px] font-black text-white uppercase">{audit.regionalContext}</p>
                               <div className="h-px bg-white/10 w-full" />
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-black text-white uppercase opacity-70">Issues Found</span>
+                                <span className="text-[10px] font-black text-white uppercase">Issues Found</span>
                                 <span className="text-[10px] font-black text-red-400">{audit.discrepanciesCount}</span>
                               </div>
                             </div>
@@ -486,7 +486,7 @@ export default function ArkhaGlobalApp() {
                   <h2 className="text-3xl font-black uppercase tracking-tighter text-white">
                     {activeTab === 'risk' ? t.sidebar.risk : activeTab === 'border' ? t.sidebar.border : t.sidebar.audit}
                   </h2>
-                  <p className="text-white text-sm font-black uppercase tracking-[0.4em] opacity-80">{t.sidebar.status}</p>
+                  <p className="text-white text-sm font-black uppercase tracking-[0.4em]">{t.sidebar.status}</p>
                 </div>
               </div>
             )}
@@ -512,7 +512,7 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
           <Badge variant="outline" className={`text-[10px] font-black px-4 py-1 rounded-full border-white/10 bg-white/5 ${color} uppercase tracking-widest`}>
             {badge}
           </Badge>
-          <p className="text-[10px] text-white font-black uppercase tracking-widest opacity-90">{description}</p>
+          <p className="text-[10px] text-white font-black uppercase tracking-widest">{description}</p>
         </div>
       </CardContent>
     </Card>
@@ -556,7 +556,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
                 className={`w-full flex items-center gap-5 px-5 py-5 rounded-2xl transition-all duration-300 relative group overflow-hidden h-14 ${
                   activeTab === item.tab 
                     ? 'bg-white/10 text-white shadow-xl' 
-                    : 'text-white/60 hover:text-white hover:bg-white/[0.05]'
+                    : 'text-white/90 hover:text-white hover:bg-white/[0.05]'
                 }`}
               >
                 {activeTab === item.tab && (
@@ -577,7 +577,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.8)] animate-pulse" />
             <span className="text-[11px] font-black text-white uppercase tracking-widest">{t.sidebar.globalOps}</span>
           </div>
-          <p className="text-[10px] font-black text-white uppercase tracking-widest leading-relaxed opacity-90">{t.sidebar.status}</p>
+          <p className="text-[10px] font-black text-white uppercase tracking-widest leading-relaxed">{t.sidebar.status}</p>
         </div>
       </SidebarFooter>
     </Sidebar>
@@ -627,7 +627,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
             {t.hero.title1} <br />
             <span className="text-primary">{t.hero.title2}</span>
           </h1>
-          <p className="text-4xl text-white max-w-4xl font-black leading-tight opacity-90">
+          <p className="text-4xl text-white max-w-4xl font-black leading-tight">
             {t.hero.desc}
           </p>
         </div>
@@ -641,11 +641,11 @@ function LandingPage({ onStart }: { onStart: () => void }) {
 
       <footer className="border-t border-white/10 py-32 bg-[#050505]">
         <div className="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-16">
-          <div className="flex items-center gap-4 font-black text-3xl opacity-50 text-white">
+          <div className="flex items-center gap-4 font-black text-3xl text-white">
             <Zap className="h-8 w-8" />
             <span>ARKHA GLOBAL</span>
           </div>
-          <p className="text-white text-[11px] font-black uppercase tracking-[0.8em] opacity-80">
+          <p className="text-white text-[11px] font-black uppercase tracking-[0.8em]">
             © 2026 ARKHA GLOBAL. TIJUANA - OTAY MESA - ENSENADA.
           </p>
         </div>
@@ -660,7 +660,7 @@ function FeatureCard({ title, desc, icon }: any) {
       <div className="p-8 bg-primary/10 w-fit rounded-[2rem] group-hover:bg-primary/25 transition-all group-hover:scale-110 shadow-xl">{icon}</div>
       <div className="space-y-6 text-white">
         <h3 className="text-4xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
-        <p className="text-xl leading-relaxed font-bold opacity-90">{desc}</p>
+        <p className="text-xl leading-relaxed font-bold">{desc}</p>
       </div>
     </div>
   );
