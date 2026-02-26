@@ -1,14 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // REGLA MAESTRA PARA TU UID EXACTO (v minúscula detectada en el error)
-    match /{document=**} {
-      allow read, write: if request.auth != null && 
-      request.auth.uid == "J4u5kBI7eedVRc8VQMvBGD2eY7C2";
+    // REGLA ATÓMICA: Acceso total para el UID exacto detectado en el error
+    match /{anyPath=**} {
+      allow read, write: if request.auth != null && request.auth.uid == "J4u5kBI7eedVRc8VQMvBGD2eY7C2";
     }
 
-    // Estructura para ARKHA (users -> complianceAudits)
+    // Regla de respaldo por estructura de usuario
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }

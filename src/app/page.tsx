@@ -556,7 +556,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
                 className={`w-full flex items-center gap-5 px-5 py-5 rounded-2xl transition-all duration-300 relative group overflow-hidden h-14 ${
                   activeTab === item.tab 
                     ? 'bg-white/10 text-white shadow-xl' 
-                    : 'text-white/90 hover:text-white hover:bg-white/[0.05]'
+                    : 'text-white hover:text-white hover:bg-white/[0.05]'
                 }`}
               >
                 {activeTab === item.tab && (
