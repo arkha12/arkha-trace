@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -29,7 +28,8 @@ import {
   UserCheck,
   Camera,
   X,
-  Upload
+  Upload,
+  Maximize
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -95,10 +95,17 @@ export default function ArkhaGlobalApp() {
 
   // Initialize camera
   useEffect(() => {
+    let stream: MediaStream | null = null;
     if (isCameraOpen) {
       const getCameraPermission = async () => {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+              facingMode: 'environment',
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            } 
+          });
           setHasCameraPermission(true);
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
@@ -114,14 +121,12 @@ export default function ArkhaGlobalApp() {
         }
       };
       getCameraPermission();
-    } else {
-      // Stop camera stream when closed
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-        videoRef.current.srcObject = null;
-      }
     }
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
   }, [isCameraOpen, t.camera.access, t.camera.allow, toast]);
 
   const processAnalysis = async (docs: { dataUri: string }[]) => {
@@ -192,7 +197,7 @@ export default function ArkhaGlobalApp() {
         canvasRef.current.width = videoRef.current.videoWidth;
         canvasRef.current.height = videoRef.current.videoHeight;
         context.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
-        const dataUri = canvasRef.current.toDataURL('image/jpeg');
+        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.9);
         processAnalysis([{ dataUri }]);
       }
     }
@@ -219,10 +224,10 @@ export default function ArkhaGlobalApp() {
         <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} />
         <SidebarInset className="bg-transparent border-none">
           <header className="flex h-16 items-center justify-between px-8 border-b border-white/5 bg-[#050505]/80 backdrop-blur-2xl sticky top-0 z-50">
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-6 text-white">
               <SidebarTrigger className="text-white hover:text-primary transition-colors" />
               <div className="flex items-center gap-3">
-                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">ARKHA CORE v2.1</Badge>
+                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">ARKHA CORE v2.2</Badge>
                 <div className="h-4 w-px bg-white/10" />
                 <span className="text-[10px] font-bold text-white uppercase tracking-widest">{t.dashboard.nucleus} {t.dashboard.nucleusSpan}</span>
               </div>
@@ -249,7 +254,6 @@ export default function ArkhaGlobalApp() {
           </header>
 
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
-            {/* Hidden Input for Files */}
             <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
             <canvas ref={canvasRef} className="hidden" />
 
@@ -272,10 +276,10 @@ export default function ArkhaGlobalApp() {
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-4">
-                  <StatCard title={t.dashboard.health} value="99.4%" icon={ShieldCheck} color="text-emerald-400" badge={t.stats.stable} description={t.stats.corridor} />
+                  <StatCard title={t.dashboard.health} value="99.8%" icon={ShieldCheck} color="text-emerald-400" badge={t.stats.stable} description={t.stats.corridor} />
                   <StatCard title={t.dashboard.active} value="1,240" icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
                   <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-400" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
-                  <StatCard title={t.dashboard.manual} value="82%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
+                  <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
 
                 <div className="grid lg:grid-cols-2 gap-8">
@@ -365,7 +369,7 @@ export default function ArkhaGlobalApp() {
                       className="bg-white/5 border border-white/10 hover:bg-white/10 text-white gap-3 font-black px-8 h-14 rounded-2xl"
                     >
                       <Upload className="h-5 w-5 text-white" />
-                      <span className="text-white">UPLOAD</span>
+                      <span className="text-white">UPLOAD DOC</span>
                     </Button>
                     <Button 
                       onClick={() => setIsCameraOpen(!isCameraOpen)}
@@ -373,7 +377,7 @@ export default function ArkhaGlobalApp() {
                       className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-8 h-14 rounded-2xl shadow-lg shadow-primary/20"
                     >
                       <Camera className="h-5 w-5 text-white" />
-                      <span className="text-white">{isCameraOpen ? t.camera.close : 'SCAN DOCUMENT'}</span>
+                      <span className="text-white">{isCameraOpen ? t.camera.close : 'PHYSICAL SCAN'}</span>
                     </Button>
                   </div>
                 </div>
@@ -382,7 +386,7 @@ export default function ArkhaGlobalApp() {
                   <div className="bg-[#0a0a0a] border border-white/10 rounded-[2rem] overflow-hidden p-8 space-y-6 shadow-2xl animate-in zoom-in-95 duration-300">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <Camera className="h-6 w-6 text-primary" />
+                        <Maximize className="h-6 w-6 text-primary" />
                         <h2 className="text-xl font-black text-white uppercase tracking-tighter">{t.camera.title}</h2>
                       </div>
                       <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="text-white hover:text-red-400">
@@ -392,8 +396,10 @@ export default function ArkhaGlobalApp() {
                     
                     <div className="relative aspect-video rounded-3xl overflow-hidden bg-black ring-4 ring-white/5">
                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      <div className="absolute inset-0 border-[40px] border-black/40 pointer-events-none">
-                        <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-lg" />
+                      <div className="absolute inset-0 border-[60px] border-black/40 pointer-events-none">
+                        <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-lg flex items-center justify-center">
+                          <div className="w-32 h-32 border-2 border-primary/30 rounded-full animate-pulse" />
+                        </div>
                       </div>
                       {hasCameraPermission === false && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/80 px-10 text-center">
@@ -534,7 +540,7 @@ export default function ArkhaGlobalApp() {
                   ) : (
                     pendingAudits.map((audit) => (
                       <Card key={audit.id} className="bg-[#0a0a0a] border-white/10 rounded-[2rem] overflow-hidden group hover:border-primary/50 transition-all shadow-2xl">
-                        <CardContent className="p-8">
+                        <CardContent className="p-8 text-white">
                           <div className="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
                             <div className="shrink-0 p-6 rounded-3xl bg-red-400/10 border border-red-400/20">
                               <AlertTriangle className="h-10 w-10 text-red-400" />

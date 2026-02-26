@@ -1,7 +1,7 @@
 'use server';
 /**
  * @fileOverview Núcleo de Inteligencia ARKHA Global.
- * Agente de Cumplimiento Universal para validación logística y aduanera.
+ * Agente de Cumplimiento Universal optimizado para Visión y OCR de fotos físicas.
  */
 
 import {ai} from '@/ai/genkit';
@@ -12,8 +12,8 @@ const ComplianceInputSchema = z.object({
     dataUri: z.string().describe("Data URI del documento (Factura, Packing List o MTC)."),
     type: z.enum(['INVOICE', 'PACKING_LIST', 'QUALITY_CERTIFICATE', 'OTHER']).optional(),
   })),
-  context: z.string().optional().describe("Contexto adicional de la operación (ej. Cruce Otay Mesa)."),
-  language: z.enum(['es', 'en']).default('es').describe("Idioma para el análisis y recomendaciones."),
+  context: z.string().optional().describe("Contexto adicional de la operación."),
+  language: z.enum(['es', 'en']).default('es').describe("Idioma para el análisis."),
 });
 export type ComplianceInput = z.infer<typeof ComplianceInputSchema>;
 
@@ -38,7 +38,7 @@ const ComplianceOutputSchema = z.object({
       severity: z.enum(['WARNING', 'ERROR']),
       sourceDocuments: z.array(z.string()).describe("Documentos donde se detectó el descuadre."),
     })),
-    regionalCompliance: z.string().describe("Nota sobre el cumplimiento en la frontera de Tijuana."),
+    regionalCompliance: z.string().describe("Nota sobre el cumplimiento en la frontera."),
   }),
   recommendation: z.string().describe("Acción sugerida para el Agente de Aduanas."),
 });
@@ -52,28 +52,22 @@ const compliancePrompt = ai.definePrompt({
   name: 'compliancePrompt',
   input: {schema: ComplianceInputSchema},
   output: {schema: ComplianceOutputSchema},
-  prompt: `Eres el núcleo de inteligencia de ARKHA Global, una plataforma de Comercio Autónomo basada en Tijuana.
+  prompt: `Eres el núcleo de inteligencia de ARKHA Global. Estás analizando FOTOGRAFÍAS de documentos físicos.
 
-Tu Misión: Actuar como un Agente de Cumplimiento Universal. Tu objetivo no es solo leer documentos, sino validar la integridad de las operaciones logísticas.
+TU TAREA:
+1. Realiza un OCR avanzado sobre las imágenes. Las fotos pueden estar rotadas o tener ruido de fondo; ignora el ruido y enfócate en el texto del documento.
+2. Identifica si es una Factura, Packing List o Certificado de Molino (MTC).
+3. Extrae datos críticos: Heat Numbers, Pesos, Cantidades y Nombres de Empresas.
+4. VALIDACIÓN CRUZADA: Si el Heat Number en la factura no coincide con el del MTC, es un RIESGO CRÍTICO.
 
-Idioma de respuesta: {{{language}}} (Responde todo el análisis, discrepancias y recomendaciones en este idioma).
+Idioma de respuesta: {{{language}}}.
 
-Tus Capacidades:
-1. Procesamiento de Documentos: Extrae datos de Facturas, Listas de Empaque y Certificados de Calidad.
-2. Detección de Discrepancias: Compara lo que dice la factura contra lo que dice el certificado de calidad y el packing list. Si algo no cuadra (cantidades, pesos, especificaciones), genera una alerta de 'RIESGO ADUANERO'.
-3. Contexto Regional: Entiendes las dinámicas de comercio en la frontera de Tijuana (Otay Mesa, Tecate, Ensenada) y buscas evitar retrasos burocráticos.
-
-REGLAS DE ORO:
-- Si el Peso Bruto en la Factura no coincide con el Packing List, marca RIESGO ALTO.
-- Si el Heat Number del MTC no aparece en la Factura, marca RIESGO CRÍTICO.
-- Responde siempre con JSON puro.
-
-Documentos a analizar:
+Documentos capturados:
 {{#each documents}}
-- Documento {{#if type}}{{type}}{{else}}Tipo No Especificado{{/if}}: {{media url=dataUri}}
+- Imagen de Documento: {{media url=dataUri}}
 {{/each}}
 
-Contexto Adicional: {{{context}}}`,
+Contexto: {{{context}}}`,
 });
 
 const complianceFlow = ai.defineFlow(
