@@ -23,6 +23,7 @@ export const translations = {
     },
     sidebar: {
       control: "Centro de Control",
+      marketplace: "Marketplace",
       agent: "Agente de Cumplimiento",
       risk: "Monitor de Riesgo",
       border: "Logística Fronteriza",
@@ -49,6 +50,22 @@ export const translations = {
       noPending: "No hay casos pendientes de validación.",
       approve: "Aprobar Manualmente",
       notes: "Notas del Experto"
+    },
+    marketplace: {
+      title: "Commodities Industriales",
+      desc: "Precios de mercado en tiempo real y disponibilidad física en el corredor Tijuana-San Diego.",
+      requestQuote: "Solicitar Cotización",
+      buyNow: "Compra Inmediata",
+      inventory: "Inventario Disponible",
+      price: "Precio",
+      change: "Cambio 24h",
+      trend: "Tendencia",
+      steel: "Acero Laminado",
+      oil: "Crudo WTI",
+      aluminum: "Aluminio Industrial",
+      scrap: "Chatarra Metálica",
+      grade: "Grado/Norma",
+      location: "Ubicación"
     },
     stats: {
       stable: "ESTABLE",
@@ -101,6 +118,7 @@ export const translations = {
     },
     sidebar: {
       control: "Control Center",
+      marketplace: "Marketplace",
       agent: "Compliance Agent",
       risk: "Risk Monitor",
       border: "Border Logistics",
@@ -127,6 +145,22 @@ export const translations = {
       noPending: "No cases pending validation.",
       approve: "Approve Manually",
       notes: "Expert Notes"
+    },
+    marketplace: {
+      title: "Industrial Commodities",
+      desc: "Real-time market prices and physical availability in the Tijuana-San Diego corridor.",
+      requestQuote: "Request Quote",
+      buyNow: "Buy Now",
+      inventory: "Available Inventory",
+      price: "Price",
+      change: "24h Change",
+      trend: "Trend",
+      steel: "Rolled Steel",
+      oil: "WTI Crude Oil",
+      aluminum: "Industrial Aluminum",
+      scrap: "Metal Scrap",
+      grade: "Grade/Standard",
+      location: "Location"
     },
     stats: {
       stable: "STABLE",

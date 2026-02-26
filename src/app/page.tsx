@@ -33,7 +33,14 @@ import {
   Maximize,
   Scan,
   Layers,
-  Sparkles
+  Sparkles,
+  TrendingUp,
+  TrendingDown,
+  ShoppingBag,
+  ArrowRightLeft,
+  Droplets,
+  Building2,
+  HardHat
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -58,9 +65,21 @@ import { useLanguage } from '@/components/language-context';
 import { format } from 'date-fns';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { LineChart, Line, ResponsiveContainer, YAxis, XAxis, Tooltip } from 'recharts';
 
-type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert';
+type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
+
+const commodityMockData = [
+  { id: '1', name: 'marketplace.steel', price: '840.00', unit: 'MT', change: '+2.4%', trend: 'up', icon: HardHat, grade: 'ASTM A36', location: 'Tijuana Yard', color: '#2563eb' },
+  { id: '2', name: 'marketplace.oil', price: '72.45', unit: 'BBL', change: '-1.1%', trend: 'down', icon: Droplets, grade: 'WTI Crude', location: 'Ensenada Port', color: '#f59e0b' },
+  { id: '3', name: 'marketplace.aluminum', price: '2,450.00', unit: 'MT', change: '+0.8%', trend: 'up', icon: Building2, grade: '6061-T6', location: 'Otay Warehouse', color: '#10b981' },
+  { id: '4', name: 'marketplace.scrap', price: '380.00', unit: 'MT', change: '+5.2%', trend: 'up', icon: ArrowRightLeft, grade: 'HMS 1/2', location: 'Tecate Recycling', color: '#8b5cf6' },
+];
+
+const chartDataMock = [
+  { value: 400 }, { value: 420 }, { value: 380 }, { value: 450 }, { value: 470 }, { value: 440 }, { value: 490 }
+];
 
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
@@ -260,7 +279,7 @@ export default function ArkhaGlobalApp() {
   };
 
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-[#050505]"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  if (!user) return <LandingPage onStart={() => initiateAnonymousSignIn(auth)} />;
+  if (!user) return <LandingPage onStart={() => initiateAnonymousSignIn(auth)} onMarketplace={() => initiateAnonymousSignIn(auth)} />;
 
   return (
     <SidebarProvider>
@@ -397,6 +416,76 @@ export default function ArkhaGlobalApp() {
                   </div>
                 </div>
               </>
+            )}
+
+            {activeTab === 'marketplace' && (
+              <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
+                <div className="flex flex-col gap-2">
+                  <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.marketplace.title}</h1>
+                  <p className="text-white text-sm font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                </div>
+
+                <div className="grid gap-8 lg:grid-cols-2">
+                  {commodityMockData.map((item) => (
+                    <Card key={item.id} className="bg-[#0a0a0a] border-white/10 rounded-[2.5rem] overflow-hidden group hover:border-primary/50 transition-all shadow-2xl border">
+                      <CardContent className="p-8">
+                        <div className="flex items-start justify-between gap-6">
+                          <div className="flex items-center gap-5">
+                            <div className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 group-hover:scale-110 transition-all duration-500">
+                              <item.icon className="h-8 w-8 text-white" style={{ color: item.color }} />
+                            </div>
+                            <div>
+                              <h3 className="text-2xl font-black text-white uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-white/10 text-white/50">{item.grade}</Badge>
+                                <div className="flex items-center gap-1 text-[9px] font-black text-white/40 uppercase">
+                                  <MapPin className="h-3 w-3" />
+                                  {item.location}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-3xl font-black text-white tracking-tighter">${item.price} <span className="text-sm text-white/40">/{item.unit}</span></div>
+                            <div className={cn(
+                              "flex items-center justify-end gap-1 text-[11px] font-black uppercase tracking-widest mt-1",
+                              item.trend === 'up' ? "text-emerald-400" : "text-red-400"
+                            )}>
+                              {item.trend === 'up' ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                              {item.change}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-8 h-24 w-full">
+                           <ResponsiveContainer width="100%" height="100%">
+                              <LineChart data={chartDataMock}>
+                                <Line 
+                                  type="monotone" 
+                                  dataKey="value" 
+                                  stroke={item.color} 
+                                  strokeWidth={3} 
+                                  dot={false} 
+                                  animationDuration={2000}
+                                />
+                                <Tooltip content={() => null} />
+                              </LineChart>
+                           </ResponsiveContainer>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 mt-8">
+                          <Button variant="outline" className="rounded-2xl h-14 font-black uppercase text-[10px] tracking-widest border-white/10 hover:bg-white/5 text-white">
+                            {t.marketplace.requestQuote}
+                          </Button>
+                          <Button className="rounded-2xl h-14 font-black uppercase text-[10px] tracking-widest bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20">
+                            {t.marketplace.buyNow}
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
             )}
 
             {activeTab === 'agent' && (
@@ -770,6 +859,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
   const { t } = useLanguage();
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
+    { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
     { icon: UserCheck, label: t.sidebar.expert, tab: 'expert' },
     { icon: ShieldCheck, label: t.sidebar.risk, tab: 'risk' },
@@ -825,7 +915,7 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
   );
 }
 
-function LandingPage({ onStart }: { onStart: () => void }) {
+function LandingPage({ onStart, onMarketplace }: { onStart: () => void, onMarketplace: () => void }) {
   const { language, setLanguage, t } = useLanguage();
   return (
     <div className="flex flex-col min-h-screen bg-[#050505] text-white selection:bg-primary/30 font-body">
@@ -838,7 +928,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
         </div>
 
         <div className="hidden md:flex items-center gap-8">
-          <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.marketplace}</button>
+          <button onClick={onMarketplace} className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.marketplace}</button>
           <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.rfqs}</button>
           <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.suppliers}</button>
           <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.logistics}</button>
