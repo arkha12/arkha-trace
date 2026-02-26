@@ -202,7 +202,7 @@ export default function ArkhaGlobalApp() {
                       className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
                     >
                       {isAnalyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 fill-current" />}
-                      {t.dashboard.initiate}
+                      <span className="text-white">{t.dashboard.initiate}</span>
                     </Button>
                     <Button variant="outline" onClick={() => setActiveTab('expert')} className="border-white/20 bg-white/5 text-white hover:text-primary hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8 relative">
                       <UserCheck className="h-5 w-5 text-white" /> 
@@ -210,7 +210,7 @@ export default function ArkhaGlobalApp() {
                       {pendingAudits && pendingAudits.length > 0 && (
                         <span className="absolute -top-1 -right-1 flex h-4 w-4">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-[8px] items-center justify-center font-black">{pendingAudits.length}</span>
+                          <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-[8px] items-center justify-center font-black text-white">{pendingAudits.length}</span>
                         </span>
                       )}
                     </Button>
@@ -318,7 +318,7 @@ export default function ArkhaGlobalApp() {
                   <div className="space-y-4 p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/10">
                     <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-primary">
                       <span>{t.dashboard.syncing}</span>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
                     </div>
                     <Progress value={65} className="h-2 bg-white/10" />
                   </div>
@@ -376,7 +376,7 @@ export default function ArkhaGlobalApp() {
 
                       <div className="p-8 rounded-[2rem] bg-primary/10 border border-primary/20 space-y-4 shadow-xl">
                         <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-primary">
-                          <Zap className="h-4 w-4 fill-current" />
+                          <Zap className="h-4 w-4 fill-current text-primary" />
                           {t.results.recommendation}
                         </h3>
                         <p className="text-lg font-bold text-white leading-relaxed italic">
@@ -593,7 +593,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <div className="bg-primary/20 p-3 rounded-xl border border-primary/40 ring-8 ring-primary/5 shadow-2xl">
             <Zap className="h-8 w-8 text-primary fill-current" />
           </div>
-          <span>ARKHA</span>
+          <span className="text-white">ARKHA</span>
         </div>
         <div className="flex items-center gap-8">
           <div className="hidden lg:flex items-center gap-8 mr-8">
