@@ -112,7 +112,7 @@ export default function ArkhaGlobalApp() {
           stream = await navigator.mediaDevices.getUserMedia({ 
             video: { 
               facingMode: 'environment',
-              width: { ideal: 1920 }, // Optimized for OCR and payload stability
+              width: { ideal: 1920 },
               height: { ideal: 1080 }
             } 
           });
@@ -220,7 +220,6 @@ export default function ArkhaGlobalApp() {
       setIsCapturing(true);
       const context = canvasRef.current.getContext('2d');
       if (context) {
-        // Force a stable resolution (1080p max) to stay within server action limits
         const maxWidth = 1920;
         const maxHeight = 1080;
         let width = videoRef.current.videoWidth;
@@ -238,7 +237,6 @@ export default function ArkhaGlobalApp() {
         canvasRef.current.width = width;
         canvasRef.current.height = height;
         context.drawImage(videoRef.current, 0, 0, width, height);
-        // Use 0.8 quality to reduce payload size while keeping OCR clarity
         const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.8);
         
         setTimeout(() => {
@@ -461,26 +459,22 @@ export default function ArkhaGlobalApp() {
                     </div>
                     
                     <div className="relative min-h-[600px] lg:min-h-[850px] rounded-3xl overflow-hidden bg-black ring-4 ring-white/5 group">
-                      {/* Scanning Line Animation */}
                       {!isCapturing && !isAnalyzing && (
                         <div className="absolute top-0 left-0 w-full h-[2px] bg-primary/60 shadow-[0_0_20px_rgba(37,99,235,0.8)] z-20 animate-scan-line" />
                       )}
 
-                      {/* Flash Effect */}
                       {isCapturing && (
                         <div className="absolute inset-0 bg-white z-50 animate-flash" />
                       )}
 
                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                       
-                      {/* Document Frame Overlay */}
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <div className={cn(
                           "transition-all duration-500 border-2 border-primary/30 border-dashed rounded-lg flex items-center justify-center relative",
                           scanMode === 'LETTER' ? "w-[75%] h-[85%]" : 
                           scanMode === 'A4' ? "w-[70%] h-[90%]" : "w-[80%] h-[80%]"
                         )}>
-                          {/* Corner Brackets */}
                           <div className="absolute -top-1 -left-1 w-16 h-16 border-t-4 border-l-4 border-primary rounded-tl-2xl animate-pulse" />
                           <div className="absolute -top-1 -right-1 w-16 h-16 border-t-4 border-r-4 border-primary rounded-tr-2xl animate-pulse" />
                           <div className="absolute -bottom-1 -left-1 w-16 h-16 border-b-4 border-l-4 border-primary rounded-bl-2xl animate-pulse" />
@@ -835,64 +829,76 @@ function LandingPage({ onStart }: { onStart: () => void }) {
   const { language, setLanguage, t } = useLanguage();
   return (
     <div className="flex flex-col min-h-screen bg-[#050505] text-white selection:bg-primary/30 font-body">
-      <nav className="container mx-auto px-10 h-28 flex items-center justify-between">
-        <div className="flex items-center gap-4 font-black text-3xl tracking-tighter text-white">
-          <div className="bg-primary/20 p-3 rounded-xl border border-primary/40 ring-8 ring-primary/5 shadow-2xl">
-            <Zap className="h-8 w-8 text-primary fill-current" />
+      <nav className="w-full flex items-center justify-between h-24 px-12 lg:px-24 sticky top-0 bg-[#050505]/80 backdrop-blur-md z-50">
+        <div className="flex items-center gap-6 font-black text-2xl tracking-tighter">
+          <div className="bg-primary/20 p-2 rounded-xl border border-primary/40 shadow-xl">
+            <Zap className="h-7 w-7 text-primary fill-current" />
           </div>
-          <span className="text-white font-black">ARKHA</span>
+          <span className="text-white">ARKHA</span>
         </div>
-        <div className="flex items-center gap-8">
-          <div className="hidden lg:flex items-center gap-8 mr-8">
-            <button className="text-white hover:text-primary font-black text-[11px] uppercase tracking-[0.4em] transition-colors">{t.nav.marketplace}</button>
-            <button className="text-white hover:text-primary font-black text-[11px] uppercase tracking-[0.4em] transition-colors">{t.nav.rfqs}</button>
-            <button className="text-white hover:text-primary font-black text-[11px] uppercase tracking-[0.4em] transition-colors">{t.nav.suppliers}</button>
-            <button className="text-white hover:text-primary font-black text-[11px] uppercase tracking-[0.4em] transition-colors">{t.nav.logistics}</button>
+
+        <div className="hidden lg:flex items-center gap-10 xl:gap-14">
+          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.marketplace}</button>
+          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.rfqs}</button>
+          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.suppliers}</button>
+          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.logistics}</button>
+        </div>
+
+        <div className="flex items-center gap-8 lg:gap-12">
+          <div className="flex items-center gap-6">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-white hover:text-primary text-[10px] font-black uppercase tracking-widest px-0"
+              onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
+            >
+              <Globe className="h-4 w-4 mr-2" />
+              <span>{language === 'es' ? 'EN' : 'ES'}</span>
+            </Button>
+            <button 
+              className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.2em] transition-all whitespace-nowrap" 
+              onClick={onStart}
+            >
+              {t.nav.login}
+            </button>
           </div>
           <Button 
-            variant="ghost" 
-            size="sm" 
-            className="text-white hover:text-primary text-[11px] font-black uppercase tracking-widest"
-            onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
+            className="bg-primary hover:bg-primary/90 text-white font-black rounded-xl px-10 h-14 shadow-2xl shadow-primary/40 text-xs uppercase tracking-widest transition-transform active:scale-95" 
+            onClick={onStart}
           >
-            <Globe className="h-5 w-5 mr-2" />
-            <span>{language === 'es' ? 'EN' : 'ES'}</span>
-          </Button>
-          <button className="text-white hover:text-primary font-black text-[12px] uppercase tracking-[0.4em] transition-colors" onClick={onStart}>{t.nav.login}</button>
-          <Button className="bg-primary hover:bg-primary/90 text-white font-black rounded-2xl px-12 h-16 shadow-2xl shadow-primary/40 text-sm uppercase tracking-widest" onClick={onStart}>
-            <span>{t.nav.activate}</span>
+            {t.nav.activate}
           </Button>
         </div>
       </nav>
 
-      <main className="flex-1 container mx-auto px-10 py-20 lg:py-40">
-        <div className="max-w-5xl mb-32 space-y-16">
-          <Badge variant="outline" className="text-primary border-primary/40 bg-primary/10 px-8 py-3 font-black text-[12px] tracking-[0.6em] uppercase rounded-full shadow-lg">
+      <main className="flex-1 container mx-auto px-10 lg:px-24 pt-20 pb-40">
+        <div className="max-w-6xl mb-32 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <Badge variant="outline" className="text-primary border-primary/40 bg-primary/10 px-6 py-2 font-black text-[11px] tracking-[0.4em] uppercase rounded-full">
             {t.hero.badge}
           </Badge>
-          <h1 className="text-8xl lg:text-[12rem] font-black tracking-tighter leading-[0.8] uppercase text-white drop-shadow-2xl">
+          <h1 className="text-7xl lg:text-[10rem] font-black tracking-tighter leading-[0.85] uppercase text-white">
             {t.hero.title1} <br />
             <span className="text-primary">{t.hero.title2}</span>
           </h1>
-          <p className="text-4xl text-white max-w-4xl font-black leading-tight">
+          <p className="text-2xl lg:text-3xl text-white/90 max-w-3xl font-bold leading-snug">
             {t.hero.desc}
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-12">
-          <FeatureCard title={t.features.agent.title} desc={t.features.agent.desc} icon={<FileSearch className="h-10 w-10 text-primary" />} />
-          <FeatureCard title={t.features.risk.title} desc={t.features.risk.desc} icon={<ShieldCheck className="h-10 w-10 text-primary" />} />
-          <FeatureCard title={t.features.ops.title} desc={t.features.ops.desc} icon={<Zap className="h-10 w-10 text-primary" />} />
+        <div className="grid md:grid-cols-3 gap-10 lg:gap-16">
+          <FeatureCard title={t.features.agent.title} desc={t.features.agent.desc} icon={<FileSearch className="h-8 w-8 text-primary" />} />
+          <FeatureCard title={t.features.risk.title} desc={t.features.risk.desc} icon={<ShieldCheck className="h-8 w-8 text-primary" />} />
+          <FeatureCard title={t.features.ops.title} desc={t.features.ops.desc} icon={<Zap className="h-8 w-8 text-primary" />} />
         </div>
       </main>
 
-      <footer className="border-t border-white/10 py-32 bg-[#050505]">
-        <div className="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-16">
-          <div className="flex items-center gap-4 font-black text-3xl text-white">
-            <Zap className="h-8 w-8 text-white" />
+      <footer className="border-t border-white/10 py-24 bg-[#050505]">
+        <div className="container mx-auto px-10 lg:px-24 flex flex-col md:flex-row justify-between items-center gap-12">
+          <div className="flex items-center gap-4 font-black text-2xl text-white">
+            <Zap className="h-7 w-7 text-white fill-current" />
             <span className="text-white font-black">ARKHA GLOBAL</span>
           </div>
-          <p className="text-white text-[11px] font-black uppercase tracking-[0.8em]">
+          <p className="text-white/40 text-[9px] font-black uppercase tracking-[0.6em] text-center md:text-right">
             © 2026 ARKHA GLOBAL. TIJUANA - OTAY MESA - ENSENADA.
           </p>
         </div>
@@ -903,11 +909,12 @@ function LandingPage({ onStart }: { onStart: () => void }) {
 
 function FeatureCard({ title, desc, icon }: any) {
   return (
-    <div className="group p-16 rounded-[4rem] bg-[#0a0a0a] border border-white/10 hover:border-primary/60 transition-all duration-700 cursor-pointer flex flex-col gap-12 shadow-2xl">
-      <div className="p-8 bg-primary/10 w-fit rounded-[2rem] group-hover:bg-primary/25 transition-all group-hover:scale-110 shadow-xl">{icon}</div>
-      <div className="space-y-6 text-white">
-        <h3 className="text-4xl font-black uppercase tracking-tight group-hover:text-primary transition-colors text-white font-black">{title}</h3>
-        <p className="text-xl leading-relaxed font-bold text-white">{desc}</p>
+    <div className="group p-12 lg:p-16 rounded-[3rem] bg-[#0a0a0a] border border-white/5 hover:border-primary/50 transition-all duration-500 cursor-pointer flex flex-col gap-10 shadow-xl relative overflow-hidden">
+      <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all" />
+      <div className="p-6 bg-primary/10 w-fit rounded-2xl group-hover:scale-110 transition-transform shadow-lg">{icon}</div>
+      <div className="space-y-4 text-white">
+        <h3 className="text-3xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
+        <p className="text-lg leading-relaxed font-bold text-white/70 group-hover:text-white/90 transition-colors">{desc}</p>
       </div>
     </div>
   );
