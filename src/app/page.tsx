@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,10 @@ import {
   BarChart3,
   Container,
   Clock,
-  UserCheck
+  UserCheck,
+  Camera,
+  X,
+  Upload
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -48,6 +52,7 @@ import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/no
 import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/components/language-context';
 import { format } from 'date-fns';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert';
 
@@ -59,6 +64,12 @@ export default function ArkhaGlobalApp() {
   const [activeTab, setActiveTab] = useState<TabType>('control');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
+  
+  // Camera States
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const recentAuditsQuery = useMemoFirebase(() => {
@@ -82,25 +93,45 @@ export default function ArkhaGlobalApp() {
   }, [firestore, user?.uid]);
   const { data: pendingAudits } = useCollection(pendingReviewQuery);
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0 || !user || !firestore) return;
+  // Initialize camera
+  useEffect(() => {
+    if (isCameraOpen) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: t.camera.access,
+            description: t.camera.allow,
+          });
+        }
+      };
+      getCameraPermission();
+    } else {
+      // Stop camera stream when closed
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+      }
+    }
+  }, [isCameraOpen, t.camera.access, t.camera.allow, toast]);
 
+  const processAnalysis = async (docs: { dataUri: string }[]) => {
+    if (!user || !firestore) return;
     setIsAnalyzing(true);
     setAnalysisResult(null);
 
-    const documentPromises = Array.from(files).map(file => {
-      return new Promise<{dataUri: string, fileName: string}>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve({ dataUri: reader.result as string, fileName: file.name });
-        reader.readAsDataURL(file);
-      });
-    });
-
     try {
-      const docs = await Promise.all(documentPromises);
       const result = await runComplianceAnalysis({
-        documents: docs.map(d => ({ dataUri: d.dataUri })),
+        documents: docs,
         language: language
       });
 
@@ -125,6 +156,7 @@ export default function ArkhaGlobalApp() {
         title: language === 'es' ? "Análisis Completado" : "Analysis Ready",
         description: `Status: ${risk}. ${requiresReview ? (language === 'es' ? "Requiere validación experta." : "Expert validation required.") : ""}`,
       });
+      setIsCameraOpen(false);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -133,8 +165,36 @@ export default function ArkhaGlobalApp() {
       });
     } finally {
       setIsAnalyzing(false);
-      // Reset the file input so the same file can be uploaded again if needed
-      if (e.target) e.target.value = '';
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const documentPromises = Array.from(files).map(file => {
+      return new Promise<{dataUri: string}>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve({ dataUri: reader.result as string });
+        reader.readAsDataURL(file);
+      });
+    });
+
+    const docs = await Promise.all(documentPromises);
+    await processAnalysis(docs);
+    if (e.target) e.target.value = '';
+  };
+
+  const captureImage = () => {
+    if (videoRef.current && canvasRef.current) {
+      const context = canvasRef.current.getContext('2d');
+      if (context) {
+        canvasRef.current.width = videoRef.current.videoWidth;
+        canvasRef.current.height = videoRef.current.videoHeight;
+        context.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
+        const dataUri = canvasRef.current.toDataURL('image/jpeg');
+        processAnalysis([{ dataUri }]);
+      }
     }
   };
 
@@ -189,14 +249,9 @@ export default function ArkhaGlobalApp() {
           </header>
 
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
-            {/* Global file input used by multiple tabs */}
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              className="hidden" 
-              multiple 
-              onChange={handleFileUpload} 
-            />
+            {/* Hidden Input for Files */}
+            <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
+            <canvas ref={canvasRef} className="hidden" />
 
             {activeTab === 'control' && (
               <>
@@ -207,22 +262,11 @@ export default function ArkhaGlobalApp() {
                   </div>
                   <div className="flex items-center gap-3">
                     <Button 
-                      onClick={() => { setActiveTab('agent'); setTimeout(() => fileInputRef.current?.click(), 100); }}
-                      disabled={isAnalyzing}
+                      onClick={() => { setActiveTab('agent'); }}
                       className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
                     >
-                      {isAnalyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5 fill-current" />}
+                      <Zap className="h-5 w-5 fill-current" />
                       <span className="text-white">{t.dashboard.initiate}</span>
-                    </Button>
-                    <Button variant="outline" onClick={() => setActiveTab('expert')} className="border-white/20 bg-white/5 text-white hover:text-primary hover:bg-white/10 gap-3 font-bold h-14 rounded-2xl px-8 relative">
-                      <UserCheck className="h-5 w-5 text-white" /> 
-                      <span className="text-white">{t.sidebar.expert}</span>
-                      {pendingAudits && pendingAudits.length > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-4 w-4">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-[8px] items-center justify-center font-black text-white">{pendingAudits.length}</span>
-                        </span>
-                      )}
                     </Button>
                   </div>
                 </div>
@@ -309,20 +353,71 @@ export default function ArkhaGlobalApp() {
 
             {activeTab === 'agent' && (
               <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex items-center justify-between bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/10">
-                  <div className="space-y-2">
+                <div className="flex flex-col md:flex-row items-center justify-between bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/10 gap-6">
+                  <div className="space-y-2 text-center md:text-left">
                     <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.agent}</h1>
                     <p className="text-white text-sm font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
-                  <Button 
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isAnalyzing}
-                    className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl"
-                  >
-                    <Plus className="h-5 w-5 text-white" />
-                    <span className="text-white">{t.dashboard.initiate}</span>
-                  </Button>
+                  <div className="flex gap-4">
+                    <Button 
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isAnalyzing || isCameraOpen}
+                      className="bg-white/5 border border-white/10 hover:bg-white/10 text-white gap-3 font-black px-8 h-14 rounded-2xl"
+                    >
+                      <Upload className="h-5 w-5 text-white" />
+                      <span className="text-white">UPLOAD</span>
+                    </Button>
+                    <Button 
+                      onClick={() => setIsCameraOpen(!isCameraOpen)}
+                      disabled={isAnalyzing}
+                      className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-8 h-14 rounded-2xl shadow-lg shadow-primary/20"
+                    >
+                      <Camera className="h-5 w-5 text-white" />
+                      <span className="text-white">{isCameraOpen ? t.camera.close : 'SCAN DOCUMENT'}</span>
+                    </Button>
+                  </div>
                 </div>
+
+                {isCameraOpen && (
+                  <div className="bg-[#0a0a0a] border border-white/10 rounded-[2rem] overflow-hidden p-8 space-y-6 shadow-2xl animate-in zoom-in-95 duration-300">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Camera className="h-6 w-6 text-primary" />
+                        <h2 className="text-xl font-black text-white uppercase tracking-tighter">{t.camera.title}</h2>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="text-white hover:text-red-400">
+                        <X className="h-6 w-6" />
+                      </Button>
+                    </div>
+                    
+                    <div className="relative aspect-video rounded-3xl overflow-hidden bg-black ring-4 ring-white/5">
+                      <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                      <div className="absolute inset-0 border-[40px] border-black/40 pointer-events-none">
+                        <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-lg" />
+                      </div>
+                      {hasCameraPermission === false && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/80 px-10 text-center">
+                          <Alert variant="destructive" className="bg-red-500/10 border-red-500/20 max-w-md">
+                            <AlertTriangle className="h-5 w-5" />
+                            <AlertTitle>{t.camera.access}</AlertTitle>
+                            <AlertDescription>{t.camera.allow}</AlertDescription>
+                          </Alert>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-center pt-4">
+                      <Button 
+                        onClick={captureImage} 
+                        disabled={isAnalyzing || hasCameraPermission === false}
+                        className="bg-primary hover:bg-primary/90 text-white font-black px-16 h-16 rounded-[2rem] text-lg gap-4 shadow-2xl shadow-primary/30"
+                      >
+                        {isAnalyzing ? <Loader2 className="h-6 w-6 animate-spin" /> : <CheckCircle2 className="h-6 w-6" />}
+                        <span className="text-white">{t.camera.capture}</span>
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {isAnalyzing && (
                   <div className="space-y-4 p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/10">

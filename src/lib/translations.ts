@@ -68,6 +68,14 @@ export const translations = {
       discrepancy: "Motor de Discrepancias",
       zeroDiscrepancies: "Cero Discrepancias Detectadas",
       regional: "Inteligencia Regional"
+    },
+    camera: {
+      title: "Escáner de Documentos",
+      desc: "Alinea el documento físico en el recuadro para su digitalización y análisis.",
+      capture: "CAPTURAR Y ANALIZAR",
+      close: "CERRAR CÁMARA",
+      access: "Acceso a Cámara Requerido",
+      allow: "Por favor permite el acceso para usar el escaneo físico."
     }
   },
   en: {
@@ -138,6 +146,14 @@ export const translations = {
       discrepancy: "Discrepancy Engine",
       zeroDiscrepancies: "Zero Discrepancies Detected",
       regional: "Regional Intelligence"
+    },
+    camera: {
+      title: "Document Scanner",
+      desc: "Align the physical document within the frame for digitalization and analysis.",
+      capture: "CAPTURE & ANALYZE",
+      close: "CLOSE CAMERA",
+      access: "Camera Access Required",
+      allow: "Please allow camera access to use physical scanning."
     }
   }
 };
