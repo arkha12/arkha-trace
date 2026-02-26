@@ -40,7 +40,11 @@ import {
   ArrowRightLeft,
   Droplets,
   Building2,
-  HardHat
+  HardHat,
+  Star,
+  ShieldAlert,
+  Verified,
+  Package
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -71,10 +75,70 @@ type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'm
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
 
 const commodityMockData = [
-  { id: '1', name: 'marketplace.steel', price: '840.00', unit: 'MT', change: '+2.4%', trend: 'up', icon: HardHat, grade: 'ASTM A36', location: 'Tijuana Yard', color: '#2563eb' },
-  { id: '2', name: 'marketplace.oil', price: '72.45', unit: 'BBL', change: '-1.1%', trend: 'down', icon: Droplets, grade: 'WTI Crude', location: 'Ensenada Port', color: '#f59e0b' },
-  { id: '3', name: 'marketplace.aluminum', price: '2,450.00', unit: 'MT', change: '+0.8%', trend: 'up', icon: Building2, grade: '6061-T6', location: 'Otay Warehouse', color: '#10b981' },
-  { id: '4', name: 'marketplace.scrap', price: '380.00', unit: 'MT', change: '+5.2%', trend: 'up', icon: ArrowRightLeft, grade: 'HMS 1/2', location: 'Tecate Recycling', color: '#8b5cf6' },
+  { 
+    id: '1', 
+    name: 'marketplace.steel', 
+    price: '840.00', 
+    unit: 'MT', 
+    change: '+2.4%', 
+    trend: 'up', 
+    icon: HardHat, 
+    grade: 'ASTM A36', 
+    location: 'Tijuana Yard', 
+    color: '#2563eb',
+    provider: 'Ternium Mexico',
+    reputation: 4.9,
+    stock: '450 MT',
+    verified: true
+  },
+  { 
+    id: '2', 
+    name: 'marketplace.oil', 
+    price: '72.45', 
+    unit: 'BBL', 
+    change: '-1.1%', 
+    trend: 'down', 
+    icon: Droplets, 
+    grade: 'WTI Crude', 
+    location: 'Ensenada Port', 
+    color: '#f59e0b',
+    provider: 'Dragon Heavy Industries',
+    reputation: 4.7,
+    stock: '12,000 BBL',
+    verified: true
+  },
+  { 
+    id: '3', 
+    name: 'marketplace.aluminum', 
+    price: '2,450.00', 
+    unit: 'MT', 
+    change: '+0.8%', 
+    trend: 'up', 
+    icon: Building2, 
+    grade: '6061-T6', 
+    location: 'Otay Warehouse', 
+    color: '#10b981',
+    provider: 'Alcoa North America',
+    reputation: 4.8,
+    stock: '120 MT',
+    verified: true
+  },
+  { 
+    id: '4', 
+    name: 'marketplace.scrap', 
+    price: '380.00', 
+    unit: 'MT', 
+    change: '+5.2%', 
+    trend: 'up', 
+    icon: ArrowRightLeft, 
+    grade: 'HMS 1/2', 
+    location: 'Tecate Recycling', 
+    color: '#8b5cf6',
+    provider: 'EcoSteel Tijuana',
+    reputation: 4.5,
+    stock: '800 MT',
+    verified: false
+  },
 ];
 
 const chartDataMock = [
@@ -217,23 +281,6 @@ export default function ArkhaGlobalApp() {
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    const documentPromises = Array.from(files).map(file => {
-      return new Promise<{dataUri: string}>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve({ dataUri: reader.result as string });
-        reader.readAsDataURL(file);
-      });
-    });
-
-    const docs = await Promise.all(documentPromises);
-    await processAnalysis(docs);
-    if (e.target) e.target.value = '';
-  };
-
   const captureImage = () => {
     if (videoRef.current && canvasRef.current) {
       setIsCapturing(true);
@@ -266,18 +313,6 @@ export default function ArkhaGlobalApp() {
     }
   };
 
-  const handleExpertValidation = (auditId: string) => {
-    if (!user || !firestore) return;
-    updateDocumentNonBlocking(doc(firestore, 'users', user.uid, 'complianceAudits', auditId), {
-      validatedByExpert: true,
-      expertNotes: 'Validated by Regional Expert'
-    });
-    toast({
-      title: language === 'es' ? "Validación Exitosa" : "Validation Successful",
-      description: language === 'es' ? "Operación aprobada por experto." : "Operation approved by expert.",
-    });
-  };
-
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-[#050505]"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!user) return <LandingPage onStart={() => initiateAnonymousSignIn(auth)} onMarketplace={() => initiateAnonymousSignIn(auth)} />;
 
@@ -305,10 +340,6 @@ export default function ArkhaGlobalApp() {
                 <Globe className="h-4 w-4 mr-2" />
                 <span>{language === 'es' ? 'EN' : 'ES'}</span>
               </Button>
-              <Button variant="ghost" size="icon" className="text-white hover:text-primary hover:bg-white/5 relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-primary rounded-full" />
-              </Button>
               <Avatar className="h-9 w-9 border border-white/10 ring-2 ring-primary/20">
                 <AvatarImage src="https://picsum.photos/seed/arkha-admin/200" />
                 <AvatarFallback className="bg-[#111] text-primary font-black">ARK</AvatarFallback>
@@ -317,7 +348,19 @@ export default function ArkhaGlobalApp() {
           </header>
 
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
-            <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
+            <input type="file" ref={fileInputRef} className="hidden" multiple onChange={(e) => {
+              const files = e.target.files;
+              if (files && files.length > 0) {
+                 const documentPromises = Array.from(files).map(file => {
+                    return new Promise<{dataUri: string}>((resolve) => {
+                      const reader = new FileReader();
+                      reader.onloadend = () => resolve({ dataUri: reader.result as string });
+                      reader.readAsDataURL(file);
+                    });
+                  });
+                  Promise.all(documentPromises).then(processAnalysis);
+              }
+            }} />
             <canvas ref={canvasRef} className="hidden" />
 
             {activeTab === 'control' && (
@@ -344,77 +387,6 @@ export default function ArkhaGlobalApp() {
                   <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-400" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
                   <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
-
-                <div className="grid lg:grid-cols-2 gap-8">
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
-                        <Clock className="h-5 w-5 text-primary" />
-                        {t.dashboard.recentAudits}
-                      </h2>
-                    </div>
-                    <div className="space-y-4">
-                      {recentAudits?.map((audit) => (
-                        <div key={audit.id} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/10 flex gap-5 items-center group hover:border-primary/50 transition-all shadow-xl">
-                          <div className={`p-4 rounded-2xl shrink-0 border border-white/10 ${
-                            audit.riskStatus === 'LOW' ? 'bg-emerald-400/10' : 
-                            audit.riskStatus === 'MEDIUM' ? 'bg-orange-400/10' : 'bg-red-400/10'
-                          }`}>
-                            {audit.riskStatus === 'LOW' ? (
-                              <ShieldCheck className="h-5 w-5 text-emerald-400" />
-                            ) : (
-                              <AlertTriangle className="h-5 w-5 text-orange-400" />
-                            )}
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between mb-1">
-                              <h4 className="text-[10px] font-black text-white uppercase tracking-wider">
-                                {audit.processedBy}
-                              </h4>
-                              <span className="text-[10px] font-black text-white uppercase tracking-widest">
-                                {audit.timestamp ? format(audit.timestamp.toDate(), 'HH:mm:ss') : '...'}
-                              </span>
-                            </div>
-                            <p className="text-[12px] text-white leading-relaxed font-bold">
-                              {audit.recommendation}
-                            </p>
-                          </div>
-                          <Badge className={`${
-                            audit.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400' : 
-                            audit.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400' : 'bg-red-500/20 text-red-400'
-                          } font-black text-[9px]`}>
-                            {audit.riskStatus}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3 text-white">
-                        <MapPin className="h-5 w-5 text-primary" />
-                        {t.dashboard.liveOps}
-                      </h2>
-                    </div>
-                    <div className="space-y-4">
-                      {logisticsStatus.map((log, idx) => (
-                        <div key={idx} className="p-6 rounded-3xl bg-[#0a0a0a] border border-white/10 flex gap-5 items-center group hover:border-primary/50 transition-all shadow-xl">
-                          <div className={`p-4 rounded-2xl ${log.bg} shrink-0 border border-white/10 group-hover:scale-110 transition-transform`}>
-                            <log.icon className={`h-5 w-5 ${log.color}`} />
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <h4 className="text-[10px] font-black text-white uppercase tracking-wider">{log.title}</h4>
-                              <span className="text-[10px] font-black text-white uppercase tracking-widest">{log.time}</span>
-                            </div>
-                            <p className="text-[12px] text-white leading-relaxed font-bold">{log.desc}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
               </>
             )}
 
@@ -435,12 +407,25 @@ export default function ArkhaGlobalApp() {
                               <item.icon className="h-8 w-8 text-white" style={{ color: item.color }} />
                             </div>
                             <div>
-                              <h3 className="text-2xl font-black text-white uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
-                              <div className="flex items-center gap-2 mt-1">
-                                <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-white/10 text-white/50">{item.grade}</Badge>
-                                <div className="flex items-center gap-1 text-[9px] font-black text-white/40 uppercase">
-                                  <MapPin className="h-3 w-3" />
-                                  {item.location}
+                              <div className="flex items-center gap-2">
+                                <h3 className="text-2xl font-black text-white uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
+                                {item.verified && <Verified className="h-5 w-5 text-primary" />}
+                              </div>
+                              <div className="flex flex-col gap-2 mt-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">{t.marketplace.provider}:</span>
+                                  <span className="text-[11px] font-bold text-white">{item.provider}</span>
+                                  <div className="flex items-center gap-1">
+                                    <Star className="h-3 w-3 fill-primary text-primary" />
+                                    <span className="text-[10px] font-black text-primary">{item.reputation}</span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                  <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-white/10 text-white/50">{item.grade}</Badge>
+                                  <div className="flex items-center gap-1 text-[9px] font-black text-white/40 uppercase">
+                                    <MapPin className="h-3 w-3" />
+                                    {item.location}
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -457,20 +442,18 @@ export default function ArkhaGlobalApp() {
                           </div>
                         </div>
 
-                        <div className="mt-8 h-24 w-full">
-                           <ResponsiveContainer width="100%" height="100%">
-                              <LineChart data={chartDataMock}>
-                                <Line 
-                                  type="monotone" 
-                                  dataKey="value" 
-                                  stroke={item.color} 
-                                  strokeWidth={3} 
-                                  dot={false} 
-                                  animationDuration={2000}
-                                />
-                                <Tooltip content={() => null} />
-                              </LineChart>
-                           </ResponsiveContainer>
+                        <div className="mt-8 p-4 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Package className="h-5 w-5 text-primary" />
+                            <div>
+                              <p className="text-[9px] font-black text-primary uppercase tracking-widest">{t.marketplace.inventory}</p>
+                              <p className="text-sm font-bold text-white">{item.stock}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 text-emerald-400">
+                            <ShieldCheck className="h-4 w-4" />
+                            <span className="text-[9px] font-black uppercase tracking-widest">{t.marketplace.complianceLinked}</span>
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 mt-8">
@@ -584,16 +567,6 @@ export default function ArkhaGlobalApp() {
                           </div>
                         </div>
                       </div>
-
-                      {hasCameraPermission === false && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/80 px-10 text-center z-40">
-                          <Alert variant="destructive" className="bg-red-500/10 border-red-500/20 max-w-md">
-                            <AlertTriangle className="h-5 w-5" />
-                            <AlertTitle>{t.camera.access}</AlertTitle>
-                            <AlertDescription>{t.camera.allow}</AlertDescription>
-                          </Alert>
-                        </div>
-                      )}
                     </div>
 
                     <div className="flex justify-center pt-4">
@@ -608,216 +581,6 @@ export default function ArkhaGlobalApp() {
                     </div>
                   </div>
                 )}
-
-                {isAnalyzing && (
-                  <div className="p-12 rounded-[3rem] bg-[#0a0a0a] border border-white/10 space-y-8 shadow-2xl animate-in fade-in duration-500">
-                    <div className="flex flex-col items-center text-center space-y-4">
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full animate-pulse" />
-                        <div className="w-24 h-24 rounded-3xl bg-primary/10 border border-primary/30 flex items-center justify-center relative">
-                          <FileSearch className="h-10 w-10 text-primary animate-bounce" />
-                        </div>
-                      </div>
-                      <div className="space-y-1">
-                        <h3 className="text-2xl font-black uppercase tracking-tighter text-white">{t.dashboard.syncing}</h3>
-                        <p className="text-[10px] font-black text-white/50 uppercase tracking-[0.3em]">{t.dashboard.nucleusDesc}</p>
-                      </div>
-                    </div>
-                    <div className="space-y-4 max-w-xl mx-auto">
-                      <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-primary">
-                        <span>EXTRACTING DATA...</span>
-                        <span>{Math.round(analysisProgress)}%</span>
-                      </div>
-                      <Progress value={analysisProgress} className="h-3 bg-white/5" />
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className={cn("h-1 rounded-full transition-colors", analysisProgress > 30 ? "bg-primary" : "bg-white/5")} />
-                        <div className={cn("h-1 rounded-full transition-colors", analysisProgress > 60 ? "bg-primary" : "bg-white/5")} />
-                        <div className={cn("h-1 rounded-full transition-colors", analysisProgress > 90 ? "bg-primary" : "bg-white/5")} />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {analysisResult && !isAnalyzing && (
-                  <div className="grid gap-8 lg:grid-cols-3 animate-in slide-in-from-bottom-8 duration-700">
-                    <div className="lg:col-span-2 space-y-8">
-                      <Card className="bg-[#0a0a0a] border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl border">
-                        <CardHeader className="border-b border-white/10 px-10 py-8 bg-white/[0.02]">
-                          <div className="flex items-center justify-between">
-                            <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-4 text-white">
-                              <div className="p-2 bg-primary/20 rounded-lg">
-                                <Sparkles className="h-6 w-6 text-primary" />
-                              </div>
-                              {t.results.intelligence}
-                            </CardTitle>
-                            <Badge className={`${
-                              analysisResult.analysis.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 
-                              analysisResult.analysis.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' : 
-                              'bg-red-500/20 text-red-400 border-red-500/30'
-                            } font-black uppercase tracking-widest px-6 py-2 text-xs`}>
-                              {t.results.risk}: {analysisResult.analysis.riskStatus}
-                            </Badge>
-                          </div>
-                        </CardHeader>
-                        <CardContent className="p-10 space-y-10">
-                          <div className="grid md:grid-cols-2 gap-10">
-                            <div className="space-y-6">
-                              <h3 className="text-[11px] font-black text-white uppercase tracking-[0.3em] flex items-center gap-2">
-                                <UserCheck className="h-4 w-4 text-primary" />
-                                {t.results.entities}
-                              </h3>
-                              <div className="space-y-3">
-                                {analysisResult.extractedData.entities.map((e, i) => (
-                                  <div key={i} className="p-5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between group hover:border-primary/50 transition-all">
-                                    <span className="font-bold text-base text-white">{e.name}</span>
-                                    <Badge variant="outline" className="text-[10px] border-white/20 text-white font-black px-3">{e.taxId || 'VERIFIED'}</Badge>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                            <div className="space-y-6">
-                              <h3 className="text-[11px] font-black text-white uppercase tracking-[0.3em] flex items-center gap-2">
-                                <Container className="h-4 w-4 text-primary" />
-                                {t.results.tracking}
-                              </h3>
-                              <div className="space-y-3">
-                                {analysisResult.extractedData.commodities.map((c, i) => (
-                                  <div key={i} className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 group hover:border-primary/50 transition-all">
-                                    <div className="flex items-center justify-between">
-                                      <span className="font-bold text-base text-white">{c.description}</span>
-                                      <span className="text-primary font-black text-sm">{c.quantity} {c.unit}</span>
-                                    </div>
-                                    {c.heatNumber && <div className="text-[10px] text-white/50 font-mono font-black uppercase tracking-widest bg-white/5 px-3 py-1 rounded w-fit">HEAT: {c.heatNumber}</div>}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <div className="p-10 rounded-[2.5rem] bg-primary/10 border border-primary/30 space-y-6 shadow-xl relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                          <Zap className="h-32 w-32 text-primary" />
-                        </div>
-                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-3 text-primary">
-                          <Zap className="h-5 w-5 fill-current" />
-                          {t.results.recommendation}
-                        </h3>
-                        <p className="text-2xl font-bold text-white leading-relaxed italic relative z-10">
-                          "{analysisResult.recommendation}"
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-8">
-                      <div className="p-10 rounded-[2.5rem] bg-[#0a0a0a] border border-white/10 space-y-8 shadow-2xl">
-                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-3 text-white">
-                          <AlertTriangle className="h-5 w-5 text-orange-400" />
-                          {t.results.discrepancy}
-                        </h3>
-                        <div className="space-y-4">
-                          {analysisResult.analysis.discrepancies.length === 0 ? (
-                            <div className="text-center py-16 space-y-4">
-                              <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
-                                <CheckCircle2 className="h-8 w-8 text-emerald-400" />
-                              </div>
-                              <p className="text-[11px] font-black text-white uppercase tracking-widest">{t.results.zeroDiscrepancies}</p>
-                            </div>
-                          ) : (
-                            analysisResult.analysis.discrepancies.map((d, i) => (
-                              <div key={i} className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/10 space-y-4 hover:border-orange-500/50 transition-all">
-                                <div className="flex items-center justify-between">
-                                  <Badge variant="outline" className="text-[10px] text-orange-400 border-orange-400 font-black px-3">{d.severity}</Badge>
-                                  <span className="text-[9px] font-black text-white/30 uppercase">SYSTEM DETECTED</span>
-                                </div>
-                                <p className="text-sm font-bold leading-relaxed text-white">{d.issue}</p>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === 'expert' && (
-              <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
-                <div className="flex flex-col gap-2">
-                  <h1 className="text-4xl font-black tracking-tighter uppercase text-white">{t.sidebar.expert}</h1>
-                  <p className="text-white text-sm font-bold uppercase tracking-widest">{t.dashboard.pendingReview}</p>
-                </div>
-
-                <div className="grid gap-6">
-                  {(!pendingAudits || pendingAudits.length === 0) ? (
-                    <div className="flex flex-col items-center justify-center py-24 bg-[#0a0a0a] rounded-[2rem] border border-white/10 space-y-4 shadow-inner">
-                      <CheckCircle2 className="h-20 w-20 text-emerald-400 opacity-20" />
-                      <p className="text-white font-black uppercase tracking-widest text-sm">{t.dashboard.noPending}</p>
-                    </div>
-                  ) : (
-                    pendingAudits.map((audit) => (
-                      <Card key={audit.id} className="bg-[#0a0a0a] border-white/10 rounded-[2.5rem] overflow-hidden group hover:border-primary/50 transition-all shadow-2xl">
-                        <CardContent className="p-10 text-white">
-                          <div className="flex flex-col lg:flex-row gap-10 items-start lg:items-center">
-                            <div className="shrink-0 p-8 rounded-[2rem] bg-red-400/10 border border-red-400/20">
-                              <AlertTriangle className="h-12 w-12 text-red-400" />
-                            </div>
-                            <div className="flex-1 space-y-6">
-                              <div className="flex items-center gap-4">
-                                <Badge className="bg-red-500/20 text-red-400 font-black uppercase tracking-widest px-6 py-2 text-xs">{audit.riskStatus}</Badge>
-                                <span className="text-[11px] font-black text-white/50 uppercase tracking-widest">
-                                  {audit.timestamp ? format(audit.timestamp.toDate(), 'PPP p') : '...'}
-                                </span>
-                              </div>
-                              <div className="space-y-3">
-                                <h3 className="text-[11px] font-black text-white uppercase tracking-[0.3em]">{t.results.recommendation}</h3>
-                                <p className="text-xl font-bold text-white leading-relaxed italic">"{audit.recommendation}"</p>
-                              </div>
-                              <div className="pt-4 flex items-center gap-4">
-                                <Button 
-                                  onClick={() => handleExpertValidation(audit.id)}
-                                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-12 h-14 rounded-2xl gap-3 shadow-xl shadow-emerald-500/20"
-                                >
-                                  <CheckCircle2 className="h-6 w-6 text-white" />
-                                  <span className="text-white">{t.dashboard.approve}</span>
-                                </Button>
-                              </div>
-                            </div>
-                            <div className="w-full lg:w-96 p-8 rounded-[2rem] bg-white/[0.03] border border-white/10 space-y-6">
-                              <h4 className="text-[11px] font-black text-white uppercase tracking-widest flex items-center gap-3">
-                                <MapPin className="h-5 w-5 text-primary" />
-                                {t.results.regional}
-                              </h4>
-                              <p className="text-[12px] font-black text-white uppercase tracking-widest bg-white/5 p-4 rounded-xl border border-white/5">{audit.regionalContext}</p>
-                              <div className="h-px bg-white/10 w-full" />
-                              <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-black text-white/40 uppercase tracking-widest">Issues Found</span>
-                                <span className="text-lg font-black text-red-400 uppercase tracking-widest">{audit.discrepanciesCount}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            {(activeTab === 'risk' || activeTab === 'border' || activeTab === 'audit') && (
-              <div className="flex flex-col items-center justify-center py-40 space-y-8 animate-in fade-in duration-1000">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-primary/30 blur-[100px] rounded-full" />
-                  <BarChart3 className="h-32 w-32 text-primary relative animate-pulse" />
-                </div>
-                <div className="text-center space-y-3">
-                  <h2 className="text-3xl font-black uppercase tracking-tighter text-white">
-                    {activeTab === 'risk' ? t.sidebar.risk : activeTab === 'border' ? t.sidebar.border : t.sidebar.audit}
-                  </h2>
-                  <p className="text-white text-sm font-black uppercase tracking-[0.4em]">{t.sidebar.status}</p>
-                </div>
               </div>
             )}
           </main>
@@ -848,12 +611,6 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
     </Card>
   );
 }
-
-const logisticsStatus = [
-  { title: "Otay Mesa Port", desc: "Batch H-8241 validated. Pre-clearance issued for autonomous entry.", time: "Just now", icon: ShieldCheck, color: "text-emerald-400", bg: "bg-emerald-400/10" },
-  { title: "Risk Detection", desc: "Invoice-MTC discrepancy found in Shipment #9123. Delayed.", time: "12m ago", icon: AlertTriangle, color: "text-red-400", bg: "bg-red-400/10" },
-  { title: "Customs Clearance", desc: "Consignment CTR-91234 cleared Ensenada Port. En-route.", time: "1h ago", icon: Truck, color: "text-primary", bg: "bg-primary/10" }
-];
 
 function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabChange: (tab: TabType) => void }) {
   const { t } = useLanguage();
