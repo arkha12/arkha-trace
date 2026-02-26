@@ -133,6 +133,8 @@ export default function ArkhaGlobalApp() {
       });
     } finally {
       setIsAnalyzing(false);
+      // Reset the file input so the same file can be uploaded again if needed
+      if (e.target) e.target.value = '';
     }
   };
 
@@ -187,6 +189,15 @@ export default function ArkhaGlobalApp() {
           </header>
 
           <main className="p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
+            {/* Global file input used by multiple tabs */}
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              className="hidden" 
+              multiple 
+              onChange={handleFileUpload} 
+            />
+
             {activeTab === 'control' && (
               <>
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-[#0a0a0a] p-8 rounded-[2rem] border border-white/5 shadow-2xl">
@@ -195,9 +206,8 @@ export default function ArkhaGlobalApp() {
                     <p className="text-white text-sm font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileUpload} />
                     <Button 
-                      onClick={() => { setActiveTab('agent'); fileInputRef.current?.click(); }}
+                      onClick={() => { setActiveTab('agent'); setTimeout(() => fileInputRef.current?.click(), 100); }}
                       disabled={isAnalyzing}
                       className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
                     >
