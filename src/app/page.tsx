@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -111,8 +112,8 @@ export default function ArkhaGlobalApp() {
           stream = await navigator.mediaDevices.getUserMedia({ 
             video: { 
               facingMode: 'environment',
-              width: { ideal: 3840 },
-              height: { ideal: 2160 }
+              width: { ideal: 1920 }, // Optimized for OCR and payload stability
+              height: { ideal: 1080 }
             } 
           });
           setHasCameraPermission(true);
@@ -187,10 +188,11 @@ export default function ArkhaGlobalApp() {
       });
       setIsCameraOpen(false);
     } catch (error) {
+      console.error('Analysis error:', error);
       toast({
         variant: "destructive",
         title: language === 'es' ? "Fallo en Análisis" : "Analysis Failure",
-        description: "Error synchronizing intelligence core.",
+        description: "Error synchronizing intelligence core. Try a smaller file or better lighting.",
       });
       setIsAnalyzing(false);
     }
@@ -218,12 +220,27 @@ export default function ArkhaGlobalApp() {
       setIsCapturing(true);
       const context = canvasRef.current.getContext('2d');
       if (context) {
-        canvasRef.current.width = videoRef.current.videoWidth;
-        canvasRef.current.height = videoRef.current.videoHeight;
-        context.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
-        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.9);
+        // Force a stable resolution (1080p max) to stay within server action limits
+        const maxWidth = 1920;
+        const maxHeight = 1080;
+        let width = videoRef.current.videoWidth;
+        let height = videoRef.current.videoHeight;
+
+        if (width > maxWidth) {
+          height *= maxWidth / width;
+          width = maxWidth;
+        }
+        if (height > maxHeight) {
+          width *= maxHeight / height;
+          height = maxHeight;
+        }
+
+        canvasRef.current.width = width;
+        canvasRef.current.height = height;
+        context.drawImage(videoRef.current, 0, 0, width, height);
+        // Use 0.8 quality to reduce payload size while keeping OCR clarity
+        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.8);
         
-        // Simple visual feedback for capture
         setTimeout(() => {
           setIsCapturing(false);
           processAnalysis([{ dataUri }]);
