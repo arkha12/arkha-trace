@@ -29,7 +29,10 @@ import {
   Camera,
   X,
   Upload,
-  Maximize
+  Maximize,
+  Scan,
+  Layers,
+  Sparkles
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -53,8 +56,10 @@ import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/components/language-context';
 import { format } from 'date-fns';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { cn } from '@/lib/utils';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert';
+type ScanMode = 'LETTER' | 'A4' | 'AUTO';
 
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
@@ -64,10 +69,14 @@ export default function ArkhaGlobalApp() {
   const [activeTab, setActiveTab] = useState<TabType>('control');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
   
   // Camera States
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [scanMode, setScanMode] = useState<ScanMode>('AUTO');
+  const [isCapturing, setIsCapturing] = useState(false);
+  
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -102,8 +111,8 @@ export default function ArkhaGlobalApp() {
           stream = await navigator.mediaDevices.getUserMedia({ 
             video: { 
               facingMode: 'environment',
-              width: { ideal: 1920 },
-              height: { ideal: 1080 }
+              width: { ideal: 3840 },
+              height: { ideal: 2160 }
             } 
           });
           setHasCameraPermission(true);
@@ -129,6 +138,17 @@ export default function ArkhaGlobalApp() {
     };
   }, [isCameraOpen, t.camera.access, t.camera.allow, toast]);
 
+  // Simulated progress for analysis
+  useEffect(() => {
+    if (isAnalyzing) {
+      setAnalysisProgress(0);
+      const interval = setInterval(() => {
+        setAnalysisProgress(prev => Math.min(prev + (Math.random() * 15), 95));
+      }, 500);
+      return () => clearInterval(interval);
+    }
+  }, [isAnalyzing]);
+
   const processAnalysis = async (docs: { dataUri: string }[]) => {
     if (!user || !firestore) return;
     setIsAnalyzing(true);
@@ -140,7 +160,11 @@ export default function ArkhaGlobalApp() {
         language: language
       });
 
-      setAnalysisResult(result);
+      setAnalysisProgress(100);
+      setTimeout(() => {
+        setAnalysisResult(result);
+        setIsAnalyzing(false);
+      }, 500);
       
       const risk = result.analysis.riskStatus;
       const requiresReview = risk === 'HIGH' || risk === 'CRITICAL';
@@ -168,7 +192,6 @@ export default function ArkhaGlobalApp() {
         title: language === 'es' ? "Fallo en Análisis" : "Analysis Failure",
         description: "Error synchronizing intelligence core.",
       });
-    } finally {
       setIsAnalyzing(false);
     }
   };
@@ -192,13 +215,19 @@ export default function ArkhaGlobalApp() {
 
   const captureImage = () => {
     if (videoRef.current && canvasRef.current) {
+      setIsCapturing(true);
       const context = canvasRef.current.getContext('2d');
       if (context) {
         canvasRef.current.width = videoRef.current.videoWidth;
         canvasRef.current.height = videoRef.current.videoHeight;
         context.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
         const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.9);
-        processAnalysis([{ dataUri }]);
+        
+        // Simple visual feedback for capture
+        setTimeout(() => {
+          setIsCapturing(false);
+          processAnalysis([{ dataUri }]);
+        }, 300);
       }
     }
   };
@@ -224,10 +253,10 @@ export default function ArkhaGlobalApp() {
         <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} />
         <SidebarInset className="bg-transparent border-none">
           <header className="flex h-16 items-center justify-between px-8 border-b border-white/5 bg-[#050505]/80 backdrop-blur-2xl sticky top-0 z-50">
-            <div className="flex items-center gap-6 text-white">
+            <div className="flex items-center gap-6">
               <SidebarTrigger className="text-white hover:text-primary transition-colors" />
               <div className="flex items-center gap-3">
-                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">ARKHA CORE v2.2</Badge>
+                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] font-black tracking-[0.2em] px-3 py-1">ARKHA CORE v2.5</Badge>
                 <div className="h-4 w-px bg-white/10" />
                 <span className="text-[10px] font-bold text-white uppercase tracking-widest">{t.dashboard.nucleus} {t.dashboard.nucleusSpan}</span>
               </div>
@@ -239,11 +268,11 @@ export default function ArkhaGlobalApp() {
                 className="text-white hover:text-primary text-[10px] font-black uppercase tracking-widest"
                 onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
               >
-                <Globe className="h-4 w-4 mr-2 text-white" />
-                <span className="text-white">{language === 'es' ? 'EN' : 'ES'}</span>
+                <Globe className="h-4 w-4 mr-2" />
+                <span>{language === 'es' ? 'EN' : 'ES'}</span>
               </Button>
               <Button variant="ghost" size="icon" className="text-white hover:text-primary hover:bg-white/5 relative">
-                <Bell className="h-5 w-5 text-white" />
+                <Bell className="h-5 w-5" />
                 <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-primary rounded-full" />
               </Button>
               <Avatar className="h-9 w-9 border border-white/10 ring-2 ring-primary/20">
@@ -270,7 +299,7 @@ export default function ArkhaGlobalApp() {
                       className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 group"
                     >
                       <Zap className="h-5 w-5 fill-current" />
-                      <span className="text-white">{t.dashboard.initiate}</span>
+                      <span>{t.dashboard.initiate}</span>
                     </Button>
                   </div>
                 </div>
@@ -368,16 +397,16 @@ export default function ArkhaGlobalApp() {
                       disabled={isAnalyzing || isCameraOpen}
                       className="bg-white/5 border border-white/10 hover:bg-white/10 text-white gap-3 font-black px-8 h-14 rounded-2xl"
                     >
-                      <Upload className="h-5 w-5 text-white" />
-                      <span className="text-white">UPLOAD DOC</span>
+                      <Upload className="h-5 w-5" />
+                      <span>UPLOAD DOC</span>
                     </Button>
                     <Button 
                       onClick={() => setIsCameraOpen(!isCameraOpen)}
                       disabled={isAnalyzing}
                       className="bg-primary hover:bg-primary/90 text-white gap-3 font-black px-8 h-14 rounded-2xl shadow-lg shadow-primary/20"
                     >
-                      <Camera className="h-5 w-5 text-white" />
-                      <span className="text-white">{isCameraOpen ? t.camera.close : 'PHYSICAL SCAN'}</span>
+                      <Camera className="h-5 w-5" />
+                      <span>{isCameraOpen ? t.camera.close : 'PHYSICAL SCAN'}</span>
                     </Button>
                   </div>
                 </div>
@@ -385,35 +414,79 @@ export default function ArkhaGlobalApp() {
                 {isCameraOpen && (
                   <div className="bg-[#0a0a0a] border border-white/10 rounded-[2rem] overflow-hidden p-8 space-y-6 shadow-2xl animate-in zoom-in-95 duration-300">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Maximize className="h-6 w-6 text-primary" />
-                        <h2 className="text-xl font-black text-white uppercase tracking-tighter">{t.camera.title}</h2>
+                      <div className="flex items-center gap-5">
+                        <div className="p-3 bg-primary/20 rounded-xl border border-primary/30">
+                          <Scan className="h-6 w-6 text-primary" />
+                        </div>
+                        <div>
+                          <h2 className="text-xl font-black text-white uppercase tracking-tighter">{t.camera.title}</h2>
+                          <div className="flex items-center gap-4 mt-2">
+                             {(['AUTO', 'LETTER', 'A4'] as ScanMode[]).map((mode) => (
+                               <button 
+                                 key={mode}
+                                 onClick={() => setScanMode(mode)}
+                                 className={cn(
+                                   "text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full border transition-all",
+                                   scanMode === mode 
+                                    ? "bg-primary border-primary text-white" 
+                                    : "bg-white/5 border-white/10 text-white/40 hover:text-white"
+                                 )}
+                               >
+                                 {mode}
+                               </button>
+                             ))}
+                          </div>
+                        </div>
                       </div>
                       <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="text-white hover:text-red-400">
                         <X className="h-6 w-6" />
                       </Button>
                     </div>
                     
-                    <div className="relative min-h-[500px] lg:min-h-[750px] rounded-3xl overflow-hidden bg-black ring-4 ring-white/5">
+                    <div className="relative min-h-[600px] lg:min-h-[850px] rounded-3xl overflow-hidden bg-black ring-4 ring-white/5 group">
+                      {/* Scanning Line Animation */}
+                      {!isCapturing && !isAnalyzing && (
+                        <div className="absolute top-0 left-0 w-full h-[2px] bg-primary/60 shadow-[0_0_20px_rgba(37,99,235,0.8)] z-20 animate-scan-line" />
+                      )}
+
+                      {/* Flash Effect */}
+                      {isCapturing && (
+                        <div className="absolute inset-0 bg-white z-50 animate-flash" />
+                      )}
+
                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      <div className="absolute inset-0 border-[40px] md:border-[80px] border-black/60 pointer-events-none">
-                        <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-lg flex items-center justify-center relative">
-                           {/* Document focus lines */}
-                          <div className="absolute top-10 left-10 w-20 h-20 border-t-4 border-l-4 border-primary rounded-tl-xl" />
-                          <div className="absolute top-10 right-10 w-20 h-20 border-t-4 border-r-4 border-primary rounded-tr-xl" />
-                          <div className="absolute bottom-10 left-10 w-20 h-20 border-b-4 border-l-4 border-primary rounded-bl-xl" />
-                          <div className="absolute bottom-10 right-10 w-20 h-20 border-b-4 border-r-4 border-primary rounded-br-xl" />
+                      
+                      {/* Document Frame Overlay */}
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className={cn(
+                          "transition-all duration-500 border-2 border-primary/30 border-dashed rounded-lg flex items-center justify-center relative",
+                          scanMode === 'LETTER' ? "w-[75%] h-[85%]" : 
+                          scanMode === 'A4' ? "w-[70%] h-[90%]" : "w-[80%] h-[80%]"
+                        )}>
+                          {/* Corner Brackets */}
+                          <div className="absolute -top-1 -left-1 w-16 h-16 border-t-4 border-l-4 border-primary rounded-tl-2xl animate-pulse" />
+                          <div className="absolute -top-1 -right-1 w-16 h-16 border-t-4 border-r-4 border-primary rounded-tr-2xl animate-pulse" />
+                          <div className="absolute -bottom-1 -left-1 w-16 h-16 border-b-4 border-l-4 border-primary rounded-bl-2xl animate-pulse" />
+                          <div className="absolute -bottom-1 -right-1 w-16 h-16 border-b-4 border-r-4 border-primary rounded-br-2xl animate-pulse" />
                           
-                          <div className="flex flex-col items-center gap-4">
-                            <div className="w-24 h-24 border-2 border-primary/30 rounded-full animate-pulse flex items-center justify-center">
-                              <FileSearch className="h-8 w-8 text-primary/50" />
+                          <div className="flex flex-col items-center gap-6">
+                            <div className="w-20 h-20 border-2 border-primary/20 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-sm">
+                              <Sparkles className="h-8 w-8 text-primary animate-spin-slow" />
                             </div>
-                            <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em] bg-black/40 px-4 py-2 rounded-full backdrop-blur-md border border-primary/20">Alinear Hoja Completa</span>
+                            <div className="flex flex-col items-center gap-2">
+                              <span className="text-[10px] font-black text-white uppercase tracking-[0.4em] bg-primary/40 px-6 py-2 rounded-full backdrop-blur-md border border-primary/30">
+                                {t.camera.desc}
+                              </span>
+                              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-[8px] tracking-[0.2em] font-black uppercase">
+                                {scanMode} RECOGNITION ACTIVE
+                              </Badge>
+                            </div>
                           </div>
                         </div>
                       </div>
+
                       {hasCameraPermission === false && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/80 px-10 text-center">
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/80 px-10 text-center z-40">
                           <Alert variant="destructive" className="bg-red-500/10 border-red-500/20 max-w-md">
                             <AlertTriangle className="h-5 w-5" />
                             <AlertTitle>{t.camera.access}</AlertTitle>
@@ -426,68 +499,95 @@ export default function ArkhaGlobalApp() {
                     <div className="flex justify-center pt-4">
                       <Button 
                         onClick={captureImage} 
-                        disabled={isAnalyzing || hasCameraPermission === false}
-                        className="bg-primary hover:bg-primary/90 text-white font-black px-16 h-16 rounded-[2rem] text-lg gap-4 shadow-2xl shadow-primary/30"
+                        disabled={isAnalyzing || isCapturing || hasCameraPermission === false}
+                        className="bg-primary hover:bg-primary/90 text-white font-black px-20 h-20 rounded-[2.5rem] text-lg gap-4 shadow-2xl shadow-primary/30 group active:scale-95 transition-all"
                       >
-                        {isAnalyzing ? <Loader2 className="h-6 w-6 animate-spin" /> : <CheckCircle2 className="h-6 w-6" />}
-                        <span className="text-white">{t.camera.capture}</span>
+                        {isCapturing ? <Loader2 className="h-7 w-7 animate-spin" /> : <Layers className="h-7 w-7 group-hover:scale-110 transition-transform" />}
+                        <span>{t.camera.capture}</span>
                       </Button>
                     </div>
                   </div>
                 )}
 
                 {isAnalyzing && (
-                  <div className="space-y-4 p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/10">
-                    <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-primary">
-                      <span>{t.dashboard.syncing}</span>
-                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  <div className="p-12 rounded-[3rem] bg-[#0a0a0a] border border-white/10 space-y-8 shadow-2xl animate-in fade-in duration-500">
+                    <div className="flex flex-col items-center text-center space-y-4">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full animate-pulse" />
+                        <div className="w-24 h-24 rounded-3xl bg-primary/10 border border-primary/30 flex items-center justify-center relative">
+                          <FileSearch className="h-10 w-10 text-primary animate-bounce" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-2xl font-black uppercase tracking-tighter text-white">{t.dashboard.syncing}</h3>
+                        <p className="text-[10px] font-black text-white/50 uppercase tracking-[0.3em]">{t.dashboard.nucleusDesc}</p>
+                      </div>
                     </div>
-                    <Progress value={65} className="h-2 bg-white/10" />
+                    <div className="space-y-4 max-w-xl mx-auto">
+                      <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-primary">
+                        <span>EXTRACTING DATA...</span>
+                        <span>{Math.round(analysisProgress)}%</span>
+                      </div>
+                      <Progress value={analysisProgress} className="h-3 bg-white/5" />
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className={cn("h-1 rounded-full transition-colors", analysisProgress > 30 ? "bg-primary" : "bg-white/5")} />
+                        <div className={cn("h-1 rounded-full transition-colors", analysisProgress > 60 ? "bg-primary" : "bg-white/5")} />
+                        <div className={cn("h-1 rounded-full transition-colors", analysisProgress > 90 ? "bg-primary" : "bg-white/5")} />
+                      </div>
+                    </div>
                   </div>
                 )}
 
-                {analysisResult && (
-                  <div className="grid gap-8 lg:grid-cols-3">
+                {analysisResult && !isAnalyzing && (
+                  <div className="grid gap-8 lg:grid-cols-3 animate-in slide-in-from-bottom-8 duration-700">
                     <div className="lg:col-span-2 space-y-8">
-                      <Card className="bg-[#0a0a0a] border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
-                        <CardHeader className="border-b border-white/10 px-8 py-6 bg-white/[0.02]">
+                      <Card className="bg-[#0a0a0a] border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl border">
+                        <CardHeader className="border-b border-white/10 px-10 py-8 bg-white/[0.02]">
                           <div className="flex items-center justify-between">
-                            <CardTitle className="text-lg font-black uppercase tracking-widest flex items-center gap-3 text-white">
-                              <FileSearch className="h-5 w-5 text-primary" />
+                            <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-4 text-white">
+                              <div className="p-2 bg-primary/20 rounded-lg">
+                                <Sparkles className="h-6 w-6 text-primary" />
+                              </div>
                               {t.results.intelligence}
                             </CardTitle>
                             <Badge className={`${
                               analysisResult.analysis.riskStatus === 'LOW' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 
                               analysisResult.analysis.riskStatus === 'MEDIUM' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' : 
                               'bg-red-500/20 text-red-400 border-red-500/30'
-                            } font-black uppercase tracking-widest px-4 py-1.5`}>
+                            } font-black uppercase tracking-widest px-6 py-2 text-xs`}>
                               {t.results.risk}: {analysisResult.analysis.riskStatus}
                             </Badge>
                           </div>
                         </CardHeader>
-                        <CardContent className="p-8 space-y-8">
-                          <div className="grid md:grid-cols-2 gap-8">
-                            <div className="space-y-4">
-                              <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em]">{t.results.entities}</h3>
-                              <div className="space-y-2">
+                        <CardContent className="p-10 space-y-10">
+                          <div className="grid md:grid-cols-2 gap-10">
+                            <div className="space-y-6">
+                              <h3 className="text-[11px] font-black text-white uppercase tracking-[0.3em] flex items-center gap-2">
+                                <UserCheck className="h-4 w-4 text-primary" />
+                                {t.results.entities}
+                              </h3>
+                              <div className="space-y-3">
                                 {analysisResult.extractedData.entities.map((e, i) => (
-                                  <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-                                    <span className="font-bold text-sm text-white">{e.name}</span>
-                                    <Badge variant="outline" className="text-[10px] border-white text-white font-black">{e.taxId || 'VERIFIED'}</Badge>
+                                  <div key={i} className="p-5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between group hover:border-primary/50 transition-all">
+                                    <span className="font-bold text-base text-white">{e.name}</span>
+                                    <Badge variant="outline" className="text-[10px] border-white/20 text-white font-black px-3">{e.taxId || 'VERIFIED'}</Badge>
                                   </div>
                                 ))}
                               </div>
                             </div>
-                            <div className="space-y-4">
-                              <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em]">{t.results.tracking}</h3>
-                              <div className="space-y-2">
+                            <div className="space-y-6">
+                              <h3 className="text-[11px] font-black text-white uppercase tracking-[0.3em] flex items-center gap-2">
+                                <Container className="h-4 w-4 text-primary" />
+                                {t.results.tracking}
+                              </h3>
+                              <div className="space-y-3">
                                 {analysisResult.extractedData.commodities.map((c, i) => (
-                                  <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                                  <div key={i} className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2 group hover:border-primary/50 transition-all">
                                     <div className="flex items-center justify-between">
-                                      <span className="font-bold text-sm text-white">{c.description}</span>
-                                      <span className="text-primary font-black text-xs">{c.quantity} {c.unit}</span>
+                                      <span className="font-bold text-base text-white">{c.description}</span>
+                                      <span className="text-primary font-black text-sm">{c.quantity} {c.unit}</span>
                                     </div>
-                                    {c.heatNumber && <div className="text-[10px] text-white font-mono font-black uppercase tracking-widest">HEAT: {c.heatNumber}</div>}
+                                    {c.heatNumber && <div className="text-[10px] text-white/50 font-mono font-black uppercase tracking-widest bg-white/5 px-3 py-1 rounded w-fit">HEAT: {c.heatNumber}</div>}
                                   </div>
                                 ))}
                               </div>
@@ -496,34 +596,42 @@ export default function ArkhaGlobalApp() {
                         </CardContent>
                       </Card>
 
-                      <div className="p-8 rounded-[2rem] bg-primary/10 border border-primary/20 space-y-4 shadow-xl">
-                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-primary">
-                          <Zap className="h-4 w-4 fill-current text-primary" />
+                      <div className="p-10 rounded-[2.5rem] bg-primary/10 border border-primary/30 space-y-6 shadow-xl relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+                          <Zap className="h-32 w-32 text-primary" />
+                        </div>
+                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-3 text-primary">
+                          <Zap className="h-5 w-5 fill-current" />
                           {t.results.recommendation}
                         </h3>
-                        <p className="text-lg font-bold text-white leading-relaxed italic">
+                        <p className="text-2xl font-bold text-white leading-relaxed italic relative z-10">
                           "{analysisResult.recommendation}"
                         </p>
                       </div>
                     </div>
 
                     <div className="space-y-8">
-                      <div className="p-8 rounded-[2rem] bg-[#0a0a0a] border border-white/10 space-y-6 shadow-2xl">
-                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-white">
-                          <AlertTriangle className="h-4 w-4 text-orange-400" />
+                      <div className="p-10 rounded-[2.5rem] bg-[#0a0a0a] border border-white/10 space-y-8 shadow-2xl">
+                        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-3 text-white">
+                          <AlertTriangle className="h-5 w-5 text-orange-400" />
                           {t.results.discrepancy}
                         </h3>
                         <div className="space-y-4">
                           {analysisResult.analysis.discrepancies.length === 0 ? (
-                            <div className="text-center py-10 space-y-2">
-                              <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto opacity-20" />
-                              <p className="text-[10px] font-black text-white uppercase tracking-widest">{t.results.zeroDiscrepancies}</p>
+                            <div className="text-center py-16 space-y-4">
+                              <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
+                                <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+                              </div>
+                              <p className="text-[11px] font-black text-white uppercase tracking-widest">{t.results.zeroDiscrepancies}</p>
                             </div>
                           ) : (
                             analysisResult.analysis.discrepancies.map((d, i) => (
-                              <div key={i} className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                                <Badge variant="outline" className="text-[10px] text-orange-400 border-orange-400 font-black">{d.severity}</Badge>
-                                <p className="text-[12px] font-bold leading-relaxed text-white">{d.issue}</p>
+                              <div key={i} className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/10 space-y-4 hover:border-orange-500/50 transition-all">
+                                <div className="flex items-center justify-between">
+                                  <Badge variant="outline" className="text-[10px] text-orange-400 border-orange-400 font-black px-3">{d.severity}</Badge>
+                                  <span className="text-[9px] font-black text-white/30 uppercase">SYSTEM DETECTED</span>
+                                </div>
+                                <p className="text-sm font-bold leading-relaxed text-white">{d.issue}</p>
                               </div>
                             ))
                           )}
@@ -550,43 +658,43 @@ export default function ArkhaGlobalApp() {
                     </div>
                   ) : (
                     pendingAudits.map((audit) => (
-                      <Card key={audit.id} className="bg-[#0a0a0a] border-white/10 rounded-[2rem] overflow-hidden group hover:border-primary/50 transition-all shadow-2xl">
-                        <CardContent className="p-8 text-white">
-                          <div className="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
-                            <div className="shrink-0 p-6 rounded-3xl bg-red-400/10 border border-red-400/20">
-                              <AlertTriangle className="h-10 w-10 text-red-400" />
+                      <Card key={audit.id} className="bg-[#0a0a0a] border-white/10 rounded-[2.5rem] overflow-hidden group hover:border-primary/50 transition-all shadow-2xl">
+                        <CardContent className="p-10 text-white">
+                          <div className="flex flex-col lg:flex-row gap-10 items-start lg:items-center">
+                            <div className="shrink-0 p-8 rounded-[2rem] bg-red-400/10 border border-red-400/20">
+                              <AlertTriangle className="h-12 w-12 text-red-400" />
                             </div>
-                            <div className="flex-1 space-y-4">
-                              <div className="flex items-center gap-3">
-                                <Badge className="bg-red-500/20 text-red-400 font-black uppercase tracking-widest px-4 py-1">{audit.riskStatus}</Badge>
-                                <span className="text-[10px] font-black text-white uppercase tracking-widest">
+                            <div className="flex-1 space-y-6">
+                              <div className="flex items-center gap-4">
+                                <Badge className="bg-red-500/20 text-red-400 font-black uppercase tracking-widest px-6 py-2 text-xs">{audit.riskStatus}</Badge>
+                                <span className="text-[11px] font-black text-white/50 uppercase tracking-widest">
                                   {audit.timestamp ? format(audit.timestamp.toDate(), 'PPP p') : '...'}
                                 </span>
                               </div>
-                              <div className="space-y-2">
-                                <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em]">{t.results.recommendation}</h3>
-                                <p className="text-lg font-bold text-white leading-relaxed italic">"{audit.recommendation}"</p>
+                              <div className="space-y-3">
+                                <h3 className="text-[11px] font-black text-white uppercase tracking-[0.3em]">{t.results.recommendation}</h3>
+                                <p className="text-xl font-bold text-white leading-relaxed italic">"{audit.recommendation}"</p>
                               </div>
                               <div className="pt-4 flex items-center gap-4">
                                 <Button 
                                   onClick={() => handleExpertValidation(audit.id)}
-                                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-10 h-12 rounded-xl gap-2 shadow-xl shadow-emerald-500/20"
+                                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-12 h-14 rounded-2xl gap-3 shadow-xl shadow-emerald-500/20"
                                 >
-                                  <CheckCircle2 className="h-5 w-5 text-white" />
+                                  <CheckCircle2 className="h-6 w-6 text-white" />
                                   <span className="text-white">{t.dashboard.approve}</span>
                                 </Button>
                               </div>
                             </div>
-                            <div className="w-full lg:w-80 p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-                              <h4 className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2">
-                                <MapPin className="h-4 w-4 text-primary" />
+                            <div className="w-full lg:w-96 p-8 rounded-[2rem] bg-white/[0.03] border border-white/10 space-y-6">
+                              <h4 className="text-[11px] font-black text-white uppercase tracking-widest flex items-center gap-3">
+                                <MapPin className="h-5 w-5 text-primary" />
                                 {t.results.regional}
                               </h4>
-                              <p className="text-[11px] font-black text-white uppercase tracking-widest">{audit.regionalContext}</p>
+                              <p className="text-[12px] font-black text-white uppercase tracking-widest bg-white/5 p-4 rounded-xl border border-white/5">{audit.regionalContext}</p>
                               <div className="h-px bg-white/10 w-full" />
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-black text-white uppercase tracking-widest">Issues Found</span>
-                                <span className="text-[10px] font-black text-red-400 uppercase tracking-widest">{audit.discrepanciesCount}</span>
+                                <span className="text-[11px] font-black text-white/40 uppercase tracking-widest">Issues Found</span>
+                                <span className="text-lg font-black text-red-400 uppercase tracking-widest">{audit.discrepanciesCount}</span>
                               </div>
                             </div>
                           </div>
@@ -715,7 +823,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <div className="bg-primary/20 p-3 rounded-xl border border-primary/40 ring-8 ring-primary/5 shadow-2xl">
             <Zap className="h-8 w-8 text-primary fill-current" />
           </div>
-          <span className="text-white">ARKHA</span>
+          <span className="text-white font-black">ARKHA</span>
         </div>
         <div className="flex items-center gap-8">
           <div className="hidden lg:flex items-center gap-8 mr-8">
@@ -730,12 +838,12 @@ function LandingPage({ onStart }: { onStart: () => void }) {
             className="text-white hover:text-primary text-[11px] font-black uppercase tracking-widest"
             onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
           >
-            <Globe className="h-5 w-5 mr-2 text-white" />
-            <span className="text-white">{language === 'es' ? 'EN' : 'ES'}</span>
+            <Globe className="h-5 w-5 mr-2" />
+            <span>{language === 'es' ? 'EN' : 'ES'}</span>
           </Button>
           <button className="text-white hover:text-primary font-black text-[12px] uppercase tracking-[0.4em] transition-colors" onClick={onStart}>{t.nav.login}</button>
           <Button className="bg-primary hover:bg-primary/90 text-white font-black rounded-2xl px-12 h-16 shadow-2xl shadow-primary/40 text-sm uppercase tracking-widest" onClick={onStart}>
-            <span className="text-white">{t.nav.activate}</span>
+            <span>{t.nav.activate}</span>
           </Button>
         </div>
       </nav>
@@ -765,7 +873,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
         <div className="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-16">
           <div className="flex items-center gap-4 font-black text-3xl text-white">
             <Zap className="h-8 w-8 text-white" />
-            <span className="text-white">ARKHA GLOBAL</span>
+            <span className="text-white font-black">ARKHA GLOBAL</span>
           </div>
           <p className="text-white text-[11px] font-black uppercase tracking-[0.8em]">
             © 2026 ARKHA GLOBAL. TIJUANA - OTAY MESA - ENSENADA.
@@ -781,7 +889,7 @@ function FeatureCard({ title, desc, icon }: any) {
     <div className="group p-16 rounded-[4rem] bg-[#0a0a0a] border border-white/10 hover:border-primary/60 transition-all duration-700 cursor-pointer flex flex-col gap-12 shadow-2xl">
       <div className="p-8 bg-primary/10 w-fit rounded-[2rem] group-hover:bg-primary/25 transition-all group-hover:scale-110 shadow-xl">{icon}</div>
       <div className="space-y-6 text-white">
-        <h3 className="text-4xl font-black uppercase tracking-tight group-hover:text-primary transition-colors text-white">{title}</h3>
+        <h3 className="text-4xl font-black uppercase tracking-tight group-hover:text-primary transition-colors text-white font-black">{title}</h3>
         <p className="text-xl leading-relaxed font-bold text-white">{desc}</p>
       </div>
     </div>
