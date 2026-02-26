@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -69,7 +68,6 @@ import { useLanguage } from '@/components/language-context';
 import { format } from 'date-fns';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
-import { LineChart, Line, ResponsiveContainer, YAxis, XAxis, Tooltip } from 'recharts';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
@@ -141,10 +139,6 @@ const commodityMockData = [
   },
 ];
 
-const chartDataMock = [
-  { value: 400 }, { value: 420 }, { value: 380 }, { value: 450 }, { value: 470 }, { value: 440 }, { value: 490 }
-];
-
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
@@ -164,27 +158,6 @@ export default function ArkhaGlobalApp() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const recentAuditsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return query(
-      collection(firestore, 'users', user.uid, 'complianceAudits'),
-      orderBy('timestamp', 'desc'),
-      limit(5)
-    );
-  }, [firestore, user?.uid]);
-  const { data: recentAudits } = useCollection(recentAuditsQuery);
-
-  const pendingReviewQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return query(
-      collection(firestore, 'users', user.uid, 'complianceAudits'),
-      where('validatedByExpert', '==', false),
-      where('riskStatus', 'in', ['HIGH', 'CRITICAL']),
-      orderBy('timestamp', 'desc')
-    );
-  }, [firestore, user?.uid]);
-  const { data: pendingAudits } = useCollection(pendingReviewQuery);
 
   // Initialize camera
   useEffect(() => {
@@ -311,6 +284,24 @@ export default function ArkhaGlobalApp() {
         }, 300);
       }
     }
+  };
+
+  const handleRequestRFQ = (itemName: string, provider: string) => {
+    toast({
+      title: language === 'es' ? "RFQ Solicitado" : "RFQ Requested",
+      description: language === 'es' 
+        ? `Se ha enviado la solicitud de cotización para ${t[itemName.split('.')[0]][itemName.split('.')[1]]} a ${provider}.`
+        : `Request for quote for ${t[itemName.split('.')[0]][itemName.split('.')[1]]} has been sent to ${provider}.`,
+    });
+  };
+
+  const handleDirectBuy = (itemName: string, price: string, unit: string) => {
+    toast({
+      title: language === 'es' ? "Transacción Iniciada" : "Transaction Initiated",
+      description: language === 'es'
+        ? `Iniciando compra directa de ${t[itemName.split('.')[0]][itemName.split('.')[1]]} a $${price}/${unit}.`
+        : `Initiating direct buy of ${t[itemName.split('.')[0]][itemName.split('.')[1]]} at $${price}/${unit}.`,
+    });
   };
 
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-[#050505]"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -442,11 +433,13 @@ export default function ArkhaGlobalApp() {
                           </div>
                         </div>
 
-                        <div className="mt-8 p-4 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Package className="h-5 w-5 text-primary" />
+                        <div className="mt-8 p-6 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className="p-2 bg-primary/10 rounded-xl">
+                              <Package className="h-5 w-5 text-primary" />
+                            </div>
                             <div>
-                              <p className="text-[9px] font-black text-primary uppercase tracking-widest">{t.marketplace.inventory}</p>
+                              <p className="text-[9px] font-black text-primary uppercase tracking-widest mb-0.5">{t.marketplace.inventory}</p>
                               <p className="text-sm font-bold text-white">{item.stock}</p>
                             </div>
                           </div>
@@ -457,10 +450,17 @@ export default function ArkhaGlobalApp() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 mt-8">
-                          <Button variant="outline" className="rounded-2xl h-14 font-black uppercase text-[10px] tracking-widest border-white/10 hover:bg-white/5 text-white">
+                          <Button 
+                            variant="outline" 
+                            onClick={() => handleRequestRFQ(item.name, item.provider)}
+                            className="rounded-2xl h-16 font-black uppercase text-[11px] tracking-widest border-white/10 hover:bg-white/5 text-white"
+                          >
                             {t.marketplace.requestQuote}
                           </Button>
-                          <Button className="rounded-2xl h-14 font-black uppercase text-[10px] tracking-widest bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20">
+                          <Button 
+                            onClick={() => handleDirectBuy(item.name, item.price, item.unit)}
+                            className="rounded-2xl h-16 font-black uppercase text-[11px] tracking-widest bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20"
+                          >
                             {t.marketplace.buyNow}
                           </Button>
                         </div>
