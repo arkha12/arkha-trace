@@ -394,11 +394,22 @@ export default function ArkhaGlobalApp() {
                       </Button>
                     </div>
                     
-                    <div className="relative aspect-video rounded-3xl overflow-hidden bg-black ring-4 ring-white/5">
+                    <div className="relative min-h-[500px] lg:min-h-[750px] rounded-3xl overflow-hidden bg-black ring-4 ring-white/5">
                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      <div className="absolute inset-0 border-[60px] border-black/40 pointer-events-none">
-                        <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-lg flex items-center justify-center">
-                          <div className="w-32 h-32 border-2 border-primary/30 rounded-full animate-pulse" />
+                      <div className="absolute inset-0 border-[40px] md:border-[80px] border-black/60 pointer-events-none">
+                        <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-lg flex items-center justify-center relative">
+                           {/* Document focus lines */}
+                          <div className="absolute top-10 left-10 w-20 h-20 border-t-4 border-l-4 border-primary rounded-tl-xl" />
+                          <div className="absolute top-10 right-10 w-20 h-20 border-t-4 border-r-4 border-primary rounded-tr-xl" />
+                          <div className="absolute bottom-10 left-10 w-20 h-20 border-b-4 border-l-4 border-primary rounded-bl-xl" />
+                          <div className="absolute bottom-10 right-10 w-20 h-20 border-b-4 border-r-4 border-primary rounded-br-xl" />
+                          
+                          <div className="flex flex-col items-center gap-4">
+                            <div className="w-24 h-24 border-2 border-primary/30 rounded-full animate-pulse flex items-center justify-center">
+                              <FileSearch className="h-8 w-8 text-primary/50" />
+                            </div>
+                            <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em] bg-black/40 px-4 py-2 rounded-full backdrop-blur-md border border-primary/20">Alinear Hoja Completa</span>
+                          </div>
                         </div>
                       </div>
                       {hasCameraPermission === false && (
