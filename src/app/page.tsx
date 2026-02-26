@@ -829,41 +829,39 @@ function LandingPage({ onStart }: { onStart: () => void }) {
   const { language, setLanguage, t } = useLanguage();
   return (
     <div className="flex flex-col min-h-screen bg-[#050505] text-white selection:bg-primary/30 font-body">
-      <nav className="w-full flex items-center justify-between h-24 px-12 lg:px-24 sticky top-0 bg-[#050505]/80 backdrop-blur-md z-50">
-        <div className="flex items-center gap-6 font-black text-2xl tracking-tighter">
-          <div className="bg-primary/20 p-2 rounded-xl border border-primary/40 shadow-xl">
-            <Zap className="h-7 w-7 text-primary fill-current" />
+      <nav className="w-full flex items-center justify-between h-20 px-8 lg:px-16 sticky top-0 bg-[#050505]/90 backdrop-blur-md z-50 border-b border-white/5">
+        <div className="flex items-center gap-4 font-black text-xl tracking-tighter">
+          <div className="bg-primary/20 p-2 rounded-lg border border-primary/40 shadow-lg">
+            <Zap className="h-6 w-6 text-primary fill-current" />
           </div>
           <span className="text-white">ARKHA</span>
         </div>
 
-        <div className="hidden lg:flex items-center gap-10 xl:gap-14">
-          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.marketplace}</button>
-          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.rfqs}</button>
-          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.suppliers}</button>
-          <button className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.3em] transition-all">{t.nav.logistics}</button>
+        <div className="hidden md:flex items-center gap-8">
+          <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.marketplace}</button>
+          <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.rfqs}</button>
+          <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.suppliers}</button>
+          <button className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.2em] transition-all opacity-80 hover:opacity-100">{t.nav.logistics}</button>
         </div>
 
-        <div className="flex items-center gap-8 lg:gap-12">
-          <div className="flex items-center gap-6">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="text-white hover:text-primary text-[10px] font-black uppercase tracking-widest px-0"
-              onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
-            >
-              <Globe className="h-4 w-4 mr-2" />
-              <span>{language === 'es' ? 'EN' : 'ES'}</span>
-            </Button>
-            <button 
-              className="text-white hover:text-primary font-black text-[10px] uppercase tracking-[0.2em] transition-all whitespace-nowrap" 
-              onClick={onStart}
-            >
-              {t.nav.login}
-            </button>
-          </div>
+        <div className="flex items-center gap-6 lg:gap-8">
           <Button 
-            className="bg-primary hover:bg-primary/90 text-white font-black rounded-xl px-10 h-14 shadow-2xl shadow-primary/40 text-xs uppercase tracking-widest transition-transform active:scale-95" 
+            variant="ghost" 
+            size="sm" 
+            className="text-white hover:text-primary text-[9px] font-black uppercase tracking-widest px-0"
+            onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
+          >
+            <Globe className="h-3 w-3 mr-2" />
+            <span>{language === 'es' ? 'EN' : 'ES'}</span>
+          </Button>
+          <button 
+            className="text-white hover:text-primary font-black text-[9px] uppercase tracking-[0.15em] transition-all whitespace-nowrap opacity-80" 
+            onClick={onStart}
+          >
+            {t.nav.login}
+          </button>
+          <Button 
+            className="bg-primary hover:bg-primary/90 text-white font-black rounded-lg px-6 h-10 shadow-xl shadow-primary/20 text-[9px] uppercase tracking-widest transition-transform active:scale-95" 
             onClick={onStart}
           >
             {t.nav.activate}
@@ -871,34 +869,34 @@ function LandingPage({ onStart }: { onStart: () => void }) {
         </div>
       </nav>
 
-      <main className="flex-1 container mx-auto px-10 lg:px-24 pt-20 pb-40">
-        <div className="max-w-6xl mb-32 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          <Badge variant="outline" className="text-primary border-primary/40 bg-primary/10 px-6 py-2 font-black text-[11px] tracking-[0.4em] uppercase rounded-full">
+      <main className="flex-1 container mx-auto px-8 lg:px-16 py-12 lg:py-24">
+        <div className="max-w-5xl mb-24 space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
+          <Badge variant="outline" className="text-primary border-primary/30 bg-primary/5 px-4 py-1 font-black text-[9px] tracking-[0.3em] uppercase rounded-full">
             {t.hero.badge}
           </Badge>
-          <h1 className="text-7xl lg:text-[10rem] font-black tracking-tighter leading-[0.85] uppercase text-white">
+          <h1 className="text-5xl lg:text-7xl xl:text-8xl font-black tracking-tighter leading-[0.9] uppercase text-white">
             {t.hero.title1} <br />
             <span className="text-primary">{t.hero.title2}</span>
           </h1>
-          <p className="text-2xl lg:text-3xl text-white/90 max-w-3xl font-bold leading-snug">
+          <p className="text-lg lg:text-xl text-white/70 max-w-2xl font-bold leading-snug">
             {t.hero.desc}
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-10 lg:gap-16">
-          <FeatureCard title={t.features.agent.title} desc={t.features.agent.desc} icon={<FileSearch className="h-8 w-8 text-primary" />} />
-          <FeatureCard title={t.features.risk.title} desc={t.features.risk.desc} icon={<ShieldCheck className="h-8 w-8 text-primary" />} />
-          <FeatureCard title={t.features.ops.title} desc={t.features.ops.desc} icon={<Zap className="h-8 w-8 text-primary" />} />
+        <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
+          <FeatureCard title={t.features.agent.title} desc={t.features.agent.desc} icon={<FileSearch className="h-6 w-6 text-primary" />} />
+          <FeatureCard title={t.features.risk.title} desc={t.features.risk.desc} icon={<ShieldCheck className="h-6 w-6 text-primary" />} />
+          <FeatureCard title={t.features.ops.title} desc={t.features.ops.desc} icon={<Zap className="h-6 w-6 text-primary" />} />
         </div>
       </main>
 
-      <footer className="border-t border-white/10 py-24 bg-[#050505]">
-        <div className="container mx-auto px-10 lg:px-24 flex flex-col md:flex-row justify-between items-center gap-12">
-          <div className="flex items-center gap-4 font-black text-2xl text-white">
-            <Zap className="h-7 w-7 text-white fill-current" />
+      <footer className="border-t border-white/5 py-16 bg-[#050505]">
+        <div className="container mx-auto px-8 lg:px-16 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="flex items-center gap-3 font-black text-lg text-white">
+            <Zap className="h-5 w-5 text-white fill-current" />
             <span className="text-white font-black">ARKHA GLOBAL</span>
           </div>
-          <p className="text-white/40 text-[9px] font-black uppercase tracking-[0.6em] text-center md:text-right">
+          <p className="text-white/30 text-[8px] font-black uppercase tracking-[0.4em] text-center md:text-right">
             © 2026 ARKHA GLOBAL. TIJUANA - OTAY MESA - ENSENADA.
           </p>
         </div>
@@ -909,12 +907,12 @@ function LandingPage({ onStart }: { onStart: () => void }) {
 
 function FeatureCard({ title, desc, icon }: any) {
   return (
-    <div className="group p-12 lg:p-16 rounded-[3rem] bg-[#0a0a0a] border border-white/5 hover:border-primary/50 transition-all duration-500 cursor-pointer flex flex-col gap-10 shadow-xl relative overflow-hidden">
-      <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all" />
-      <div className="p-6 bg-primary/10 w-fit rounded-2xl group-hover:scale-110 transition-transform shadow-lg">{icon}</div>
-      <div className="space-y-4 text-white">
-        <h3 className="text-3xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
-        <p className="text-lg leading-relaxed font-bold text-white/70 group-hover:text-white/90 transition-colors">{desc}</p>
+    <div className="group p-8 lg:p-10 rounded-[2rem] bg-[#0a0a0a] border border-white/5 hover:border-primary/40 transition-all duration-500 cursor-pointer flex flex-col gap-6 shadow-lg relative overflow-hidden">
+      <div className="absolute -right-6 -top-6 w-24 h-24 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-all" />
+      <div className="p-4 bg-primary/10 w-fit rounded-xl group-hover:scale-110 transition-transform shadow-md">{icon}</div>
+      <div className="space-y-3 text-white">
+        <h3 className="text-2xl font-black uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
+        <p className="text-base leading-relaxed font-bold text-white/60 group-hover:text-white/80 transition-colors">{desc}</p>
       </div>
     </div>
   );
