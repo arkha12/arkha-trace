@@ -97,7 +97,8 @@ const vesselMockData = [
     speed: '14.2 kn',
     geofence: 'OUTSIDE',
     sync: 'OTAY_MESA_SYNCED',
-    provider: 'Ternium Mexico'
+    provider: 'Ternium Mexico',
+    radarPos: { x: '65%', y: '45%' }
   },
   {
     id: 'v2',
@@ -111,7 +112,8 @@ const vesselMockData = [
     speed: '8.5 kn',
     geofence: 'INSIDE',
     sync: 'CUSTOMS_CLEARED',
-    provider: 'Alcoa North America'
+    provider: 'Alcoa North America',
+    radarPos: { x: '35%', y: '60%' }
   }
 ];
 
@@ -980,22 +982,55 @@ export default function ArkhaGlobalApp() {
                   </div>
 
                   <div className="space-y-6">
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl h-full">
                       <CardHeader className="bg-muted/50 border-b border-border py-4">
-                        <CardTitle className="text-xs font-black uppercase tracking-widest">MAPA OPERATIVO</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest">MAPA OPERATIVO RADAR</CardTitle>
                       </CardHeader>
                       <CardContent className="p-6">
-                        <div className="aspect-square bg-muted rounded-xl border border-border relative overflow-hidden flex items-center justify-center group">
-                          <div className="absolute inset-0 opacity-20 pointer-events-none">
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)]" />
-                            <div className="w-full h-full bg-[linear-gradient(to_right,_var(--border)_1px,_transparent_1px),_linear-gradient(to_bottom,_var(--border)_1px,_transparent_1px)] bg-[size:20px_20px]" />
+                        <div className="aspect-square bg-slate-950 rounded-full border-4 border-slate-900 relative overflow-hidden flex items-center justify-center radar-grid group shadow-[0_0_50px_rgba(37,99,235,0.2)]">
+                          {/* Concentric Rings Overlay */}
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="w-[30%] h-[30%] border border-primary/20 rounded-full" />
+                            <div className="w-[60%] h-[60%] border border-primary/20 rounded-full" />
+                            <div className="w-[90%] h-[90%] border border-primary/20 rounded-full" />
                           </div>
-                          <div className="relative z-10 flex flex-col items-center gap-3">
-                            <div className="p-4 bg-primary/10 rounded-full animate-pulse border border-primary/20">
-                              <Anchor className="h-8 w-8 text-primary" />
+                          
+                          {/* Radar Sweep Line */}
+                          <div className="absolute inset-0 origin-center animate-radar-sweep pointer-events-none z-20">
+                            <div className="h-1/2 w-[2px] bg-gradient-to-t from-primary to-transparent opacity-60 ml-[calc(50%-1px)]" />
+                            <div className="h-1/2 w-32 bg-primary/10 blur-xl ml-[calc(50%-1px)] -translate-x-1/2" />
+                          </div>
+                          
+                          {/* Vessel Blips */}
+                          {vesselMockData.map((v) => (
+                            <div 
+                              key={v.id} 
+                              className="absolute z-30 group/blip"
+                              style={{ left: v.radarPos.x, top: v.radarPos.y }}
+                            >
+                              <div className="relative">
+                                <div className="h-2 w-2 bg-primary rounded-full shadow-[0_0_10px_var(--primary)]" />
+                                <div className="absolute inset-0 h-2 w-2 bg-primary rounded-full animate-ping-slow" />
+                                <div className="absolute top-4 left-0 bg-slate-900/90 backdrop-blur-md border border-primary/40 px-2 py-1 rounded text-[7px] font-black text-white whitespace-nowrap opacity-0 group-hover/blip:opacity-100 transition-opacity uppercase tracking-tighter">
+                                  {v.name} <br /> 
+                                  <span className="text-primary">{v.speed}</span>
+                                </div>
+                              </div>
                             </div>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">MODO RADAR ACTIVO</p>
+                          ))}
+                          
+                          <div className="relative z-10 flex flex-col items-center gap-2">
+                             <div className="h-1 w-1 bg-white rounded-full shadow-[0_0_5px_white]" />
+                             <p className="text-[7px] font-black text-white/40 uppercase tracking-[0.3em]">ENSENADA_HQ</p>
                           </div>
+                        </div>
+                        
+                        <div className="mt-6 space-y-3">
+                          <div className="flex items-center justify-between text-[8px] font-black uppercase tracking-widest text-muted-foreground">
+                            <span>MODO RADAR: AIS_ACTIVO</span>
+                            <span className="text-primary">99.8% SIG_STRENGTH</span>
+                          </div>
+                          <Progress value={85} className="h-1 bg-muted" />
                         </div>
                       </CardContent>
                     </Card>

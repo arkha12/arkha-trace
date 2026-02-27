@@ -95,6 +95,16 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ping-slow {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
 .animate-scan-line {
   animation: scan-line 3s linear infinite;
 }
@@ -105,4 +115,21 @@
 
 .animate-spin-slow {
   animation: spin-slow 8s linear infinite;
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 4s linear infinite;
+}
+
+.animate-ping-slow {
+  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.radar-grid {
+  background-image: 
+    radial-gradient(circle at center, transparent 0%, transparent 30%, var(--border) 31%, transparent 32%),
+    radial-gradient(circle at center, transparent 0%, transparent 60%, var(--border) 61%, transparent 62%),
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 20% 100%, 100% 20%;
 }
