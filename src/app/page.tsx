@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { useUser, useFirebase } from '@/firebase';
+import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +46,10 @@ import {
   Navigation,
   Anchor,
   Clock,
-  Radar
+  Radar,
+  Calendar as CalendarIcon,
+  Filter,
+  Download
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -64,14 +67,16 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { runComplianceAnalysis, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
-import { collection, serverTimestamp } from 'firebase/firestore';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, serverTimestamp, query, orderBy, limit, doc } from 'firebase/firestore';
+import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useLanguage } from '@/components/language-context';
 import { useTheme } from '@/components/theme-context';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { format } from 'date-fns';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
@@ -177,29 +182,6 @@ const commodityMockData = [
       compliance: true
     }
   },
-  { 
-    id: '4', 
-    name: 'marketplace.scrap', 
-    price: '380.00', 
-    unit: 'MT', 
-    change: '+5.2%', 
-    trend: 'up', 
-    icon: ArrowRightLeft, 
-    grade: 'HMS 1/2', 
-    location: 'Tecate Recycling', 
-    color: '#8b5cf6',
-    provider: 'EcoSteel Tijuana',
-    reputation: 4.5,
-    stock: '800 MT',
-    verified: false,
-    mtcData: {
-      heat: 'REC-BATCH-10',
-      standard: 'ISRI 200',
-      carbon: 0.45,
-      manganese: 0.60,
-      compliance: true
-    }
-  },
 ];
 
 export default function ArkhaGlobalApp() {
@@ -223,6 +205,17 @@ export default function ArkhaGlobalApp() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Firestore Data
+  const auditsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+      collection(firestore, 'users', user.uid, 'complianceAudits'),
+      orderBy('timestamp', 'desc'),
+      limit(20)
+    );
+  }, [firestore, user]);
+  const { data: audits, isLoading: isAuditsLoading } = useCollection(auditsQuery);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -299,12 +292,13 @@ export default function ArkhaGlobalApp() {
         regionalContext: 'TIJUANA_BORDER_OPS',
         manualReviewRequired: requiresReview,
         validatedByExpert: false,
-        expertNotes: ''
+        expertNotes: '',
+        details: result.analysis.discrepancies
       });
 
       toast({
         title: language === 'es' ? "Análisis Completado" : "Analysis Ready",
-        description: `Status: ${risk}.`,
+        description: `Status: ${risk}. Audit logged.`,
       });
     } catch (error) {
       console.error('Analysis error:', error);
@@ -347,6 +341,19 @@ export default function ArkhaGlobalApp() {
         }, 300);
       }
     }
+  };
+
+  const approveAudit = (auditId: string) => {
+    if (!user || !firestore) return;
+    const auditRef = doc(firestore, 'users', user.uid, 'complianceAudits', auditId);
+    updateDocumentNonBlocking(auditRef, {
+      validatedByExpert: true,
+      expertNotes: 'Validated for Tijuana Border Entry'
+    });
+    toast({
+      title: "Audit Validated",
+      description: "Document signed and verified by expert.",
+    });
   };
 
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -429,6 +436,112 @@ export default function ArkhaGlobalApp() {
                   <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-500" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
                   <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-500" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'audit' && (
+              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex flex-col md:flex-row items-center justify-between bg-card p-6 rounded-2xl border border-border gap-4">
+                  <div className="space-y-1">
+                    <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.sidebar.audit}</h1>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">REGISTRO HISTÓRICO DE VALIDACIÓN UNIVERSAL</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" className="h-9 text-[9px] font-black uppercase tracking-widest border-border">
+                      <Filter className="h-3.5 w-3.5 mr-2" /> {language === 'es' ? 'FILTRAR' : 'FILTER'}
+                    </Button>
+                    <Button variant="outline" size="sm" className="h-9 text-[9px] font-black uppercase tracking-widest border-border">
+                      <Download className="h-3.5 w-3.5 mr-2" /> {language === 'es' ? 'EXPORTAR' : 'EXPORT'}
+                    </Button>
+                  </div>
+                </div>
+
+                <Card className="bg-card border-border shadow-2xl rounded-2xl overflow-hidden">
+                  <CardHeader className="bg-muted/50 border-b border-border py-4">
+                    <CardTitle className="text-xs font-black uppercase tracking-widest">HISTORIAL DE OPERACIONES</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <Table>
+                      <TableHeader className="bg-muted/30">
+                        <TableRow className="border-border">
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.date}</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.auditId}</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.riskLevel}</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">DISCREPANCIAS</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.expertStatus}</TableHead>
+                          <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">ACCIONES</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {isAuditsLoading ? (
+                          <TableRow>
+                            <TableCell colSpan={6} className="h-24 text-center">
+                              <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                            </TableCell>
+                          </TableRow>
+                        ) : audits?.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={6} className="h-24 text-center text-muted-foreground text-xs font-bold uppercase">
+                              NO SE ENCONTRARON REGISTROS
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          audits?.map((audit) => (
+                            <TableRow key={audit.id} className="border-border hover:bg-muted/30 transition-colors">
+                              <TableCell className="text-[10px] font-bold">
+                                {audit.timestamp ? format(audit.timestamp.toDate(), 'dd/MM/yy HH:mm') : '--'}
+                              </TableCell>
+                              <TableCell className="text-[10px] font-black font-mono text-primary">
+                                #{audit.id.substring(0, 8).toUpperCase()}
+                              </TableCell>
+                              <TableCell>
+                                <Badge className={cn(
+                                  "text-[8px] font-black px-2 py-0",
+                                  audit.riskStatus === 'LOW' ? "bg-emerald-500" :
+                                  audit.riskStatus === 'MEDIUM' ? "bg-orange-500" : "bg-red-500"
+                                )}>
+                                  {audit.riskStatus}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-[10px] font-bold">
+                                {audit.discrepanciesCount} DETECTADAS
+                              </TableCell>
+                              <TableCell>
+                                {audit.validatedByExpert ? (
+                                  <div className="flex items-center gap-1.5 text-emerald-500">
+                                    <Verified className="h-3 w-3" />
+                                    <span className="text-[9px] font-black uppercase">VALIDADO</span>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                                    <Clock className="h-3 w-3" />
+                                    <span className="text-[9px] font-black uppercase">PENDIENTE</span>
+                                  </div>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="flex justify-end gap-2">
+                                  {!audit.validatedByExpert && audit.manualReviewRequired && (
+                                    <Button 
+                                      size="sm" 
+                                      onClick={() => approveAudit(audit.id)}
+                                      className="h-7 text-[8px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90"
+                                    >
+                                      VALIDAR
+                                    </Button>
+                                  )}
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary">
+                                    <Eye className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
               </div>
             )}
 
@@ -670,9 +783,12 @@ export default function ArkhaGlobalApp() {
                         <Scan className="h-4 w-4 mr-2" />
                         NUEVO ESCANEO
                       </Button>
-                      <Button className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest bg-emerald-600 hover:bg-emerald-700 text-white">
+                      <Button 
+                        onClick={() => setActiveTab('audit')}
+                        className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest bg-emerald-600 hover:bg-emerald-700 text-white"
+                      >
                         <ClipboardCheck className="h-4 w-4 mr-2" />
-                        CERTIFICAR LOTE
+                        VER EN AUDITORÍA
                       </Button>
                     </div>
                   </div>
@@ -735,83 +851,8 @@ export default function ArkhaGlobalApp() {
                                   </Button>
                                 </div>
                               </div>
-                              <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2">
-                                <div className="p-2 bg-muted rounded-lg border border-border">
-                                  <p className="text-[7px] font-black text-muted-foreground uppercase">{t.logistics.vesselName}</p>
-                                  <p className="text-[9px] font-bold">{v.name}</p>
-                                </div>
-                                <div className="p-2 bg-muted rounded-lg border border-border">
-                                  <p className="text-[7px] font-black text-muted-foreground uppercase">CARGO</p>
-                                  <p className="text-[9px] font-bold truncate">{v.cargo}</p>
-                                </div>
-                                <div className="p-2 bg-muted rounded-lg border border-border">
-                                  <p className="text-[7px] font-black text-muted-foreground uppercase">{t.logistics.complianceHealth}</p>
-                                  <Progress value={v.compliance} className="h-1 mt-1 bg-border" />
-                                </div>
-                                <div className="p-2 bg-muted rounded-lg border border-border">
-                                  <p className="text-[7px] font-black text-muted-foreground uppercase">{t.logistics.syncStatus}</p>
-                                  <div className="flex items-center gap-1 text-emerald-500 mt-0.5">
-                                    <CheckCircle2 className="h-3 w-3" />
-                                    <span className="text-[9px] font-black uppercase">SYNCED</span>
-                                  </div>
-                                </div>
-                              </div>
                             </div>
                           ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                       <CardHeader className="bg-muted/50 border-b border-border py-4">
-                        <div className="flex items-center gap-2">
-                          <Truck className="h-4 w-4 text-primary" />
-                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.borderSync}</CardTitle>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-6">
-                        <div className="space-y-4">
-                          <Alert className="bg-primary/5 border-primary/10 py-3 rounded-xl">
-                            <Zap className="h-4 w-4 text-primary fill-current" />
-                            <AlertTitle className="text-[10px] font-black uppercase tracking-widest text-primary">{t.logistics.delayMitigation}</AlertTitle>
-                            <AlertDescription className="text-xs font-bold leading-tight mt-1">
-                              ARKHA Intelligence has automatically rescheduled 4 truck appointments in Otay Mesa due to 'ARKHA EXPLORER' delay in Ensenada.
-                            </AlertDescription>
-                          </Alert>
-                          
-                          <div className="grid gap-2">
-                            {[
-                              { id: 'ARK-TR-102', time: '14:30', status: 'RESCHEDULED', original: '12:00' },
-                              { id: 'ARK-TR-105', time: '15:15', status: 'SYNCED', original: '15:15' }
-                            ].map((truck, idx) => (
-                              <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-muted border border-border">
-                                <div className="flex items-center gap-3">
-                                  <div className="p-2 bg-primary/10 rounded-lg">
-                                    <Truck className="h-3.5 w-3.5 text-primary" />
-                                  </div>
-                                  <div>
-                                    <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.truckId}</p>
-                                    <p className="text-xs font-black uppercase">{truck.id}</p>
-                                  </div>
-                                </div>
-                                <div className="text-right">
-                                  <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.appointment}</p>
-                                  <div className="flex items-center gap-2 justify-end">
-                                    {truck.status === 'RESCHEDULED' && (
-                                      <span className="text-[9px] font-bold line-through text-muted-foreground">{truck.original}</span>
-                                    )}
-                                    <span className="text-xs font-black text-primary">{truck.time}</span>
-                                  </div>
-                                </div>
-                                <Badge className={cn(
-                                  "text-[8px] font-black uppercase",
-                                  truck.status === 'RESCHEDULED' ? "bg-orange-500" : "bg-emerald-500"
-                                )}>
-                                  {truck.status}
-                                </Badge>
-                              </div>
-                            ))}
-                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -834,44 +875,7 @@ export default function ArkhaGlobalApp() {
                             </div>
                             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">MODO RADAR ACTIVO</p>
                           </div>
-                          <div className="absolute top-1/4 left-1/4 w-3 h-3 bg-primary rounded-full animate-ping" />
-                          <div className="absolute bottom-1/3 right-1/4 w-2 h-2 bg-emerald-500 rounded-full" />
                         </div>
-                        <div className="mt-4 space-y-2">
-                           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
-                            <span className="text-muted-foreground">GEOCERCA ACTIVA</span>
-                            <span className="text-emerald-500">CORREDOR OTAY</span>
-                          </div>
-                          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
-                            <span className="text-muted-foreground">LATENCIA AIS</span>
-                            <span className="text-primary">&lt; 2S</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                       <CardHeader className="bg-muted/50 border-b border-border py-4">
-                        <CardTitle className="text-xs font-black uppercase tracking-widest">STATUS DE TERMINAL</CardTitle>
-                      </CardHeader>
-                      <CardContent className="p-6 space-y-4">
-                        <div className="space-y-2">
-                           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest mb-1">
-                            <span>CAPACIDAD ENSENADA</span>
-                            <span>82%</span>
-                          </div>
-                          <Progress value={82} className="h-1.5 bg-muted" />
-                        </div>
-                        <div className="space-y-2">
-                           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest mb-1">
-                            <span>FLUJO OTAY MESA</span>
-                            <span>94%</span>
-                          </div>
-                          <Progress value={94} className="h-1.5 bg-muted" />
-                        </div>
-                        <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest text-[9px] h-10 rounded-xl">
-                          OPTIMIZAR RUTAS
-                        </Button>
                       </CardContent>
                     </Card>
                   </div>
@@ -899,45 +903,6 @@ export default function ArkhaGlobalApp() {
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
                         INTEGRIDAD DOCUMENTAL GLOBAL <br /> EN EL CORREDOR TIJUANA
                       </p>
-                      <div className="pt-4 border-t border-border">
-                        <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[8px] font-black uppercase tracking-widest">STABLE OPS</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden">
-                    <CardHeader className="bg-orange-500/10 border-b border-orange-500/20 py-4">
-                      <div className="flex items-center gap-2">
-                        <AlertTriangle className="h-4 w-4 text-orange-600" />
-                        <CardTitle className="text-xs font-black uppercase tracking-widest text-orange-700">MITIGACIÓN ACTIVA</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-6 text-center space-y-4">
-                      <div className="text-5xl font-black tracking-tighter text-orange-500">14</div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
-                        INCIDENTES PREVENIDOS <br /> POR EL NÚCLEO ESTA SEMANA
-                      </p>
-                      <div className="pt-4 border-t border-border">
-                        <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 text-[8px] font-black uppercase tracking-widest">MITIGACIÓN ACTIVA</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                   <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden">
-                    <CardHeader className="bg-primary/10 border-b border-primary/20 py-4">
-                      <div className="flex items-center gap-2">
-                        <Zap className="h-4 w-4 text-primary fill-current" />
-                        <CardTitle className="text-xs font-black uppercase tracking-widest text-primary">AHORRO LOGÍSTICO</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-6 text-center space-y-4">
-                      <div className="text-5xl font-black tracking-tighter text-primary">82%</div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
-                        REDUCCIÓN DE INTERRUPCIONES <br /> POR RE-PROGRAMACIÓN AUTOMÁTICA
-                      </p>
-                      <div className="pt-4 border-t border-border">
-                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px] font-black uppercase tracking-widest">EFFICIENCY MAX</Badge>
-                      </div>
                     </CardContent>
                   </Card>
                 </div>
@@ -1025,11 +990,13 @@ export default function ArkhaGlobalApp() {
                           <Button 
                             variant="outline" 
                             className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest border-border hover:bg-muted"
+                            onClick={() => toast({ title: "RFQ Sent", description: "Request for Quotation sent to provider." })}
                           >
                             {t.marketplace.requestQuote}
                           </Button>
                           <Button 
                             className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground"
+                            onClick={() => toast({ title: "Order Initiated", description: "Direct buy transaction triggered." })}
                           >
                             {t.marketplace.buyNow}
                           </Button>
@@ -1108,12 +1075,12 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
     { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
     { icon: Radar, label: t.sidebar.border, tab: 'border' },
-    { icon: AlertTriangle, label: t.sidebar.risk, tab: 'risk' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
+    { icon: AlertTriangle, label: t.sidebar.risk, tab: 'risk' },
   ];
 
   return (
-    <Sidebar className="bg-background border-r border-border">
+    <Sidebar className="bg-background border-r border-border" style={{ "--sidebar-width": "14rem" } as any}>
       <SidebarHeader className="h-14 flex items-center px-4 border-b border-border">
         <div className="flex items-center gap-2 font-black text-lg tracking-tighter">
           <Zap className="h-4 w-4 text-primary fill-current" />

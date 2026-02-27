@@ -49,7 +49,11 @@ export const translations = {
       pendingReview: "Pendiente de Revisión Experta",
       noPending: "No hay casos pendientes de validación.",
       approve: "Aprobar Manualmente",
-      notes: "Notas del Experto"
+      notes: "Notas del Experto",
+      auditId: "ID Auditoría",
+      date: "Fecha/Hora",
+      riskLevel: "Nivel de Riesgo",
+      expertStatus: "Estatus Experto"
     },
     marketplace: {
       title: "Escaparate de Proveedores Directos",
@@ -171,7 +175,11 @@ export const translations = {
       pendingReview: "Pending Expert Review",
       noPending: "No cases pending validation.",
       approve: "Approve Manually",
-      notes: "Expert Notes"
+      notes: "Expert Notes",
+      auditId: "Audit ID",
+      date: "Date/Time",
+      riskLevel: "Risk Level",
+      expertStatus: "Expert Status"
     },
     marketplace: {
       title: "Direct Supplier Showcase",
