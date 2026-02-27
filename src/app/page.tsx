@@ -35,7 +35,12 @@ import {
   Eye,
   FileText,
   Sun,
-  Moon
+  Moon,
+  AlertTriangle,
+  History,
+  ArrowRight,
+  ClipboardCheck,
+  Search
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -60,6 +65,7 @@ import { useTheme } from '@/components/theme-context';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
@@ -241,6 +247,7 @@ export default function ArkhaGlobalApp() {
       setTimeout(() => {
         setAnalysisResult(result);
         setIsAnalyzing(false);
+        setIsCameraOpen(false);
       }, 500);
       
       const risk = result.analysis.riskStatus;
@@ -260,9 +267,8 @@ export default function ArkhaGlobalApp() {
 
       toast({
         title: language === 'es' ? "Análisis Completado" : "Analysis Ready",
-        description: `Status: ${risk}. ${requiresReview ? (language === 'es' ? "Requiere validación experta." : "Expert validation required.") : ""}`,
+        description: `Status: ${risk}.`,
       });
-      setIsCameraOpen(false);
     } catch (error) {
       console.error('Analysis error:', error);
       toast({
@@ -279,8 +285,8 @@ export default function ArkhaGlobalApp() {
       setIsCapturing(true);
       const context = canvasRef.current.getContext('2d');
       if (context) {
-        const maxWidth = 1600; 
-        const maxHeight = 1200;
+        const maxWidth = 1280; 
+        const maxHeight = 960;
         let width = videoRef.current.videoWidth;
         let height = videoRef.current.videoHeight;
 
@@ -296,7 +302,7 @@ export default function ArkhaGlobalApp() {
         canvasRef.current.width = width;
         canvasRef.current.height = height;
         context.drawImage(videoRef.current, 0, 0, width, height);
-        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.85);
+        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.8);
         
         setTimeout(() => {
           setIsCapturing(false);
@@ -386,6 +392,253 @@ export default function ArkhaGlobalApp() {
                   <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-500" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
                   <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-500" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'agent' && (
+              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex flex-col md:flex-row items-center justify-between bg-card p-6 rounded-2xl border border-border gap-4">
+                  <div className="space-y-1 text-center md:text-left">
+                    <h1 className="text-2xl font-black tracking-tighter uppercase">{t.sidebar.agent}</h1>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
+                  </div>
+                  <div className="flex gap-3">
+                    <Button 
+                      onClick={() => fileInputRef.current?.click()}
+                      className="bg-muted border border-border hover:bg-muted/80 gap-2 font-black px-4 h-10 rounded-lg text-xs"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>UPLOAD</span>
+                    </Button>
+                    <Button 
+                      onClick={() => {
+                        setIsCameraOpen(!isCameraOpen);
+                        setAnalysisResult(null);
+                      }}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-4 h-10 rounded-lg shadow-lg shadow-primary/20 text-xs"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      <span>{isCameraOpen ? t.camera.close : 'PHYSICAL SCAN'}</span>
+                    </Button>
+                  </div>
+                </div>
+
+                {isAnalyzing && (
+                  <Card className="bg-card border-border border-dashed overflow-hidden">
+                    <CardContent className="py-12 space-y-6 text-center">
+                      <div className="relative inline-flex">
+                        <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                        <Zap className="h-5 w-5 text-primary fill-current absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                      </div>
+                      <div className="space-y-2 max-w-sm mx-auto">
+                        <h3 className="text-sm font-black uppercase tracking-widest">{t.dashboard.syncing}</h3>
+                        <Progress value={analysisProgress} className="h-1 bg-muted" />
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
+                          {analysisProgress < 40 ? "EXTRACTING OCR DATA..." : 
+                           analysisProgress < 75 ? "CROSS-REFERENCING DOCUMENTS..." : "VALIDATING COMPLIANCE..."}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {isCameraOpen && !isAnalyzing && (
+                  <div className="bg-card border border-border rounded-2xl overflow-hidden p-5 space-y-4 shadow-2xl animate-in zoom-in-95 duration-300 max-w-2xl mx-auto">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="p-1.5 bg-primary/20 rounded-lg border border-primary/30">
+                          <Scan className="h-4 w-4 text-primary" />
+                        </div>
+                        <h2 className="text-sm font-black uppercase tracking-tighter">{t.camera.title}</h2>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {(['AUTO', 'LETTER', 'A4'] as ScanMode[]).map((mode) => (
+                          <button 
+                            key={mode}
+                            onClick={() => setScanMode(mode)}
+                            className={cn(
+                              "text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border transition-all",
+                              scanMode === mode 
+                                ? "bg-primary border-primary text-primary-foreground" 
+                                : "bg-muted border-border text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {mode}
+                          </button>
+                        ))}
+                        <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="hover:text-red-500 h-8 w-8">
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black ring-1 ring-border">
+                      {!isCapturing && (
+                        <div className="absolute top-0 left-0 w-full h-[1px] bg-primary/80 shadow-[0_0_15px_rgba(37,99,235,1)] z-20 animate-scan-line" />
+                      )}
+                      {isCapturing && (
+                        <div className="absolute inset-0 bg-white z-50 animate-flash" />
+                      )}
+                      <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className={cn(
+                          "transition-all duration-500 border border-primary/20 border-dashed rounded-lg flex items-center justify-center",
+                          scanMode === 'LETTER' ? "w-[75%] h-[85%]" : 
+                          scanMode === 'A4' ? "w-[70%] h-[90%]" : "w-[80%] h-[80%]"
+                        )}>
+                          <Sparkles className="h-5 w-5 text-primary animate-spin-slow" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-center">
+                      <Button 
+                        onClick={captureImage} 
+                        disabled={isCapturing}
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-10 h-12 rounded-xl text-sm gap-2 shadow-xl shadow-primary/20"
+                      >
+                        {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Layers className="h-4 w-4" />}
+                        <span>{t.camera.capture}</span>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {analysisResult && !isAnalyzing && (
+                  <div className="space-y-6 animate-in fade-in duration-700">
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                        <CardHeader className="bg-muted/50 border-b border-border py-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <History className="h-4 w-4 text-primary" />
+                              <CardTitle className="text-xs font-black uppercase tracking-widest">{t.results.intelligence}</CardTitle>
+                            </div>
+                            <Badge className={cn(
+                              "font-black text-[9px] px-3",
+                              analysisResult.analysis.riskStatus === 'LOW' ? "bg-emerald-500 text-white" :
+                              analysisResult.analysis.riskStatus === 'MEDIUM' ? "bg-orange-500 text-white" : "bg-red-500 text-white"
+                            )}>
+                              {t.results.risk}: {analysisResult.analysis.riskStatus}
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-6 space-y-6">
+                          <div className="space-y-3">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.results.entities}</h4>
+                            <div className="grid gap-2">
+                              {analysisResult.extractedData.entities.map((ent, idx) => (
+                                <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-muted border border-border">
+                                  <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-primary/10 rounded-lg">
+                                      <Building2 className="h-3.5 w-3.5 text-primary" />
+                                    </div>
+                                    <span className="text-xs font-black uppercase tracking-tight">{ent.name}</span>
+                                  </div>
+                                  {ent.taxId && <Badge variant="outline" className="text-[8px] font-bold">{ent.taxId}</Badge>}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.results.tracking}</h4>
+                            <div className="grid gap-2">
+                              {analysisResult.extractedData.commodities.map((item, idx) => (
+                                <div key={idx} className="p-3 rounded-xl bg-muted border border-border space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs font-black uppercase">{item.description}</span>
+                                    <span className="text-[10px] font-bold">{item.quantity} {item.unit}</span>
+                                  </div>
+                                  {item.heatNumber && (
+                                    <div className="flex items-center gap-2">
+                                      <Badge variant="outline" className="text-[8px] font-black text-primary border-primary/20">HEAT: {item.heatNumber}</Badge>
+                                      {item.weight && <span className="text-[8px] font-bold text-muted-foreground">{item.weight} KG</span>}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                        <CardHeader className="bg-muted/50 border-b border-border py-4">
+                          <div className="flex items-center gap-2">
+                            <AlertTriangle className="h-4 w-4 text-orange-500" />
+                            <CardTitle className="text-xs font-black uppercase tracking-widest">{t.results.discrepancy}</CardTitle>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-6 space-y-6">
+                          {analysisResult.analysis.discrepancies.length === 0 ? (
+                            <div className="py-12 text-center space-y-3">
+                              <div className="inline-flex p-3 rounded-full bg-emerald-500/10 text-emerald-500">
+                                <CheckCircle2 className="h-8 w-8" />
+                              </div>
+                              <p className="text-sm font-black uppercase tracking-widest">{t.results.zeroDiscrepancies}</p>
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              {analysisResult.analysis.discrepancies.map((disc, idx) => (
+                                <div key={idx} className={cn(
+                                  "p-4 rounded-xl border border-dashed space-y-2",
+                                  disc.severity === 'ERROR' ? "bg-red-500/5 border-red-500/20" : "bg-orange-500/5 border-orange-500/20"
+                                )}>
+                                  <div className="flex items-center justify-between">
+                                    <Badge className={disc.severity === 'ERROR' ? "bg-red-500" : "bg-orange-500"}>
+                                      {disc.severity}
+                                    </Badge>
+                                    <div className="flex gap-1">
+                                      {disc.sourceDocuments.map((doc, i) => (
+                                        <Badge key={i} variant="outline" className="text-[7px] font-black uppercase">{doc}</Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <p className="text-xs font-bold leading-relaxed">{disc.issue}</p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 space-y-2">
+                            <div className="flex items-center gap-2 text-primary">
+                              <Zap className="h-3.5 w-3.5 fill-current" />
+                              <h4 className="text-[10px] font-black uppercase tracking-widest">{t.results.recommendation}</h4>
+                            </div>
+                            <p className="text-xs font-bold leading-relaxed italic">"{analysisResult.recommendation}"</p>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-4 border-t border-border">
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.results.regional}</span>
+                            </div>
+                            <span className="text-[10px] font-bold">{analysisResult.analysis.regionalCompliance}</span>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    <div className="flex justify-center gap-4">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => {
+                          setAnalysisResult(null);
+                          setIsCameraOpen(true);
+                        }}
+                        className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest border-border"
+                      >
+                        <Scan className="h-4 w-4 mr-2" />
+                        NUEVO ESCANEO
+                      </Button>
+                      <Button className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest bg-emerald-600 hover:bg-emerald-700 text-white">
+                        <ClipboardCheck className="h-4 w-4 mr-2" />
+                        CERTIFICAR LOTE
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -515,95 +768,6 @@ export default function ArkhaGlobalApp() {
                     )}
                   </DialogContent>
                 </Dialog>
-              </div>
-            )}
-
-            {activeTab === 'agent' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex flex-col md:flex-row items-center justify-between bg-card p-6 rounded-2xl border border-border gap-4">
-                  <div className="space-y-1 text-center md:text-left">
-                    <h1 className="text-2xl font-black tracking-tighter uppercase">{t.sidebar.agent}</h1>
-                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
-                  </div>
-                  <div className="flex gap-3">
-                    <Button 
-                      onClick={() => fileInputRef.current?.click()}
-                      className="bg-muted border border-border hover:bg-muted/80 gap-2 font-black px-4 h-10 rounded-lg text-xs"
-                    >
-                      <Upload className="h-3.5 w-3.5" />
-                      <span>UPLOAD</span>
-                    </Button>
-                    <Button 
-                      onClick={() => setIsCameraOpen(!isCameraOpen)}
-                      className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-4 h-10 rounded-lg shadow-lg shadow-primary/20 text-xs"
-                    >
-                      <Camera className="h-3.5 w-3.5" />
-                      <span>{isCameraOpen ? t.camera.close : 'PHYSICAL SCAN'}</span>
-                    </Button>
-                  </div>
-                </div>
-
-                {isCameraOpen && (
-                  <div className="bg-card border border-border rounded-2xl overflow-hidden p-5 space-y-4 shadow-2xl animate-in zoom-in-95 duration-300 max-w-2xl mx-auto">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="p-1.5 bg-primary/20 rounded-lg border border-primary/30">
-                          <Scan className="h-4 w-4 text-primary" />
-                        </div>
-                        <h2 className="text-sm font-black uppercase tracking-tighter">{t.camera.title}</h2>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {(['AUTO', 'LETTER', 'A4'] as ScanMode[]).map((mode) => (
-                          <button 
-                            key={mode}
-                            onClick={() => setScanMode(mode)}
-                            className={cn(
-                              "text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border transition-all",
-                              scanMode === mode 
-                                ? "bg-primary border-primary text-primary-foreground" 
-                                : "bg-muted border-border text-muted-foreground hover:text-foreground"
-                            )}
-                          >
-                            {mode}
-                          </button>
-                        ))}
-                        <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="hover:text-red-500 h-8 w-8">
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    
-                    <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black ring-1 ring-border">
-                      {!isCapturing && !isAnalyzing && (
-                        <div className="absolute top-0 left-0 w-full h-[1px] bg-primary/80 shadow-[0_0_15px_rgba(37,99,235,1)] z-20 animate-scan-line" />
-                      )}
-                      {isCapturing && (
-                        <div className="absolute inset-0 bg-white z-50 animate-flash" />
-                      )}
-                      <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className={cn(
-                          "transition-all duration-500 border border-primary/20 border-dashed rounded-lg flex items-center justify-center",
-                          scanMode === 'LETTER' ? "w-[75%] h-[85%]" : 
-                          scanMode === 'A4' ? "w-[70%] h-[90%]" : "w-[80%] h-[80%]"
-                        )}>
-                          <Sparkles className="h-5 w-5 text-primary animate-spin-slow" />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-center">
-                      <Button 
-                        onClick={captureImage} 
-                        disabled={isAnalyzing || isCapturing}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-10 h-12 rounded-xl text-sm gap-2 shadow-xl shadow-primary/20"
-                      >
-                        {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Layers className="h-4 w-4" />}
-                        <span>{t.camera.capture}</span>
-                      </Button>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </main>
