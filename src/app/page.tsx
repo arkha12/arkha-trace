@@ -33,7 +33,9 @@ import {
   Verified,
   Package,
   Eye,
-  FileText
+  FileText,
+  Sun,
+  Moon
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -54,6 +56,7 @@ import { runComplianceAnalysis, type ComplianceOutput } from '@/ai/flows/complia
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useLanguage } from '@/components/language-context';
+import { useTheme } from '@/components/theme-context';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -161,15 +164,14 @@ export default function ArkhaGlobalApp() {
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
   const { language, setLanguage, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabType>('control');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
   const [analysisProgress, setAnalysisProgress] = useState(0);
   
-  // Marketplace States
   const [selectedMtc, setSelectedMtc] = useState<any>(null);
   
-  // Camera States
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [scanMode, setScanMode] = useState<ScanMode>('AUTO');
@@ -266,7 +268,7 @@ export default function ArkhaGlobalApp() {
       toast({
         variant: "destructive",
         title: language === 'es' ? "Fallo en Análisis" : "Analysis Failure",
-        description: "Error synchronizing intelligence core. Body size limit might be exceeded.",
+        description: "Error synchronizing intelligence core.",
       });
       setIsAnalyzing(false);
     }
@@ -277,7 +279,6 @@ export default function ArkhaGlobalApp() {
       setIsCapturing(true);
       const context = canvasRef.current.getContext('2d');
       if (context) {
-        // Redimensionar para optimizar el envío por Server Action (Límite 10MB)
         const maxWidth = 1600; 
         const maxHeight = 1200;
         let width = videoRef.current.videoWidth;
@@ -305,36 +306,44 @@ export default function ArkhaGlobalApp() {
     }
   };
 
-  if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-[#050505]"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!user) return <LandingPage onStart={() => initiateAnonymousSignIn(auth)} />;
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#050505] text-white selection:bg-primary/30">
+      <div className="flex min-h-screen w-full bg-background text-foreground selection:bg-primary/30">
         <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} />
         <SidebarInset className="bg-transparent border-none">
-          <header className="flex h-14 items-center justify-between px-6 border-b border-white/5 bg-[#050505]/80 backdrop-blur-2xl sticky top-0 z-50">
+          <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-background/80 backdrop-blur-2xl sticky top-0 z-50">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="text-white hover:text-primary transition-colors" />
+              <SidebarTrigger className="hover:text-primary transition-colors" />
               <div className="flex items-center gap-3">
                 <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[9px] font-black tracking-widest px-2 py-0.5">ARKHA v2.5</Badge>
-                <div className="h-3 w-px bg-white/10" />
-                <span className="text-[9px] font-bold text-white uppercase tracking-widest">{t.dashboard.nucleus}</span>
+                <div className="h-3 w-px bg-border" />
+                <span className="text-[9px] font-bold uppercase tracking-widest">{t.dashboard.nucleus}</span>
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8 hover:text-primary"
+                onClick={toggleTheme}
+              >
+                {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-white hover:text-primary text-[9px] font-black uppercase tracking-widest h-8"
+                className="hover:text-primary text-[9px] font-black uppercase tracking-widest h-8"
                 onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
               >
                 <Globe className="h-3.5 w-3.5 mr-2" />
                 <span>{language === 'es' ? 'EN' : 'ES'}</span>
               </Button>
-              <Avatar className="h-8 w-8 border border-white/10 ring-1 ring-primary/20">
+              <Avatar className="h-8 w-8 border border-border ring-1 ring-primary/20">
                 <AvatarImage src="https://picsum.photos/seed/arkha-admin/200" />
-                <AvatarFallback className="bg-[#111] text-primary text-[10px] font-black">ARK</AvatarFallback>
+                <AvatarFallback className="bg-muted text-primary text-[10px] font-black">ARK</AvatarFallback>
               </Avatar>
             </div>
           </header>
@@ -357,14 +366,14 @@ export default function ArkhaGlobalApp() {
 
             {activeTab === 'control' && (
               <div className="space-y-6">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#0a0a0a] p-6 rounded-2xl border border-white/5 shadow-2xl">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-xl">
                   <div className="space-y-1">
-                    <h1 className="text-2xl font-black tracking-tighter uppercase leading-none text-white">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
-                    <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
+                    <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <Button 
                     onClick={() => setActiveTab('agent')}
-                    className="bg-primary hover:bg-primary/90 text-white gap-2 font-black px-6 h-10 rounded-lg shadow-lg shadow-primary/20 group transition-all hover:scale-105"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-6 h-10 rounded-lg shadow-lg shadow-primary/20 group transition-all hover:scale-105"
                   >
                     <Zap className="h-3.5 w-3.5 fill-current" />
                     <span className="text-xs">{t.dashboard.initiate}</span>
@@ -372,10 +381,10 @@ export default function ArkhaGlobalApp() {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-4">
-                  <StatCard title={t.dashboard.health} value="99.8%" icon={ShieldCheck} color="text-emerald-400" badge={t.stats.stable} description={t.stats.corridor} />
+                  <StatCard title={t.dashboard.health} value="99.8%" icon={ShieldCheck} color="text-emerald-500" badge={t.stats.stable} description={t.stats.corridor} />
                   <StatCard title={t.dashboard.active} value="1,240" icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
-                  <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-400" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
-                  <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-400" badge={t.stats.saved} description={t.stats.efficiency} />
+                  <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-500" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
+                  <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-500" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
               </div>
             )}
@@ -383,36 +392,36 @@ export default function ArkhaGlobalApp() {
             {activeTab === 'marketplace' && (
               <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-2xl font-black tracking-tighter uppercase text-white">{t.marketplace.title}</h1>
-                  <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                  <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
+                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   {commodityMockData.map((item) => (
-                    <Card key={item.id} className="bg-[#0a0a0a] border-white/5 rounded-2xl overflow-hidden group hover:border-primary/40 transition-all shadow-xl border">
+                    <Card key={item.id} className="bg-card border-border rounded-2xl overflow-hidden group hover:border-primary/40 transition-all shadow-xl border">
                       <CardContent className="p-5">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex items-center gap-3">
-                            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 group-hover:scale-105 transition-all duration-500">
+                            <div className="p-3 rounded-xl bg-muted border border-border group-hover:scale-105 transition-all duration-500">
                               <item.icon className="h-6 w-6" style={{ color: item.color }} />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <h3 className="text-lg font-black text-white uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
+                                <h3 className="text-lg font-black uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
                                 {item.verified && <Verified className="h-3.5 w-3.5 text-primary" />}
                               </div>
                               <div className="flex flex-col gap-1 mt-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">{t.marketplace.provider}:</span>
-                                  <span className="text-[9px] font-bold text-white">{item.provider}</span>
+                                  <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.provider}:</span>
+                                  <span className="text-[9px] font-bold">{item.provider}</span>
                                   <div className="flex items-center gap-1">
                                     <Star className="h-2 w-2 fill-primary text-primary" />
                                     <span className="text-[8px] font-black text-primary">{item.reputation}</span>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-[7px] font-black uppercase tracking-widest border-white/5 text-white/40">{item.grade}</Badge>
-                                  <div className="flex items-center gap-1 text-[7px] font-black text-white/30 uppercase">
+                                  <Badge variant="outline" className="text-[7px] font-black uppercase tracking-widest border-border text-muted-foreground">{item.grade}</Badge>
+                                  <div className="flex items-center gap-1 text-[7px] font-black text-muted-foreground uppercase">
                                     <MapPin className="h-2 w-2" />
                                     {item.location}
                                   </div>
@@ -421,10 +430,10 @@ export default function ArkhaGlobalApp() {
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-xl font-black text-white tracking-tighter">${item.price} <span className="text-[10px] text-white/40">/{item.unit}</span></div>
+                            <div className="text-xl font-black tracking-tighter">${item.price} <span className="text-[10px] text-muted-foreground">/{item.unit}</span></div>
                             <div className={cn(
                               "flex items-center justify-end gap-1 text-[9px] font-black uppercase tracking-widest mt-0.5",
-                              item.trend === 'up' ? "text-emerald-400" : "text-red-400"
+                              item.trend === 'up' ? "text-emerald-500" : "text-red-500"
                             )}>
                               {item.trend === 'up' ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
                               {item.change}
@@ -437,11 +446,11 @@ export default function ArkhaGlobalApp() {
                             <Package className="h-3.5 w-3.5 text-primary" />
                             <div>
                               <p className="text-[7px] font-black text-primary uppercase tracking-widest">{t.marketplace.inventory}</p>
-                              <p className="text-[10px] font-bold text-white">{item.stock}</p>
+                              <p className="text-[10px] font-bold">{item.stock}</p>
                             </div>
                           </div>
                           <div className="flex flex-col items-end">
-                            <div className="flex items-center gap-1.5 text-emerald-400">
+                            <div className="flex items-center gap-1.5 text-emerald-500">
                               <ShieldCheck className="h-3 w-3" />
                               <span className="text-[7px] font-black uppercase tracking-widest">{t.marketplace.complianceLinked}</span>
                             </div>
@@ -449,7 +458,7 @@ export default function ArkhaGlobalApp() {
                               variant="ghost" 
                               size="sm" 
                               onClick={() => setSelectedMtc(item)}
-                              className="h-4 px-1 text-[7px] font-black uppercase tracking-widest text-primary hover:text-white hover:bg-primary/20 mt-1"
+                              className="h-4 px-1 text-[7px] font-black uppercase tracking-widest text-primary hover:text-primary-foreground hover:bg-primary mt-1"
                             >
                               <Eye className="h-2.5 w-2.5 mr-1" />
                               {t.marketplace.viewMtc}
@@ -460,12 +469,12 @@ export default function ArkhaGlobalApp() {
                         <div className="grid grid-cols-2 gap-2 mt-4">
                           <Button 
                             variant="outline" 
-                            className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest border-white/5 hover:bg-white/5 text-white"
+                            className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest border-border hover:bg-muted"
                           >
                             {t.marketplace.requestQuote}
                           </Button>
                           <Button 
-                            className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest bg-primary hover:bg-primary/90 text-white"
+                            className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground"
                           >
                             {t.marketplace.buyNow}
                           </Button>
@@ -476,7 +485,7 @@ export default function ArkhaGlobalApp() {
                 </div>
 
                 <Dialog open={!!selectedMtc} onOpenChange={() => setSelectedMtc(null)}>
-                  <DialogContent className="bg-[#0a0a0a] border-white/5 text-white max-w-sm rounded-2xl shadow-2xl">
+                  <DialogContent className="bg-card border-border max-w-sm rounded-2xl shadow-2xl">
                     <DialogHeader>
                       <DialogTitle className="text-lg font-black uppercase tracking-tighter flex items-center gap-2">
                         <FileText className="h-4 w-4 text-primary" />
@@ -486,19 +495,19 @@ export default function ArkhaGlobalApp() {
                     {selectedMtc && (
                       <div className="space-y-4 py-2">
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
+                          <div className="p-3 bg-muted border border-border rounded-xl">
                             <p className="text-[7px] font-black text-primary uppercase tracking-widest">{t.marketplace.heatNumber}</p>
-                            <p className="text-sm font-black text-white">{selectedMtc.mtcData.heat}</p>
+                            <p className="text-sm font-black">{selectedMtc.mtcData.heat}</p>
                           </div>
-                          <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl">
+                          <div className="p-3 bg-muted border border-border rounded-xl">
                             <p className="text-[7px] font-black text-primary uppercase tracking-widest">{t.marketplace.standard}</p>
-                            <p className="text-sm font-black text-white">{selectedMtc.mtcData.standard}</p>
+                            <p className="text-sm font-black">{selectedMtc.mtcData.standard}</p>
                           </div>
                         </div>
                         <Alert className="bg-emerald-500/5 border-emerald-500/20 rounded-xl py-2">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-                          <AlertTitle className="text-emerald-400 font-black uppercase tracking-widest text-[8px]">VERIFIED</AlertTitle>
-                          <AlertDescription className="text-emerald-400/60 text-[7px] font-bold uppercase">
+                          <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                          <AlertTitle className="text-emerald-500 font-black uppercase tracking-widest text-[8px]">VERIFIED</AlertTitle>
+                          <AlertDescription className="text-emerald-500/60 text-[7px] font-bold uppercase">
                             Technical requirements met. Validated by ARKHA Core.
                           </AlertDescription>
                         </Alert>
@@ -511,22 +520,22 @@ export default function ArkhaGlobalApp() {
 
             {activeTab === 'agent' && (
               <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex flex-col md:flex-row items-center justify-between bg-[#0a0a0a] p-6 rounded-2xl border border-white/5 gap-4">
+                <div className="flex flex-col md:flex-row items-center justify-between bg-card p-6 rounded-2xl border border-border gap-4">
                   <div className="space-y-1 text-center md:text-left">
-                    <h1 className="text-2xl font-black tracking-tighter uppercase text-white">{t.sidebar.agent}</h1>
-                    <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
+                    <h1 className="text-2xl font-black tracking-tighter uppercase">{t.sidebar.agent}</h1>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
                   <div className="flex gap-3">
                     <Button 
                       onClick={() => fileInputRef.current?.click()}
-                      className="bg-white/5 border border-white/5 hover:bg-white/10 text-white gap-2 font-black px-4 h-10 rounded-lg text-xs"
+                      className="bg-muted border border-border hover:bg-muted/80 gap-2 font-black px-4 h-10 rounded-lg text-xs"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       <span>UPLOAD</span>
                     </Button>
                     <Button 
                       onClick={() => setIsCameraOpen(!isCameraOpen)}
-                      className="bg-primary hover:bg-primary/90 text-white gap-2 font-black px-4 h-10 rounded-lg shadow-lg shadow-primary/20 text-xs"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-4 h-10 rounded-lg shadow-lg shadow-primary/20 text-xs"
                     >
                       <Camera className="h-3.5 w-3.5" />
                       <span>{isCameraOpen ? t.camera.close : 'PHYSICAL SCAN'}</span>
@@ -535,13 +544,13 @@ export default function ArkhaGlobalApp() {
                 </div>
 
                 {isCameraOpen && (
-                  <div className="bg-[#0a0a0a] border border-white/5 rounded-2xl overflow-hidden p-5 space-y-4 shadow-2xl animate-in zoom-in-95 duration-300 max-w-2xl mx-auto">
+                  <div className="bg-card border border-border rounded-2xl overflow-hidden p-5 space-y-4 shadow-2xl animate-in zoom-in-95 duration-300 max-w-2xl mx-auto">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="p-1.5 bg-primary/20 rounded-lg border border-primary/30">
                           <Scan className="h-4 w-4 text-primary" />
                         </div>
-                        <h2 className="text-sm font-black text-white uppercase tracking-tighter">{t.camera.title}</h2>
+                        <h2 className="text-sm font-black uppercase tracking-tighter">{t.camera.title}</h2>
                       </div>
                       <div className="flex items-center gap-2">
                         {(['AUTO', 'LETTER', 'A4'] as ScanMode[]).map((mode) => (
@@ -551,20 +560,20 @@ export default function ArkhaGlobalApp() {
                             className={cn(
                               "text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border transition-all",
                               scanMode === mode 
-                                ? "bg-primary border-primary text-white" 
-                                : "bg-white/5 border-white/5 text-white/30 hover:text-white"
+                                ? "bg-primary border-primary text-primary-foreground" 
+                                : "bg-muted border-border text-muted-foreground hover:text-foreground"
                             )}
                           >
                             {mode}
                           </button>
                         ))}
-                        <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="text-white hover:text-red-400 h-8 w-8">
+                        <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="hover:text-red-500 h-8 w-8">
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
                     
-                    <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black ring-1 ring-white/5">
+                    <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black ring-1 ring-border">
                       {!isCapturing && !isAnalyzing && (
                         <div className="absolute top-0 left-0 w-full h-[1px] bg-primary/80 shadow-[0_0_15px_rgba(37,99,235,1)] z-20 animate-scan-line" />
                       )}
@@ -587,7 +596,7 @@ export default function ArkhaGlobalApp() {
                       <Button 
                         onClick={captureImage} 
                         disabled={isAnalyzing || isCapturing}
-                        className="bg-primary hover:bg-primary/90 text-white font-black px-10 h-12 rounded-xl text-sm gap-2 shadow-xl shadow-primary/20"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-10 h-12 rounded-xl text-sm gap-2 shadow-xl shadow-primary/20"
                       >
                         {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Layers className="h-4 w-4" />}
                         <span>{t.camera.capture}</span>
@@ -606,20 +615,20 @@ export default function ArkhaGlobalApp() {
 
 function StatCard({ title, value, icon: Icon, color, badge, description }: any) {
   return (
-    <Card className="bg-[#0a0a0a] border-white/5 text-white shadow-xl overflow-hidden group hover:border-primary/30 transition-all rounded-xl">
+    <Card className="bg-card border-border shadow-xl overflow-hidden group hover:border-primary/30 transition-all rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between pb-1.5 px-4 pt-4">
-        <CardTitle className="text-[8px] font-black uppercase tracking-[0.2em] text-white/50">{title}</CardTitle>
-        <div className={`p-1.5 rounded-lg bg-white/[0.02] ${color} group-hover:scale-110 transition-transform`}>
+        <CardTitle className="text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground">{title}</CardTitle>
+        <div className={`p-1.5 rounded-lg bg-muted ${color} group-hover:scale-110 transition-transform`}>
           <Icon className="h-3.5 w-3.5" />
         </div>
       </CardHeader>
       <CardContent className="px-4 pb-4">
-        <div className="text-2xl font-black tracking-tighter mb-1.5 text-white">{value}</div>
+        <div className="text-2xl font-black tracking-tighter mb-1.5">{value}</div>
         <div className="flex flex-col gap-1">
-          <Badge variant="outline" className={`text-[8px] font-black px-2 py-0 rounded-full border-white/5 bg-white/[0.02] ${color} uppercase tracking-widest`}>
+          <Badge variant="outline" className={`text-[8px] font-black px-2 py-0 rounded-full border-border bg-muted ${color} uppercase tracking-widest`}>
             {badge}
           </Badge>
-          <p className="text-[8px] text-white/40 font-black uppercase tracking-widest">{description}</p>
+          <p className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">{description}</p>
         </div>
       </CardContent>
     </Card>
@@ -636,9 +645,9 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
   ];
 
   return (
-    <Sidebar className="bg-[#050505] border-r border-white/5">
-      <SidebarHeader className="h-14 flex items-center px-4 border-b border-white/5">
-        <div className="flex items-center gap-2 font-black text-lg tracking-tighter text-white">
+    <Sidebar className="bg-background border-r border-border">
+      <SidebarHeader className="h-14 flex items-center px-4 border-b border-border">
+        <div className="flex items-center gap-2 font-black text-lg tracking-tighter">
           <Zap className="h-4 w-4 text-primary fill-current" />
           <span className="uppercase tracking-tighter">ARKHA</span>
         </div>
@@ -652,12 +661,12 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
                 onClick={() => onTabChange(item.tab)}
                 className={`w-full flex items-center gap-3 px-3 h-10 rounded-lg transition-all duration-300 group ${
                   activeTab === item.tab 
-                    ? 'bg-primary/10 text-white shadow-sm' 
-                    : 'text-white/50 hover:text-white hover:bg-white/[0.03]'
+                    ? 'bg-primary/10 text-primary shadow-sm' 
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 <item.icon className={`h-4.5 w-4.5 shrink-0 transition-colors ${activeTab === item.tab ? 'text-primary' : ''}`} />
-                <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === item.tab ? 'text-white' : ''}`}>
+                <span className={`text-[9px] font-black uppercase tracking-widest ${activeTab === item.tab ? 'text-foreground' : ''}`}>
                   {item.label}
                 </span>
               </SidebarMenuButton>
@@ -665,13 +674,13 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="px-4 py-6 border-t border-white/5">
-        <div className="p-3 rounded-lg bg-white/[0.02] border border-white/5 space-y-1">
+      <SidebarFooter className="px-4 py-6 border-t border-border">
+        <div className="p-3 rounded-lg bg-muted border border-border space-y-1">
           <div className="flex items-center gap-2">
             <div className="w-1 h-1 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse" />
-            <span className="text-[8px] font-black text-white uppercase tracking-widest">{t.sidebar.globalOps}</span>
+            <span className="text-[8px] font-black uppercase tracking-widest">{t.sidebar.globalOps}</span>
           </div>
-          <p className="text-[7px] font-bold text-white/40 uppercase tracking-widest leading-relaxed">{t.sidebar.status}</p>
+          <p className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest leading-relaxed">{t.sidebar.status}</p>
         </div>
       </SidebarFooter>
     </Sidebar>
@@ -680,32 +689,42 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
 
 function LandingPage({ onStart }: { onStart: () => void }) {
   const { language, setLanguage, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
+  
   return (
-    <div className="flex flex-col min-h-screen bg-[#050505] text-white selection:bg-primary/30 font-body">
-      <nav className="w-full flex items-center justify-between h-16 px-8 lg:px-12 sticky top-0 bg-[#050505]/90 backdrop-blur-md z-50 border-b border-white/5">
+    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 font-body transition-colors">
+      <nav className="w-full flex items-center justify-between h-16 px-8 lg:px-12 sticky top-0 bg-background/90 backdrop-blur-md z-50 border-b border-border">
         <div className="flex items-center gap-2 font-black text-xl tracking-tighter">
           <Zap className="h-5 w-5 text-primary fill-current" />
           <span>ARKHA</span>
         </div>
 
         <div className="hidden md:flex items-center gap-8">
-          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-white/60 hover:text-white transition-all">{t.nav.marketplace}</button>
-          <button className="text-[8px] font-black uppercase tracking-widest text-white/60 hover:text-white transition-all">{t.nav.rfqs}</button>
-          <button className="text-[8px] font-black uppercase tracking-widest text-white/60 hover:text-white transition-all">{t.nav.suppliers}</button>
+          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.marketplace}</button>
+          <button className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.rfqs}</button>
+          <button className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.suppliers}</button>
         </div>
 
         <div className="flex items-center gap-4">
           <Button 
             variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 hover:text-primary"
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </Button>
+          <Button 
+            variant="ghost" 
             size="sm" 
-            className="text-white hover:text-primary text-[8px] font-black uppercase tracking-widest h-8"
+            className="hover:text-primary text-[8px] font-black uppercase tracking-widest h-8"
             onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
           >
             <Globe className="h-3 w-3 mr-2" />
             <span>{language === 'es' ? 'EN' : 'ES'}</span>
           </Button>
           <Button 
-            className="bg-primary hover:bg-primary/90 text-white font-black rounded-lg px-5 h-9 shadow-lg shadow-primary/10 text-[8px] uppercase tracking-widest" 
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-lg px-5 h-9 shadow-lg shadow-primary/10 text-[8px] uppercase tracking-widest" 
             onClick={onStart}
           >
             {t.nav.activate}
@@ -718,14 +737,14 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 px-3 py-0.5 font-black text-[8px] tracking-[0.2em] uppercase rounded-full">
             {t.hero.badge}
           </Badge>
-          <h1 className="text-4xl lg:text-6xl font-black tracking-tighter leading-tight uppercase text-white">
+          <h1 className="text-4xl lg:text-6xl font-black tracking-tighter leading-tight uppercase">
             {t.hero.title1} <br />
             <span className="text-primary">{t.hero.title2}</span>
           </h1>
-          <p className="text-sm lg:text-base text-white/50 max-w-lg font-bold leading-relaxed">
+          <p className="text-sm lg:text-base text-muted-foreground max-w-lg font-bold leading-relaxed">
             {t.hero.desc}
           </p>
-          <Button onClick={onStart} className="h-12 px-8 rounded-lg bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl shadow-primary/20 text-xs">
+          <Button onClick={onStart} className="h-12 px-8 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest shadow-xl shadow-primary/20 text-xs">
             {t.nav.activate}
           </Button>
         </div>
@@ -737,13 +756,13 @@ function LandingPage({ onStart }: { onStart: () => void }) {
         </div>
       </main>
 
-      <footer className="border-t border-white/5 py-8 bg-[#050505]">
+      <footer className="border-t border-border py-8 bg-background">
         <div className="container mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 font-black text-base text-white">
+          <div className="flex items-center gap-2 font-black text-base">
             <Zap className="h-3.5 w-3.5 text-primary fill-current" />
             <span>ARKHA GLOBAL</span>
           </div>
-          <p className="text-white/20 text-[7px] font-black uppercase tracking-[0.3em]">
+          <p className="text-muted-foreground text-[7px] font-black uppercase tracking-[0.3em]">
             © 2026 ARKHA GLOBAL. TIJUANA - OTAY MESA - ENSENADA.
           </p>
         </div>
@@ -754,11 +773,11 @@ function LandingPage({ onStart }: { onStart: () => void }) {
 
 function FeatureCard({ title, desc, icon }: any) {
   return (
-    <div className="p-6 rounded-xl bg-[#0a0a0a] border border-white/5 hover:border-primary/20 transition-all duration-500 cursor-pointer flex flex-col gap-3 shadow-sm group">
-      <div className="p-2.5 bg-white/[0.02] w-fit rounded-lg group-hover:bg-primary/10 transition-colors">{icon}</div>
+    <div className="p-6 rounded-xl bg-card border border-border hover:border-primary/20 transition-all duration-500 cursor-pointer flex flex-col gap-3 shadow-sm group">
+      <div className="p-2.5 bg-muted w-fit rounded-lg group-hover:bg-primary/10 transition-colors">{icon}</div>
       <div className="space-y-1">
-        <h3 className="text-lg font-black uppercase tracking-tight text-white">{title}</h3>
-        <p className="text-xs leading-relaxed font-bold text-white/40">{desc}</p>
+        <h3 className="text-lg font-black uppercase tracking-tight">{title}</h3>
+        <p className="text-xs leading-relaxed font-bold text-muted-foreground">{desc}</p>
       </div>
     </div>
   );
