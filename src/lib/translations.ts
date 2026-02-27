@@ -53,7 +53,7 @@ export const translations = {
     },
     marketplace: {
       title: "Escaparate de Proveedores Directos",
-      desc: "Comercio sin intermediarios con validación documental automática.",
+      desc: "Comercio sin intermediarios validado por Inteligencia Artificial.",
       requestQuote: "Solicitar RFQ",
       buyNow: "Compra Directa",
       inventory: "Stock Disponible",
@@ -69,7 +69,12 @@ export const translations = {
       provider: "Proveedor",
       verified: "Verificado ARKHA",
       complianceLinked: "Certificado MTC Vinculado",
-      directDeal: "Trato Directo"
+      directDeal: "Trato Directo",
+      viewMtc: "Ver Inteligencia MTC",
+      mtcTitle: "Análisis Técnico Gemini",
+      heatNumber: "Número de Colada",
+      standard: "Norma Aplicada",
+      chemical: "Composición Química"
     },
     stats: {
       stable: "ESTABLE",
@@ -152,7 +157,7 @@ export const translations = {
     },
     marketplace: {
       title: "Direct Supplier Showcase",
-      desc: "No-middleman trade with automatic document validation.",
+      desc: "No-middleman trade validated by Artificial Intelligence.",
       requestQuote: "Request RFQ",
       buyNow: "Direct Buy",
       inventory: "Live Stock",
@@ -168,7 +173,12 @@ export const translations = {
       provider: "Supplier",
       verified: "ARKHA Verified",
       complianceLinked: "MTC Certificate Linked",
-      directDeal: "Direct Deal"
+      directDeal: "Direct Deal",
+      viewMtc: "View MTC Intelligence",
+      mtcTitle: "Gemini Technical Analysis",
+      heatNumber: "Heat Number",
+      standard: "Applied Standard",
+      chemical: "Chemical Composition"
     },
     stats: {
       stable: "STABLE",

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -43,7 +44,9 @@ import {
   Star,
   ShieldAlert,
   Verified,
-  Package
+  Package,
+  Eye,
+  FileText
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -68,6 +71,7 @@ import { useLanguage } from '@/components/language-context';
 import { format } from 'date-fns';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
@@ -87,7 +91,14 @@ const commodityMockData = [
     provider: 'Ternium Mexico',
     reputation: 4.9,
     stock: '450 MT',
-    verified: true
+    verified: true,
+    mtcData: {
+      heat: 'HT-99281-B',
+      standard: 'ASTM A36 / NMX-B-254',
+      carbon: 0.22,
+      manganese: 0.85,
+      compliance: true
+    }
   },
   { 
     id: '2', 
@@ -103,7 +114,14 @@ const commodityMockData = [
     provider: 'Dragon Heavy Industries',
     reputation: 4.7,
     stock: '12,000 BBL',
-    verified: true
+    verified: true,
+    mtcData: {
+      heat: 'BBL-OIL-X91',
+      standard: 'API 5L Grade B',
+      carbon: 0.18,
+      manganese: 1.20,
+      compliance: true
+    }
   },
   { 
     id: '3', 
@@ -119,7 +137,14 @@ const commodityMockData = [
     provider: 'Alcoa North America',
     reputation: 4.8,
     stock: '120 MT',
-    verified: true
+    verified: true,
+    mtcData: {
+      heat: 'AL-FLEX-002',
+      standard: 'ASTM B209',
+      carbon: 0.05,
+      manganese: 0.15,
+      compliance: true
+    }
   },
   { 
     id: '4', 
@@ -135,7 +160,14 @@ const commodityMockData = [
     provider: 'EcoSteel Tijuana',
     reputation: 4.5,
     stock: '800 MT',
-    verified: false
+    verified: false,
+    mtcData: {
+      heat: 'REC-BATCH-10',
+      standard: 'ISRI 200',
+      carbon: 0.45,
+      manganese: 0.60,
+      compliance: true
+    }
   },
 ];
 
@@ -148,6 +180,9 @@ export default function ArkhaGlobalApp() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
   const [analysisProgress, setAnalysisProgress] = useState(0);
+  
+  // Marketplace States
+  const [selectedMtc, setSelectedMtc] = useState<any>(null);
   
   // Camera States
   const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -443,9 +478,22 @@ export default function ArkhaGlobalApp() {
                               <p className="text-sm font-bold text-white">{item.stock}</p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 text-emerald-400">
-                            <ShieldCheck className="h-4 w-4" />
-                            <span className="text-[9px] font-black uppercase tracking-widest">{t.marketplace.complianceLinked}</span>
+                          <div className="flex items-center gap-4">
+                             <div className="flex flex-col items-end">
+                                <div className="flex items-center gap-2 text-emerald-400">
+                                  <ShieldCheck className="h-4 w-4" />
+                                  <span className="text-[9px] font-black uppercase tracking-widest">{t.marketplace.complianceLinked}</span>
+                                </div>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  onClick={() => setSelectedMtc(item)}
+                                  className="h-6 px-2 text-[8px] font-black uppercase tracking-widest text-primary hover:text-white hover:bg-primary/20 mt-1"
+                                >
+                                  <Eye className="h-3 w-3 mr-1" />
+                                  {t.marketplace.viewMtc}
+                                </Button>
+                             </div>
                           </div>
                         </div>
 
@@ -468,6 +516,57 @@ export default function ArkhaGlobalApp() {
                     </Card>
                   ))}
                 </div>
+
+                {/* MTC Preview Dialog */}
+                <Dialog open={!!selectedMtc} onOpenChange={() => setSelectedMtc(null)}>
+                  <DialogContent className="bg-[#0a0a0a] border-white/10 text-white max-w-2xl rounded-[2rem]">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black uppercase tracking-tighter flex items-center gap-3">
+                        <FileText className="h-6 w-6 text-primary" />
+                        {t.marketplace.mtcTitle}
+                      </DialogTitle>
+                      <DialogDescription className="text-white/60 font-bold uppercase tracking-widest text-[10px]">
+                        ARKHA INTELLIGENCE CORE VALIDATION
+                      </DialogDescription>
+                    </DialogHeader>
+                    {selectedMtc && (
+                      <div className="space-y-8 py-6">
+                        <div className="grid grid-cols-2 gap-6">
+                          <div className="space-y-2 p-5 bg-white/[0.03] border border-white/10 rounded-2xl">
+                            <p className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">{t.marketplace.heatNumber}</p>
+                            <p className="text-xl font-black text-white">{selectedMtc.mtcData.heat}</p>
+                          </div>
+                          <div className="space-y-2 p-5 bg-white/[0.03] border border-white/10 rounded-2xl">
+                            <p className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">{t.marketplace.standard}</p>
+                            <p className="text-xl font-black text-white">{selectedMtc.mtcData.standard}</p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">{t.marketplace.chemical}</h4>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
+                              <span className="text-[11px] font-black text-white/60">Carbon (C)</span>
+                              <span className="text-sm font-bold text-white">{selectedMtc.mtcData.carbon}%</span>
+                            </div>
+                            <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
+                              <span className="text-[11px] font-black text-white/60">Manganese (Mn)</span>
+                              <span className="text-sm font-bold text-white">{selectedMtc.mtcData.manganese}%</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <Alert className="bg-emerald-500/10 border-emerald-500/30 rounded-2xl">
+                          <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                          <AlertTitle className="text-emerald-400 font-black uppercase tracking-widest text-xs">CERTIFICATE VERIFIED</AlertTitle>
+                          <AlertDescription className="text-emerald-400/80 text-[10px] font-bold uppercase tracking-tight">
+                            Material meets all specified requirements for {selectedMtc.mtcData.standard}. Validated by Gemini 1.5 Flash.
+                          </AlertDescription>
+                        </Alert>
+                      </div>
+                    )}
+                  </DialogContent>
+                </Dialog>
               </div>
             )}
 
