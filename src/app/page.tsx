@@ -529,6 +529,85 @@ export default function ArkhaGlobalApp() {
               </div>
             )}
 
+            {activeTab === 'audit' && (
+              <div className="space-y-6">
+                <Card className="bg-card border-border shadow-xl rounded-2xl p-8 border-none bg-white">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h1 className="text-3xl font-black tracking-tighter uppercase leading-none text-slate-800">{t.sidebar.audit}</h1>
+                      <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{orgName} - {t.dashboard.liveOps}</p>
+                    </div>
+                    <Button onClick={() => setActiveTab('agent')} className="bg-primary font-black uppercase tracking-widest text-xs h-11 px-8 rounded-xl shadow-lg shadow-primary/20 hover:scale-105 transition-transform">
+                      {t.dashboard.initiate}
+                    </Button>
+                  </div>
+                </Card>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                  <StatCard title="TOTAL AUDITS" value={audits?.length || 0} icon={History} color="text-primary" badge="GLOBAL" description="Lifetime system logs" />
+                  <StatCard title="CRITICAL RISKS" value={audits?.filter(a => a.riskStatus === 'CRITICAL').length || 0} icon={AlertTriangle} color="text-red-500" badge="ACTION REQUIRED" description="Pending mitigation" />
+                  <StatCard title="AUTO-VALIDATED" value="94%" icon={CheckCircle2} color="text-emerald-500" badge="AI ENGINE" description="System reliability" />
+                </div>
+
+                <Card className="bg-white border-border shadow-lg rounded-2xl overflow-hidden border-none">
+                  <Table>
+                    <TableHeader className="bg-slate-50 border-b border-border/50">
+                      <TableRow>
+                        <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-700">{t.dashboard.auditId}</TableHead>
+                        <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-700">{t.dashboard.date}</TableHead>
+                        <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-700">{t.dashboard.riskLevel}</TableHead>
+                        <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-700">DISCREPANCIES</TableHead>
+                        <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-700 text-right">ACTIONS</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {isAuditsLoading ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="h-48 text-center">
+                            <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                          </TableCell>
+                        </TableRow>
+                      ) : audits && audits.length > 0 ? (
+                        audits.map((audit) => (
+                          <TableRow key={audit.id} className="hover:bg-slate-50/50 transition-colors border-b border-border/30">
+                            <TableCell className="font-mono text-[10px] font-bold text-slate-700">#{audit.id.substring(0, 8).toUpperCase()}</TableCell>
+                            <TableCell className="text-[10px] font-bold text-slate-600">
+                              {audit.timestamp ? format(audit.timestamp.toDate(), 'PPp') : 'Pending...'}
+                            </TableCell>
+                            <TableCell>
+                              <Badge className={cn(
+                                "text-[8px] font-black uppercase px-2 py-0.5",
+                                audit.riskStatus === 'LOW' ? "bg-emerald-500" : 
+                                audit.riskStatus === 'MEDIUM' ? "bg-yellow-500" :
+                                audit.riskStatus === 'HIGH' ? "bg-orange-500" : "bg-red-500"
+                              )}>
+                                {audit.riskStatus}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-[10px] font-bold text-slate-600">{audit.discrepanciesCount} DETECTED</TableCell>
+                            <TableCell className="text-right">
+                              <Button variant="ghost" size="sm" className="h-8 text-[9px] font-black uppercase tracking-widest hover:text-primary rounded-lg">
+                                <FileText className="h-3 w-3 mr-2" /> DETAILS
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={5} className="h-48 text-center text-muted-foreground text-[10px] font-bold uppercase tracking-widest italic">
+                            <div className="flex flex-col items-center gap-3">
+                              <History className="h-8 w-8 opacity-20" />
+                              No audit records found. Initiate a scan to start tracking.
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </Card>
+              </div>
+            )}
+
             {activeTab === 'marketplace' && (
               <div className="space-y-6">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border">
