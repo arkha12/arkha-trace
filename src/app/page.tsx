@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from "@/components/ui/button";
@@ -136,15 +136,16 @@ export default function ArkhaGlobalApp() {
 
   const [livePrices, setLivePrices] = useState<CommodityPrice[]>([]);
   const [isSyncingMarket, setIsSyncingMarket] = useState(false);
+  const [lastMarketSync, setLastMarketSync] = useState<Date | null>(null);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Marketplace Data with Potential Live Updates
   const initialCommodities = [
     { 
       id: '1', 
+      ticker: 'STEEL',
       name: 'marketplace.steel', 
       price: '840.00', 
       unit: 'MT', 
@@ -169,6 +170,7 @@ export default function ArkhaGlobalApp() {
     },
     { 
       id: '2', 
+      ticker: 'OIL',
       name: 'marketplace.oil', 
       price: '72.45', 
       unit: 'BBL', 
@@ -193,6 +195,7 @@ export default function ArkhaGlobalApp() {
     },
     { 
       id: '3', 
+      ticker: 'ALUMINUM',
       name: 'marketplace.aluminum', 
       price: '2,450.00', 
       unit: 'MT', 
@@ -219,7 +222,6 @@ export default function ArkhaGlobalApp() {
 
   const [commodities, setCommodities] = useState(initialCommodities);
 
-  // Firestore Data
   const auditsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
@@ -241,14 +243,17 @@ export default function ArkhaGlobalApp() {
     try {
       const prices = await getLiveCommodityPrices();
       setLivePrices(prices);
+      setLastMarketSync(new Date());
       
       const updatedCommodities = commodities.map(c => {
-        const liveMatch = prices.find(p => p.name.toUpperCase().includes(c.grade.split(' ')[0].toUpperCase()) || p.name.toUpperCase().includes('OIL'));
-        if (liveMatch && c.name.includes('oil')) {
-           return { ...c, price: liveMatch.value, isLive: true };
-        }
-        if (liveMatch && c.name.includes('aluminum')) {
-           return { ...c, price: liveMatch.value, isLive: true };
+        const liveMatch = prices.find(p => p.id === c.ticker);
+        if (liveMatch) {
+           return { 
+             ...c, 
+             price: liveMatch.value, 
+             unit: liveMatch.unit,
+             isLive: true 
+           };
         }
         return c;
       });
@@ -256,8 +261,8 @@ export default function ArkhaGlobalApp() {
       
       if (prices.length > 0) {
         toast({
-          title: "Market Sync Complete",
-          description: "Live commodity prices updated via Alpha Vantage.",
+          title: language === 'es' ? "Sincronización de Mercado" : "Market Sync",
+          description: "Precios globales actualizados vía Alpha Vantage.",
         });
       }
     } catch (error) {
@@ -1031,14 +1036,21 @@ export default function ArkhaGlobalApp() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
-                      <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                        {lastMarketSync && (
+                          <Badge variant="outline" className="text-[7px] font-black uppercase text-emerald-500 border-emerald-500/20">
+                            SYNCED: {format(lastMarketSync, 'HH:mm:ss')}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                     <Button 
                       variant="outline" 
                       size="sm" 
                       onClick={syncMarketData}
                       disabled={isSyncingMarket}
-                      className="h-8 text-[9px] font-black uppercase tracking-widest border-border bg-card"
+                      className="h-8 text-[9px] font-black uppercase tracking-widest border-border bg-card hover:bg-muted"
                     >
                       {isSyncingMarket ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RefreshCcw className="h-3 w-3 mr-2" />}
                       {isSyncingMarket ? 'SYNCING...' : 'SYNC MARKET'}
@@ -1059,7 +1071,11 @@ export default function ArkhaGlobalApp() {
                               <div className="flex items-center gap-2">
                                 <h3 className="text-lg font-black uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
                                 {item.verified && <Verified className="h-3.5 w-3.5 text-primary" />}
-                                {item.isLive && <Badge className="bg-emerald-500 text-[6px] font-black px-1 h-3">LIVE</Badge>}
+                                {item.isLive && (
+                                  <Badge className="bg-emerald-500 text-white animate-pulse text-[6px] font-black px-1.5 h-3.5 border-none">
+                                    LIVE MARKET
+                                  </Badge>
+                                )}
                               </div>
                               <div className="flex flex-col gap-1 mt-1">
                                 <div className="flex items-center gap-2">
