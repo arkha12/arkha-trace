@@ -12,7 +12,8 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>('dark');
+  // Se establece 'light' como el estado inicial por defecto
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
     const saved = localStorage.getItem('arkha-theme') as Theme;
@@ -20,7 +21,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setTheme(saved);
       document.documentElement.classList.toggle('dark', saved === 'dark');
     } else {
-      document.documentElement.classList.add('dark');
+      // Si no hay tema guardado, nos aseguramos de que esté en modo claro
+      setTheme('light');
+      document.documentElement.classList.remove('dark');
     }
   }, []);
 
