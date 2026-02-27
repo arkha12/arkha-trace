@@ -195,8 +195,8 @@ export default function ArkhaGlobalApp() {
           stream = await navigator.mediaDevices.getUserMedia({ 
             video: { 
               facingMode: 'environment',
-              width: { ideal: 1920 },
-              height: { ideal: 1080 }
+              width: { ideal: 1280 },
+              height: { ideal: 960 }
             } 
           });
           setHasCameraPermission(true);
@@ -285,8 +285,8 @@ export default function ArkhaGlobalApp() {
       setIsCapturing(true);
       const context = canvasRef.current.getContext('2d');
       if (context) {
-        const maxWidth = 1280; 
-        const maxHeight = 960;
+        const maxWidth = 1024; 
+        const maxHeight = 768;
         let width = videoRef.current.videoWidth;
         let height = videoRef.current.videoHeight;
 
@@ -302,7 +302,7 @@ export default function ArkhaGlobalApp() {
         canvasRef.current.width = width;
         canvasRef.current.height = height;
         context.drawImage(videoRef.current, 0, 0, width, height);
-        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.8);
+        const dataUri = canvasRef.current.toDataURL('image/jpeg', 0.7);
         
         setTimeout(() => {
           setIsCapturing(false);
@@ -404,8 +404,9 @@ export default function ArkhaGlobalApp() {
                   </div>
                   <div className="flex gap-3">
                     <Button 
+                      variant="outline"
                       onClick={() => fileInputRef.current?.click()}
-                      className="bg-muted border border-border hover:bg-muted/80 gap-2 font-black px-4 h-10 rounded-lg text-xs"
+                      className="border-primary/40 text-primary hover:bg-primary/5 gap-2 font-black px-4 h-10 rounded-lg text-xs"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       <span>UPLOAD</span>
@@ -901,7 +902,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 px-3 py-0.5 font-black text-[8px] tracking-[0.2em] uppercase rounded-full">
             {t.hero.badge}
           </Badge>
-          <h1 className="text-4xl lg:text-6xl font-black tracking-tighter leading-tight uppercase">
+          <h1 className="text-4xl lg:text-7xl font-black tracking-tighter leading-tight uppercase">
             {t.hero.title1} <br />
             <span className="text-primary">{t.hero.title2}</span>
           </h1>
