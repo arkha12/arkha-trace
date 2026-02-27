@@ -53,7 +53,7 @@ export const translations = {
       presets: "Ajustes Preestablecidos",
       save: "APLICAR CAMBIOS",
       logo: "Logo de la Empresa",
-      upload: "SUBIR LOGO",
+      upload: "SUBIR ARCHIVO",
       preview: "VISTA PREVIA DE INTERFAZ"
     },
     dashboard: {
@@ -214,7 +214,7 @@ export const translations = {
       presets: "Color Presets",
       save: "APPLY CHANGES",
       logo: "Company Logo",
-      upload: "UPLOAD LOGO",
+      upload: "UPLOAD FILE",
       preview: "INTERFACE PREVIEW"
     },
     dashboard: {
