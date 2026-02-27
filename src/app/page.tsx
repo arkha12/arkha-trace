@@ -1269,17 +1269,17 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
             className={cn(
               "w-full flex items-center gap-4 px-4 h-14 rounded-2xl transition-all duration-300 group relative overflow-hidden",
               activeTab === item.tab 
-                ? "bg-primary text-primary-foreground shadow-xl shadow-primary/30" 
+                ? "bg-primary text-white shadow-xl shadow-primary/30" 
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             )}
           >
             <item.icon className={cn(
               "h-5 w-5 shrink-0 transition-colors relative z-10",
-              activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary"
+              activeTab === item.tab ? "text-white" : "text-muted-foreground group-hover:text-primary"
             )} />
             <span className={cn(
               "text-[10px] font-black uppercase tracking-[0.2em] relative z-10",
-              activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground"
+              activeTab === item.tab ? "text-white" : "text-muted-foreground"
             )}>
               {item.label}
             </span>

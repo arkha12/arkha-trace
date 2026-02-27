@@ -8,12 +8,6 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   experimental: {
-    // Configuración para permitir orígenes de desarrollo en el entorno de Cloud Workstations
-    allowedDevOrigins: [
-      '9000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
-      '6000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
-      '*.cloudworkstations.dev'
-    ],
     serverActions: {
       bodySizeLimit: '10mb',
     },
