@@ -9,11 +9,11 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  serverActions: {
-    bodySizeLimit: '10mb',
-  },
   experimental: {
-    // allowedDevOrigins se mantiene aquí si es necesario para el entorno de desarrollo específico
+    // Se agrupan las configuraciones experimentales y de server actions para esta versión de Next.js
+    serverActions: {
+      bodySizeLimit: '10mb',
+    },
     allowedDevOrigins: [
       '9000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
       '*.cloudworkstations.dev'
