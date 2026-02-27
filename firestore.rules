@@ -1,112 +1,40 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * ARKHA Trace Security Rules
-     *
-     * CORE PHILOSOPHY:
-     * This ruleset implements a strict User-Ownership model. Most data is siloed within 
-     * user-specific paths (/users/{userId}/...) to ensure data privacy and high performance.
-     *
-     * DATA STRUCTURE:
-     * - /userProfiles/{userId}: Global registry of users and their system roles (admin, operator, etc.).
-     * - /users/{userId}/millTestCertificates/{mtcId}: Certificates uploaded by a specific user.
-     * - /users/{userId}/millTestCertificates/{mtcId}/analysisResult/{id}: Results of AI analysis.
-     * - /users/{userId}/auditLogs/{auditLogId}: Activity logs for specific users.
-     *
-     * KEY SECURITY DECISIONS:
-     * 1. Authorization Independence: We avoid costly get() calls to parent documents. Instead, 
-     *    we rely on the {userId} in the path and denormalized ownership fields (uploadedById, ownerId) 
-     *    within documents to make local authorization decisions.
-     * 2. Prototyping Flexibility: While authorization is strictly enforced (who can access what), 
-     *    the internal data schema is not strictly validated to allow for rapid UI/UX iteration.
-     * 3. Role-Based Access: A helper function is provided to check roles from the user's profile, 
-     *    though primary access is governed by ownership.
-     */
-
     // --- Helper Functions ---
 
-    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the authenticated user's UID matches the provided userId. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Verifies ownership and ensures the document exists for update/delete operations. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    /** @description Fetches the user's role from their profile for administrative overrides. */
     function hasRole(role) {
       return isSignedIn() && get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.role == role;
     }
 
     // --- Collection Rules ---
 
-    /**
-     * @description Rules for user profile documents containing names and system roles.
-     * @path /userProfiles/{userId}
-     * @allow (get) Any signed-in user viewing their own profile.
-     * @deny (list) Anonymous listing of all user profiles.
-     * @principle Ownership-based access for private profile data.
-     */
     match /userProfiles/{userId} {
       allow get: if isOwner(userId) || hasRole('admin');
       allow list: if hasRole('admin');
       allow create: if isOwner(userId);
-      allow update: if isOwner(userId) && request.resource.data.role == resource.data.role; // Prevent self-promotion
+      allow update: if isOwner(userId) && request.resource.data.role == resource.data.role;
       allow delete: if hasRole('admin');
     }
 
-    /**
-     * @description Rules for Mill Test Certificates (MTC) uploaded by users.
-     * @path /users/{userId}/millTestCertificates/{mtcId}
-     * @allow (create) User 'abc' creating a certificate under /users/abc/millTestCertificates/.
-     * @deny (create) User 'abc' trying to create a certificate under /users/xyz/millTestCertificates/.
-     * @principle Path-based ownership and relational integrity validation.
-     */
-    match /users/{userId}/millTestCertificates/{mtcId} {
+    match /users/{userId}/complianceAudits/{auditId} {
       allow get, list: if isOwner(userId) || hasRole('admin');
-      allow create: if isOwner(userId) && request.resource.data.uploadedById == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.uploadedById == resource.data.uploadedById;
-      allow delete: if isExistingOwner(userId) || hasRole('admin');
-
-      /**
-       * @description Rules for AI analysis results associated with a specific MTC.
-       * @path /users/{userId}/millTestCertificates/{mtcId}/analysisResult/{resId}
-       * @allow (get) The owner of the parent MTC viewing the analysis results.
-       * @principle Authorization independence via denormalized ownerId.
-       */
-      match /analysisResult/{resId} {
-        allow get, list: if isOwner(userId) || hasRole('admin');
-        allow create: if isOwner(userId) && request.resource.data.ownerId == userId;
-        allow update: if isExistingOwner(userId) && request.resource.data.ownerId == resource.data.ownerId;
-        allow delete: if isExistingOwner(userId) || hasRole('admin');
-      }
-    }
-
-    /**
-     * @description Rules for audit logs recording user actions and time-saving metrics.
-     * @path /users/{userId}/auditLogs/{auditLogId}
-     * @allow (list) User 'abc' listing their own activity logs.
-     * @deny (update) Any user attempting to modify an immutable audit log entry.
-     * @principle Path-based ownership and immutability for audit trails.
-     */
-    match /users/{userId}/auditLogs/{auditLogId} {
-      allow get, list: if isOwner(userId) || hasRole('admin');
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if false; // Audit logs should generally be immutable
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
       allow delete: if hasRole('admin');
     }
 
-    // --- Global Deny ---
-    // Explicitly deny any access to paths not explicitly defined above.
+    // Global Deny
     match /{path=**} {
       allow read, write: if false;
     }

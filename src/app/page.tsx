@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
@@ -90,11 +91,11 @@ type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace'
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
 
 const brandPresets = [
-  { name: 'ARKHA Original', color: '221 83% 53%' }, // Blue
-  { name: 'Ternium Industrial', color: '24 95% 53%' }, // Orange
-  { name: 'Alcoa Forest', color: '142 71% 45%' }, // Green
-  { name: 'Deep Steel', color: '222 47% 11%' }, // Dark
-  { name: 'Royal Logistics', color: '262 83% 58%' }, // Purple
+  { name: 'ARKHA Original', color: '221 83% 53%' }, 
+  { name: 'Ternium Industrial', color: '24 95% 53%' }, 
+  { name: 'Alcoa Forest', color: '142 71% 45%' }, 
+  { name: 'Deep Steel', color: '222 47% 11%' }, 
+  { name: 'Royal Logistics', color: '262 83% 58%' }, 
 ];
 
 const vesselMockData = [
@@ -176,7 +177,6 @@ export default function ArkhaGlobalApp() {
   const [isSyncingMarket, setIsSyncingMarket] = useState(false);
   const [lastMarketSync, setLastMarketSync] = useState<Date | null>(null);
 
-  // White Label State
   const [orgName, setOrgName] = useState('ARKHA GLOBAL');
   const [primaryColor, setPrimaryColor] = useState('221 83% 53%');
   const [orgLogo, setOrgLogo] = useState('');
@@ -281,7 +281,6 @@ export default function ArkhaGlobalApp() {
     }
   }, [activeTab]);
 
-  // Dynamic CSS Injection for White Labeling
   useEffect(() => {
     document.documentElement.style.setProperty('--primary', primaryColor);
     document.documentElement.style.setProperty('--sidebar-primary', primaryColor);
@@ -592,27 +591,13 @@ export default function ArkhaGlobalApp() {
                       </CardContent>
                     </Card>
                   </div>
-                  <div className="space-y-4">
-                    <Card className="bg-card border-border shadow-xl rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4">
-                      <div className="p-4 bg-primary/10 rounded-full border border-primary/20">
-                        <Award className="h-8 w-8 text-primary" />
-                      </div>
-                      <div className="space-y-1">
-                        <h3 className="text-xs font-black uppercase tracking-widest">SISTEMA INTEGRAL</h3>
-                        <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">{orgName} - NÚCLEO DE VALIDACIÓN</p>
-                      </div>
-                      <Button variant="outline" size="sm" className="w-full text-[9px] font-black border-border">
-                        DOWNLOAD SYSTEM SPECS
-                      </Button>
-                    </Card>
-                  </div>
                 </div>
               </div>
             )}
 
             {activeTab === 'branding' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden p-6">
+              <div className="space-y-6">
+                <Card className="bg-card border-border shadow-xl rounded-2xl p-6">
                   <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.branding.title}</h1>
                   <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest mt-2">{t.branding.desc}</p>
                 </Card>
@@ -641,180 +626,20 @@ export default function ArkhaGlobalApp() {
                                 primaryColor === preset.color ? "border-foreground scale-110 shadow-lg" : "border-transparent"
                               )}
                               style={{ backgroundColor: `hsl(${preset.color})` }}
-                              title={preset.name}
                             />
                           ))}
                         </div>
                       </div>
-
-                      <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest">{t.branding.logo}</Label>
-                        <div className="flex items-center gap-4 p-4 border border-dashed border-border rounded-xl">
-                          <Avatar className="h-16 w-16 border-2 border-primary">
-                            <AvatarImage src={orgLogo} />
-                            <AvatarFallback className="font-black text-lg">{orgName.substring(0, 2)}</AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="text-[9px] font-black uppercase h-8"
-                              onClick={() => toast({ title: "Upload Triggered", description: "Simulating logo upload..." })}
-                            >
-                              <Upload className="h-3 w-3 mr-2" />
-                              {t.branding.upload}
-                            </Button>
-                            <p className="text-[8px] text-muted-foreground uppercase font-bold">PNG, SVG or JPG. Max 2MB.</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Button className="w-full bg-primary font-black uppercase tracking-widest text-xs h-12 shadow-xl shadow-primary/20">
-                      {t.branding.save}
-                    </Button>
-                  </Card>
-
-                  <Card className="bg-card border-border shadow-xl rounded-2xl p-6 space-y-4">
-                    <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.branding.preview}</h3>
-                    <div className="border border-border rounded-xl overflow-hidden">
-                      <div className="h-12 bg-muted flex items-center justify-between px-4 border-b border-border">
-                        <div className="flex items-center gap-2">
-                          <Zap className="h-3 w-3 text-primary fill-current" />
-                          <span className="text-[10px] font-black uppercase tracking-tighter">{orgName}</span>
-                        </div>
-                        <div className="flex gap-2">
-                          <div className="h-2 w-2 rounded-full bg-primary" />
-                          <div className="h-2 w-8 rounded-full bg-muted-foreground/20" />
-                        </div>
-                      </div>
-                      <div className="p-6 space-y-4 bg-background min-h-[200px]">
-                         <div className="h-4 w-3/4 bg-primary/10 rounded-full" />
-                         <div className="grid grid-cols-3 gap-2">
-                           <div className="h-16 bg-primary/5 border border-primary/10 rounded-lg flex items-center justify-center">
-                             <Zap className="h-4 w-4 text-primary" />
-                           </div>
-                           <div className="h-16 bg-muted rounded-lg" />
-                           <div className="h-16 bg-muted rounded-lg" />
-                         </div>
-                         <Button className="w-full h-8 bg-primary rounded-lg pointer-events-none" />
-                      </div>
                     </div>
                   </Card>
                 </div>
-              </div>
-            )}
-
-            {activeTab === 'audit' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex flex-col md:flex-row items-center justify-between bg-card p-6 rounded-2xl border border-border gap-4">
-                  <div className="space-y-1">
-                    <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.sidebar.audit}</h1>
-                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">REGISTRO HISTÓRICO DE VALIDACIÓN UNIVERSAL</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="h-9 text-[9px] font-black uppercase tracking-widest border-border">
-                      <Filter className="h-3.5 w-3.5 mr-2" /> {language === 'es' ? 'FILTRAR' : 'FILTER'}
-                    </Button>
-                    <Button variant="outline" size="sm" className="h-9 text-[9px] font-black uppercase tracking-widest border-border">
-                      <Download className="h-3.5 w-3.5 mr-2" /> {language === 'es' ? 'EXPORTAR' : 'EXPORT'}
-                    </Button>
-                  </div>
-                </div>
-
-                <Card className="bg-card border-border shadow-2xl rounded-2xl overflow-hidden">
-                  <CardHeader className="bg-muted/50 border-b border-border py-4">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest">HISTORIAL DE OPERACIONES</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    <Table>
-                      <TableHeader className="bg-muted/30">
-                        <TableRow className="border-border">
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.date}</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.auditId}</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.riskLevel}</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">DISCREPANCIAS</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">{t.dashboard.expertStatus}</TableHead>
-                          <TableHead className="text-right text-[10px] font-black uppercase tracking-widest">ACCIONES</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {isAuditsLoading ? (
-                          <TableRow>
-                            <TableCell colSpan={6} className="h-24 text-center">
-                              <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
-                            </TableCell>
-                          </TableRow>
-                        ) : audits?.length === 0 ? (
-                          <TableRow>
-                            <TableCell colSpan={6} className="h-24 text-center text-muted-foreground text-xs font-bold uppercase">
-                              NO SE ENCONTRARON REGISTROS
-                            </TableCell>
-                          </TableRow>
-                        ) : (
-                          audits?.map((audit) => (
-                            <TableRow key={audit.id} className="border-border hover:bg-muted/30 transition-colors">
-                              <TableCell className="text-[10px] font-bold">
-                                {audit.timestamp ? format(audit.timestamp.toDate(), 'dd/MM/yy HH:mm') : '--'}
-                              </TableCell>
-                              <TableCell className="text-[10px] font-black font-mono text-primary">
-                                #{audit.id.substring(0, 8).toUpperCase()}
-                              </TableCell>
-                              <TableCell>
-                                <Badge className={cn(
-                                  "text-[8px] font-black px-2 py-0",
-                                  audit.riskStatus === 'LOW' ? "bg-emerald-500" :
-                                  audit.riskStatus === 'MEDIUM' ? "bg-orange-500" : "bg-red-500"
-                                )}>
-                                  {audit.riskStatus}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-[10px] font-bold">
-                                {audit.discrepanciesCount} DETECTADAS
-                              </TableCell>
-                              <TableCell>
-                                {audit.validatedByExpert ? (
-                                  <div className="flex items-center gap-1.5 text-emerald-500">
-                                    <Verified className="h-3 w-3" />
-                                    <span className="text-[9px] font-black uppercase">VALIDADO</span>
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                                    <Clock className="h-3 w-3" />
-                                    <span className="text-[9px] font-black uppercase">PENDIENTE</span>
-                                  </div>
-                                )}
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex justify-end gap-2">
-                                  {!audit.validatedByExpert && audit.manualReviewRequired && (
-                                    <Button 
-                                      size="sm" 
-                                      onClick={() => approveAudit(audit.id)}
-                                      className="h-7 text-[8px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white"
-                                    >
-                                      VALIDAR
-                                    </Button>
-                                  )}
-                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary">
-                                    <Eye className="h-3.5 w-3.5" />
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
               </div>
             )}
 
             {activeTab === 'agent' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+              <div className="space-y-6">
                 <div className="flex flex-col md:flex-row items-center justify-between bg-card p-6 rounded-2xl border border-border gap-4">
-                  <div className="space-y-1 text-center md:text-left">
+                  <div className="space-y-1">
                     <h1 className="text-2xl font-black tracking-tighter uppercase">{t.sidebar.agent}</h1>
                     <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
                   </div>
@@ -822,16 +647,13 @@ export default function ArkhaGlobalApp() {
                     <Button 
                       variant="outline"
                       onClick={() => fileInputRef.current?.click()}
-                      className="border-primary/40 text-primary hover:bg-primary/5 gap-2 font-black px-4 h-10 rounded-lg text-xs"
+                      className="border-primary text-primary hover:bg-primary/5 gap-2 font-black px-4 h-10 rounded-lg text-xs"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       <span>UPLOAD</span>
                     </Button>
                     <Button 
-                      onClick={() => {
-                        setIsCameraOpen(!isCameraOpen);
-                        setAnalysisResult(null);
-                      }}
+                      onClick={() => setIsCameraOpen(!isCameraOpen)}
                       className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-4 h-10 rounded-lg shadow-lg shadow-primary/20 text-xs"
                     >
                       <Camera className="h-3.5 w-3.5" />
@@ -845,15 +667,10 @@ export default function ArkhaGlobalApp() {
                     <CardContent className="py-12 space-y-6 text-center">
                       <div className="relative inline-flex">
                         <Loader2 className="h-12 w-12 text-primary animate-spin" />
-                        <Zap className="h-5 w-5 text-primary fill-current absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
                       </div>
                       <div className="space-y-2 max-w-sm mx-auto">
                         <h3 className="text-sm font-black uppercase tracking-widest">{t.dashboard.syncing}</h3>
-                        <Progress value={analysisProgress} className="h-1 bg-muted" />
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
-                          {analysisProgress < 40 ? "EXTRACTING OCR DATA..." : 
-                           analysisProgress < 75 ? "CROSS-REFERENCING DOCUMENTS..." : "VALIDATING COMPLIANCE..."}
-                        </p>
+                        <Progress value={analysisProgress} className="h-1" />
                       </div>
                     </CardContent>
                   </Card>
@@ -861,60 +678,12 @@ export default function ArkhaGlobalApp() {
 
                 {isCameraOpen && !isAnalyzing && (
                   <div className="bg-card border border-border rounded-2xl overflow-hidden p-5 space-y-4 shadow-2xl animate-in zoom-in-95 duration-300 max-w-2xl mx-auto">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="p-1.5 bg-primary/20 rounded-lg border border-primary/30">
-                          <Scan className="h-4 w-4 text-primary" />
-                        </div>
-                        <h2 className="text-sm font-black uppercase tracking-tighter">{t.camera.title}</h2>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {(['AUTO', 'LETTER', 'A4'] as ScanMode[]).map((mode) => (
-                          <button 
-                            key={mode}
-                            onClick={() => setScanMode(mode)}
-                            className={cn(
-                              "text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border transition-all",
-                              scanMode === mode 
-                                ? "bg-primary border-primary text-primary-foreground" 
-                                : "bg-muted border-border text-muted-foreground hover:text-foreground"
-                            )}
-                          >
-                            {mode}
-                          </button>
-                        ))}
-                        <Button variant="ghost" size="icon" onClick={() => setIsCameraOpen(false)} className="hover:text-red-500 h-8 w-8">
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    
                     <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black ring-1 ring-border">
-                      {!isCapturing && (
-                        <div className="absolute top-0 left-0 w-full h-[1px] bg-primary/80 shadow-[0_0_15px_rgba(37,99,235,1)] z-20 animate-scan-line" />
-                      )}
-                      {isCapturing && (
-                        <div className="absolute inset-0 bg-white z-50 animate-flash" />
-                      )}
                       <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className={cn(
-                          "transition-all duration-500 border border-primary/20 border-dashed rounded-lg flex items-center justify-center",
-                          scanMode === 'LETTER' ? "w-[75%] h-[85%]" : 
-                          scanMode === 'A4' ? "w-[70%] h-[90%]" : "w-[80%] h-[80%]"
-                        )}>
-                          <Sparkles className="h-5 w-5 text-primary animate-spin-slow" />
-                        </div>
-                      </div>
                     </div>
-
                     <div className="flex justify-center">
-                      <Button 
-                        onClick={captureImage} 
-                        disabled={isCapturing}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-black px-10 h-12 rounded-xl text-sm gap-2 shadow-xl shadow-primary/20"
-                      >
-                        {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Layers className="h-4 w-4" />}
+                      <Button onClick={captureImage} className="bg-primary font-black px-10 h-12 rounded-xl text-sm gap-2">
+                        <Layers className="h-4 w-4" />
                         <span>{t.camera.capture}</span>
                       </Button>
                     </div>
@@ -922,589 +691,31 @@ export default function ArkhaGlobalApp() {
                 )}
 
                 {analysisResult && !isAnalyzing && (
-                  <div className="space-y-6 animate-in fade-in duration-700">
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                        <CardHeader className="bg-muted/50 border-b border-border py-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <History className="h-4 w-4 text-primary" />
-                              <CardTitle className="text-xs font-black uppercase tracking-widest">{t.results.intelligence}</CardTitle>
-                            </div>
-                            <Badge className={cn(
-                              "font-black text-[9px] px-3",
-                              analysisResult.analysis.riskStatus === 'LOW' ? "bg-emerald-500 text-white" :
-                              analysisResult.analysis.riskStatus === 'MEDIUM' ? "bg-orange-500 text-white" : "bg-red-500 text-white"
-                            )}>
-                              {t.results.risk}: {analysisResult.analysis.riskStatus}
-                            </Badge>
-                          </div>
-                        </CardHeader>
-                        <CardContent className="p-6 space-y-6">
-                          <div className="space-y-3">
-                            <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.results.entities}</h4>
-                            <div className="grid gap-2">
-                              {analysisResult.extractedData.entities.map((ent, idx) => (
-                                <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-muted border border-border">
-                                  <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-primary/10 rounded-lg">
-                                      <Building2 className="h-3.5 w-3.5 text-primary" />
-                                    </div>
-                                    <span className="text-xs font-black uppercase tracking-tight">{ent.name}</span>
-                                  </div>
-                                  {ent.taxId && <Badge variant="outline" className="text-[8px] font-bold">{ent.taxId}</Badge>}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="space-y-3">
-                            <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.results.tracking}</h4>
-                            <div className="grid gap-2">
-                              {analysisResult.extractedData.commodities.map((item, idx) => (
-                                <div key={idx} className="p-3 rounded-xl bg-muted border border-border space-y-2">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-xs font-black uppercase">{item.description}</span>
-                                    <span className="text-[10px] font-bold">{item.quantity} {item.unit}</span>
-                                  </div>
-                                  {item.heatNumber && (
-                                    <div className="flex items-center gap-2">
-                                      <Badge variant="outline" className="text-[8px] font-black text-primary border-primary/20">HEAT: {item.heatNumber}</Badge>
-                                      {item.weight && <span className="text-[8px] font-bold text-muted-foreground">{item.weight} KG</span>}
-                                    </div>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                        <CardHeader className="bg-muted/50 border-b border-border py-4">
-                          <div className="flex items-center gap-2">
-                            <AlertTriangle className="h-4 w-4 text-orange-500" />
-                            <CardTitle className="text-xs font-black uppercase tracking-widest">{t.results.discrepancy}</CardTitle>
-                          </div>
-                        </CardHeader>
-                        <CardContent className="p-6 space-y-6">
-                          {analysisResult.analysis.discrepancies.length === 0 ? (
-                            <div className="py-12 text-center space-y-3">
-                              <div className="inline-flex p-3 rounded-full bg-emerald-500/10 text-emerald-500">
-                                <CheckCircle2 className="h-8 w-8" />
-                              </div>
-                              <p className="text-sm font-black uppercase tracking-widest">{t.results.zeroDiscrepancies}</p>
-                            </div>
-                          ) : (
-                            <div className="space-y-3">
-                              {analysisResult.analysis.discrepancies.map((disc, idx) => (
-                                <div key={idx} className={cn(
-                                  "p-4 rounded-xl border border-dashed space-y-2",
-                                  disc.severity === 'ERROR' ? "bg-red-500/5 border-red-500/20" : "bg-orange-500/5 border-orange-500/20"
-                                )}>
-                                  <div className="flex items-center justify-between">
-                                    <Badge className={disc.severity === 'ERROR' ? "bg-red-500" : "bg-orange-500"}>
-                                      {disc.severity}
-                                    </Badge>
-                                    <div className="flex gap-1">
-                                      {disc.sourceDocuments.map((doc, i) => (
-                                        <Badge key={i} variant="outline" className="text-[7px] font-black uppercase">{doc}</Badge>
-                                      ))}
-                                    </div>
-                                  </div>
-                                  <p className="text-xs font-bold leading-relaxed">{disc.issue}</p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 space-y-2">
-                            <div className="flex items-center gap-2 text-primary">
-                              <Zap className="h-3.5 w-3.5 fill-current" />
-                              <h4 className="text-[10px] font-black uppercase tracking-widest">{t.results.recommendation}</h4>
-                            </div>
-                            <p className="text-xs font-bold leading-relaxed italic">"{analysisResult.recommendation}"</p>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-4 border-t border-border">
-                            <div className="flex items-center gap-2">
-                              <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.results.regional}</span>
-                            </div>
-                            <span className="text-[10px] font-bold">{analysisResult.analysis.regionalCompliance}</span>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-
-                    <div className="flex justify-center gap-4">
-                      <Button 
-                        variant="outline" 
-                        onClick={() => {
-                          setAnalysisResult(null);
-                          setIsCameraOpen(true);
-                        }}
-                        className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest border-border"
-                      >
-                        <Scan className="h-4 w-4 mr-2" />
-                        NUEVO ESCANEO
-                      </Button>
-                      <Button 
-                        onClick={() => setIsCertificateOpen(true)}
-                        className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20"
-                      >
-                        <Award className="h-4 w-4 mr-2" />
-                        {t.results.downloadCertificate}
-                      </Button>
-                    </div>
+                  <div className="grid gap-6 md:grid-cols-2 animate-in fade-in duration-700">
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                      <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.results.intelligence}</CardTitle>
+                          <Badge className={cn(
+                            "font-black text-[9px] px-3",
+                            analysisResult.analysis.riskStatus === 'LOW' ? "bg-emerald-500" :
+                            analysisResult.analysis.riskStatus === 'MEDIUM' ? "bg-orange-500" : "bg-red-500"
+                          )}>
+                            {t.results.risk}: {analysisResult.analysis.riskStatus}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6 space-y-6">
+                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                          <p className="text-xs font-bold leading-relaxed italic">"{analysisResult.recommendation}"</p>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
                 )}
               </div>
             )}
-
-            {activeTab === 'border' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden p-6">
-                  <h1 className="text-3xl font-black tracking-tighter uppercase leading-none">{t.logistics.title}</h1>
-                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest mt-2">{t.logistics.desc}</p>
-                </Card>
-
-                <div className="grid gap-6 lg:grid-cols-3">
-                  <div className="lg:col-span-2 space-y-6">
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                      <CardHeader className="bg-muted/50 border-b border-border py-4 flex flex-row items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Ship className="h-4 w-4 text-primary" />
-                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.vesselTracker}</CardTitle>
-                        </div>
-                        <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
-                          LIVE AIS FEED
-                        </Badge>
-                      </CardHeader>
-                      <CardContent className="p-6 space-y-6">
-                        {vesselMockData.map((v) => (
-                          <div key={v.id} className="p-5 rounded-xl border border-border bg-muted/30 space-y-4">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-4">
-                                <div className="p-3 bg-primary/10 rounded-xl border border-primary/20">
-                                  <Ship className="h-6 w-6 text-primary" />
-                                </div>
-                                <div>
-                                  <div className="flex items-center gap-2">
-                                    <h3 className="text-xl font-black uppercase tracking-tighter">{v.name}</h3>
-                                    <Badge className={cn(
-                                      "text-[8px] font-black px-2 py-0.5",
-                                      v.geofence === 'INSIDE' ? "bg-emerald-500" : "bg-orange-500"
-                                    )}>
-                                      {v.status}
-                                    </Badge>
-                                  </div>
-                                  <div className="flex items-center gap-4 mt-1 text-[9px] font-bold text-muted-foreground uppercase">
-                                    <span className="flex items-center gap-1"><Navigation className="h-3 w-3" /> {v.lat}, {v.lng}</span>
-                                    <span className="flex items-center gap-1"><Zap className="h-3 w-3" /> {v.speed}</span>
-                                    <span className="flex items-center gap-1 text-emerald-500"><ShieldCheck className="h-3 w-3" /> {v.compliance}% COMPLIANCE</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">ETA ENSENADA</p>
-                                <p className="text-xl font-black text-primary">{v.eta}</p>
-                                <Button variant="ghost" size="sm" className="h-6 text-[8px] font-black uppercase mt-1">
-                                  <Eye className="h-3 w-3 mr-1" /> DETAILS
-                                </Button>
-                              </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border">
-                              <div>
-                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">NOMBRE DEL BUQUE</p>
-                                <p className="text-[10px] font-bold uppercase">{v.name}</p>
-                              </div>
-                              <div>
-                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">CARGO</p>
-                                <p className="text-[10px] font-bold uppercase">{v.cargo}</p>
-                              </div>
-                              <div>
-                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">SALUD DE CARGA</p>
-                                <Progress value={v.compliance} className="h-1.5 mt-1" />
-                              </div>
-                              <div className="text-right">
-                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">SINCRONIZACIÓN ADUANA</p>
-                                <div className="flex items-center justify-end gap-1 text-emerald-500">
-                                  <CheckCircle2 className="h-3 w-3" />
-                                  <span className="text-[9px] font-black uppercase tracking-widest">{v.sync}</span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </CardContent>
-                    </Card>
-
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                      <CardHeader className="bg-muted/50 border-b border-border py-4">
-                        <div className="flex items-center gap-2">
-                          <Truck className="h-4 w-4 text-primary" />
-                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.borderSync}</CardTitle>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-0">
-                        <Table>
-                          <TableHeader className="bg-muted/30">
-                            <TableRow className="border-border">
-                              <TableHead className="text-[9px] font-black uppercase tracking-widest">{t.logistics.truckId}</TableHead>
-                              <TableHead className="text-[9px] font-black uppercase tracking-widest">CONDUCTOR</TableHead>
-                              <TableHead className="text-[9px] font-black uppercase tracking-widest">{t.logistics.appointment}</TableHead>
-                              <TableHead className="text-right text-[9px] font-black uppercase tracking-widest">STATUS</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {truckMockData.map((truck) => (
-                              <TableRow key={truck.id} className="border-border hover:bg-muted/30 transition-colors">
-                                <TableCell className="text-[10px] font-black">{truck.id_unit}</TableCell>
-                                <TableCell className="text-[10px] font-bold uppercase">{truck.driver}</TableCell>
-                                <TableCell className="text-[10px] font-bold">
-                                  <div className="flex flex-col">
-                                    <span>{truck.appointment}</span>
-                                    {truck.delay !== 'NONE' && <span className="text-[8px] text-orange-500 font-black">{truck.delay} DELAY</span>}
-                                  </div>
-                                </TableCell>
-                                <TableCell className="text-right">
-                                  <Badge className={cn(
-                                    "text-[7px] font-black uppercase",
-                                    truck.sync === 'READY' ? "bg-emerald-500" : "bg-primary"
-                                  )}>
-                                    {truck.sync}
-                                  </Badge>
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  <div className="space-y-6">
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
-                      <CardHeader className="bg-muted/50 border-b border-border py-4">
-                        <CardTitle className="text-xs font-black uppercase tracking-widest">MAPA OPERATIVO</CardTitle>
-                      </CardHeader>
-                      <CardContent className="p-6">
-                        <div className="aspect-square bg-muted/40 rounded-2xl border border-border relative flex items-center justify-center overflow-hidden">
-                          {/* Minimalist Radar View */}
-                          <div className="absolute inset-0 grid grid-cols-6 grid-rows-6 opacity-20 pointer-events-none">
-                            {Array.from({ length: 36 }).map((_, i) => (
-                              <div key={i} className="border-[0.5px] border-border" />
-                            ))}
-                          </div>
-                          
-                          <div className="flex flex-col items-center gap-3 relative z-10">
-                            <div className="p-4 bg-primary/10 rounded-full border border-primary/20 shadow-inner">
-                              <Anchor className="h-10 w-10 text-primary/60" />
-                            </div>
-                            <p className="text-[10px] font-black text-primary/40 uppercase tracking-[0.3em]">MODO RADAR ACTIVO</p>
-                          </div>
-                          
-                          {/* Vessel Dots (Blips) */}
-                          {vesselMockData.map((v) => (
-                            <div 
-                              key={v.id} 
-                              className="absolute h-3 w-3 bg-primary rounded-full shadow-[0_0_10px_rgba(var(--primary),0.6)] animate-pulse"
-                              style={{ left: v.radarPos.x, top: v.radarPos.y }}
-                            />
-                          ))}
-                        </div>
-                        
-                        <div className="mt-6 space-y-2">
-                           <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">GEOCERCA ACTIVA</span>
-                              <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">CORREDOR OTAY</span>
-                           </div>
-                           <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">LATENCIA AIS</span>
-                              <span className="text-[9px] font-black text-primary uppercase tracking-widest">&lt; 2S</span>
-                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'risk' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex flex-col gap-1 bg-card p-6 rounded-2xl border border-border shadow-xl">
-                  <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.sidebar.risk}</h1>
-                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">MONITOR DE MITIGACIÓN Y SALUD ESTRATÉGICA</p>
-                </div>
-
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden">
-                    <CardHeader className="bg-emerald-500/10 border-b border-emerald-500/20 py-4">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                        <CardTitle className="text-xs font-black uppercase tracking-widest text-emerald-700">SALUD DEL SISTEMA</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-6 text-center space-y-4">
-                      <div className="text-5xl font-black tracking-tighter text-emerald-500">99.4%</div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
-                        INTEGRIDAD DOCUMENTAL GLOBAL <br /> EN EL CORREDOR TIJUANA
-                      </p>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'marketplace' && (
-              <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
-                      <div className="flex items-center gap-2">
-                        <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
-                        {lastMarketSync && (
-                          <Badge variant="outline" className="text-[7px] font-black uppercase text-emerald-500 border-emerald-500/20">
-                            SYNCED: {format(lastMarketSync, 'HH:mm:ss')}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={syncMarketData}
-                      disabled={isSyncingMarket}
-                      className="h-8 text-[9px] font-black uppercase tracking-widest border-border bg-card hover:bg-muted"
-                    >
-                      {isSyncingMarket ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RefreshCcw className="h-3 w-3 mr-2" />}
-                      {isSyncingMarket ? 'SYNCING...' : 'SYNC MARKET'}
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-2">
-                  {commodities.map((item) => (
-                    <Card key={item.id} className="bg-card border-border rounded-2xl overflow-hidden group hover:border-primary/40 transition-all shadow-xl border">
-                      <CardContent className="p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex items-center gap-3">
-                            <div className="p-3 rounded-xl bg-muted border border-border group-hover:scale-105 transition-all duration-500">
-                              <item.icon className="h-6 w-6" style={{ color: item.color }} />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h3 className="text-lg font-black uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
-                                {item.verified && <Verified className="h-3.5 w-3.5 text-primary" />}
-                                {item.isLive && (
-                                  <Badge className="bg-emerald-500 text-white animate-pulse text-[6px] font-black px-1.5 h-3.5 border-none">
-                                    LIVE MARKET
-                                  </Badge>
-                                )}
-                              </div>
-                              <div className="flex flex-col gap-1 mt-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.provider}:</span>
-                                  <span className="text-[9px] font-bold">{item.provider}</span>
-                                  <div className="flex items-center gap-1">
-                                    <Star className="h-2 w-2 fill-primary text-primary" />
-                                    <span className="text-[8px] font-black text-primary">{item.reputation}</span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-[7px] font-black uppercase tracking-widest border-border text-muted-foreground">{item.grade}</Badge>
-                                  <div className="flex items-center gap-1 text-[7px] font-black text-muted-foreground uppercase">
-                                    <MapPin className="h-2 w-2" />
-                                    {item.location}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-xl font-black tracking-tighter">${item.price} <span className="text-[10px] text-muted-foreground">/{item.unit}</span></div>
-                            <div className={cn(
-                              "flex items-center justify-end gap-1 text-[9px] font-black uppercase tracking-widest mt-0.5",
-                              item.trend === 'up' ? "text-emerald-500" : "text-red-500"
-                            )}>
-                              {item.trend === 'up' ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
-                              {item.change}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 p-3 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Package className="h-3.5 w-3.5 text-primary" />
-                            <div>
-                              <p className="text-[7px] font-black text-primary uppercase tracking-widest">{t.marketplace.inventory}</p>
-                              <p className="text-[10px] font-bold">{item.stock}</p>
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end">
-                            <div className="flex items-center gap-1.5 text-emerald-500">
-                              <ShieldCheck className="h-3 w-3" />
-                              <span className="text-[7px] font-black uppercase tracking-widest">{t.marketplace.complianceLinked}</span>
-                            </div>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              onClick={() => setSelectedMtc(item)}
-                              className="h-4 px-1 text-[7px] font-black uppercase tracking-widest text-primary hover:text-primary-foreground hover:bg-primary mt-1"
-                            >
-                              <Eye className="h-2.5 w-2.5 mr-1" />
-                              {t.marketplace.viewMtc}
-                            </Button>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 mt-4">
-                          <Button 
-                            variant="outline" 
-                            className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest border-border hover:bg-muted"
-                            onClick={() => toast({ title: "RFQ Sent", description: "Request for Quotation sent to provider." })}
-                          >
-                            {t.marketplace.requestQuote}
-                          </Button>
-                          <Button 
-                            className="rounded-lg h-9 font-black uppercase text-[9px] tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground"
-                            onClick={() => toast({ title: "Order Initiated", description: "Direct buy transaction triggered." })}
-                          >
-                            {t.marketplace.buyNow}
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-
-                <Dialog open={!!selectedMtc} onOpenChange={() => setSelectedMtc(null)}>
-                  <DialogContent className="bg-card border-border max-w-sm rounded-2xl shadow-2xl">
-                    <DialogHeader>
-                      <DialogTitle className="text-lg font-black uppercase tracking-tighter flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-primary" />
-                        {t.marketplace.mtcTitle}
-                      </DialogTitle>
-                    </DialogHeader>
-                    {selectedMtc && (
-                      <div className="space-y-4 py-2">
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="p-3 bg-muted border border-border rounded-xl">
-                            <p className="text-[7px] font-black text-primary uppercase tracking-widest">{t.marketplace.heatNumber}</p>
-                            <p className="text-sm font-black">{selectedMtc.mtcData.heat}</p>
-                          </div>
-                          <div className="p-3 bg-muted border border-border rounded-xl">
-                            <p className="text-[7px] font-black text-primary uppercase tracking-widest">{t.marketplace.standard}</p>
-                            <p className="text-sm font-black">{selectedMtc.mtcData.standard}</p>
-                          </div>
-                        </div>
-                        <Alert className="bg-emerald-500/5 border-emerald-500/20 rounded-xl py-2">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-                          <AlertTitle className="text-emerald-500 font-black uppercase tracking-widest text-[8px]">VERIFIED</AlertTitle>
-                          <AlertDescription className="text-emerald-500/60 text-[7px] font-bold uppercase">
-                            Technical requirements met. Validated by {orgName} Core.
-                          </AlertDescription>
-                        </Alert>
-                      </div>
-                    )}
-                  </DialogContent>
-                </Dialog>
-              </div>
-            )}
           </main>
-          
-          <Dialog open={isCertificateOpen} onOpenChange={setIsCertificateOpen}>
-            <DialogContent className="max-w-xl p-0 overflow-hidden border-none bg-transparent shadow-none">
-              <Card className="bg-white text-slate-900 border-[12px] border-slate-100 rounded-none shadow-2xl overflow-hidden relative">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-tr-full pointer-events-none" />
-                
-                <CardHeader className="text-center pt-10 pb-6 border-b border-slate-100 relative">
-                  <div className="flex justify-center mb-4">
-                    <div className="p-3 bg-primary rounded-xl">
-                      <Zap className="h-8 w-8 text-white fill-current" />
-                    </div>
-                  </div>
-                  <CardTitle className="text-2xl font-black tracking-tighter uppercase leading-none text-slate-900">
-                    {t.certificate.title}
-                  </CardTitle>
-                  <p className="text-[10px] font-black tracking-[0.3em] text-primary uppercase mt-2">
-                    {t.certificate.subtitle}
-                  </p>
-                </CardHeader>
-                
-                <CardContent className="p-10 space-y-8">
-                  <div className="grid grid-cols-2 gap-8">
-                    <div className="space-y-1">
-                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.issuedTo}</p>
-                      <p className="text-sm font-black uppercase tracking-tight">{orgName}</p>
-                    </div>
-                    <div className="space-y-1 text-right">
-                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.validUntil}</p>
-                      <p className="text-sm font-black uppercase tracking-tight">{format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), 'dd/MM/yyyy')}</p>
-                    </div>
-                  </div>
-
-                  <div className="p-6 bg-slate-50 border border-slate-100 rounded-xl space-y-4">
-                    <h4 className="text-[9px] font-black text-primary uppercase tracking-widest border-b border-slate-200 pb-2">
-                      {t.certificate.technicalData}
-                    </h4>
-                    <div className="grid grid-cols-2 gap-y-4 gap-x-6">
-                      <div className="space-y-0.5">
-                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">COMMODITY</p>
-                        <p className="text-[10px] font-black uppercase">{analysisResult?.extractedData.commodities[0]?.description || 'STEEL_PRODUCT'}</p>
-                      </div>
-                      <div className="space-y-0.5 text-right">
-                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">HEAT_NUMBER</p>
-                        <p className="text-[10px] font-black font-mono text-primary">{analysisResult?.extractedData.commodities[0]?.heatNumber || 'HT-NUCLEUS-001'}</p>
-                      </div>
-                      <div className="space-y-0.5">
-                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">COMPLIANCE_STATUS</p>
-                        <div className="flex items-center gap-1.5 text-emerald-600">
-                          <CheckCircle2 className="h-3 w-3" />
-                          <span className="text-[10px] font-black uppercase">FULL_COMPLIANCE</span>
-                        </div>
-                      </div>
-                      <div className="space-y-0.5 text-right">
-                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">REGIONAL_INTEGRITY</p>
-                        <p className="text-[10px] font-black uppercase">OTAY_MESA_APPROVED</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-6">
-                    <div className="flex items-center gap-3">
-                      <div className="p-3 bg-slate-900 text-white rounded-lg">
-                        <Fingerprint className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.seal}</p>
-                        <p className="text-[8px] font-mono text-slate-600 break-all max-w-[180px]">{orgName.substring(0, 3)}-SEC-0x{Math.random().toString(16).substring(2, 10).toUpperCase()}</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-center gap-1 opacity-20 rotate-12">
-                      <div className="w-16 h-16 border-4 border-emerald-500 rounded-full flex items-center justify-center">
-                        <CheckCircle2 className="h-8 w-8 text-emerald-500" />
-                      </div>
-                      <span className="text-[7px] font-black text-emerald-500 uppercase tracking-widest">VERIFIED</span>
-                    </div>
-                  </div>
-                </CardContent>
-                <div className="bg-slate-900 p-4 flex justify-center gap-4">
-                  <Button size="sm" onClick={() => window.print()} className="bg-white text-slate-900 hover:bg-slate-100 font-black text-[9px] uppercase tracking-widest h-8 px-6">
-                    <Download className="h-3 w-3 mr-2" /> PRINT CERTIFICATE
-                  </Button>
-                  <Button size="sm" onClick={() => setIsCertificateOpen(false)} variant="ghost" className="text-white hover:bg-white/10 font-black text-[9px] uppercase tracking-widest h-8 px-6">
-                    CLOSE
-                  </Button>
-                </div>
-              </Card>
-            </DialogContent>
-          </Dialog>
         </SidebarInset>
       </div>
     </SidebarProvider>
@@ -1549,11 +760,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, logo }: { activeTab: Ta
     <Sidebar className="bg-background border-r border-border" style={{ "--sidebar-width": "14rem" } as any}>
       <SidebarHeader className="h-14 flex items-center px-4 border-b border-border">
         <div className="flex items-center gap-2 font-black text-lg tracking-tighter overflow-hidden">
-          {logo ? (
-            <img src={logo} className="h-6 w-6 object-contain" alt="Logo" />
-          ) : (
-            <Zap className="h-4 w-4 text-primary fill-current" />
-          )}
+          <Zap className="h-4 w-4 text-primary fill-current" />
           <span className="uppercase tracking-tighter truncate">{orgName}</span>
         </div>
       </SidebarHeader>
@@ -1566,7 +773,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, logo }: { activeTab: Ta
                 onClick={() => onTabChange(item.tab)}
                 className={`w-full flex items-center gap-3 px-3 h-10 rounded-lg transition-all duration-300 group ${
                   activeTab === item.tab 
-                    ? 'bg-primary/10 text-primary shadow-sm' 
+                    ? 'bg-primary/10 text-primary' 
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
@@ -1579,15 +786,6 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, logo }: { activeTab: Ta
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="px-4 py-6 border-t border-border">
-        <div className="p-3 rounded-lg bg-muted border border-border space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-1 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse" />
-            <span className="text-[8px] font-black uppercase tracking-widest">{t.sidebar.globalOps}</span>
-          </div>
-          <p className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest leading-relaxed">{t.sidebar.status}</p>
-        </div>
-      </SidebarFooter>
     </Sidebar>
   );
 }
@@ -1597,39 +795,15 @@ function LandingPage({ onStart }: { onStart: () => void }) {
   const { theme, toggleTheme } = useTheme();
   
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 font-body transition-colors border-none">
-      <nav className="w-full flex items-center justify-between h-16 px-8 lg:px-12 sticky top-0 bg-background/90 backdrop-blur-md z-50 border-b border-border">
+    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 font-body transition-colors">
+      <nav className="w-full flex items-center justify-between h-16 px-8 border-b border-border">
         <div className="flex items-center gap-2 font-black text-xl tracking-tighter">
           <Zap className="h-5 w-5 text-primary fill-current" />
           <span>ARKHA</span>
         </div>
-
-        <div className="hidden md:flex items-center gap-8">
-          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.marketplace}</button>
-          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.rfqs}</button>
-          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.suppliers}</button>
-        </div>
-
         <div className="flex items-center gap-4">
           <Button 
-            variant="ghost" 
-            size="icon" 
-            className="h-8 w-8 hover:text-primary"
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="hover:text-primary text-[8px] font-black uppercase tracking-widest h-8"
-            onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}
-          >
-            <Globe className="h-3 w-3 mr-2" />
-            <span>{language === 'es' ? 'EN' : 'ES'}</span>
-          </Button>
-          <Button 
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-lg px-5 h-9 shadow-lg shadow-primary/10 text-[8px] uppercase tracking-widest" 
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-lg px-5 h-9 text-[8px] uppercase tracking-widest" 
             onClick={onStart}
           >
             {t.nav.activate}
@@ -1637,7 +811,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
         </div>
       </nav>
 
-      <main className="flex-1 container mx-auto px-8 lg:px-12 py-12 lg:py-16">
+      <main className="flex-1 container mx-auto px-8 py-12 lg:py-16">
         <div className="max-w-3xl mb-16 space-y-6 animate-in fade-in slide-in-from-bottom-6 duration-1000">
           <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 px-3 py-0.5 font-black text-[8px] tracking-[0.2em] uppercase rounded-full">
             {t.hero.badge}
@@ -1649,41 +823,11 @@ function LandingPage({ onStart }: { onStart: () => void }) {
           <p className="text-sm lg:text-base text-muted-foreground max-w-lg font-bold leading-relaxed">
             {t.hero.desc}
           </p>
-          <Button onClick={onStart} className="h-12 px-8 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest shadow-xl shadow-primary/20 text-xs">
+          <Button onClick={onStart} className="h-12 px-8 rounded-lg bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs">
             {t.nav.activate}
           </Button>
         </div>
-
-        <div className="grid md:grid-cols-3 gap-6">
-          <FeatureCard title={t.features.agent.title} desc={t.features.agent.desc} icon={<FileSearch className="h-4 w-4 text-primary" />} />
-          <FeatureCard title={t.features.risk.title} desc={t.features.risk.desc} icon={<ShieldCheck className="h-4 w-4 text-primary" />} />
-          <FeatureCard title={t.features.ops.title} desc={t.features.ops.desc} icon={<Zap className="h-4 w-4 text-primary" />} />
-        </div>
       </main>
-
-      <footer className="border-t border-border py-8 bg-background">
-        <div className="container mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 font-black text-base">
-            <Zap className="h-3.5 w-3.5 text-primary fill-current" />
-            <span>ARKHA GLOBAL</span>
-          </div>
-          <p className="text-muted-foreground text-[7px] font-black uppercase tracking-[0.3em]">
-            © 2026 ARKHA GLOBAL. TIJUANA - OTAY MESA - ENSENADA.
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-function FeatureCard({ title, desc, icon }: any) {
-  return (
-    <div className="p-6 rounded-xl bg-card border border-border hover:border-primary/20 transition-all duration-500 cursor-pointer flex flex-col gap-3 shadow-sm group">
-      <div className="p-2.5 bg-muted w-fit rounded-lg group-hover:bg-primary/10 transition-colors">{icon}</div>
-      <div className="space-y-1">
-        <h3 className="text-lg font-black uppercase tracking-tight">{title}</h3>
-        <p className="text-xs leading-relaxed font-bold text-muted-foreground">{desc}</p>
-      </div>
     </div>
   );
 }
