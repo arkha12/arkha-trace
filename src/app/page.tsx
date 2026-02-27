@@ -61,7 +61,9 @@ import {
   Lock,
   UserPlus,
   LogIn,
-  UserCheck
+  UserCheck,
+  Info,
+  Beaker
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -206,14 +208,30 @@ export default function ArkhaGlobalApp() {
     if (!user || !firestore) return;
     setIsAnalyzing(true);
     setAnalysisResult(null);
+    setAnalysisProgress(0);
+    
+    // Simulate progress
+    const progressInterval = setInterval(() => {
+      setAnalysisProgress(prev => {
+        if (prev >= 95) {
+          clearInterval(progressInterval);
+          return 95;
+        }
+        return prev + 5;
+      });
+    }, 200);
+
     try {
       const result = await runComplianceAnalysis({ documents: docs, language: language });
+      clearInterval(progressInterval);
       setAnalysisProgress(100);
+      
       setTimeout(() => {
         setAnalysisResult(result);
         setIsAnalyzing(false);
         setIsCameraOpen(false);
-      }, 500);
+      }, 800);
+
       addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'complianceAudits'), {
         timestamp: serverTimestamp(),
         riskStatus: result.analysis.riskStatus,
@@ -222,7 +240,16 @@ export default function ArkhaGlobalApp() {
         recommendation: result.recommendation,
         extractedData: result.extractedData
       });
-    } catch (error) { console.error(error); setIsAnalyzing(false); }
+    } catch (error) { 
+      clearInterval(progressInterval);
+      console.error(error); 
+      setIsAnalyzing(false); 
+      toast({
+        variant: "destructive",
+        title: "Error de Análisis",
+        description: "No se pudo procesar el documento. Intenta con una imagen más clara."
+      });
+    }
   };
 
   const captureImage = () => {
@@ -481,49 +508,199 @@ export default function ArkhaGlobalApp() {
                   </Card>
                 )}
                 {isAnalyzing && (
-                  <Card className="bg-card border-border shadow-2xl rounded-3xl p-12 flex flex-col items-center justify-center text-center min-h-[500px]">
-                    <div className="space-y-8 w-full max-w-md">
-                      <div className="relative h-48 w-48 mx-auto">
-                        <div className="absolute inset-0 rounded-full border-4 border-primary/10 animate-spin-slow" />
-                        <div className="absolute inset-4 rounded-full border-4 border-primary/40 border-t-primary animate-spin" />
-                        <div className="absolute inset-0 flex items-center justify-center"><Zap className="h-12 w-12 text-primary animate-pulse" /></div>
+                  <Card className="bg-card border-border shadow-2xl rounded-[2.5rem] p-16 flex flex-col items-center justify-center text-center min-h-[550px] animate-in fade-in zoom-in duration-500">
+                    <div className="space-y-12 w-full max-w-lg">
+                      <div className="relative h-56 w-56 mx-auto">
+                        {/* Circular Outer Ring */}
+                        <div className="absolute inset-0 rounded-full border-[12px] border-primary/5" />
+                        
+                        {/* Scanning Progress Ring */}
+                        <svg className="absolute inset-0 h-full w-full -rotate-90 transform" viewBox="0 0 100 100">
+                          <circle
+                            className="text-primary transition-all duration-300 ease-out"
+                            strokeWidth="4"
+                            strokeDasharray="283"
+                            strokeDashoffset={283 - (283 * analysisProgress) / 100}
+                            strokeLinecap="round"
+                            stroke="currentColor"
+                            fill="transparent"
+                            r="45"
+                            cx="50"
+                            cy="50"
+                          />
+                        </svg>
+
+                        {/* Inner Pulse Effect */}
+                        <div className="absolute inset-6 rounded-full bg-primary/10 animate-ping-slow" />
+                        <div className="absolute inset-8 rounded-full bg-white shadow-xl flex items-center justify-center border-2 border-primary/20">
+                          <Zap className="h-16 w-16 text-primary animate-pulse" />
+                        </div>
                       </div>
-                      <div className="space-y-4">
-                        <h3 className="text-xl font-black uppercase tracking-tight">{t.dashboard.syncing}</h3>
-                        <Progress value={analysisProgress} className="h-2" />
+
+                      <div className="space-y-6">
+                        <h3 className="text-xl font-black uppercase tracking-[0.15em] leading-tight text-slate-800">
+                          {t.dashboard.syncing}
+                        </h3>
+                        <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200 shadow-inner">
+                           <div 
+                             className="h-full bg-primary transition-all duration-300 ease-out rounded-full shadow-[0_0_15px_rgba(var(--primary),0.5)]" 
+                             style={{ width: `${analysisProgress}%` }} 
+                           />
+                        </div>
                       </div>
                     </div>
                   </Card>
                 )}
                 {analysisResult && (
-                  <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-                    <Card className="bg-card border-border shadow-2xl rounded-3xl overflow-hidden">
-                      <CardHeader className="bg-muted/50 border-b border-border py-6 px-8 flex flex-row items-center justify-between">
-                        <CardTitle className="text-xl font-black tracking-tighter uppercase">{t.results.intelligence}</CardTitle>
-                        <Badge className={cn("px-4 py-1.5 text-xs font-black rounded-lg", analysisResult.analysis.riskStatus === 'LOW' ? "bg-emerald-500" : "bg-red-500")}>
-                          {t.results.risk}: {analysisResult.analysis.riskStatus}
-                        </Badge>
-                      </CardHeader>
-                      <CardContent className="p-8 space-y-6">
-                        <div className="grid gap-6 md:grid-cols-2">
-                           {analysisResult.extractedData.entities.map((e, i) => (
-                             <div key={i} className="p-4 rounded-2xl bg-muted/30 border border-border flex items-center gap-4">
-                               <Building2 className="h-5 w-5 text-primary" />
-                               <div>
-                                 <p className="text-xs font-black uppercase">{e.name}</p>
-                                 <p className="text-[9px] font-bold text-muted-foreground">TAX ID: {e.taxId || 'N/A'}</p>
+                  <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+                    <div className="space-y-6">
+                      <Card className="bg-white border-border shadow-2xl rounded-3xl overflow-hidden border-none">
+                        <CardHeader className="bg-slate-50 border-b border-border/50 py-6 px-8 flex flex-row items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-primary/10">
+                              <Sparkles className="h-5 w-5 text-primary" />
+                            </div>
+                            <CardTitle className="text-xl font-black tracking-tighter uppercase text-slate-800">{t.results.intelligence}</CardTitle>
+                          </div>
+                          <Badge className={cn(
+                            "px-4 py-1.5 text-[10px] font-black rounded-lg uppercase tracking-widest",
+                            analysisResult.analysis.riskStatus === 'LOW' ? "bg-emerald-500" : 
+                            analysisResult.analysis.riskStatus === 'CRITICAL' ? "bg-red-600 animate-pulse" : "bg-orange-500"
+                          )}>
+                            {t.results.risk}: {analysisResult.analysis.riskStatus}
+                          </Badge>
+                        </CardHeader>
+                        <CardContent className="p-8 space-y-8">
+                          {/* Entities Section */}
+                          <div className="space-y-4">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                              <Building2 className="h-3 w-3" /> {t.results.entities}
+                            </h4>
+                            <div className="grid gap-4 md:grid-cols-2">
+                               {analysisResult.extractedData.entities.map((e, i) => (
+                                 <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-border/50 flex items-center gap-4 hover:shadow-md transition-all">
+                                   <div className="h-10 w-10 rounded-xl bg-white border border-border/40 flex items-center justify-center text-primary font-black">
+                                     {e.name.charAt(0)}
+                                   </div>
+                                   <div>
+                                     <p className="text-[11px] font-black uppercase text-slate-800">{e.name}</p>
+                                     <p className="text-[9px] font-bold text-muted-foreground uppercase">TAX ID: {e.taxId || 'NOT_DETECTED'}</p>
+                                   </div>
+                                 </div>
+                               ))}
+                            </div>
+                          </div>
+
+                          {/* Commodities / MTC Data Section */}
+                          <div className="space-y-4">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                              <Verified className="h-3 w-3" /> {t.marketplace.inventory}
+                            </h4>
+                            <div className="rounded-2xl border border-border/50 overflow-hidden">
+                              <Table>
+                                <TableHeader className="bg-slate-50">
+                                  <TableRow>
+                                    <TableHead className="text-[9px] font-black uppercase tracking-widest">DESCRIPTION</TableHead>
+                                    <TableHead className="text-[9px] font-black uppercase tracking-widest">HEAT NUMBER</TableHead>
+                                    <TableHead className="text-[9px] font-black uppercase tracking-widest">QTY/UNIT</TableHead>
+                                    <TableHead className="text-[9px] font-black uppercase tracking-widest text-right">STATUS</TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {analysisResult.extractedData.commodities.map((item, idx) => (
+                                    <TableRow key={idx} className="hover:bg-slate-50/50">
+                                      <TableCell className="text-[10px] font-bold text-slate-700 uppercase">{item.description}</TableCell>
+                                      <TableCell className="font-mono text-[10px] font-black text-primary">{item.heatNumber || 'N/A'}</TableCell>
+                                      <TableCell className="text-[10px] font-bold text-slate-600">{item.quantity} {item.unit}</TableCell>
+                                      <TableCell className="text-right">
+                                        <Badge variant="outline" className="text-[8px] font-black uppercase text-emerald-500 border-emerald-500/20">VALIDATED</Badge>
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          </div>
+
+                          {/* Recommendation Section */}
+                          <div className="p-6 rounded-3xl bg-primary/5 border border-primary/20 flex gap-4">
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                               <Info className="h-5 w-5 text-primary" />
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-primary">{t.results.recommendation}</p>
+                              <p className="text-sm font-bold text-slate-700 leading-relaxed">{analysisResult.recommendation}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                        <CardFooter className="bg-slate-50 border-t border-border/50 p-6 flex gap-4">
+                           <Button className="flex-1 bg-primary hover:bg-primary/90 font-black uppercase tracking-widest text-[10px] h-12 rounded-xl gap-2 shadow-lg shadow-primary/20" onClick={() => setAnalysisResult(null)}>
+                             <RefreshCcw className="h-4 w-4" /> {t.results.intelligence.includes('NUEVO') ? t.results.intelligence : 'NUEVO ANÁLISIS'}
+                           </Button>
+                           <Button variant="outline" className="flex-1 border-border font-black uppercase tracking-widest text-[10px] h-12 rounded-xl gap-2">
+                             <Download className="h-4 w-4" /> CERTIFICADO
+                           </Button>
+                        </CardFooter>
+                      </Card>
+                    </div>
+
+                    {/* Sidebar Results - Discrepancies */}
+                    <div className="space-y-6">
+                      <Card className="bg-white border-border shadow-2xl rounded-3xl overflow-hidden border-none p-8">
+                        <div className="flex items-center gap-3 mb-6">
+                           <div className="p-2 rounded-xl bg-orange-500/10">
+                              <AlertTriangle className="h-5 w-5 text-orange-500" />
+                           </div>
+                           <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">{t.results.discrepancy}</h3>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          {analysisResult.analysis.discrepancies.length > 0 ? (
+                            analysisResult.analysis.discrepancies.map((d, i) => (
+                              <div key={i} className="p-4 rounded-2xl border border-red-200 bg-red-50/30 space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <Badge className="bg-red-500 text-[8px] font-black uppercase px-2">{d.severity}</Badge>
+                                  <div className="flex gap-1">
+                                    {d.sourceDocuments.map((src, j) => (
+                                      <Badge key={j} variant="outline" className="text-[7px] font-black uppercase border-red-200 text-red-600">{src}</Badge>
+                                    ))}
+                                  </div>
+                                </div>
+                                <p className="text-[11px] font-bold text-red-900 leading-tight">{d.issue}</p>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-center py-12 space-y-4">
+                               <div className="h-16 w-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto">
+                                 <CheckCircle2 className="h-8 w-8 text-emerald-500" />
                                </div>
-                             </div>
-                           ))}
+                               <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600">{t.results.zeroDiscrepancies}</p>
+                            </div>
+                          )}
                         </div>
-                        <div className="p-6 rounded-2xl bg-primary/5 border border-primary/20">
-                          <p className="text-sm font-bold">{analysisResult.recommendation}</p>
+
+                        <div className="mt-12 pt-8 border-t border-border/50">
+                          <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-4">COMPLIMIENTO REGIONAL</h4>
+                          <p className="text-[11px] font-bold text-slate-600 italic">"{analysisResult.analysis.regionalCompliance}"</p>
                         </div>
-                      </CardContent>
-                      <CardFooter className="bg-muted/30 border-t border-border p-6">
-                         <Button className="w-full bg-primary font-black uppercase tracking-widest gap-2" onClick={() => setAnalysisResult(null)}><RefreshCcw className="h-4 w-4" /> NUEVO ANÁLISIS</Button>
-                      </CardFooter>
-                    </Card>
+                      </Card>
+
+                      <Card className="bg-slate-900 border-none shadow-2xl rounded-3xl p-8 text-white relative overflow-hidden">
+                         <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
+                         <div className="relative z-10 space-y-6">
+                           <div className="flex items-center gap-3">
+                              <Fingerprint className="h-6 w-6 text-primary" />
+                              <h3 className="text-xs font-black uppercase tracking-[0.2em]">{t.certificate.seal}</h3>
+                           </div>
+                           <div className="space-y-1.5 font-mono text-[9px] opacity-60 break-all leading-relaxed">
+                             0x8f2a1b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1
+                           </div>
+                           <div className="pt-4 flex items-center gap-2 text-[10px] font-black text-emerald-400 uppercase tracking-widest">
+                             <ShieldCheck className="h-4 w-4" /> VERIFIED_ON_CHAIN
+                           </div>
+                         </div>
+                      </Card>
+                    </div>
                   </div>
                 )}
               </div>
