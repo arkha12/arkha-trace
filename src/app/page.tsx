@@ -161,6 +161,11 @@ export default function ArkhaGlobalApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Helper for dynamic translations using path strings (e.g. 'marketplace.steel')
+  const translate = (path: string) => {
+    return path.split('.').reduce((obj, key) => obj?.[key], t) || path;
+  };
+
   // Profile management
   const userProfileQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -906,7 +911,7 @@ export default function ArkhaGlobalApp() {
                             <div className="p-1.5 rounded-lg bg-primary/20 backdrop-blur-md">
                               <item.icon className="h-4 w-4 text-primary" />
                             </div>
-                            <span className="text-[10px] font-black text-white uppercase tracking-widest">{t(item.name)}</span>
+                            <span className="text-[10px] font-black text-white uppercase tracking-widest">{translate(item.name)}</span>
                           </div>
                           {item.isLive && (
                             <Badge className="bg-emerald-500 text-[7px] font-black animate-pulse">LIVE MARKET</Badge>
