@@ -1,21 +1,21 @@
-
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   typescript: {
     ignoreBuildErrors: true,
   },
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // En Next.js 15, serverActions es una propiedad de primer nivel
+  serverActions: {
+    bodySizeLimit: '10mb',
+  },
   experimental: {
-    // Se agrupan las configuraciones experimentales y de server actions para esta versión de Next.js
-    serverActions: {
-      bodySizeLimit: '10mb',
-    },
+    // Configuración para permitir orígenes de desarrollo en el entorno de Cloud Workstations
     allowedDevOrigins: [
       '9000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
+      '6000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
       '*.cloudworkstations.dev'
     ]
   },
