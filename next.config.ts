@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
       '6000-firebase-studio-1772043315025.cluster-exorel6wwvf22q4t4bxjn34c5m.cloudworkstations.dev',
       '*.cloudworkstations.dev'
     ],
-    // En algunas versiones de Next.js 15, serverActions bajo experimental ayuda a resolver advertencias de esquema
     serverActions: {
       bodySizeLimit: '10mb',
     },
