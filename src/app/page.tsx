@@ -117,6 +117,29 @@ const vesselMockData = [
   }
 ];
 
+const truckMockData = [
+  {
+    id: 't1',
+    id_unit: 'ARK-772-TJ',
+    driver: 'Juan P.',
+    status: 'IN_TRANSIT',
+    appointment: '14:30',
+    delay: 'NONE',
+    cargo: 'Steel Coils',
+    sync: 'READY'
+  },
+  {
+    id: 't2',
+    id_unit: 'ARK-891-OT',
+    driver: 'M. Gomez',
+    status: 'DELAYED',
+    appointment: '15:15',
+    delay: '+20m',
+    cargo: 'Aluminum Pipes',
+    sync: 'REPROGRAMMING'
+  }
+];
+
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
@@ -969,14 +992,54 @@ export default function ArkhaGlobalApp() {
                                     <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.eta}</p>
                                     <p className="text-xl font-black tracking-tighter text-primary">{v.eta}</p>
                                   </div>
-                                  <Button size="sm" variant="outline" className="h-7 text-[8px] font-black uppercase tracking-widest border-border">
-                                    <Eye className="h-3 w-3 mr-1" /> DETAILS
-                                  </Button>
                                 </div>
                               </div>
                             </div>
                           ))}
                         </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                      <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <div className="flex items-center gap-2">
+                          <Truck className="h-4 w-4 text-primary" />
+                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.borderSync}</CardTitle>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        <Table>
+                          <TableHeader className="bg-muted/30">
+                            <TableRow className="border-border">
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest">{t.logistics.truckId}</TableHead>
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest">CONDUCTOR</TableHead>
+                              <TableHead className="text-[9px] font-black uppercase tracking-widest">{t.logistics.appointment}</TableHead>
+                              <TableHead className="text-right text-[9px] font-black uppercase tracking-widest">STATUS</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {truckMockData.map((truck) => (
+                              <TableRow key={truck.id} className="border-border hover:bg-muted/30 transition-colors">
+                                <TableCell className="text-[10px] font-black">{truck.id_unit}</TableCell>
+                                <TableCell className="text-[10px] font-bold uppercase">{truck.driver}</TableCell>
+                                <TableCell className="text-[10px] font-bold">
+                                  <div className="flex flex-col">
+                                    <span>{truck.appointment}</span>
+                                    {truck.delay !== 'NONE' && <span className="text-[8px] text-orange-500 font-black">{truck.delay} DELAY</span>}
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <Badge className={cn(
+                                    "text-[7px] font-black uppercase",
+                                    truck.sync === 'READY' ? "bg-emerald-500" : "bg-primary"
+                                  )}>
+                                    {truck.sync}
+                                  </Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
                       </CardContent>
                     </Card>
                   </div>
@@ -988,20 +1051,17 @@ export default function ArkhaGlobalApp() {
                       </CardHeader>
                       <CardContent className="p-6">
                         <div className="aspect-square bg-slate-950 rounded-full border-4 border-slate-900 relative overflow-hidden flex items-center justify-center radar-grid group shadow-[0_0_50px_rgba(37,99,235,0.2)]">
-                          {/* Concentric Rings Overlay */}
                           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                             <div className="w-[30%] h-[30%] border border-primary/20 rounded-full" />
                             <div className="w-[60%] h-[60%] border border-primary/20 rounded-full" />
                             <div className="w-[90%] h-[90%] border border-primary/20 rounded-full" />
                           </div>
                           
-                          {/* Radar Sweep Line */}
                           <div className="absolute inset-0 origin-center animate-radar-sweep pointer-events-none z-20">
                             <div className="h-1/2 w-[2px] bg-gradient-to-t from-primary to-transparent opacity-60 ml-[calc(50%-1px)]" />
                             <div className="h-1/2 w-32 bg-primary/10 blur-xl ml-[calc(50%-1px)] -translate-x-1/2" />
                           </div>
                           
-                          {/* Vessel Blips */}
                           {vesselMockData.map((v) => (
                             <div 
                               key={v.id} 
@@ -1023,14 +1083,6 @@ export default function ArkhaGlobalApp() {
                              <div className="h-1 w-1 bg-white rounded-full shadow-[0_0_5px_white]" />
                              <p className="text-[7px] font-black text-white/40 uppercase tracking-[0.3em]">ENSENADA_HQ</p>
                           </div>
-                        </div>
-                        
-                        <div className="mt-6 space-y-3">
-                          <div className="flex items-center justify-between text-[8px] font-black uppercase tracking-widest text-muted-foreground">
-                            <span>MODO RADAR: AIS_ACTIVO</span>
-                            <span className="text-primary">99.8% SIG_STRENGTH</span>
-                          </div>
-                          <Progress value={85} className="h-1 bg-muted" />
                         </div>
                       </CardContent>
                     </Card>
