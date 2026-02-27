@@ -1,11 +1,11 @@
-
 'use client';
 
-import { useState, useRef, useEffect, useMemo } from 'react';
-import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { useState, useRef, useEffect } from 'react';
+import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { initiateAnonymousSignIn, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { signOut } from 'firebase/auth';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { 
   Truck, 
   Loader2, 
@@ -55,7 +55,12 @@ import {
   RefreshCcw,
   Palette,
   Settings,
-  Pencil
+  Pencil,
+  LogOut,
+  Mail,
+  Lock,
+  UserPlus,
+  LogIn
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -75,7 +80,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { runComplianceAnalysis, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
 import { getLiveCommodityPrices, type CommodityPrice } from '@/ai/flows/market-data-flow';
 import { collection, serverTimestamp, query, orderBy, limit, doc } from 'firebase/firestore';
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useLanguage } from '@/components/language-context';
 import { useTheme } from '@/components/theme-context';
 import { cn } from '@/lib/utils';
@@ -131,29 +136,6 @@ const vesselMockData = [
   }
 ];
 
-const truckMockData = [
-  {
-    id: 't1',
-    id_unit: 'ARK-772-TJ',
-    driver: 'Juan P.',
-    status: 'IN_TRANSIT',
-    appointment: '14:30',
-    delay: 'NONE',
-    cargo: 'Steel Coils',
-    sync: 'READY'
-  },
-  {
-    id: 't2',
-    id_unit: 'ARK-891-OT',
-    driver: 'M. Gomez',
-    status: 'DELAYED',
-    appointment: '15:15',
-    delay: '+20m',
-    cargo: 'Aluminum Pipes',
-    sync: 'REPROGRAMMING'
-  }
-];
-
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
@@ -165,12 +147,8 @@ export default function ArkhaGlobalApp() {
   const [analysisResult, setAnalysisResult] = useState<ComplianceOutput | null>(null);
   const [analysisProgress, setAnalysisProgress] = useState(0);
   
-  const [selectedMtc, setSelectedMtc] = useState<any>(null);
-  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
-  
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const [scanMode, setScanMode] = useState<ScanMode>('AUTO');
   const [isCapturing, setIsCapturing] = useState(false);
 
   const [livePrices, setLivePrices] = useState<CommodityPrice[]>([]);
@@ -184,6 +162,27 @@ export default function ArkhaGlobalApp() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Profile management
+  const userProfileQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'userProfiles', user.uid);
+  }, [firestore, user]);
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userProfileQuery);
+
+  useEffect(() => {
+    if (user && !isProfileLoading && !userProfile && firestore) {
+      setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
+        id: user.uid,
+        email: user.email || 'anonymous',
+        firstName: user.displayName?.split(' ')[0] || 'Operator',
+        lastName: user.displayName?.split(' ')[1] || 'Arkha',
+        role: 'operator',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    }
+  }, [user, userProfile, isProfileLoading, firestore]);
 
   const initialCommodities = [
     { 
@@ -448,26 +447,13 @@ export default function ArkhaGlobalApp() {
     }
   };
 
-  const approveAudit = (auditId: string) => {
-    if (!user || !firestore) return;
-    const auditRef = doc(firestore, 'users', user.uid, 'complianceAudits', auditId);
-    updateDocumentNonBlocking(auditRef, {
-      validatedByExpert: true,
-      expertNotes: 'Validated for Tijuana Border Entry'
-    });
-    toast({
-      title: "Audit Validated",
-      description: "Document signed and verified by expert.",
-    });
-  };
-
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  if (!user) return <LandingPage onStart={() => initiateAnonymousSignIn(auth)} />;
+  if (!user) return <AuthScreen />;
 
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background text-foreground selection:bg-primary/30">
-        <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} orgName={orgName} logo={orgLogo} />
+        <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} orgName={orgName} logo={orgLogo} onLogout={() => signOut(auth)} />
         <SidebarInset className="bg-transparent border-none">
           <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-background/80 backdrop-blur-2xl sticky top-0 z-50">
             <div className="flex items-center gap-4">
@@ -722,6 +708,125 @@ export default function ArkhaGlobalApp() {
   );
 }
 
+function AuthScreen() {
+  const { auth } = useFirebase();
+  const { language, t } = useLanguage();
+  const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      if (isLogin) {
+        initiateEmailSignIn(auth, email, password);
+      } else {
+        initiateEmailSignUp(auth, email, password);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0c] relative overflow-hidden font-body">
+      {/* Background patterns */}
+      <div className="absolute inset-0 radar-grid opacity-20 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-1 bg-primary/20 animate-scan-line" />
+      
+      <div className="relative z-10 w-full max-w-md p-4 animate-in fade-in zoom-in duration-500">
+        <Card className="bg-black/80 border-border/50 shadow-2xl backdrop-blur-xl rounded-2xl overflow-hidden">
+          <CardHeader className="space-y-4 pb-8 border-b border-border/20 pt-8">
+            <div className="flex justify-center">
+              <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center ring-1 ring-primary/30">
+                <Zap className="h-8 w-8 text-primary fill-current animate-pulse" />
+              </div>
+            </div>
+            <div className="text-center space-y-1">
+              <Badge variant="outline" className="text-primary border-primary/30 text-[8px] font-black tracking-[0.2em] mb-2 uppercase">
+                {t.auth.access}
+              </Badge>
+              <CardTitle className="text-2xl font-black tracking-tighter uppercase text-white">
+                {isLogin ? t.auth.login : t.auth.signup}
+              </CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                {t.auth.desc}
+              </CardDescription>
+            </div>
+          </CardHeader>
+
+          <form onSubmit={handleAuth}>
+            <CardContent className="space-y-5 pt-8 px-8">
+              <div className="space-y-2">
+                <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">{t.auth.email}</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground/40" />
+                  <Input 
+                    type="email" 
+                    placeholder="operator@arkha.ai" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="bg-muted/30 border-border/40 pl-10 h-11 font-black text-sm placeholder:text-muted-foreground/20 focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">{t.auth.password}</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground/40" />
+                  <Input 
+                    type="password" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="bg-muted/30 border-border/40 pl-10 h-11 font-black text-sm focus:ring-primary/20"
+                  />
+                </div>
+              </div>
+            </CardContent>
+            
+            <CardFooter className="flex flex-col gap-4 px-8 pb-10 pt-4">
+              <Button 
+                type="submit" 
+                disabled={isLoading}
+                className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest text-xs rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : isLogin ? (
+                  <LogIn className="h-4 w-4 mr-2" />
+                ) : (
+                  <UserPlus className="h-4 w-4 mr-2" />
+                )}
+                {isLoading ? t.auth.processing : isLogin ? t.auth.login : t.auth.signup}
+              </Button>
+              
+              <button 
+                type="button"
+                onClick={() => setIsLogin(!isLogin)}
+                className="text-[9px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors mt-2"
+              >
+                {isLogin ? t.auth.noAccount : t.auth.hasAccount}
+              </button>
+            </CardFooter>
+          </form>
+        </Card>
+
+        <div className="mt-8 text-center flex items-center justify-center gap-4 text-muted-foreground/30">
+          <div className="h-px w-8 bg-muted-foreground/20" />
+          <span className="text-[8px] font-black tracking-[0.3em] uppercase">ARKHA GLOBAL SECURE CORE v2.5</span>
+          <div className="h-px w-8 bg-muted-foreground/20" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StatCard({ title, value, icon: Icon, color, badge, description }: any) {
   return (
     <Card className="bg-card border-border shadow-xl overflow-hidden group hover:border-primary/30 transition-all rounded-xl">
@@ -744,7 +849,7 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
   );
 }
 
-function ArkhaSidebar({ activeTab, onTabChange, orgName, logo }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, logo: string }) {
+function ArkhaSidebar({ activeTab, onTabChange, orgName, logo, onLogout }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, logo: string, onLogout: () => void }) {
   const { t } = useLanguage();
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
@@ -786,48 +891,16 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, logo }: { activeTab: Ta
           ))}
         </SidebarMenu>
       </SidebarContent>
+      <SidebarFooter className="p-4 border-t border-border">
+        <Button 
+          variant="ghost" 
+          onClick={onLogout}
+          className="w-full justify-start text-[9px] font-black uppercase tracking-widest text-muted-foreground hover:text-destructive hover:bg-destructive/5 gap-3"
+        >
+          <LogOut className="h-4 w-4" />
+          {t.sidebar.logout}
+        </Button>
+      </SidebarFooter>
     </Sidebar>
-  );
-}
-
-function LandingPage({ onStart }: { onStart: () => void }) {
-  const { language, setLanguage, t } = useLanguage();
-  const { theme, toggleTheme } = useTheme();
-  
-  return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 font-body transition-colors">
-      <nav className="w-full flex items-center justify-between h-16 px-8 border-b border-border">
-        <div className="flex items-center gap-2 font-black text-xl tracking-tighter">
-          <Zap className="h-5 w-5 text-primary fill-current" />
-          <span>ARKHA</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <Button 
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-lg px-5 h-9 text-[8px] uppercase tracking-widest" 
-            onClick={onStart}
-          >
-            {t.nav.activate}
-          </Button>
-        </div>
-      </nav>
-
-      <main className="flex-1 container mx-auto px-8 py-12 lg:py-16">
-        <div className="max-w-3xl mb-16 space-y-6 animate-in fade-in slide-in-from-bottom-6 duration-1000">
-          <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 px-3 py-0.5 font-black text-[8px] tracking-[0.2em] uppercase rounded-full">
-            {t.hero.badge}
-          </Badge>
-          <h1 className="text-4xl lg:text-7xl font-black tracking-tighter leading-tight uppercase">
-            {t.hero.title1} <br />
-            <span className="text-primary">{t.hero.title2}</span>
-          </h1>
-          <p className="text-sm lg:text-base text-muted-foreground max-w-lg font-bold leading-relaxed">
-            {t.hero.desc}
-          </p>
-          <Button onClick={onStart} className="h-12 px-8 rounded-lg bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs">
-            {t.nav.activate}
-          </Button>
-        </div>
-      </main>
-    </div>
   );
 }

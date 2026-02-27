@@ -9,6 +9,19 @@ export const translations = {
       login: "Centro de Inteligencia",
       activate: "ACTIVAR NÚCLEO"
     },
+    auth: {
+      login: "Iniciar Sesión",
+      signup: "Registrarse",
+      email: "Correo Electrónico",
+      password: "Contraseña",
+      noAccount: "¿No tienes cuenta? Regístrate",
+      hasAccount: "¿Ya tienes cuenta? Inicia Sesión",
+      welcome: "Acceso al Núcleo",
+      access: "ACCESO SEGURO ARKHA",
+      desc: "Ingresa tus credenciales de operador para acceder al sistema de cumplimiento universal.",
+      processing: "VALIDANDO...",
+      error: "Error de autenticación. Verifica tus credenciales."
+    },
     hero: {
       badge: "Inteligencia de Comercio Autónomo",
       title1: "EL NÚCLEO",
@@ -29,7 +42,8 @@ export const translations = {
       audit: "Auditoría Universal",
       branding: "Personalización",
       globalOps: "Ops Globales",
-      status: "Núcleo de inteligencia al 100%."
+      status: "Núcleo de inteligencia al 100%.",
+      logout: "CERRAR SESIÓN"
     },
     branding: {
       title: "Configuración de Marca",
@@ -156,6 +170,19 @@ export const translations = {
       login: "Intelligence Hub",
       activate: "ACTIVATE NUCLEUS"
     },
+    auth: {
+      login: "Login",
+      signup: "Sign Up",
+      email: "Email Address",
+      password: "Password",
+      noAccount: "Don't have an account? Sign up",
+      hasAccount: "Already have an account? Login",
+      welcome: "Nucleus Access",
+      access: "ARKHA SECURE ACCESS",
+      desc: "Enter your operator credentials to access the universal compliance system.",
+      processing: "VALIDATING...",
+      error: "Authentication error. Check your credentials."
+    },
     hero: {
       badge: "Autonomous Commerce Intelligence",
       title1: "THE NUCLEUS",
@@ -176,7 +203,8 @@ export const translations = {
       audit: "Universal Audit",
       branding: "Branding",
       globalOps: "Global Ops",
-      status: "Intelligence core at 100% capacity."
+      status: "Intelligence core at 100% capacity.",
+      logout: "LOGOUT"
     },
     branding: {
       title: "Brand Settings",
