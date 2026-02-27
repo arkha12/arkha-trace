@@ -163,12 +163,10 @@ export default function ArkhaGlobalApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Helper for dynamic translations using path strings (e.g. 'marketplace.steel')
   const translate = (path: string) => {
     return path.split('.').reduce((obj, key) => obj?.[key], t) || path;
   };
 
-  // Profile management
   const userProfileQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -565,6 +563,234 @@ export default function ArkhaGlobalApp() {
               </div>
             )}
 
+            {activeTab === 'agent' && (
+              <div className="space-y-6">
+                {!isAnalyzing && !analysisResult && (
+                  <Card className="bg-card border-border shadow-2xl rounded-3xl overflow-hidden min-h-[500px] flex flex-col items-center justify-center text-center p-12 border-dashed relative">
+                    <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
+                    <div className="space-y-6 relative z-10">
+                      <div className="h-24 w-24 rounded-3xl bg-primary/10 border-2 border-primary/20 flex items-center justify-center mx-auto ring-8 ring-primary/5">
+                        <Scan className="h-12 w-12 text-primary animate-pulse" />
+                      </div>
+                      <div className="space-y-2">
+                        <h2 className="text-3xl font-black tracking-tighter uppercase">{translate('camera.title')}</h2>
+                        <p className="text-muted-foreground text-[11px] font-bold uppercase tracking-widest max-w-sm mx-auto">{translate('camera.desc')}</p>
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                        <Button 
+                          onClick={() => setIsCameraOpen(true)}
+                          className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 gap-3"
+                        >
+                          <Camera className="h-5 w-5" />
+                          {translate('camera.capture')}
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="h-14 px-8 border-border hover:bg-muted font-black uppercase tracking-widest rounded-2xl gap-3"
+                        >
+                          <Upload className="h-5 w-5" />
+                          {translate('branding.upload')}
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                )}
+
+                {isAnalyzing && (
+                  <Card className="bg-card border-border shadow-2xl rounded-3xl p-12 flex flex-col items-center justify-center text-center min-h-[500px]">
+                    <div className="space-y-8 w-full max-w-md">
+                      <div className="relative h-48 w-48 mx-auto">
+                        <div className="absolute inset-0 rounded-full border-4 border-primary/10 animate-spin-slow" />
+                        <div className="absolute inset-4 rounded-full border-4 border-primary/40 border-t-primary animate-spin" />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Zap className="h-12 w-12 text-primary animate-pulse" />
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="space-y-1">
+                          <h3 className="text-xl font-black uppercase tracking-tight">{translate('dashboard.syncing')}</h3>
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">ARKHA CORE v2.5 - AI AGENT ACTIVE</p>
+                        </div>
+                        <div className="space-y-2">
+                          <Progress value={analysisProgress} className="h-2" />
+                          <div className="flex justify-between text-[8px] font-black uppercase tracking-widest">
+                            <span>{analysisProgress.toFixed(0)}% ANALYZED</span>
+                            <span>TIJUANA_CORE_SYNC</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                )}
+
+                {analysisResult && (
+                  <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+                    <Card className="bg-card border-border shadow-2xl rounded-3xl overflow-hidden">
+                      <CardHeader className="bg-muted/50 border-b border-border py-6 px-8 flex flex-row items-center justify-between">
+                        <div className="space-y-1">
+                          <CardTitle className="text-xl font-black tracking-tighter uppercase">{translate('results.intelligence')}</CardTitle>
+                          <CardDescription className="text-[9px] font-black uppercase tracking-widest">VALIDACIÓN TÉCNICA EXITOSA</CardDescription>
+                        </div>
+                        <Badge className={cn(
+                          "px-4 py-1.5 text-xs font-black rounded-lg",
+                          analysisResult.analysis.riskStatus === 'LOW' ? "bg-emerald-500" :
+                          analysisResult.analysis.riskStatus === 'MEDIUM' ? "bg-orange-500" : "bg-red-500"
+                        )}>
+                          {translate('results.risk')}: {analysisResult.analysis.riskStatus}
+                        </Badge>
+                      </CardHeader>
+                      <CardContent className="p-8 space-y-8">
+                        <div className="grid gap-6 md:grid-cols-2">
+                          <div className="space-y-4">
+                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">{translate('results.entities')}</h4>
+                            <div className="space-y-3">
+                              {analysisResult.extractedData.entities.map((e, i) => (
+                                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-muted/30 border border-border">
+                                  <div className="h-10 w-10 rounded-xl bg-background border border-border flex items-center justify-center">
+                                    <Building2 className="h-5 w-5 text-muted-foreground" />
+                                  </div>
+                                  <div>
+                                    <p className="text-xs font-black uppercase">{e.name}</p>
+                                    <p className="text-[9px] font-bold text-muted-foreground">TAX ID: {e.taxId || 'N/A'}</p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="space-y-4">
+                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">{translate('results.tracking')}</h4>
+                            <div className="space-y-3">
+                              {analysisResult.extractedData.commodities.map((c, i) => (
+                                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-muted/30 border border-border">
+                                  <div className="h-10 w-10 rounded-xl bg-background border border-border flex items-center justify-center">
+                                    <Layers className="h-5 w-5 text-muted-foreground" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <p className="text-xs font-black uppercase">{c.description}</p>
+                                    <div className="flex items-center justify-between mt-1">
+                                      <span className="text-[9px] font-bold text-muted-foreground">{c.quantity} {c.unit}</span>
+                                      {c.heatNumber && <Badge variant="outline" className="text-[8px] font-black">HEAT: {c.heatNumber}</Badge>}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-6 rounded-2xl bg-primary/5 border border-primary/20 space-y-4">
+                          <div className="flex items-center gap-3">
+                            <Sparkles className="h-5 w-5 text-primary" />
+                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em]">{translate('results.recommendation')}</h4>
+                          </div>
+                          <p className="text-sm font-bold leading-relaxed">{analysisResult.recommendation}</p>
+                        </div>
+                      </CardContent>
+                      <CardFooter className="bg-muted/30 border-t border-border p-6 flex justify-between">
+                        <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest gap-2" onClick={() => setAnalysisResult(null)}>
+                          <RefreshCcw className="h-4 w-4" />
+                          NUEVO ANÁLISIS
+                        </Button>
+                        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-black text-[10px] uppercase tracking-widest px-8 rounded-xl gap-2 shadow-lg shadow-primary/20">
+                          <Download className="h-4 w-4" />
+                          {translate('results.downloadCertificate')}
+                        </Button>
+                      </CardFooter>
+                    </Card>
+
+                    <div className="space-y-6">
+                      <Card className="bg-card border-border shadow-xl rounded-3xl overflow-hidden">
+                        <CardHeader className="py-4 px-6 bg-muted/50 border-b border-border">
+                          <CardTitle className="text-[10px] font-black uppercase tracking-widest">{translate('results.discrepancy')}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-6">
+                          {analysisResult.analysis.discrepancies.length > 0 ? (
+                            <div className="space-y-4">
+                              {analysisResult.analysis.discrepancies.map((d, i) => (
+                                <Alert key={i} variant={d.severity === 'ERROR' ? 'destructive' : 'default'} className="rounded-2xl border-2">
+                                  <AlertTriangle className="h-4 w-4" />
+                                  <AlertTitle className="text-[10px] font-black uppercase mb-1">{d.severity}</AlertTitle>
+                                  <AlertDescription className="text-xs font-bold">{d.issue}</AlertDescription>
+                                </Alert>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="text-center py-8 space-y-4">
+                              <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto border border-emerald-500/20">
+                                <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                              </div>
+                              <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">{translate('results.zeroDiscrepancies')}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+
+                      <Card className="bg-card border-border shadow-xl rounded-3xl overflow-hidden">
+                        <CardHeader className="py-4 px-6 bg-muted/50 border-b border-border">
+                          <CardTitle className="text-[10px] font-black uppercase tracking-widest">{translate('results.regional')}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-6 space-y-4">
+                           <div className="flex items-start gap-4 p-4 rounded-2xl bg-muted/30 border border-border">
+                             <Globe className="h-5 w-5 text-primary mt-1" />
+                             <div>
+                               <p className="text-[10px] font-black uppercase mb-1">CUMPLIMIENTO TIJUANA-OTAY</p>
+                               <p className="text-xs font-bold leading-relaxed">{analysisResult.analysis.regionalCompliance}</p>
+                             </div>
+                           </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                )}
+
+                <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+                  <DialogContent className="max-w-4xl bg-[#050507] border-border/20 p-0 overflow-hidden rounded-[2.5rem]">
+                    <DialogHeader className="p-6 border-b border-border/10 bg-black/40">
+                      <DialogTitle className="text-xl font-black uppercase tracking-tighter text-white flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center ring-1 ring-primary/30">
+                          <Camera className="h-5 w-5 text-primary" />
+                        </div>
+                        {translate('camera.title')}
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="relative aspect-video bg-black flex items-center justify-center">
+                      {!hasCameraPermission && hasCameraPermission !== null && (
+                        <div className="text-center p-8 space-y-4">
+                          <AlertTriangle className="h-12 w-12 text-destructive mx-auto" />
+                          <p className="text-white font-black uppercase text-xs tracking-widest">{translate('camera.access')}</p>
+                        </div>
+                      )}
+                      <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 pointer-events-none">
+                        <div className="absolute inset-[15%] border-2 border-primary/40 rounded-3xl">
+                          <div className="absolute top-0 left-0 h-8 w-8 border-t-4 border-l-4 border-primary rounded-tl-xl" />
+                          <div className="absolute top-0 right-0 h-8 w-8 border-t-4 border-r-4 border-primary rounded-tr-xl" />
+                          <div className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-primary rounded-bl-xl" />
+                          <div className="absolute bottom-0 right-0 h-8 w-8 border-b-4 border-r-4 border-primary rounded-br-xl" />
+                          <div className="absolute inset-0 animate-scan-line bg-gradient-to-b from-primary/20 to-transparent h-1 w-full" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-8 bg-black/40 backdrop-blur-xl border-t border-border/10 flex justify-between items-center">
+                      <Button variant="ghost" onClick={() => setIsCameraOpen(false)} className="text-white hover:text-primary font-black uppercase tracking-widest text-[10px]">
+                        {translate('camera.close')}
+                      </Button>
+                      <Button 
+                        onClick={captureImage} 
+                        disabled={isCapturing}
+                        className="h-14 px-10 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/40 gap-3 scale-110 active:scale-95 transition-all"
+                      >
+                        {isCapturing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Scan className="h-5 w-5" />}
+                        {translate('camera.capture')}
+                      </Button>
+                      <div className="w-24" />
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            )}
+
             {activeTab === 'border' && (
               <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
                 {/* Radar Column */}
@@ -578,20 +804,16 @@ export default function ArkhaGlobalApp() {
                     <div className="absolute inset-0 radar-grid opacity-20 pointer-events-none" />
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="relative w-96 h-96 rounded-full border border-primary/10 flex items-center justify-center">
-                        {/* Radar Scan Beams */}
                         <div className="absolute w-[85%] h-[85%] rounded-full border border-primary/5" />
                         <div className="absolute w-[60%] h-[60%] rounded-full border border-primary/5" />
                         <div className="absolute w-[35%] h-[35%] rounded-full border border-primary/5" />
                         
-                        {/* Anchor Center */}
                         <div className="z-10 bg-primary/20 p-2.5 rounded-full ring-2 ring-primary/40 animate-pulse">
                           <Anchor className="h-6 w-6 text-primary" />
                         </div>
                         
-                        {/* Radar Sweep */}
                         <div className="absolute inset-0 rounded-full animate-radar-sweep border-r-2 border-primary/40 shadow-[4px_0_20px_-4px_rgba(59,130,246,0.6)] origin-center" />
 
-                        {/* Vessel Targets */}
                         {vesselMockData.map((v, i) => (
                           <div 
                             key={v.id} 
@@ -645,21 +867,21 @@ export default function ArkhaGlobalApp() {
                           
                           <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
-                              <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">COMPLIANCE HEALTH</p>
+                              <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{translate('logistics.complianceHealth')}</p>
                               <div className="flex items-center gap-2">
                                 <Progress value={v.compliance} className="h-1.5 flex-1" />
                                 <span className="text-[10px] font-black text-emerald-500">{v.compliance}%</span>
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">ETA ENSENADA</p>
+                              <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{translate('logistics.eta')}</p>
                               <p className="text-xs font-black flex items-center gap-2">
                                 <Clock className="h-3.5 w-3.5 text-primary" />
                                 {v.eta}
                               </p>
                             </div>
                             <div className="col-span-2">
-                              <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-2">SYNC STATUS</p>
+                              <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-2">{translate('logistics.syncStatus')}</p>
                               <div className="flex items-center gap-2 p-2 rounded-xl bg-muted/50 border border-border">
                                 <RefreshCcw className="h-3 w-3 text-emerald-500 animate-spin-slow" />
                                 <span className="text-[9px] font-black uppercase tracking-widest text-emerald-500">REAL-TIME SYNCED</span>
@@ -741,7 +963,7 @@ export default function ArkhaGlobalApp() {
                             <div className="p-2 rounded-xl bg-primary/20 backdrop-blur-md border border-primary/30">
                               <item.icon className="h-5 w-5 text-primary" />
                             </div>
-                            <span className="text-xs font-black text-white uppercase tracking-widest">{translate(item.name)}</span>
+                            <span className="text-[10px] font-black text-white uppercase tracking-widest">{translate(item.name)}</span>
                           </div>
                           {item.isLive && (
                             <Badge className="bg-emerald-500 text-[8px] font-black animate-pulse px-3">LIVE MARKET</Badge>
@@ -840,8 +1062,6 @@ export default function ArkhaGlobalApp() {
                 </div>
               </div>
             )}
-
-            {/* Other tabs follow similar refined structure */}
           </main>
         </SidebarInset>
       </div>
@@ -1053,14 +1273,21 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, logo, onLogout }: { act
               <SidebarMenuButton 
                 isActive={activeTab === item.tab}
                 onClick={() => onTabChange(item.tab)}
-                className={`w-full flex items-center gap-4 px-4 h-12 rounded-xl transition-all duration-300 group ${
+                className={cn(
+                  "w-full flex items-center gap-4 px-4 h-12 rounded-xl transition-all duration-300 group",
                   activeTab === item.tab 
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' 
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                }`}
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                )}
               >
-                <item.icon className={`h-5 w-5 shrink-0 transition-colors ${activeTab === item.tab ? 'text-primary-foreground' : ''}`} />
-                <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${activeTab === item.tab ? 'text-primary-foreground' : ''}`}>
+                <item.icon className={cn(
+                  "h-5 w-5 shrink-0 transition-colors",
+                  activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground"
+                )} />
+                <span className={cn(
+                  "text-[10px] font-black uppercase tracking-[0.2em]",
+                  activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground"
+                )}>
                   {item.label}
                 </span>
               </SidebarMenuButton>
