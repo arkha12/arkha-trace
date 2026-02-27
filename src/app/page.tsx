@@ -60,7 +60,8 @@ import {
   Mail,
   Lock,
   UserPlus,
-  LogIn
+  LogIn,
+  UserCheck
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -93,7 +94,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace' | 'branding';
-type ScanMode = 'LETTER' | 'A4' | 'AUTO';
 
 const brandPresets = [
   { name: 'ARKHA Original', color: '221 83% 53%' }, 
@@ -117,7 +117,6 @@ const vesselMockData = [
     geofence: 'OUTSIDE',
     sync: 'SYNCED',
     provider: 'Ternium Mexico',
-    radarPos: { x: '25%', y: '45%' }
   },
   {
     id: 'v2',
@@ -132,7 +131,6 @@ const vesselMockData = [
     geofence: 'INSIDE',
     sync: 'SYNCED',
     provider: 'Alcoa North America',
-    radarPos: { x: '75%', y: '65%' }
   }
 ];
 
@@ -202,13 +200,6 @@ export default function ArkhaGlobalApp() {
       stock: '450 MT',
       verified: true,
       isLive: false,
-      mtcData: {
-        heat: 'HT-99281-B',
-        standard: 'ASTM A36 / NMX-B-254',
-        carbon: 0.22,
-        manganese: 0.85,
-        compliance: true
-      }
     },
     { 
       id: '2', 
@@ -227,13 +218,6 @@ export default function ArkhaGlobalApp() {
       stock: '12,000 BBL',
       verified: true,
       isLive: false,
-      mtcData: {
-        heat: 'BBL-OIL-X91',
-        standard: 'API 5L Grade B',
-        carbon: 0.18,
-        manganese: 1.20,
-        compliance: true
-      }
     },
     { 
       id: '3', 
@@ -252,13 +236,6 @@ export default function ArkhaGlobalApp() {
       stock: '120 MT',
       verified: true,
       isLive: false,
-      mtcData: {
-        heat: 'AL-FLEX-002',
-        standard: 'ASTM B209',
-        carbon: 0.05,
-        manganese: 0.15,
-        compliance: true
-      }
     },
   ];
 
@@ -269,7 +246,7 @@ export default function ArkhaGlobalApp() {
     return query(
       collection(firestore, 'users', user.uid, 'complianceAudits'),
       orderBy('timestamp', 'desc'),
-      limit(20)
+      limit(10)
     );
   }, [firestore, user]);
   const { data: audits, isLoading: isAuditsLoading } = useCollection(auditsQuery);
@@ -695,10 +672,370 @@ export default function ArkhaGlobalApp() {
                         <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
                           <p className="text-xs font-bold leading-relaxed italic">"{analysisResult.recommendation}"</p>
                         </div>
+                        <div className="space-y-4">
+                          <h4 className="text-[10px] font-black uppercase tracking-widest">{t.results.entities}</h4>
+                          {analysisResult.extractedData.entities.map((e, idx) => (
+                            <div key={idx} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                              <Building2 className="h-4 w-4 text-primary" />
+                              <div>
+                                <p className="text-[10px] font-black uppercase">{e.name}</p>
+                                <p className="text-[8px] text-muted-foreground">TAX ID: {e.taxId || 'N/A'}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <Button className="w-full bg-emerald-600 hover:bg-emerald-700 font-black text-xs gap-2">
+                          <Download className="h-3.5 w-3.5" />
+                          {t.results.downloadCertificate}
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                      <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <CardTitle className="text-xs font-black uppercase tracking-widest">{t.results.discrepancy}</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        {analysisResult.analysis.discrepancies.length === 0 ? (
+                          <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
+                            <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
+                              <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                            </div>
+                            <p className="text-xs font-black uppercase tracking-widest">{t.results.zeroDiscrepancies}</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            {analysisResult.analysis.discrepancies.map((d, idx) => (
+                              <Alert key={idx} variant={d.severity === 'ERROR' ? 'destructive' : 'default'} className="bg-card border-border">
+                                <AlertTriangle className="h-4 w-4" />
+                                <AlertTitle className="text-[10px] font-black uppercase">{d.severity}</AlertTitle>
+                                <AlertDescription className="text-[9px] font-bold">
+                                  {d.issue}
+                                </AlertDescription>
+                              </Alert>
+                            ))}
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </div>
                 )}
+              </div>
+            )}
+
+            {activeTab === 'border' && (
+              <div className="space-y-6">
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden flex flex-col h-[600px]">
+                    <CardHeader className="bg-muted/50 border-b border-border py-4">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.vesselTracker}</CardTitle>
+                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px] font-black animate-pulse">AIS LIVE</Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-0 flex-1 relative bg-[#0a0a0c]">
+                      {/* Radar Screen Mock */}
+                      <div className="absolute inset-0 radar-grid opacity-20 pointer-events-none" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="relative w-80 h-80 rounded-full border border-primary/20 flex items-center justify-center">
+                          {/* Inner Circles */}
+                          <div className="absolute w-60 h-60 rounded-full border border-primary/10" />
+                          <div className="absolute w-40 h-40 rounded-full border border-primary/10" />
+                          <div className="absolute w-20 h-20 rounded-full border border-primary/10" />
+                          
+                          {/* Anchor / Center */}
+                          <div className="z-10 bg-primary/20 p-2 rounded-full ring-2 ring-primary/40 animate-pulse">
+                            <Anchor className="h-5 w-5 text-primary" />
+                          </div>
+                          <span className="absolute -bottom-6 text-[8px] font-black text-primary uppercase tracking-widest">ENSENADA PORT</span>
+
+                          {/* Radar Sweep Line */}
+                          <div className="absolute inset-0 rounded-full animate-radar-sweep border-r-2 border-primary/40 shadow-[4px_0_15px_-4px_rgba(59,130,246,0.5)] origin-center" />
+
+                          {/* Vessel Blips */}
+                          {vesselMockData.map((v, i) => (
+                            <div 
+                              key={v.id} 
+                              className="absolute transition-all duration-1000 group cursor-crosshair"
+                              style={{ left: v.id === 'v1' ? '25%' : '75%', top: v.id === 'v1' ? '45%' : '65%' }}
+                            >
+                              <div className="relative">
+                                <div className="absolute inset-0 h-3 w-3 bg-primary rounded-full animate-ping-slow" />
+                                <div className="h-3 w-3 bg-primary rounded-full shadow-lg shadow-primary/50" />
+                                <div className="absolute left-4 top-0 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-black/80 backdrop-blur-md border border-primary/20 p-2 rounded-lg pointer-events-none">
+                                  <p className="text-[10px] font-black uppercase text-white">{v.name}</p>
+                                  <p className="text-[8px] text-primary font-bold">{v.speed} - {v.lat}</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Radar HUD Info */}
+                      <div className="absolute bottom-4 left-4 right-4 flex justify-between gap-4 pointer-events-none">
+                        <div className="bg-black/60 backdrop-blur-md p-3 rounded-xl border border-border/40 flex-1">
+                          <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest mb-1">LAT / LNG FOCUS</p>
+                          <p className="text-[9px] font-mono text-primary">31.8577° N / 116.6341° W</p>
+                        </div>
+                        <div className="bg-black/60 backdrop-blur-md p-3 rounded-xl border border-border/40 flex-1">
+                          <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest mb-1">OPERATIONAL RADIUS</p>
+                          <p className="text-[9px] font-mono text-primary">250 NAUTICAL MILES</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <div className="space-y-4">
+                    {vesselMockData.map((v) => (
+                      <Card key={v.id} className="bg-card border-border shadow-xl hover:border-primary/40 transition-all cursor-default overflow-hidden">
+                        <div className="flex h-full">
+                          <div className={cn("w-1.5", v.geofence === 'INSIDE' ? "bg-emerald-500" : "bg-primary")} />
+                          <CardContent className="p-4 flex-1">
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="flex items-center gap-2">
+                                <Ship className="h-4 w-4 text-primary" />
+                                <h3 className="text-xs font-black uppercase tracking-tight">{v.name}</h3>
+                              </div>
+                              <Badge className={cn("text-[8px] font-black", v.geofence === 'INSIDE' ? "bg-emerald-500" : "bg-primary")}>
+                                {v.status}
+                              </Badge>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.vesselName}</p>
+                                <p className="text-[10px] font-bold">{v.cargo}</p>
+                              </div>
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">COMPLIANCE HEALTH</p>
+                                <div className="flex items-center gap-2">
+                                  <Progress value={v.compliance} className="h-1 flex-1" />
+                                  <span className="text-[9px] font-black text-emerald-500">{v.compliance}%</span>
+                                </div>
+                              </div>
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">ETA ENSENADA</p>
+                                <p className="text-[10px] font-bold flex items-center gap-1.5">
+                                  <Clock className="h-3 w-3 text-primary" />
+                                  {v.eta}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">SYNC STATUS</p>
+                                <Badge variant="outline" className="text-[7px] font-black border-emerald-500/30 text-emerald-500">
+                                  <RefreshCcw className="h-2 w-2 mr-1 animate-spin-slow" />
+                                  {v.sync}
+                                </Badge>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </div>
+                      </Card>
+                    ))}
+
+                    <Card className="bg-muted/30 border-border p-5 rounded-2xl">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                          <Truck className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <h4 className="text-[10px] font-black uppercase tracking-widest">{t.logistics.borderSync}</h4>
+                          <p className="text-[9px] text-muted-foreground">OTAY MESA - SMART SCHEDULING</p>
+                        </div>
+                      </div>
+                      <Table>
+                        <TableBody>
+                          <TableRow className="border-border hover:bg-transparent">
+                            <TableCell className="p-2 text-[9px] font-bold">TRUCK-9921</TableCell>
+                            <TableCell className="p-2 text-[9px] font-bold">14:30 PM</TableCell>
+                            <TableCell className="p-2 text-right">
+                              <Badge className="bg-emerald-500 text-[7px] font-black">CONFIRMED</Badge>
+                            </TableCell>
+                          </TableRow>
+                          <TableRow className="border-border hover:bg-transparent">
+                            <TableCell className="p-2 text-[9px] font-bold">TRUCK-8840</TableCell>
+                            <TableCell className="p-2 text-[9px] font-bold">16:15 PM</TableCell>
+                            <TableCell className="p-2 text-right">
+                              <Badge className="bg-orange-500 text-[7px] font-black">DELAY SYNC</Badge>
+                            </TableCell>
+                          </TableRow>
+                        </TableBody>
+                      </Table>
+                    </Card>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'marketplace' && (
+              <div className="space-y-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border">
+                  <div className="space-y-1">
+                    <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.marketplace.title}</h1>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {lastMarketSync && (
+                      <span className="text-[8px] font-black text-muted-foreground uppercase">Last Sync: {format(lastMarketSync, 'HH:mm:ss')}</span>
+                    )}
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={syncMarketData}
+                      disabled={isSyncingMarket}
+                      className="border-primary text-primary h-9 font-black text-[9px] tracking-widest"
+                    >
+                      {isSyncingMarket ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RefreshCcw className="h-3 w-3 mr-2" />}
+                      {isSyncingMarket ? 'SYNCING' : 'REFRESH MARKET'}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                  {commodities.map((item) => (
+                    <Card key={item.id} className="bg-card border-border shadow-xl rounded-2xl overflow-hidden hover:border-primary/50 transition-all group">
+                      <div className="h-32 bg-muted relative overflow-hidden">
+                        <img 
+                          src={`https://picsum.photos/seed/${item.ticker}/400/200`} 
+                          alt={item.ticker}
+                          className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="p-1.5 rounded-lg bg-primary/20 backdrop-blur-md">
+                              <item.icon className="h-4 w-4 text-primary" />
+                            </div>
+                            <span className="text-[10px] font-black text-white uppercase tracking-widest">{t(item.name)}</span>
+                          </div>
+                          {item.isLive && (
+                            <Badge className="bg-emerald-500 text-[7px] font-black animate-pulse">LIVE MARKET</Badge>
+                          )}
+                        </div>
+                      </div>
+                      <CardContent className="p-5 space-y-4">
+                        <div className="flex items-end justify-between">
+                          <div className="space-y-0.5">
+                            <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.price}</p>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xl font-black tracking-tighter">${item.price}</span>
+                              <span className="text-[8px] font-black text-muted-foreground uppercase">{item.unit}</span>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className={cn(
+                            "text-[8px] font-black px-2 py-0.5",
+                            item.trend === 'up' ? "text-emerald-500 border-emerald-500/20 bg-emerald-500/5" : "text-red-500 border-red-500/20 bg-red-500/5"
+                          )}>
+                            {item.trend === 'up' ? <TrendingUp className="h-2.5 w-2.5 mr-1" /> : <TrendingDown className="h-2.5 w-2.5 mr-1" />}
+                            {item.change}
+                          </Badge>
+                        </div>
+
+                        <div className="space-y-3 pt-2">
+                          <div className="flex items-center justify-between text-[9px] font-bold">
+                            <span className="text-muted-foreground uppercase">{t.marketplace.provider}:</span>
+                            <span className="uppercase">{item.provider}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-[9px] font-bold">
+                            <span className="text-muted-foreground uppercase">{t.marketplace.grade}:</span>
+                            <span>{item.grade}</span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2">
+                          <Button variant="outline" className="text-[8px] font-black h-8 rounded-lg uppercase tracking-widest">{t.marketplace.requestQuote}</Button>
+                          <Button className="text-[8px] font-black h-8 rounded-lg uppercase tracking-widest bg-primary">{t.marketplace.buyNow}</Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'audit' && (
+              <div className="space-y-6">
+                <Card className="bg-card border-border shadow-xl rounded-2xl p-6">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
+                      <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
+                    </div>
+                    <div className="flex gap-2">
+                       <Button variant="outline" size="sm" className="h-9 font-black text-[9px] tracking-widest gap-2">
+                         <Filter className="h-3.5 w-3.5" />
+                         FILTERS
+                       </Button>
+                       <Button variant="outline" size="sm" className="h-9 font-black text-[9px] tracking-widest gap-2">
+                         <Download className="h-3.5 w-3.5" />
+                         EXPORT
+                       </Button>
+                    </div>
+                  </div>
+                </Card>
+
+                <Card className="bg-card border-border shadow-2xl rounded-2xl overflow-hidden">
+                  <Table>
+                    <TableHeader className="bg-muted/50">
+                      <TableRow className="border-border">
+                        <TableHead className="text-[9px] font-black uppercase tracking-widest">{t.dashboard.date}</TableHead>
+                        <TableHead className="text-[9px] font-black uppercase tracking-widest">ID AUDITORÍA</TableHead>
+                        <TableHead className="text-[9px] font-black uppercase tracking-widest">{t.dashboard.riskLevel}</TableHead>
+                        <TableHead className="text-[9px] font-black uppercase tracking-widest">ENTITIES</TableHead>
+                        <TableHead className="text-[9px] font-black uppercase tracking-widest">EXPERT STATUS</TableHead>
+                        <TableHead className="text-right text-[9px] font-black uppercase tracking-widest">ACTIONS</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {isAuditsLoading ? (
+                        <TableRow><TableCell colSpan={6} className="text-center py-20"><Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                      ) : audits?.length === 0 ? (
+                        <TableRow><TableCell colSpan={6} className="text-center py-20 text-muted-foreground text-xs font-bold">No records found.</TableCell></TableRow>
+                      ) : audits?.map((audit) => (
+                        <TableRow key={audit.id} className="border-border hover:bg-muted/30 transition-colors">
+                          <TableCell className="text-[10px] font-bold">
+                            {audit.timestamp ? format(audit.timestamp.toDate(), 'dd/MM/yy HH:mm') : '--'}
+                          </TableCell>
+                          <TableCell className="text-[10px] font-mono font-bold text-primary">
+                            {audit.id.substring(0, 8).toUpperCase()}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={cn(
+                              "text-[8px] font-black px-2 py-0.5",
+                              audit.riskStatus === 'LOW' ? "bg-emerald-500" :
+                              audit.riskStatus === 'MEDIUM' ? "bg-orange-500" : "bg-red-500"
+                            )}>
+                              {audit.riskStatus}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-[10px] font-bold uppercase truncate max-w-[150px]">
+                            {audit.extractedData?.entities?.[0]?.name || 'INTERNAL_OPS'}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {audit.validatedByExpert ? (
+                                <Badge className="bg-emerald-500 text-[8px] font-black gap-1">
+                                  <CheckCircle2 className="h-2.5 w-2.5" />
+                                  VERIFIED
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="text-[8px] font-black border-orange-500/30 text-orange-500 gap-1">
+                                  <Clock className="h-2.5 w-2.5" />
+                                  PENDING
+                                </Badge>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:text-primary">
+                              <Eye className="h-3.5 w-3.5" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Card>
               </div>
             )}
           </main>
@@ -711,6 +1048,7 @@ export default function ArkhaGlobalApp() {
 function AuthScreen() {
   const { auth } = useFirebase();
   const { language, t } = useLanguage();
+  const { toast } = useToast();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -719,17 +1057,35 @@ function AuthScreen() {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    try {
-      if (isLogin) {
-        initiateEmailSignIn(auth, email, password);
-      } else {
-        initiateEmailSignUp(auth, email, password);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
+    
+    const onError = (err: any) => {
       setIsLoading(false);
+      console.error(err);
+      toast({
+        variant: "destructive",
+        title: t.auth.error,
+        description: err.message || "Invalid credentials provided.",
+      });
+    };
+
+    if (isLogin) {
+      initiateEmailSignIn(auth, email, password, onError);
+    } else {
+      initiateEmailSignUp(auth, email, password, onError);
     }
+  };
+
+  const handleGuestAccess = () => {
+    setIsLoading(true);
+    initiateAnonymousSignIn(auth, (err) => {
+      setIsLoading(false);
+      console.error(err);
+      toast({
+        variant: "destructive",
+        title: "Guest Access Failed",
+        description: err.message,
+      });
+    });
   };
 
   return (
@@ -790,7 +1146,7 @@ function AuthScreen() {
               </div>
             </CardContent>
             
-            <CardFooter className="flex flex-col gap-4 px-8 pb-10 pt-4">
+            <CardFooter className="flex flex-col gap-3 px-8 pb-10 pt-4">
               <Button 
                 type="submit" 
                 disabled={isLoading}
@@ -804,6 +1160,23 @@ function AuthScreen() {
                   <UserPlus className="h-4 w-4 mr-2" />
                 )}
                 {isLoading ? t.auth.processing : isLogin ? t.auth.login : t.auth.signup}
+              </Button>
+
+              <div className="flex items-center gap-2 w-full py-2">
+                <div className="h-px bg-border/40 flex-1" />
+                <span className="text-[8px] font-black text-muted-foreground uppercase">OR</span>
+                <div className="h-px bg-border/40 flex-1" />
+              </div>
+
+              <Button 
+                type="button" 
+                variant="outline"
+                onClick={handleGuestAccess}
+                disabled={isLoading}
+                className="w-full h-11 border-primary/40 text-primary hover:bg-primary/5 font-black uppercase tracking-widest text-xs rounded-xl transition-all active:scale-95"
+              >
+                <UserCheck className="h-4 w-4 mr-2" />
+                Acceso Rápido (Modo Demo)
               </Button>
               
               <button 
@@ -839,7 +1212,7 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
       <CardContent className="px-4 pb-4">
         <div className="text-2xl font-black tracking-tighter mb-1.5">{value}</div>
         <div className="flex flex-col gap-1">
-          <Badge variant="outline" className={`text-[8px] font-black px-2 py-0 rounded-full border-border bg-muted ${color} uppercase tracking-widest`}>
+          <Badge variant="outline" className={`text-[8px] font-black px-2 py-0.5 rounded-full border-border bg-muted ${color} uppercase tracking-widest`}>
             {badge}
           </Badge>
           <p className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">{description}</p>
@@ -849,7 +1222,7 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
   );
 }
 
-function ArkhaSidebar({ activeTab, onTabChange, orgName, logo, onLogout }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, logo: string, onLogout: () => void }) {
+function ArkhaSidebar({ activeTab, onTabChange, orgName, logo, onLogout }: { activeTab: any, onTabChange: (tab: any) => void, orgName: string, logo: string, onLogout: () => void }) {
   const { t } = useLanguage();
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
@@ -857,7 +1230,6 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, logo, onLogout }: { act
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
     { icon: Radar, label: t.sidebar.border, tab: 'border' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
-    { icon: AlertTriangle, label: t.sidebar.risk, tab: 'risk' },
     { icon: Palette, label: t.sidebar.branding, tab: 'branding' },
   ];
 
