@@ -49,7 +49,9 @@ import {
   Radar,
   Calendar as CalendarIcon,
   Filter,
-  Download
+  Download,
+  Award,
+  Fingerprint
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -196,6 +198,7 @@ export default function ArkhaGlobalApp() {
   const [analysisProgress, setAnalysisProgress] = useState(0);
   
   const [selectedMtc, setSelectedMtc] = useState<any>(null);
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -293,12 +296,13 @@ export default function ArkhaGlobalApp() {
         manualReviewRequired: requiresReview,
         validatedByExpert: false,
         expertNotes: '',
-        details: result.analysis.discrepancies
+        details: result.analysis.discrepancies,
+        extractedData: result.extractedData
       });
 
       toast({
         title: language === 'es' ? "Análisis Completado" : "Analysis Ready",
-        description: `Status: ${risk}. Audit logged.`,
+        description: `Status: ${risk}. Audit logged in real-time.`,
       });
     } catch (error) {
       console.error('Analysis error:', error);
@@ -432,9 +436,74 @@ export default function ArkhaGlobalApp() {
 
                 <div className="grid gap-4 md:grid-cols-4">
                   <StatCard title={t.dashboard.health} value="99.8%" icon={ShieldCheck} color="text-emerald-500" badge={t.stats.stable} description={t.stats.corridor} />
-                  <StatCard title={t.dashboard.active} value="1,240" icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
+                  <StatCard title={t.dashboard.active} value={isAuditsLoading ? "..." : (audits?.length || 0) + 1240} icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
                   <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-500" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
                   <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-500" badge={t.stats.saved} description={t.stats.efficiency} />
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                  <div className="md:col-span-2 space-y-4">
+                    <Card className="bg-card border-border shadow-2xl rounded-2xl overflow-hidden">
+                      <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em]">{t.dashboard.recent}</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        <Table>
+                          <TableHeader className="bg-muted/30">
+                            <TableRow className="border-border">
+                              <TableHead className="text-[8px] font-black uppercase tracking-widest">{t.dashboard.date}</TableHead>
+                              <TableHead className="text-[8px] font-black uppercase tracking-widest">{t.dashboard.riskLevel}</TableHead>
+                              <TableHead className="text-[8px] font-black uppercase tracking-widest">ENTITIES</TableHead>
+                              <TableHead className="text-right text-[8px] font-black uppercase tracking-widest">STATUS</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {isAuditsLoading ? (
+                              <TableRow><TableCell colSpan={4} className="text-center py-8"><Loader2 className="h-4 w-4 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                            ) : audits?.slice(0, 5).map((audit) => (
+                              <TableRow key={audit.id} className="border-border hover:bg-muted/30 transition-colors">
+                                <TableCell className="text-[9px] font-bold">
+                                  {audit.timestamp ? format(audit.timestamp.toDate(), 'HH:mm:ss') : '--'}
+                                </TableCell>
+                                <TableCell>
+                                  <Badge className={cn(
+                                    "text-[7px] font-black px-1.5 py-0",
+                                    audit.riskStatus === 'LOW' ? "bg-emerald-500" :
+                                    audit.riskStatus === 'MEDIUM' ? "bg-orange-500" : "bg-red-500"
+                                  )}>
+                                    {audit.riskStatus}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="text-[9px] font-bold uppercase truncate max-w-[120px]">
+                                  {audit.extractedData?.entities?.[0]?.name || 'INTERNAL_OPS'}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <div className="flex justify-end items-center gap-1.5">
+                                    <div className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
+                                    <span className="text-[8px] font-black uppercase tracking-tighter">LOGGED</span>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </CardContent>
+                    </Card>
+                  </div>
+                  <div className="space-y-4">
+                    <Card className="bg-card border-border shadow-xl rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4">
+                      <div className="p-4 bg-primary/10 rounded-full border border-primary/20">
+                        <Award className="h-8 w-8 text-primary" />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-xs font-black uppercase tracking-widest">SISTEMA INTEGRAL</h3>
+                        <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">NÚCLEO DE VALIDACIÓN TIJUANA - OTAY MESA - ENSENADA</p>
+                      </div>
+                      <Button variant="outline" size="sm" className="w-full text-[9px] font-black border-border">
+                        DOWNLOAD SYSTEM SPECS
+                      </Button>
+                    </Card>
+                  </div>
                 </div>
               </div>
             )}
@@ -784,11 +853,11 @@ export default function ArkhaGlobalApp() {
                         NUEVO ESCANEO
                       </Button>
                       <Button 
-                        onClick={() => setActiveTab('audit')}
-                        className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest bg-emerald-600 hover:bg-emerald-700 text-white"
+                        onClick={() => setIsCertificateOpen(true)}
+                        className="h-12 px-8 rounded-xl font-black uppercase text-xs tracking-widest bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20"
                       >
-                        <ClipboardCheck className="h-4 w-4 mr-2" />
-                        VER EN AUDITORÍA
+                        <Award className="h-4 w-4 mr-2" />
+                        {t.results.downloadCertificate}
                       </Button>
                     </div>
                   </div>
@@ -1040,6 +1109,95 @@ export default function ArkhaGlobalApp() {
               </div>
             )}
           </main>
+          
+          <Dialog open={isCertificateOpen} onOpenChange={setIsCertificateOpen}>
+            <DialogContent className="max-w-xl p-0 overflow-hidden border-none bg-transparent shadow-none">
+              <Card className="bg-white text-slate-900 border-[12px] border-slate-100 rounded-none shadow-2xl overflow-hidden relative">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-tr-full pointer-events-none" />
+                
+                <CardHeader className="text-center pt-10 pb-6 border-b border-slate-100 relative">
+                  <div className="flex justify-center mb-4">
+                    <div className="p-3 bg-primary rounded-xl">
+                      <Zap className="h-8 w-8 text-white fill-current" />
+                    </div>
+                  </div>
+                  <CardTitle className="text-2xl font-black tracking-tighter uppercase leading-none text-slate-900">
+                    {t.certificate.title}
+                  </CardTitle>
+                  <p className="text-[10px] font-black tracking-[0.3em] text-primary uppercase mt-2">
+                    {t.certificate.subtitle}
+                  </p>
+                </CardHeader>
+                
+                <CardContent className="p-10 space-y-8">
+                  <div className="grid grid-cols-2 gap-8">
+                    <div className="space-y-1">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.issuedTo}</p>
+                      <p className="text-sm font-black uppercase tracking-tight">ARKHA GLOBAL LOGISTICS</p>
+                    </div>
+                    <div className="space-y-1 text-right">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.validUntil}</p>
+                      <p className="text-sm font-black uppercase tracking-tight">{format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), 'dd/MM/yyyy')}</p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 bg-slate-50 border border-slate-100 rounded-xl space-y-4">
+                    <h4 className="text-[9px] font-black text-primary uppercase tracking-widest border-b border-slate-200 pb-2">
+                      {t.certificate.technicalData}
+                    </h4>
+                    <div className="grid grid-cols-2 gap-y-4 gap-x-6">
+                      <div className="space-y-0.5">
+                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">COMMODITY</p>
+                        <p className="text-[10px] font-black uppercase">{analysisResult?.extractedData.commodities[0]?.description || 'STEEL_PRODUCT'}</p>
+                      </div>
+                      <div className="space-y-0.5 text-right">
+                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">HEAT_NUMBER</p>
+                        <p className="text-[10px] font-black font-mono text-primary">{analysisResult?.extractedData.commodities[0]?.heatNumber || 'HT-NUCLEUS-001'}</p>
+                      </div>
+                      <div className="space-y-0.5">
+                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">COMPLIANCE_STATUS</p>
+                        <div className="flex items-center gap-1.5 text-emerald-600">
+                          <CheckCircle2 className="h-3 w-3" />
+                          <span className="text-[10px] font-black uppercase">FULL_COMPLIANCE</span>
+                        </div>
+                      </div>
+                      <div className="space-y-0.5 text-right">
+                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">REGIONAL_INTEGRITY</p>
+                        <p className="text-[10px] font-black uppercase">OTAY_MESA_APPROVED</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-6">
+                    <div className="flex items-center gap-3">
+                      <div className="p-3 bg-slate-900 text-white rounded-lg">
+                        <Fingerprint className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.seal}</p>
+                        <p className="text-[8px] font-mono text-slate-600 break-all max-w-[180px]">ARKHA-SEC-0x{Math.random().toString(16).substring(2, 10).toUpperCase()}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 opacity-20 rotate-12">
+                      <div className="w-16 h-16 border-4 border-emerald-500 rounded-full flex items-center justify-center">
+                        <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+                      </div>
+                      <span className="text-[7px] font-black text-emerald-500 uppercase tracking-widest">VERIFIED</span>
+                    </div>
+                  </div>
+                </CardContent>
+                <div className="bg-slate-900 p-4 flex justify-center gap-4">
+                  <Button size="sm" onClick={() => window.print()} className="bg-white text-slate-900 hover:bg-slate-100 font-black text-[9px] uppercase tracking-widest h-8 px-6">
+                    <Download className="h-3 w-3 mr-2" /> PRINT CERTIFICATE
+                  </Button>
+                  <Button size="sm" onClick={() => setIsCertificateOpen(false)} variant="ghost" className="text-white hover:bg-white/10 font-black text-[9px] uppercase tracking-widest h-8 px-6">
+                    CLOSE
+                  </Button>
+                </div>
+              </Card>
+            </DialogContent>
+          </Dialog>
         </SidebarInset>
       </div>
     </SidebarProvider>

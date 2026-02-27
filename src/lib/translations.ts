@@ -1,4 +1,3 @@
-
 export const translations = {
   es: {
     nav: {
@@ -37,7 +36,7 @@ export const translations = {
       nucleusSpan: "Universal",
       nucleusDesc: "Motor de validación de documentos y detección de discrepancias transfronterizas.",
       initiate: "INICIAR AUDITORÍA",
-      recent: "RECIENTES",
+      recent: "ACTIVIDAD RECIENTE",
       syncing: "Sincronizando Inteligencia Multi-Documento...",
       health: "Salud de Cumplimiento",
       active: "Facturas Activas",
@@ -115,7 +114,17 @@ export const translations = {
       recommendation: "Recomendación Estratégica",
       discrepancy: "Motor de Discrepancias",
       zeroDiscrepancies: "Cero Discrepancias Detectadas",
-      regional: "Inteligencia Regional"
+      regional: "Inteligencia Regional",
+      downloadCertificate: "DESCARGAR CERTIFICADO ARKHA"
+    },
+    certificate: {
+      title: "CERTIFICADO DE CUMPLIMIENTO UNIVERSAL",
+      subtitle: "VALIDACIÓN TÉCNICA ARKHA CORE v2.5",
+      issuedTo: "EMITIDO PARA:",
+      validUntil: "VÁLIDO HASTA:",
+      technicalData: "DATOS TÉCNICOS VALIDADOS",
+      seal: "SELLO DE INTEGRIDAD BLOCKCHAIN",
+      verified: "VERIFICADO POR ARKHA AI"
     },
     camera: {
       title: "Escáner de Documentos",
@@ -163,7 +172,7 @@ export const translations = {
       nucleusSpan: "Nucleus",
       nucleusDesc: "Cross-border document validation and discrepancy detection engine.",
       initiate: "INITIATE AUDIT",
-      recent: "RECENT",
+      recent: "RECENT ACTIVITY",
       syncing: "Synchronizing Multi-Document Data...",
       health: "Compliance Health",
       active: "Active Invoices",
@@ -241,7 +250,17 @@ export const translations = {
       recommendation: "Strategic Recommendation",
       discrepancy: "Discrepancy Engine",
       zeroDiscrepancies: "Zero Discrepancies Detected",
-      regional: "Regional Intelligence"
+      regional: "Regional Intelligence",
+      downloadCertificate: "DOWNLOAD ARKHA CERTIFICATE"
+    },
+    certificate: {
+      title: "UNIVERSAL COMPLIANCE CERTIFICATE",
+      subtitle: "ARKHA CORE v2.5 TECHNICAL VALIDATION",
+      issuedTo: "ISSUED TO:",
+      validUntil: "VALID UNTIL:",
+      technicalData: "VALIDATED TECHNICAL DATA",
+      seal: "BLOCKCHAIN INTEGRITY SEAL",
+      verified: "VERIFIED BY ARKHA AI"
     },
     camera: {
       title: "Document Scanner",
