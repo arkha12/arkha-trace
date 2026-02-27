@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -40,7 +41,12 @@ import {
   History,
   ArrowRight,
   ClipboardCheck,
-  Search
+  Search,
+  Ship,
+  Navigation,
+  Anchor,
+  Clock,
+  Radar
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -69,6 +75,37 @@ import { Progress } from '@/components/ui/progress';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
+
+const vesselMockData = [
+  {
+    id: 'v1',
+    name: 'ARKHA EXPLORER',
+    status: 'IN_TRANSIT',
+    cargo: 'Steel Coils - ASTM A36',
+    compliance: 99.4,
+    eta: '2h 15m',
+    lat: '31.8577° N',
+    lng: '116.6341° W',
+    speed: '14.2 kn',
+    geofence: 'OUTSIDE',
+    sync: 'OTAY_MESA_SYNCED',
+    provider: 'Ternium Mexico'
+  },
+  {
+    id: 'v2',
+    name: 'MAERSK ENSENADA',
+    status: 'ARRIVING',
+    cargo: 'Industrial Aluminum - 6061',
+    compliance: 100,
+    eta: '45m',
+    lat: '31.8655° N',
+    lng: '116.6201° W',
+    speed: '8.5 kn',
+    geofence: 'INSIDE',
+    sync: 'CUSTOMS_CLEARED',
+    provider: 'Alcoa North America'
+  }
+];
 
 const commodityMockData = [
   { 
@@ -643,6 +680,270 @@ export default function ArkhaGlobalApp() {
               </div>
             )}
 
+            {activeTab === 'border' && (
+              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex flex-col gap-1 bg-card p-6 rounded-2xl border border-border shadow-xl">
+                  <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.logistics.title}</h1>
+                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.logistics.desc}</p>
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-3">
+                  <div className="lg:col-span-2 space-y-6">
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                      <CardHeader className="bg-muted/50 border-b border-border py-4 flex flex-row items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Radar className="h-4 w-4 text-primary animate-pulse" />
+                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.vesselTracker}</CardTitle>
+                        </div>
+                        <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
+                          LIVE AIS FEED
+                        </Badge>
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        <div className="divide-y divide-border">
+                          {vesselMockData.map((v) => (
+                            <div key={v.id} className="p-6 hover:bg-muted/30 transition-colors group">
+                              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div className="flex items-start gap-4">
+                                  <div className="p-3 bg-primary/10 rounded-xl border border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+                                    <Ship className="h-6 w-6" />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-2">
+                                      <h3 className="text-lg font-black tracking-tighter uppercase">{v.name}</h3>
+                                      <Badge className={cn(
+                                        "text-[8px] font-black px-2 py-0",
+                                        v.geofence === 'INSIDE' ? "bg-emerald-500" : "bg-orange-500"
+                                      )}>
+                                        {v.geofence === 'INSIDE' ? t.logistics.inside : t.logistics.outside}
+                                      </Badge>
+                                    </div>
+                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-bold text-muted-foreground uppercase">
+                                      <span className="flex items-center gap-1"><Navigation className="h-3 w-3" /> {v.lat}, {v.lng}</span>
+                                      <span className="flex items-center gap-1 text-primary"><Zap className="h-3 w-3 fill-current" /> {v.speed}</span>
+                                      <span className="flex items-center gap-1 text-emerald-500"><ShieldCheck className="h-3 w-3" /> {v.compliance}% COMPLIANCE</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex flex-col items-end gap-2">
+                                  <div className="text-right">
+                                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.eta}</p>
+                                    <p className="text-xl font-black tracking-tighter text-primary">{v.eta}</p>
+                                  </div>
+                                  <Button size="sm" variant="outline" className="h-7 text-[8px] font-black uppercase tracking-widest border-border">
+                                    <Eye className="h-3 w-3 mr-1" /> DETAILS
+                                  </Button>
+                                </div>
+                              </div>
+                              <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2">
+                                <div className="p-2 bg-muted rounded-lg border border-border">
+                                  <p className="text-[7px] font-black text-muted-foreground uppercase">{t.logistics.vesselName}</p>
+                                  <p className="text-[9px] font-bold">{v.name}</p>
+                                </div>
+                                <div className="p-2 bg-muted rounded-lg border border-border">
+                                  <p className="text-[7px] font-black text-muted-foreground uppercase">CARGO</p>
+                                  <p className="text-[9px] font-bold truncate">{v.cargo}</p>
+                                </div>
+                                <div className="p-2 bg-muted rounded-lg border border-border">
+                                  <p className="text-[7px] font-black text-muted-foreground uppercase">{t.logistics.complianceHealth}</p>
+                                  <Progress value={v.compliance} className="h-1 mt-1 bg-border" />
+                                </div>
+                                <div className="p-2 bg-muted rounded-lg border border-border">
+                                  <p className="text-[7px] font-black text-muted-foreground uppercase">{t.logistics.syncStatus}</p>
+                                  <div className="flex items-center gap-1 text-emerald-500 mt-0.5">
+                                    <CheckCircle2 className="h-3 w-3" />
+                                    <span className="text-[9px] font-black uppercase">SYNCED</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                       <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <div className="flex items-center gap-2">
+                          <Truck className="h-4 w-4 text-primary" />
+                          <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.borderSync}</CardTitle>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <div className="space-y-4">
+                          <Alert className="bg-primary/5 border-primary/10 py-3 rounded-xl">
+                            <Zap className="h-4 w-4 text-primary fill-current" />
+                            <AlertTitle className="text-[10px] font-black uppercase tracking-widest text-primary">{t.logistics.delayMitigation}</AlertTitle>
+                            <AlertDescription className="text-xs font-bold leading-tight mt-1">
+                              ARKHA Intelligence has automatically rescheduled 4 truck appointments in Otay Mesa due to 'ARKHA EXPLORER' delay in Ensenada.
+                            </AlertDescription>
+                          </Alert>
+                          
+                          <div className="grid gap-2">
+                            {[
+                              { id: 'ARK-TR-102', time: '14:30', status: 'RESCHEDULED', original: '12:00' },
+                              { id: 'ARK-TR-105', time: '15:15', status: 'SYNCED', original: '15:15' }
+                            ].map((truck, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-muted border border-border">
+                                <div className="flex items-center gap-3">
+                                  <div className="p-2 bg-primary/10 rounded-lg">
+                                    <Truck className="h-3.5 w-3.5 text-primary" />
+                                  </div>
+                                  <div>
+                                    <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.truckId}</p>
+                                    <p className="text-xs font-black uppercase">{truck.id}</p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.appointment}</p>
+                                  <div className="flex items-center gap-2 justify-end">
+                                    {truck.status === 'RESCHEDULED' && (
+                                      <span className="text-[9px] font-bold line-through text-muted-foreground">{truck.original}</span>
+                                    )}
+                                    <span className="text-xs font-black text-primary">{truck.time}</span>
+                                  </div>
+                                </div>
+                                <Badge className={cn(
+                                  "text-[8px] font-black uppercase",
+                                  truck.status === 'RESCHEDULED' ? "bg-orange-500" : "bg-emerald-500"
+                                )}>
+                                  {truck.status}
+                                </Badge>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  <div className="space-y-6">
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                      <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <CardTitle className="text-xs font-black uppercase tracking-widest">MAPA OPERATIVO</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <div className="aspect-square bg-muted rounded-xl border border-border relative overflow-hidden flex items-center justify-center group">
+                          <div className="absolute inset-0 opacity-20 pointer-events-none">
+                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)]" />
+                            <div className="w-full h-full bg-[linear-gradient(to_right,_var(--border)_1px,_transparent_1px),_linear-gradient(to_bottom,_var(--border)_1px,_transparent_1px)] bg-[size:20px_20px]" />
+                          </div>
+                          <div className="relative z-10 flex flex-col items-center gap-3">
+                            <div className="p-4 bg-primary/10 rounded-full animate-pulse border border-primary/20">
+                              <Anchor className="h-8 w-8 text-primary" />
+                            </div>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">MODO RADAR ACTIVO</p>
+                          </div>
+                          <div className="absolute top-1/4 left-1/4 w-3 h-3 bg-primary rounded-full animate-ping" />
+                          <div className="absolute bottom-1/3 right-1/4 w-2 h-2 bg-emerald-500 rounded-full" />
+                        </div>
+                        <div className="mt-4 space-y-2">
+                           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                            <span className="text-muted-foreground">GEOCERCA ACTIVA</span>
+                            <span className="text-emerald-500">CORREDOR OTAY</span>
+                          </div>
+                          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                            <span className="text-muted-foreground">LATENCIA AIS</span>
+                            <span className="text-primary">&lt; 2S</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
+                       <CardHeader className="bg-muted/50 border-b border-border py-4">
+                        <CardTitle className="text-xs font-black uppercase tracking-widest">STATUS DE TERMINAL</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6 space-y-4">
+                        <div className="space-y-2">
+                           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest mb-1">
+                            <span>CAPACIDAD ENSENADA</span>
+                            <span>82%</span>
+                          </div>
+                          <Progress value={82} className="h-1.5 bg-muted" />
+                        </div>
+                        <div className="space-y-2">
+                           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest mb-1">
+                            <span>FLUJO OTAY MESA</span>
+                            <span>94%</span>
+                          </div>
+                          <Progress value={94} className="h-1.5 bg-muted" />
+                        </div>
+                        <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest text-[9px] h-10 rounded-xl">
+                          OPTIMIZAR RUTAS
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'risk' && (
+              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex flex-col gap-1 bg-card p-6 rounded-2xl border border-border shadow-xl">
+                  <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.sidebar.risk}</h1>
+                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">MONITOR DE MITIGACIÓN Y SALUD ESTRATÉGICA</p>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden">
+                    <CardHeader className="bg-emerald-500/10 border-b border-emerald-500/20 py-4">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-emerald-700">SALUD DEL SISTEMA</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6 text-center space-y-4">
+                      <div className="text-5xl font-black tracking-tighter text-emerald-500">99.4%</div>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
+                        INTEGRIDAD DOCUMENTAL GLOBAL <br /> EN EL CORREDOR TIJUANA
+                      </p>
+                      <div className="pt-4 border-t border-border">
+                        <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[8px] font-black uppercase tracking-widest">STABLE OPS</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden">
+                    <CardHeader className="bg-orange-500/10 border-b border-orange-500/20 py-4">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="h-4 w-4 text-orange-600" />
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-orange-700">MITIGACIÓN ACTIVA</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6 text-center space-y-4">
+                      <div className="text-5xl font-black tracking-tighter text-orange-500">14</div>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
+                        INCIDENTES PREVENIDOS <br /> POR EL NÚCLEO ESTA SEMANA
+                      </p>
+                      <div className="pt-4 border-t border-border">
+                        <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 text-[8px] font-black uppercase tracking-widest">MITIGACIÓN ACTIVA</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                   <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden">
+                    <CardHeader className="bg-primary/10 border-b border-primary/20 py-4">
+                      <div className="flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-primary fill-current" />
+                        <CardTitle className="text-xs font-black uppercase tracking-widest text-primary">AHORRO LOGÍSTICO</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6 text-center space-y-4">
+                      <div className="text-5xl font-black tracking-tighter text-primary">82%</div>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight">
+                        REDUCCIÓN DE INTERRUPCIONES <br /> POR RE-PROGRAMACIÓN AUTOMÁTICA
+                      </p>
+                      <div className="pt-4 border-t border-border">
+                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px] font-black uppercase tracking-widest">EFFICIENCY MAX</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            )}
+
             {activeTab === 'marketplace' && (
               <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
                 <div className="flex flex-col gap-1">
@@ -806,6 +1107,8 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
     { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
+    { icon: Radar, label: t.sidebar.border, tab: 'border' },
+    { icon: AlertTriangle, label: t.sidebar.risk, tab: 'risk' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
   ];
 
@@ -857,7 +1160,7 @@ function LandingPage({ onStart }: { onStart: () => void }) {
   const { theme, toggleTheme } = useTheme();
   
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 font-body transition-colors">
+    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 font-body transition-colors border-none">
       <nav className="w-full flex items-center justify-between h-16 px-8 lg:px-12 sticky top-0 bg-background/90 backdrop-blur-md z-50 border-b border-border">
         <div className="flex items-center gap-2 font-black text-xl tracking-tighter">
           <Zap className="h-5 w-5 text-primary fill-current" />
@@ -866,8 +1169,8 @@ function LandingPage({ onStart }: { onStart: () => void }) {
 
         <div className="hidden md:flex items-center gap-8">
           <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.marketplace}</button>
-          <button className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.rfqs}</button>
-          <button className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.suppliers}</button>
+          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.rfqs}</button>
+          <button onClick={onStart} className="text-[8px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all">{t.nav.suppliers}</button>
         </div>
 
         <div className="flex items-center gap-4">

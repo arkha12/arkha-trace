@@ -76,6 +76,24 @@ export const translations = {
       standard: "Norma Aplicada",
       chemical: "Composición Química"
     },
+    logistics: {
+      title: "Logística Predictiva Puerto-Frontera",
+      desc: "Seguimiento satelital basado en cumplimiento. Sincronización Ensenada-Otay Mesa.",
+      vesselTracker: "Monitor AIS Satelital",
+      geofence: "Estado de Geocerca",
+      inside: "DENTRO",
+      outside: "EN TRÁNSITO",
+      complianceHealth: "Salud de Carga",
+      syncStatus: "Sincronización Aduana",
+      eta: "ETA Ensenada",
+      vesselName: "Nombre del Buque",
+      lastUpdate: "Última Señal AIS",
+      borderSync: "Citas Otay Mesa",
+      reschedule: "Reprogramación Automática",
+      truckId: "Unidad Terrestre",
+      appointment: "Cita Programada",
+      delayMitigation: "Mitigación de Retraso Activa"
+    },
     stats: {
       stable: "ESTABLE",
       corridor: "Corredor Tijuana",
@@ -179,6 +197,24 @@ export const translations = {
       heatNumber: "Heat Number",
       standard: "Applied Standard",
       chemical: "Chemical Composition"
+    },
+    logistics: {
+      title: "Predictive Port-Border Logistics",
+      desc: "Compliance-based satellite tracking. Ensenada-Otay Mesa synchronization.",
+      vesselTracker: "AIS Satellite Monitor",
+      geofence: "Geofence Status",
+      inside: "INSIDE",
+      outside: "EN ROUTE",
+      complianceHealth: "Cargo Health",
+      syncStatus: "Customs Sync",
+      eta: "ETA Ensenada",
+      vesselName: "Vessel Name",
+      lastUpdate: "Last AIS Signal",
+      borderSync: "Otay Mesa Appointments",
+      reschedule: "Auto Rescheduling",
+      truckId: "Ground Unit",
+      appointment: "Scheduled Appointment",
+      delayMitigation: "Delay Mitigation Active"
     },
     stats: {
       stable: "STABLE",
