@@ -81,39 +81,39 @@ import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from 'date-fns';
 
-type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'expert' | 'marketplace';
+type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
 
 const vesselMockData = [
   {
     id: 'v1',
     name: 'ARKHA EXPLORER',
-    status: 'IN_TRANSIT',
+    status: 'EN TRÁNSITO',
     cargo: 'Steel Coils - ASTM A36',
     compliance: 99.4,
     eta: '2h 15m',
     lat: '31.8577° N',
     lng: '116.6341° W',
-    speed: '14.2 kn',
+    speed: '14.2 KN',
     geofence: 'OUTSIDE',
-    sync: 'OTAY_MESA_SYNCED',
+    sync: 'SYNCED',
     provider: 'Ternium Mexico',
-    radarPos: { x: '65%', y: '45%' }
+    radarPos: { x: '25%', y: '45%' }
   },
   {
     id: 'v2',
     name: 'MAERSK ENSENADA',
-    status: 'ARRIVING',
+    status: 'DENTRO',
     cargo: 'Industrial Aluminum - 6061',
     compliance: 100,
     eta: '45m',
     lat: '31.8655° N',
     lng: '116.6201° W',
-    speed: '8.5 kn',
+    speed: '8.5 KN',
     geofence: 'INSIDE',
-    sync: 'CUSTOMS_CLEARED',
+    sync: 'SYNCED',
     provider: 'Alcoa North America',
-    radarPos: { x: '35%', y: '60%' }
+    radarPos: { x: '75%', y: '65%' }
   }
 ];
 
@@ -944,59 +944,80 @@ export default function ArkhaGlobalApp() {
 
             {activeTab === 'border' && (
               <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex flex-col gap-1 bg-card p-6 rounded-2xl border border-border shadow-xl">
-                  <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.logistics.title}</h1>
-                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.logistics.desc}</p>
-                </div>
+                <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden p-6">
+                  <h1 className="text-3xl font-black tracking-tighter uppercase leading-none">{t.logistics.title}</h1>
+                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest mt-2">{t.logistics.desc}</p>
+                </Card>
 
                 <div className="grid gap-6 lg:grid-cols-3">
                   <div className="lg:col-span-2 space-y-6">
                     <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
                       <CardHeader className="bg-muted/50 border-b border-border py-4 flex flex-row items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Radar className="h-4 w-4 text-primary animate-pulse" />
+                          <Ship className="h-4 w-4 text-primary" />
                           <CardTitle className="text-xs font-black uppercase tracking-widest">{t.logistics.vesselTracker}</CardTitle>
                         </div>
                         <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
                           LIVE AIS FEED
                         </Badge>
                       </CardHeader>
-                      <CardContent className="p-0">
-                        <div className="divide-y divide-border">
-                          {vesselMockData.map((v) => (
-                            <div key={v.id} className="p-6 hover:bg-muted/30 transition-colors group">
-                              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div className="flex items-start gap-4">
-                                  <div className="p-3 bg-primary/10 rounded-xl border border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                                    <Ship className="h-6 w-6" />
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="flex items-center gap-2">
-                                      <h3 className="text-lg font-black tracking-tighter uppercase">{v.name}</h3>
-                                      <Badge className={cn(
-                                        "text-[8px] font-black px-2 py-0",
-                                        v.geofence === 'INSIDE' ? "bg-emerald-500" : "bg-orange-500"
-                                      )}>
-                                        {v.geofence === 'INSIDE' ? t.logistics.inside : t.logistics.outside}
-                                      </Badge>
-                                    </div>
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-bold text-muted-foreground uppercase">
-                                      <span className="flex items-center gap-1"><Navigation className="h-3 w-3" /> {v.lat}, {v.lng}</span>
-                                      <span className="flex items-center gap-1 text-primary"><Zap className="h-3 w-3 fill-current" /> {v.speed}</span>
-                                      <span className="flex items-center gap-1 text-emerald-500"><ShieldCheck className="h-3 w-3" /> {v.compliance}% COMPLIANCE</span>
-                                    </div>
-                                  </div>
+                      <CardContent className="p-6 space-y-6">
+                        {vesselMockData.map((v) => (
+                          <div key={v.id} className="p-5 rounded-xl border border-border bg-muted/30 space-y-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-4">
+                                <div className="p-3 bg-primary/10 rounded-xl border border-primary/20">
+                                  <Ship className="h-6 w-6 text-primary" />
                                 </div>
-                                <div className="flex flex-col items-end gap-2">
-                                  <div className="text-right">
-                                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{t.logistics.eta}</p>
-                                    <p className="text-xl font-black tracking-tighter text-primary">{v.eta}</p>
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <h3 className="text-xl font-black uppercase tracking-tighter">{v.name}</h3>
+                                    <Badge className={cn(
+                                      "text-[8px] font-black px-2 py-0.5",
+                                      v.geofence === 'INSIDE' ? "bg-emerald-500" : "bg-orange-500"
+                                    )}>
+                                      {v.status}
+                                    </Badge>
+                                  </div>
+                                  <div className="flex items-center gap-4 mt-1 text-[9px] font-bold text-muted-foreground uppercase">
+                                    <span className="flex items-center gap-1"><Navigation className="h-3 w-3" /> {v.lat}, {v.lng}</span>
+                                    <span className="flex items-center gap-1"><Zap className="h-3 w-3" /> {v.speed}</span>
+                                    <span className="flex items-center gap-1 text-emerald-500"><ShieldCheck className="h-3 w-3" /> {v.compliance}% COMPLIANCE</span>
                                   </div>
                                 </div>
                               </div>
+                              <div className="text-right">
+                                <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">ETA ENSENADA</p>
+                                <p className="text-xl font-black text-primary">{v.eta}</p>
+                                <Button variant="ghost" size="sm" className="h-6 text-[8px] font-black uppercase mt-1">
+                                  <Eye className="h-3 w-3 mr-1" /> DETAILS
+                                </Button>
+                              </div>
                             </div>
-                          ))}
-                        </div>
+                            
+                            <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border">
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">NOMBRE DEL BUQUE</p>
+                                <p className="text-[10px] font-bold uppercase">{v.name}</p>
+                              </div>
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">CARGO</p>
+                                <p className="text-[10px] font-bold uppercase">{v.cargo}</p>
+                              </div>
+                              <div>
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">SALUD DE CARGA</p>
+                                <Progress value={v.compliance} className="h-1.5 mt-1" />
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">SINCRONIZACIÓN ADUANA</p>
+                                <div className="flex items-center justify-end gap-1 text-emerald-500">
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  <span className="text-[9px] font-black uppercase tracking-widest">{v.sync}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                       </CardContent>
                     </Card>
 
@@ -1045,44 +1066,45 @@ export default function ArkhaGlobalApp() {
                   </div>
 
                   <div className="space-y-6">
-                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl h-full">
+                    <Card className="bg-card border-border shadow-xl overflow-hidden rounded-2xl">
                       <CardHeader className="bg-muted/50 border-b border-border py-4">
-                        <CardTitle className="text-xs font-black uppercase tracking-widest">MAPA OPERATIVO RADAR</CardTitle>
+                        <CardTitle className="text-xs font-black uppercase tracking-widest">MAPA OPERATIVO</CardTitle>
                       </CardHeader>
                       <CardContent className="p-6">
-                        <div className="aspect-square bg-slate-950 rounded-full border-4 border-slate-900 relative overflow-hidden flex items-center justify-center radar-grid group shadow-[0_0_50px_rgba(37,99,235,0.2)]">
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                            <div className="w-[30%] h-[30%] border border-primary/20 rounded-full" />
-                            <div className="w-[60%] h-[60%] border border-primary/20 rounded-full" />
-                            <div className="w-[90%] h-[90%] border border-primary/20 rounded-full" />
+                        <div className="aspect-square bg-muted/40 rounded-2xl border border-border relative flex items-center justify-center overflow-hidden">
+                          {/* Minimalist Radar View */}
+                          <div className="absolute inset-0 grid grid-cols-6 grid-rows-6 opacity-20 pointer-events-none">
+                            {Array.from({ length: 36 }).map((_, i) => (
+                              <div key={i} className="border-[0.5px] border-border" />
+                            ))}
                           </div>
                           
-                          <div className="absolute inset-0 origin-center animate-radar-sweep pointer-events-none z-20">
-                            <div className="h-1/2 w-[2px] bg-gradient-to-t from-primary to-transparent opacity-60 ml-[calc(50%-1px)]" />
-                            <div className="h-1/2 w-32 bg-primary/10 blur-xl ml-[calc(50%-1px)] -translate-x-1/2" />
+                          <div className="flex flex-col items-center gap-3 relative z-10">
+                            <div className="p-4 bg-primary/10 rounded-full border border-primary/20 shadow-inner">
+                              <Anchor className="h-10 w-10 text-primary/60" />
+                            </div>
+                            <p className="text-[10px] font-black text-primary/40 uppercase tracking-[0.3em]">MODO RADAR ACTIVO</p>
                           </div>
                           
+                          {/* Vessel Dots (Blips) */}
                           {vesselMockData.map((v) => (
                             <div 
                               key={v.id} 
-                              className="absolute z-30 group/blip"
+                              className="absolute h-3 w-3 bg-primary rounded-full shadow-[0_0_10px_rgba(37,99,235,0.6)] animate-pulse"
                               style={{ left: v.radarPos.x, top: v.radarPos.y }}
-                            >
-                              <div className="relative">
-                                <div className="h-2 w-2 bg-primary rounded-full shadow-[0_0_10px_var(--primary)]" />
-                                <div className="absolute inset-0 h-2 w-2 bg-primary rounded-full animate-ping-slow" />
-                                <div className="absolute top-4 left-0 bg-slate-900/90 backdrop-blur-md border border-primary/40 px-2 py-1 rounded text-[7px] font-black text-white whitespace-nowrap opacity-0 group-hover/blip:opacity-100 transition-opacity uppercase tracking-tighter">
-                                  {v.name} <br /> 
-                                  <span className="text-primary">{v.speed}</span>
-                                </div>
-                              </div>
-                            </div>
+                            />
                           ))}
-                          
-                          <div className="relative z-10 flex flex-col items-center gap-2">
-                             <div className="h-1 w-1 bg-white rounded-full shadow-[0_0_5px_white]" />
-                             <p className="text-[7px] font-black text-white/40 uppercase tracking-[0.3em]">ENSENADA_HQ</p>
-                          </div>
+                        </div>
+                        
+                        <div className="mt-6 space-y-2">
+                           <div className="flex items-center justify-between">
+                              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">GEOCERCA ACTIVA</span>
+                              <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">CORREDOR OTAY</span>
+                           </div>
+                           <div className="flex items-center justify-between">
+                              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">LATENCIA AIS</span>
+                              <span className="text-[9px] font-black text-primary uppercase tracking-widest">&lt; 2S</span>
+                           </div>
                         </div>
                       </CardContent>
                     </Card>
