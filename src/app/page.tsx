@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -51,7 +50,8 @@ import {
   Filter,
   Download,
   Award,
-  Fingerprint
+  Fingerprint,
+  RefreshCcw
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -69,6 +69,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { runComplianceAnalysis, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
+import { getLiveCommodityPrices, type CommodityPrice } from '@/ai/flows/market-data-flow';
 import { collection, serverTimestamp, query, orderBy, limit, doc } from 'firebase/firestore';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useLanguage } from '@/components/language-context';
@@ -114,78 +115,6 @@ const vesselMockData = [
   }
 ];
 
-const commodityMockData = [
-  { 
-    id: '1', 
-    name: 'marketplace.steel', 
-    price: '840.00', 
-    unit: 'MT', 
-    change: '+2.4%', 
-    trend: 'up', 
-    icon: HardHat, 
-    grade: 'ASTM A36', 
-    location: 'Tijuana Yard', 
-    color: '#2563eb',
-    provider: 'Ternium Mexico',
-    reputation: 4.9,
-    stock: '450 MT',
-    verified: true,
-    mtcData: {
-      heat: 'HT-99281-B',
-      standard: 'ASTM A36 / NMX-B-254',
-      carbon: 0.22,
-      manganese: 0.85,
-      compliance: true
-    }
-  },
-  { 
-    id: '2', 
-    name: 'marketplace.oil', 
-    price: '72.45', 
-    unit: 'BBL', 
-    change: '-1.1%', 
-    trend: 'down', 
-    icon: Droplets, 
-    grade: 'WTI Crude', 
-    location: 'Ensenada Port', 
-    color: '#f59e0b',
-    provider: 'Dragon Heavy Industries',
-    reputation: 4.7,
-    stock: '12,000 BBL',
-    verified: true,
-    mtcData: {
-      heat: 'BBL-OIL-X91',
-      standard: 'API 5L Grade B',
-      carbon: 0.18,
-      manganese: 1.20,
-      compliance: true
-    }
-  },
-  { 
-    id: '3', 
-    name: 'marketplace.aluminum', 
-    price: '2,450.00', 
-    unit: 'MT', 
-    change: '+0.8%', 
-    trend: 'up', 
-    icon: Building2, 
-    grade: '6061-T6', 
-    location: 'Otay Warehouse', 
-    color: '#10b981',
-    provider: 'Alcoa North America',
-    reputation: 4.8,
-    stock: '120 MT',
-    verified: true,
-    mtcData: {
-      heat: 'AL-FLEX-002',
-      standard: 'ASTM B209',
-      carbon: 0.05,
-      manganese: 0.15,
-      compliance: true
-    }
-  },
-];
-
 export default function ArkhaGlobalApp() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
@@ -204,10 +133,91 @@ export default function ArkhaGlobalApp() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [scanMode, setScanMode] = useState<ScanMode>('AUTO');
   const [isCapturing, setIsCapturing] = useState(false);
+
+  const [livePrices, setLivePrices] = useState<CommodityPrice[]>([]);
+  const [isSyncingMarket, setIsSyncingMarket] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Marketplace Data with Potential Live Updates
+  const initialCommodities = [
+    { 
+      id: '1', 
+      name: 'marketplace.steel', 
+      price: '840.00', 
+      unit: 'MT', 
+      change: '+2.4%', 
+      trend: 'up', 
+      icon: HardHat, 
+      grade: 'ASTM A36', 
+      location: 'Tijuana Yard', 
+      color: '#2563eb',
+      provider: 'Ternium Mexico',
+      reputation: 4.9,
+      stock: '450 MT',
+      verified: true,
+      isLive: false,
+      mtcData: {
+        heat: 'HT-99281-B',
+        standard: 'ASTM A36 / NMX-B-254',
+        carbon: 0.22,
+        manganese: 0.85,
+        compliance: true
+      }
+    },
+    { 
+      id: '2', 
+      name: 'marketplace.oil', 
+      price: '72.45', 
+      unit: 'BBL', 
+      change: '-1.1%', 
+      trend: 'down', 
+      icon: Droplets, 
+      grade: 'WTI Crude', 
+      location: 'Ensenada Port', 
+      color: '#f59e0b',
+      provider: 'Dragon Heavy Industries',
+      reputation: 4.7,
+      stock: '12,000 BBL',
+      verified: true,
+      isLive: false,
+      mtcData: {
+        heat: 'BBL-OIL-X91',
+        standard: 'API 5L Grade B',
+        carbon: 0.18,
+        manganese: 1.20,
+        compliance: true
+      }
+    },
+    { 
+      id: '3', 
+      name: 'marketplace.aluminum', 
+      price: '2,450.00', 
+      unit: 'MT', 
+      change: '+0.8%', 
+      trend: 'up', 
+      icon: Building2, 
+      grade: '6061-T6', 
+      location: 'Otay Warehouse', 
+      color: '#10b981',
+      provider: 'Alcoa North America',
+      reputation: 4.8,
+      stock: '120 MT',
+      verified: true,
+      isLive: false,
+      mtcData: {
+        heat: 'AL-FLEX-002',
+        standard: 'ASTM B209',
+        carbon: 0.05,
+        manganese: 0.15,
+        compliance: true
+      }
+    },
+  ];
+
+  const [commodities, setCommodities] = useState(initialCommodities);
 
   // Firestore Data
   const auditsQuery = useMemoFirebase(() => {
@@ -219,6 +229,43 @@ export default function ArkhaGlobalApp() {
     );
   }, [firestore, user]);
   const { data: audits, isLoading: isAuditsLoading } = useCollection(auditsQuery);
+
+  useEffect(() => {
+    if (activeTab === 'marketplace') {
+      syncMarketData();
+    }
+  }, [activeTab]);
+
+  const syncMarketData = async () => {
+    setIsSyncingMarket(true);
+    try {
+      const prices = await getLiveCommodityPrices();
+      setLivePrices(prices);
+      
+      const updatedCommodities = commodities.map(c => {
+        const liveMatch = prices.find(p => p.name.toUpperCase().includes(c.grade.split(' ')[0].toUpperCase()) || p.name.toUpperCase().includes('OIL'));
+        if (liveMatch && c.name.includes('oil')) {
+           return { ...c, price: liveMatch.value, isLive: true };
+        }
+        if (liveMatch && c.name.includes('aluminum')) {
+           return { ...c, price: liveMatch.value, isLive: true };
+        }
+        return c;
+      });
+      setCommodities(updatedCommodities);
+      
+      if (prices.length > 0) {
+        toast({
+          title: "Market Sync Complete",
+          description: "Live commodity prices updated via Alpha Vantage.",
+        });
+      }
+    } catch (error) {
+      console.error('Market sync error:', error);
+    } finally {
+      setIsSyncingMarket(false);
+    }
+  };
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -981,12 +1028,26 @@ export default function ArkhaGlobalApp() {
             {activeTab === 'marketplace' && (
               <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
-                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
+                      <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.marketplace.desc}</p>
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={syncMarketData}
+                      disabled={isSyncingMarket}
+                      className="h-8 text-[9px] font-black uppercase tracking-widest border-border bg-card"
+                    >
+                      {isSyncingMarket ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RefreshCcw className="h-3 w-3 mr-2" />}
+                      {isSyncingMarket ? 'SYNCING...' : 'SYNC MARKET'}
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  {commodityMockData.map((item) => (
+                  {commodities.map((item) => (
                     <Card key={item.id} className="bg-card border-border rounded-2xl overflow-hidden group hover:border-primary/40 transition-all shadow-xl border">
                       <CardContent className="p-5">
                         <div className="flex items-start justify-between gap-4">
@@ -998,6 +1059,7 @@ export default function ArkhaGlobalApp() {
                               <div className="flex items-center gap-2">
                                 <h3 className="text-lg font-black uppercase tracking-tighter">{t[item.name.split('.')[0]][item.name.split('.')[1]]}</h3>
                                 {item.verified && <Verified className="h-3.5 w-3.5 text-primary" />}
+                                {item.isLive && <Badge className="bg-emerald-500 text-[6px] font-black px-1 h-3">LIVE</Badge>}
                               </div>
                               <div className="flex flex-col gap-1 mt-1">
                                 <div className="flex items-center gap-2">
