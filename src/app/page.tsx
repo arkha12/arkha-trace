@@ -51,7 +51,10 @@ import {
   Download,
   Award,
   Fingerprint,
-  RefreshCcw
+  RefreshCcw,
+  Palette,
+  Settings,
+  Pencil
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -80,9 +83,19 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from 'date-fns';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
-type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace';
+type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace' | 'branding';
 type ScanMode = 'LETTER' | 'A4' | 'AUTO';
+
+const brandPresets = [
+  { name: 'ARKHA Original', color: '221 83% 53%' }, // Blue
+  { name: 'Ternium Industrial', color: '24 95% 53%' }, // Orange
+  { name: 'Alcoa Forest', color: '142 71% 45%' }, // Green
+  { name: 'Deep Steel', color: '222 47% 11%' }, // Dark
+  { name: 'Royal Logistics', color: '262 83% 58%' }, // Purple
+];
 
 const vesselMockData = [
   {
@@ -162,6 +175,11 @@ export default function ArkhaGlobalApp() {
   const [livePrices, setLivePrices] = useState<CommodityPrice[]>([]);
   const [isSyncingMarket, setIsSyncingMarket] = useState(false);
   const [lastMarketSync, setLastMarketSync] = useState<Date | null>(null);
+
+  // White Label State
+  const [orgName, setOrgName] = useState('ARKHA GLOBAL');
+  const [primaryColor, setPrimaryColor] = useState('221 83% 53%');
+  const [orgLogo, setOrgLogo] = useState('');
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -262,6 +280,13 @@ export default function ArkhaGlobalApp() {
       syncMarketData();
     }
   }, [activeTab]);
+
+  // Dynamic CSS Injection for White Labeling
+  useEffect(() => {
+    document.documentElement.style.setProperty('--primary', primaryColor);
+    document.documentElement.style.setProperty('--sidebar-primary', primaryColor);
+    document.documentElement.style.setProperty('--ring', primaryColor);
+  }, [primaryColor]);
 
   const syncMarketData = async () => {
     setIsSyncingMarket(true);
@@ -443,7 +468,7 @@ export default function ArkhaGlobalApp() {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background text-foreground selection:bg-primary/30">
-        <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+        <ArkhaSidebar activeTab={activeTab} onTabChange={setActiveTab} orgName={orgName} logo={orgLogo} />
         <SidebarInset className="bg-transparent border-none">
           <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-background/80 backdrop-blur-2xl sticky top-0 z-50">
             <div className="flex items-center gap-4">
@@ -451,7 +476,7 @@ export default function ArkhaGlobalApp() {
               <div className="flex items-center gap-3">
                 <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[9px] font-black tracking-widest px-2 py-0.5">ARKHA v2.5</Badge>
                 <div className="h-3 w-px bg-border" />
-                <span className="text-[9px] font-bold uppercase tracking-widest">{t.dashboard.nucleus}</span>
+                <span className="text-[9px] font-bold uppercase tracking-widest">{orgName} - {t.dashboard.nucleus}</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -473,8 +498,8 @@ export default function ArkhaGlobalApp() {
                 <span>{language === 'es' ? 'EN' : 'ES'}</span>
               </Button>
               <Avatar className="h-8 w-8 border border-border ring-1 ring-primary/20">
-                <AvatarImage src="https://picsum.photos/seed/arkha-admin/200" />
-                <AvatarFallback className="bg-muted text-primary text-[10px] font-black">ARK</AvatarFallback>
+                <AvatarImage src={orgLogo || "https://picsum.photos/seed/arkha-admin/200"} />
+                <AvatarFallback className="bg-muted text-primary text-[10px] font-black">{orgName.substring(0, 3)}</AvatarFallback>
               </Avatar>
             </div>
           </header>
@@ -500,7 +525,7 @@ export default function ArkhaGlobalApp() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-xl">
                   <div className="space-y-1">
                     <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
-                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.dashboard.nucleusDesc}</p>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{orgName} - {t.dashboard.nucleusDesc}</p>
                   </div>
                   <Button 
                     onClick={() => setActiveTab('agent')}
@@ -574,13 +599,108 @@ export default function ArkhaGlobalApp() {
                       </div>
                       <div className="space-y-1">
                         <h3 className="text-xs font-black uppercase tracking-widest">SISTEMA INTEGRAL</h3>
-                        <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">NÚCLEO DE VALIDACIÓN TIJUANA - OTAY MESA - ENSENADA</p>
+                        <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">{orgName} - NÚCLEO DE VALIDACIÓN</p>
                       </div>
                       <Button variant="outline" size="sm" className="w-full text-[9px] font-black border-border">
                         DOWNLOAD SYSTEM SPECS
                       </Button>
                     </Card>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'branding' && (
+              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                <Card className="bg-card border-border shadow-xl rounded-2xl overflow-hidden p-6">
+                  <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.branding.title}</h1>
+                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest mt-2">{t.branding.desc}</p>
+                </Card>
+
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Card className="bg-card border-border shadow-xl rounded-2xl p-6 space-y-6">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest">{t.branding.orgName}</Label>
+                        <Input 
+                          value={orgName} 
+                          onChange={(e) => setOrgName(e.target.value)}
+                          className="font-black"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest">{t.branding.brandColor}</Label>
+                        <div className="grid grid-cols-5 gap-2">
+                          {brandPresets.map((preset) => (
+                            <button
+                              key={preset.name}
+                              onClick={() => setPrimaryColor(preset.color)}
+                              className={cn(
+                                "aspect-square rounded-lg border-2 transition-all hover:scale-105",
+                                primaryColor === preset.color ? "border-foreground scale-110 shadow-lg" : "border-transparent"
+                              )}
+                              style={{ backgroundColor: `hsl(${preset.color})` }}
+                              title={preset.name}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest">{t.branding.logo}</Label>
+                        <div className="flex items-center gap-4 p-4 border border-dashed border-border rounded-xl">
+                          <Avatar className="h-16 w-16 border-2 border-primary">
+                            <AvatarImage src={orgLogo} />
+                            <AvatarFallback className="font-black text-lg">{orgName.substring(0, 2)}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="text-[9px] font-black uppercase h-8"
+                              onClick={() => toast({ title: "Upload Triggered", description: "Simulating logo upload..." })}
+                            >
+                              <Upload className="h-3 w-3 mr-2" />
+                              {t.branding.upload}
+                            </Button>
+                            <p className="text-[8px] text-muted-foreground uppercase font-bold">PNG, SVG or JPG. Max 2MB.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Button className="w-full bg-primary font-black uppercase tracking-widest text-xs h-12 shadow-xl shadow-primary/20">
+                      {t.branding.save}
+                    </Button>
+                  </Card>
+
+                  <Card className="bg-card border-border shadow-xl rounded-2xl p-6 space-y-4">
+                    <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t.branding.preview}</h3>
+                    <div className="border border-border rounded-xl overflow-hidden">
+                      <div className="h-12 bg-muted flex items-center justify-between px-4 border-b border-border">
+                        <div className="flex items-center gap-2">
+                          <Zap className="h-3 w-3 text-primary fill-current" />
+                          <span className="text-[10px] font-black uppercase tracking-tighter">{orgName}</span>
+                        </div>
+                        <div className="flex gap-2">
+                          <div className="h-2 w-2 rounded-full bg-primary" />
+                          <div className="h-2 w-8 rounded-full bg-muted-foreground/20" />
+                        </div>
+                      </div>
+                      <div className="p-6 space-y-4 bg-background min-h-[200px]">
+                         <div className="h-4 w-3/4 bg-primary/10 rounded-full" />
+                         <div className="grid grid-cols-3 gap-2">
+                           <div className="h-16 bg-primary/5 border border-primary/10 rounded-lg flex items-center justify-center">
+                             <Zap className="h-4 w-4 text-primary" />
+                           </div>
+                           <div className="h-16 bg-muted rounded-lg" />
+                           <div className="h-16 bg-muted rounded-lg" />
+                         </div>
+                         <Button className="w-full h-8 bg-primary rounded-lg pointer-events-none" />
+                      </div>
+                    </div>
+                  </Card>
                 </div>
               </div>
             )}
@@ -671,7 +791,7 @@ export default function ArkhaGlobalApp() {
                                     <Button 
                                       size="sm" 
                                       onClick={() => approveAudit(audit.id)}
-                                      className="h-7 text-[8px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90"
+                                      className="h-7 text-[8px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white"
                                     >
                                       VALIDAR
                                     </Button>
@@ -1090,7 +1210,7 @@ export default function ArkhaGlobalApp() {
                           {vesselMockData.map((v) => (
                             <div 
                               key={v.id} 
-                              className="absolute h-3 w-3 bg-primary rounded-full shadow-[0_0_10px_rgba(37,99,235,0.6)] animate-pulse"
+                              className="absolute h-3 w-3 bg-primary rounded-full shadow-[0_0_10px_rgba(var(--primary),0.6)] animate-pulse"
                               style={{ left: v.radarPos.x, top: v.radarPos.y }}
                             />
                           ))}
@@ -1286,7 +1406,7 @@ export default function ArkhaGlobalApp() {
                           <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                           <AlertTitle className="text-emerald-500 font-black uppercase tracking-widest text-[8px]">VERIFIED</AlertTitle>
                           <AlertDescription className="text-emerald-500/60 text-[7px] font-bold uppercase">
-                            Technical requirements met. Validated by ARKHA Core.
+                            Technical requirements met. Validated by {orgName} Core.
                           </AlertDescription>
                         </Alert>
                       </div>
@@ -1321,7 +1441,7 @@ export default function ArkhaGlobalApp() {
                   <div className="grid grid-cols-2 gap-8">
                     <div className="space-y-1">
                       <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.issuedTo}</p>
-                      <p className="text-sm font-black uppercase tracking-tight">ARKHA GLOBAL LOGISTICS</p>
+                      <p className="text-sm font-black uppercase tracking-tight">{orgName}</p>
                     </div>
                     <div className="space-y-1 text-right">
                       <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.validUntil}</p>
@@ -1363,7 +1483,7 @@ export default function ArkhaGlobalApp() {
                       </div>
                       <div>
                         <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">{t.certificate.seal}</p>
-                        <p className="text-[8px] font-mono text-slate-600 break-all max-w-[180px]">ARKHA-SEC-0x{Math.random().toString(16).substring(2, 10).toUpperCase()}</p>
+                        <p className="text-[8px] font-mono text-slate-600 break-all max-w-[180px]">{orgName.substring(0, 3)}-SEC-0x{Math.random().toString(16).substring(2, 10).toUpperCase()}</p>
                       </div>
                     </div>
                     <div className="flex flex-col items-center gap-1 opacity-20 rotate-12">
@@ -1413,7 +1533,7 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
   );
 }
 
-function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabChange: (tab: TabType) => void }) {
+function ArkhaSidebar({ activeTab, onTabChange, orgName, logo }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, logo: string }) {
   const { t } = useLanguage();
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
@@ -1422,14 +1542,19 @@ function ArkhaSidebar({ activeTab, onTabChange }: { activeTab: TabType, onTabCha
     { icon: Radar, label: t.sidebar.border, tab: 'border' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
     { icon: AlertTriangle, label: t.sidebar.risk, tab: 'risk' },
+    { icon: Palette, label: t.sidebar.branding, tab: 'branding' },
   ];
 
   return (
     <Sidebar className="bg-background border-r border-border" style={{ "--sidebar-width": "14rem" } as any}>
       <SidebarHeader className="h-14 flex items-center px-4 border-b border-border">
-        <div className="flex items-center gap-2 font-black text-lg tracking-tighter">
-          <Zap className="h-4 w-4 text-primary fill-current" />
-          <span className="uppercase tracking-tighter">ARKHA</span>
+        <div className="flex items-center gap-2 font-black text-lg tracking-tighter overflow-hidden">
+          {logo ? (
+            <img src={logo} className="h-6 w-6 object-contain" alt="Logo" />
+          ) : (
+            <Zap className="h-4 w-4 text-primary fill-current" />
+          )}
+          <span className="uppercase tracking-tighter truncate">{orgName}</span>
         </div>
       </SidebarHeader>
       <SidebarContent className="px-3 py-6 space-y-1">

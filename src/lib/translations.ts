@@ -27,9 +27,20 @@ export const translations = {
       risk: "Monitor de Riesgo",
       border: "Logística Fronteriza",
       audit: "Auditoría Universal",
-      expert: "Validación Experta",
+      branding: "Personalización",
       globalOps: "Ops Globales",
       status: "Núcleo de inteligencia al 100%."
+    },
+    branding: {
+      title: "Configuración de Marca",
+      desc: "Adapta la plataforma ARKHA a la identidad visual de tu organización.",
+      orgName: "Nombre de la Empresa",
+      brandColor: "Color Corporativo",
+      presets: "Ajustes Preestablecidos",
+      save: "APLICAR CAMBIOS",
+      logo: "Logo de la Empresa",
+      upload: "SUBIR LOGO",
+      preview: "VISTA PREVIA DE INTERFAZ"
     },
     dashboard: {
       nucleus: "Núcleo de Cumplimiento",
@@ -163,9 +174,20 @@ export const translations = {
       risk: "Risk Monitor",
       border: "Border Logistics",
       audit: "Universal Audit",
-      expert: "Expert Validation",
+      branding: "Branding",
       globalOps: "Global Ops",
       status: "Intelligence core at 100% capacity."
+    },
+    branding: {
+      title: "Brand Settings",
+      desc: "Adapt the ARKHA platform to your organization's visual identity.",
+      orgName: "Company Name",
+      brandColor: "Brand Color",
+      presets: "Color Presets",
+      save: "APPLY CHANGES",
+      logo: "Company Logo",
+      upload: "UPLOAD LOGO",
+      preview: "INTERFACE PREVIEW"
     },
     dashboard: {
       nucleus: "Universal Compliance",
