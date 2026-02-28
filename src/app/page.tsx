@@ -63,7 +63,8 @@ import {
   LogIn,
   UserCheck,
   Info,
-  Beaker
+  Beaker,
+  User
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -94,6 +95,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace' | 'branding';
 
@@ -291,9 +300,38 @@ export default function ArkhaGlobalApp() {
                 <Globe className="h-3.5 w-3.5 mr-2" />
                 <span>{language === 'es' ? 'EN' : 'ES'}</span>
               </Button>
-              <Avatar className="h-8 w-8 border border-border ring-1 ring-primary/20">
-                <AvatarFallback className="bg-muted text-primary text-[10px] font-black">{orgName.substring(0, 3)}</AvatarFallback>
-              </Avatar>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0 border border-border ring-1 ring-primary/20 hover:ring-primary/40 transition-all">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-muted text-primary text-[10px] font-black uppercase">{orgName.substring(0, 3)}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 mt-2" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-primary">OPERADOR ACTIVO</p>
+                      <p className="text-xs font-bold truncate">{user?.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setActiveTab('branding')} className="cursor-pointer text-[10px] font-black uppercase tracking-widest gap-2">
+                    <Settings className="h-3.5 w-3.5" />
+                    {t.sidebar.branding}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setActiveTab('control')} className="cursor-pointer text-[10px] font-black uppercase tracking-widest gap-2">
+                    <LayoutDashboard className="h-3.5 w-3.5" />
+                    PERFIL DE OPERADOR
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => signOut(auth)} className="cursor-pointer text-[10px] font-black uppercase tracking-widest gap-2 text-destructive focus:text-destructive">
+                    <LogOut className="h-3.5 w-3.5" />
+                    {t.sidebar.logout}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </header>
 
