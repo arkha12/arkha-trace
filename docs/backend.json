@@ -5,96 +5,52 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user within the ARKHA Trace platform, storing their profile information and roles. Authentication details are managed externally.",
+      "description": "Represents a user within the ARKHA Trace platform, storing their profile information and roles.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address, used for identification.",
-          "format": "email"
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The user's first name."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The user's last name."
-        },
-        "role": {
-          "type": "string",
-          "description": "The assigned role for the user within the application (e.g., 'admin', 'operator', 'viewer')."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the user profile was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating the last time the user profile was updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "role": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "email",
-        "firstName",
-        "lastName",
-        "role",
-        "createdAt"
-      ]
+      "required": ["id", "email", "firstName", "lastName", "role", "createdAt"]
     },
-    "ComplianceAudit": {
+    "TradeDeal": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ComplianceAudit",
+      "title": "TradeDeal",
       "type": "object",
-      "description": "Stores the results of AI-powered document audits and cross-referencing.",
+      "description": "Represents a centralized trade operation (Deal Room) within ARKHA.",
       "properties": {
-        "id": {
-          "type": "string"
+        "id": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEGOTIATION", "FUNDED", "SHIPPING", "DELIVERED", "SETTLED"] },
+        "commodity": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "amount": { "type": "number" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "riskScore": { "type": "number" },
+        "disputeProbability": { "type": "number" },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string" },
+              "status": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
         },
-        "timestamp": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "riskStatus": {
-          "type": "string",
-          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
-        },
-        "discrepanciesCount": {
-          "type": "number"
-        },
-        "processedBy": {
-          "type": "string"
-        },
-        "recommendation": {
-          "type": "string"
-        },
-        "manualReviewRequired": {
-          "type": "boolean"
-        },
-        "validatedByExpert": {
-          "type": "boolean"
-        },
-        "expertNotes": {
-          "type": "string"
-        },
-        "extractedData": {
-          "type": "object"
-        }
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "timestamp", "riskStatus", "processedBy"]
+      "required": ["id", "status", "commodity", "sellerId", "buyerId", "amount", "createdAt"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
@@ -102,36 +58,16 @@
         "path": "/userProfiles/{userId}",
         "definition": {
           "entityName": "userProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores individual user profile information.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/UserProfile" },
+          "description": "Stores individual user profile information."
         }
       },
       {
-        "path": "/users/{userId}/complianceAudits/{auditId}",
+        "path": "/deals/{dealId}",
         "definition": {
-          "entityName": "complianceAudit",
-          "schema": {
-            "$ref": "#/backend/entities/ComplianceAudit"
-          },
-          "description": "Real-time compliance audits for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Owner of the audits."
-            },
-            {
-              "name": "auditId",
-              "description": "Unique ID of the audit."
-            }
-          ]
+          "entityName": "tradeDeal",
+          "schema": { "$ref": "#/backend/entities/TradeDeal" },
+          "description": "Centralized trade operations (Deal Rooms)."
         }
       }
     ]
