@@ -64,7 +64,11 @@ import {
   UserCheck,
   Info,
   Beaker,
-  User
+  User,
+  Wallet,
+  Coins,
+  Link as LinkIcon,
+  ExternalLink
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -104,7 +108,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace' | 'branding';
+type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace' | 'branding' | 'payments';
 
 const vesselMockData = [
   {
@@ -356,15 +360,21 @@ export default function ArkhaGlobalApp() {
                     <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">{t.dashboard.nucleus} <span className="text-primary">{t.dashboard.nucleusSpan}</span></h1>
                     <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{orgName} - {t.dashboard.nucleusDesc}</p>
                   </div>
-                  <Button onClick={() => setActiveTab('agent')} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-6 h-10 rounded-lg shadow-lg shadow-primary/20 group transition-all hover:scale-105">
-                    <Zap className="h-3.5 w-3.5 fill-current" />
-                    <span className="text-xs">{t.dashboard.initiate}</span>
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button variant="outline" onClick={() => setActiveTab('payments')} className="border-primary/20 hover:bg-primary/5 text-primary gap-2 font-black px-6 h-10 rounded-lg transition-all">
+                      <Wallet className="h-3.5 w-3.5" />
+                      <span className="text-xs uppercase">WALLET L2</span>
+                    </Button>
+                    <Button onClick={() => setActiveTab('agent')} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-6 h-10 rounded-lg shadow-lg shadow-primary/20 group transition-all hover:scale-105">
+                      <Zap className="h-3.5 w-3.5 fill-current" />
+                      <span className="text-xs">{t.dashboard.initiate}</span>
+                    </Button>
+                  </div>
                 </div>
                 <div className="grid gap-4 md:grid-cols-4">
                   <StatCard title={t.dashboard.health} value="99.8%" icon={ShieldCheck} color="text-emerald-500" badge={t.stats.stable} description={t.stats.corridor} />
                   <StatCard title={t.dashboard.active} value={isAuditsLoading ? "..." : (audits?.length || 0) + 1240} icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
-                  <StatCard title={t.dashboard.mitigation} value="24/7" icon={Zap} color="text-orange-500" badge={t.stats.aiEnabled} description={t.stats.autonomous} />
+                  <StatCard title="BLOCKCHAIN SETTLEMENT" value="0.002s" icon={LinkIcon} color="text-primary" badge="ARBITRUM" description="Average txn finality" />
                   <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-500" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
               </div>
@@ -549,10 +559,7 @@ export default function ArkhaGlobalApp() {
                   <Card className="bg-card border-border shadow-2xl rounded-[2.5rem] p-16 flex flex-col items-center justify-center text-center min-h-[550px] animate-in fade-in zoom-in duration-500">
                     <div className="space-y-12 w-full max-w-lg">
                       <div className="relative h-56 w-56 mx-auto">
-                        {/* Circular Outer Ring */}
                         <div className="absolute inset-0 rounded-full border-[12px] border-primary/5" />
-                        
-                        {/* Scanning Progress Ring */}
                         <svg className="absolute inset-0 h-full w-full -rotate-90 transform" viewBox="0 0 100 100">
                           <circle
                             className="text-primary transition-all duration-300 ease-out"
@@ -567,14 +574,11 @@ export default function ArkhaGlobalApp() {
                             cy="50"
                           />
                         </svg>
-
-                        {/* Inner Pulse Effect */}
                         <div className="absolute inset-6 rounded-full bg-primary/10 animate-ping-slow" />
                         <div className="absolute inset-8 rounded-full bg-white shadow-xl flex items-center justify-center border-2 border-primary/20">
                           <Zap className="h-16 w-16 text-primary animate-pulse" />
                         </div>
                       </div>
-
                       <div className="space-y-6">
                         <h3 className="text-xl font-black uppercase tracking-[0.15em] leading-tight text-slate-800">
                           {t.dashboard.syncing}
@@ -609,7 +613,6 @@ export default function ArkhaGlobalApp() {
                           </Badge>
                         </CardHeader>
                         <CardContent className="p-8 space-y-8">
-                          {/* Entities Section */}
                           <div className="space-y-4">
                             <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                               <Building2 className="h-3 w-3" /> {t.results.entities}
@@ -628,8 +631,6 @@ export default function ArkhaGlobalApp() {
                                ))}
                             </div>
                           </div>
-
-                          {/* Commodities / MTC Data Section */}
                           <div className="space-y-4">
                             <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                               <Verified className="h-3 w-3" /> {t.marketplace.inventory}
@@ -659,8 +660,6 @@ export default function ArkhaGlobalApp() {
                               </Table>
                             </div>
                           </div>
-
-                          {/* Recommendation Section */}
                           <div className="p-6 rounded-3xl bg-primary/5 border border-primary/20 flex gap-4">
                             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                                <Info className="h-5 w-5 text-primary" />
@@ -673,7 +672,7 @@ export default function ArkhaGlobalApp() {
                         </CardContent>
                         <CardFooter className="bg-slate-50 border-t border-border/50 p-6 flex gap-4">
                            <Button className="flex-1 bg-primary hover:bg-primary/90 font-black uppercase tracking-widest text-[10px] h-12 rounded-xl gap-2 shadow-lg shadow-primary/20" onClick={() => setAnalysisResult(null)}>
-                             <RefreshCcw className="h-4 w-4" /> {t.results.intelligence.includes('NUEVO') ? t.results.intelligence : 'NUEVO ANÁLISIS'}
+                             <RefreshCcw className="h-4 w-4" /> NUEVO ANÁLISIS
                            </Button>
                            <Button variant="outline" className="flex-1 border-border font-black uppercase tracking-widest text-[10px] h-12 rounded-xl gap-2">
                              <Download className="h-4 w-4" /> CERTIFICADO
@@ -681,8 +680,6 @@ export default function ArkhaGlobalApp() {
                         </CardFooter>
                       </Card>
                     </div>
-
-                    {/* Sidebar Results - Discrepancies */}
                     <div className="space-y-6">
                       <Card className="bg-white border-border shadow-2xl rounded-3xl overflow-hidden border-none p-8">
                         <div className="flex items-center gap-3 mb-6">
@@ -691,7 +688,6 @@ export default function ArkhaGlobalApp() {
                            </div>
                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">{t.results.discrepancy}</h3>
                         </div>
-                        
                         <div className="space-y-4">
                           {analysisResult.analysis.discrepancies.length > 0 ? (
                             analysisResult.analysis.discrepancies.map((d, i) => (
@@ -716,13 +712,11 @@ export default function ArkhaGlobalApp() {
                             </div>
                           )}
                         </div>
-
                         <div className="mt-12 pt-8 border-t border-border/50">
                           <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-4">COMPLIMIENTO REGIONAL</h4>
                           <p className="text-[11px] font-bold text-slate-600 italic">"{analysisResult.analysis.regionalCompliance}"</p>
                         </div>
                       </Card>
-
                       <Card className="bg-slate-900 border-none shadow-2xl rounded-3xl p-8 text-white relative overflow-hidden">
                          <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
                          <div className="relative z-10 space-y-6">
@@ -757,13 +751,11 @@ export default function ArkhaGlobalApp() {
                     </Button>
                   </div>
                 </Card>
-
                 <div className="grid gap-6 md:grid-cols-3">
                   <StatCard title="TOTAL AUDITS" value={audits?.length || 0} icon={History} color="text-primary" badge="GLOBAL" description="Lifetime system logs" />
                   <StatCard title="CRITICAL RISKS" value={audits?.filter(a => a.riskStatus === 'CRITICAL').length || 0} icon={AlertTriangle} color="text-red-500" badge="ACTION REQUIRED" description="Pending mitigation" />
                   <StatCard title="AUTO-VALIDATED" value="94%" icon={CheckCircle2} color="text-emerald-500" badge="AI ENGINE" description="System reliability" />
                 </div>
-
                 <Card className="bg-white border-border shadow-lg rounded-2xl overflow-hidden border-none">
                   <Table>
                     <TableHeader className="bg-slate-50 border-b border-border/50">
@@ -861,13 +853,117 @@ export default function ArkhaGlobalApp() {
                            </Badge>
                         </div>
                         <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border/50">
-                           <Button variant="outline" className="text-[9px] font-black uppercase h-11">QUOTATION</Button>
+                           <Button variant="outline" onClick={() => setActiveTab('payments')} className="text-[9px] font-black uppercase h-11 border-primary text-primary hover:bg-primary/5">
+                             <Wallet className="h-3.5 w-3.5 mr-2" /> SETTLE L2
+                           </Button>
                            <Button className="text-[9px] font-black uppercase h-11 bg-primary">BUY NOW</Button>
                         </div>
                       </CardContent>
                     </Card>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'payments' && (
+              <div className="space-y-6">
+                <Card className="bg-card border-border shadow-xl rounded-2xl p-8 border-none bg-white">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h1 className="text-3xl font-black tracking-tighter uppercase leading-none text-slate-800">{t.payments.title}</h1>
+                      <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.payments.desc}</p>
+                    </div>
+                    <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase tracking-widest px-4 py-1.5 flex gap-2">
+                      <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                      ARBITRUM ONE MAINNET
+                    </Badge>
+                  </div>
+                </Card>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                  <Card className="bg-slate-900 border-none shadow-2xl rounded-3xl p-8 text-white relative overflow-hidden">
+                    <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
+                    <div className="relative z-10 space-y-6">
+                      <div className="flex items-center justify-between">
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-60">{t.payments.balance}</p>
+                        <Wallet className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="space-y-1">
+                        <h2 className="text-4xl font-black tracking-tighter">14.82 ETH</h2>
+                        <p className="text-emerald-400 font-black text-sm uppercase tracking-widest">≈ $42,912.45 USD</p>
+                      </div>
+                      <div className="pt-4 border-t border-white/10 flex justify-between text-[10px] font-black uppercase">
+                        <span className="opacity-60">NETWORK GAS</span>
+                        <span className="text-primary">1.4 GWEI (Low)</span>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <Card className="bg-white border-border shadow-xl rounded-3xl p-8 flex flex-col justify-between">
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-xl bg-primary/10">
+                          <Coins className="h-5 w-5 text-primary" />
+                        </div>
+                        <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">ARKHA TOKEN (ARKH)</h3>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-2xl font-black tracking-tighter">1,240,000 ARKH</p>
+                        <p className="text-xs font-bold text-muted-foreground uppercase">COMMODITY GOVERNANCE POWER</p>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="w-full mt-6 h-12 border-primary text-primary font-black uppercase text-xs tracking-widest">
+                      STAKE TOKENS
+                    </Button>
+                  </Card>
+
+                  <Card className="bg-white border-border shadow-xl rounded-3xl p-8 flex flex-col justify-between border-dashed border-2 border-primary/20">
+                    <div className="space-y-4 text-center">
+                      <LinkIcon className="h-10 w-10 text-primary mx-auto opacity-40" />
+                      <div className="space-y-1">
+                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-800">L2 BRIDGE ACTIVE</h3>
+                        <p className="text-[9px] font-bold text-muted-foreground uppercase">MAINNET SYNC STABLE</p>
+                      </div>
+                    </div>
+                    <Button className="w-full mt-6 h-12 bg-primary font-black uppercase text-xs tracking-widest shadow-lg shadow-primary/20">
+                      REPLENISH WALLET
+                    </Button>
+                  </Card>
+                </div>
+
+                <Card className="bg-white border-border shadow-lg rounded-2xl overflow-hidden border-none">
+                  <CardHeader className="py-6 px-8 border-b border-border/50">
+                    <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">{t.payments.history}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <Table>
+                      <TableHeader className="bg-slate-50">
+                        <TableRow>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest px-8">TRANSACTION HASH</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">ASSET</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">METHOD</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">AMOUNT</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest text-right px-8">STATUS</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {[1, 2, 3].map((i) => (
+                          <TableRow key={i} className="hover:bg-slate-50/50 transition-colors border-b border-border/30">
+                            <TableCell className="px-8 font-mono text-[10px] font-bold text-primary flex items-center gap-2">
+                              0x7d...f3{i}2 <ExternalLink className="h-3 w-3 opacity-40 cursor-pointer" />
+                            </TableCell>
+                            <TableCell className="text-[10px] font-black uppercase">STEEL_MT_A36</TableCell>
+                            <TableCell className="text-[10px] font-bold text-slate-600 uppercase">SETTLE_RFQ</TableCell>
+                            <TableCell className="text-[10px] font-black">2.45 ETH</TableCell>
+                            <TableCell className="text-right px-8">
+                              <Badge className="bg-emerald-500 text-[8px] font-black uppercase px-3 py-1">FINALIZED</Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
               </div>
             )}
 
@@ -1002,6 +1098,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
     { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
+    { icon: Wallet, label: t.sidebar.payments, tab: 'payments' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
     { icon: Radar, label: t.sidebar.border, tab: 'border' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },
@@ -1019,12 +1116,12 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         {menuItems.map((item, idx) => (
           <button key={idx} onClick={() => onTabChange(item.tab)} className={cn("w-full flex items-center gap-4 px-4 h-14 rounded-2xl transition-all group", activeTab === item.tab ? "bg-primary text-primary-foreground shadow-xl shadow-primary/30" : "text-muted-foreground hover:bg-muted/50")}>
             <item.icon className={cn("h-5 w-5 shrink-0", activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary")} />
-            <span className={cn("text-[10px] font-black uppercase tracking-[0.2em]", activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground")}>{item.label}</span>
+            <span className={cn("text-[10px] font-black uppercase tracking-[0.2em]", activeTab === item.tab ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary")}>{item.label}</span>
           </button>
         ))}
       </SidebarContent>
       <SidebarFooter className="p-6 border-t border-border">
-        <Button variant="ghost" onClick={onLogout} className="w-full justify-start text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-destructive h-12 rounded-xl gap-4">
+        <Button variant="ghost" onClick={onLogout} className="w-full justify-start text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-destructive h-12 rounded-xl gap-4 transition-colors">
           <LogOut className="h-4 w-4" /> {t.sidebar.logout}
         </Button>
       </SidebarFooter>
