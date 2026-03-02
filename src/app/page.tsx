@@ -68,7 +68,10 @@ import {
   Wallet,
   Coins,
   Link as LinkIcon,
-  ExternalLink
+  ExternalLink,
+  CreditCard,
+  Banknote,
+  ShieldEllipsis
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -162,7 +165,7 @@ export default function ArkhaGlobalApp() {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentStep, setPaymentStep] = useState(0);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
-  const [walletBalance, setWalletBalance] = useState(14.82);
+  const [walletBalance, setWalletBalance] = useState(42895.50);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -228,11 +231,11 @@ export default function ArkhaGlobalApp() {
     setPaymentSuccess(false);
 
     const steps = [
-      "VALIDATING SMART CONTRACT...",
-      "FETCHING L2 GAS QUOTE...",
-      "INITIATING ARBITRUM BRIDGE...",
-      "BROADCASTING TO MAINNET...",
-      "FINALIZING SETTLEMENT..."
+      "VALIDANDO CONTRATO DIGITAL...",
+      "CALCULANDO COMISIÓN DE RED...",
+      "PREPARANDO TRANSFERENCIA SEGURA...",
+      "REGISTRANDO OPERACIÓN EN RED...",
+      "FINALIZANDO LIQUIDACIÓN..."
     ];
 
     let currentStep = 0;
@@ -243,10 +246,11 @@ export default function ArkhaGlobalApp() {
         clearInterval(interval);
         setTimeout(() => {
           setPaymentSuccess(true);
-          setWalletBalance(prev => prev - (parseFloat(item.price.replace(',', '')) / 3000)); // Simulate deduction
+          const priceNum = parseFloat(item.price.replace(',', ''));
+          setWalletBalance(prev => prev - priceNum); 
           toast({
-            title: "SETTLEMENT COMPLETE",
-            description: `Transacción finalizada en Arbitrum para ${item.ticker}.`,
+            title: "LIQUIDACIÓN COMPLETADA",
+            description: `Transacción finalizada con éxito para ${item.ticker}.`,
           });
         }, 800);
       }
@@ -360,9 +364,9 @@ export default function ArkhaGlobalApp() {
                     <Settings className="h-3.5 w-3.5" />
                     {t.sidebar.branding}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setActiveTab('control')} className="cursor-pointer text-[10px] font-black uppercase tracking-widest gap-2">
-                    <LayoutDashboard className="h-3.5 w-3.5" />
-                    PERFIL DE OPERADOR
+                  <DropdownMenuItem onClick={() => setActiveTab('payments')} className="cursor-pointer text-[10px] font-black uppercase tracking-widest gap-2">
+                    <CreditCard className="h-3.5 w-3.5" />
+                    CUENTA ARKHA
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => signOut(auth)} className="cursor-pointer text-[10px] font-black uppercase tracking-widest gap-2 text-destructive focus:text-destructive">
@@ -398,7 +402,7 @@ export default function ArkhaGlobalApp() {
                   <div className="flex gap-3">
                     <Button variant="outline" onClick={() => setActiveTab('payments')} className="border-primary/20 hover:bg-primary/5 text-primary gap-2 font-black px-6 h-10 rounded-lg transition-all">
                       <Wallet className="h-3.5 w-3.5" />
-                      <span className="text-xs uppercase">WALLET L2</span>
+                      <span className="text-xs uppercase">CUENTA ARKHA</span>
                     </Button>
                     <Button onClick={() => setActiveTab('agent')} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-black px-6 h-10 rounded-lg shadow-lg shadow-primary/20 group transition-all hover:scale-105">
                       <Zap className="h-3.5 w-3.5 fill-current" />
@@ -409,7 +413,7 @@ export default function ArkhaGlobalApp() {
                 <div className="grid gap-4 md:grid-cols-4">
                   <StatCard title={t.dashboard.health} value="99.8%" icon={ShieldCheck} color="text-emerald-500" badge={t.stats.stable} description={t.stats.corridor} />
                   <StatCard title={t.dashboard.active} value={isAuditsLoading ? "..." : (audits?.length || 0) + 1240} icon={FileSearch} color="text-primary" badge="+12% AVG" description={t.stats.live} />
-                  <StatCard title="BLOCKCHAIN SETTLEMENT" value="0.002s" icon={LinkIcon} color="text-primary" badge="ARBITRUM" description="Average txn finality" />
+                  <StatCard title="LIQUIDACIÓN DIGITAL" value="0.002s" icon={RefreshCcw} color="text-primary" badge="VERIFICADO" description="Latencia promedio" />
                   <StatCard title={t.dashboard.manual} value="85%" icon={Activity} color="text-cyan-500" badge={t.stats.saved} description={t.stats.efficiency} />
                 </div>
               </div>
@@ -434,7 +438,7 @@ export default function ArkhaGlobalApp() {
                           </div>
                           <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">{t.logistics.vesselTracker}</CardTitle>
                         </div>
-                        <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[8px] font-black uppercase px-3 py-1">LIVE AIS FEED</Badge>
+                        <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[8px] font-black uppercase px-3 py-1">MONITOR SATELITAL LIVE</Badge>
                       </CardHeader>
                       <CardContent className="p-6 space-y-4">
                         {vesselMockData.map((v) => (
@@ -548,7 +552,7 @@ export default function ArkhaGlobalApp() {
                             <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">CORREDOR OTAY</span>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">LATENCIA AIS</span>
+                            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">LATENCIA OPERATIVA</span>
                             <span className="text-[9px] font-black text-primary uppercase tracking-widest">&lt; 2S</span>
                           </div>
                         </div>
@@ -749,14 +753,14 @@ export default function ArkhaGlobalApp() {
                          <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
                          <div className="relative z-10 space-y-6">
                            <div className="flex items-center gap-3">
-                              <Fingerprint className="h-6 w-6 text-primary" />
-                              <h3 className="text-xs font-black uppercase tracking-[0.2em]">{t.certificate.seal}</h3>
+                              <ShieldCheck className="h-6 w-6 text-primary" />
+                              <h3 className="text-xs font-black uppercase tracking-[0.2em]">FIRMA DIGITAL DE INTEGRIDAD</h3>
                            </div>
                            <div className="space-y-1.5 font-mono text-[9px] opacity-60 break-all leading-relaxed">
                              0x8f2a1b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1
                            </div>
                            <div className="pt-4 flex items-center gap-2 text-[10px] font-black text-emerald-400 uppercase tracking-widest">
-                             <ShieldCheck className="h-4 w-4" /> VERIFIED_ON_CHAIN
+                             <CheckCircle2 className="h-4 w-4" /> VERIFICADO_POR_ARKHA
                            </div>
                          </div>
                       </Card>
@@ -868,7 +872,7 @@ export default function ArkhaGlobalApp() {
                         </div>
                         {item.isLive && (
                           <div className="absolute top-4 right-4">
-                            <Badge className="bg-emerald-500 text-[8px] font-black uppercase animate-pulse">LIVE QUOTE</Badge>
+                            <Badge className="bg-emerald-500 text-[8px] font-black uppercase animate-pulse">VALOR EN TIEMPO REAL</Badge>
                           </div>
                         )}
                       </div>
@@ -887,9 +891,9 @@ export default function ArkhaGlobalApp() {
                         </div>
                         <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border/50">
                            <Button variant="outline" onClick={() => handlePurchase(item)} className="text-[9px] font-black uppercase h-11 border-primary text-primary hover:bg-primary/5">
-                             <Wallet className="h-3.5 w-3.5 mr-2" /> SETTLE L2
+                             <CreditCard className="h-3.5 w-3.5 mr-2" /> LIQUIDACIÓN DIGITAL
                            </Button>
-                           <Button onClick={() => handlePurchase(item)} className="text-[9px] font-black uppercase h-11 bg-primary shadow-lg shadow-primary/20">BUY NOW</Button>
+                           <Button onClick={() => handlePurchase(item)} className="text-[9px] font-black uppercase h-11 bg-primary shadow-lg shadow-primary/20">COMPRAR AHORA</Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -908,7 +912,7 @@ export default function ArkhaGlobalApp() {
                     </div>
                     <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase tracking-widest px-4 py-1.5 flex gap-2">
                       <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                      ARBITRUM ONE MAINNET
+                      RED DE LIQUIDACIÓN ACTIVA
                     </Badge>
                   </div>
                 </Card>
@@ -919,15 +923,15 @@ export default function ArkhaGlobalApp() {
                     <div className="relative z-10 space-y-6">
                       <div className="flex items-center justify-between">
                         <p className="text-[10px] font-black uppercase tracking-widest opacity-60">{t.payments.balance}</p>
-                        <Wallet className="h-5 w-5 text-primary" />
+                        <Banknote className="h-5 w-5 text-primary" />
                       </div>
                       <div className="space-y-1">
-                        <h2 className="text-4xl font-black tracking-tighter">{walletBalance.toFixed(2)} ETH</h2>
-                        <p className="text-emerald-400 font-black text-sm uppercase tracking-widest">≈ ${(walletBalance * 2895).toLocaleString('en-US', { maximumFractionDigits: 2 })} USD</p>
+                        <h2 className="text-4xl font-black tracking-tighter">${walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</h2>
+                        <p className="text-emerald-400 font-black text-sm uppercase tracking-widest">USD DIGITAL DISPONIBLE</p>
                       </div>
                       <div className="pt-4 border-t border-white/10 flex justify-between text-[10px] font-black uppercase">
-                        <span className="opacity-60">NETWORK GAS</span>
-                        <span className="text-primary">1.4 GWEI (Low)</span>
+                        <span className="opacity-60">COMISIÓN DE RED</span>
+                        <span className="text-primary">PREFERENCIAL (L2)</span>
                       </div>
                     </div>
                   </Card>
@@ -936,60 +940,60 @@ export default function ArkhaGlobalApp() {
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         <div className="p-2 rounded-xl bg-primary/10">
-                          <Coins className="h-5 w-5 text-primary" />
+                          <Verified className="h-5 w-5 text-primary" />
                         </div>
-                        <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">ARKHA TOKEN (ARKH)</h3>
+                        <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">GARANTÍA DE CUMPLIMIENTO</h3>
                       </div>
                       <div className="space-y-1">
-                        <p className="text-2xl font-black tracking-tighter">1,240,000 ARKH</p>
-                        <p className="text-xs font-bold text-muted-foreground uppercase">COMMODITY GOVERNANCE POWER</p>
+                        <p className="text-2xl font-black tracking-tighter">100% PROTEGIDO</p>
+                        <p className="text-xs font-bold text-muted-foreground uppercase">RESPALDADO POR CONTRATOS DIGITALES</p>
                       </div>
                     </div>
                     <Button variant="outline" className="w-full mt-6 h-12 border-primary text-primary font-black uppercase text-xs tracking-widest">
-                      STAKE TOKENS
+                      GESTIONAR FONDOS
                     </Button>
                   </Card>
 
                   <Card className="bg-white border-border shadow-xl rounded-3xl p-8 flex flex-col justify-between border-dashed border-2 border-primary/20">
                     <div className="space-y-4 text-center">
-                      <LinkIcon className="h-10 w-10 text-primary mx-auto opacity-40" />
+                      <ShieldEllipsis className="h-10 w-10 text-primary mx-auto opacity-40" />
                       <div className="space-y-1">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-800">L2 BRIDGE ACTIVE</h3>
-                        <p className="text-[9px] font-bold text-muted-foreground uppercase">MAINNET SYNC STABLE</p>
+                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-800">CUSTODIA SEGURA</h3>
+                        <p className="text-[9px] font-bold text-muted-foreground uppercase">SINCRONIZACIÓN BANCARIA ESTABLE</p>
                       </div>
                     </div>
                     <Button className="w-full mt-6 h-12 bg-primary font-black uppercase text-xs tracking-widest shadow-lg shadow-primary/20">
-                      REPLENISH WALLET
+                      DEPOSITAR SALDO
                     </Button>
                   </Card>
                 </div>
 
                 <Card className="bg-white border-border shadow-lg rounded-2xl overflow-hidden border-none">
                   <CardHeader className="py-6 px-8 border-b border-border/50">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">{t.payments.history}</CardTitle>
+                    <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">{t.payments.transactions}</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0">
                     <Table>
                       <TableHeader className="bg-slate-50">
                         <TableRow>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest px-8">TRANSACTION HASH</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">ASSET</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">METHOD</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest">AMOUNT</TableHead>
-                          <TableHead className="text-[10px] font-black uppercase tracking-widest text-right px-8">STATUS</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest px-8">ID DE OPERACIÓN</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">ACTIVO</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">MÉTODO</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest">MONTO</TableHead>
+                          <TableHead className="text-[10px] font-black uppercase tracking-widest text-right px-8">ESTADO</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {[1, 2, 3].map((i) => (
                           <TableRow key={i} className="hover:bg-slate-50/50 transition-colors border-b border-border/30">
                             <TableCell className="px-8 font-mono text-[10px] font-bold text-primary flex items-center gap-2">
-                              0x7d{Math.random().toString(16).substring(2, 6)}...f3{i}2 <ExternalLink className="h-3 w-3 opacity-40 cursor-pointer" />
+                              OPR-{Math.random().toString(16).substring(2, 10).toUpperCase()} <ExternalLink className="h-3 w-3 opacity-40 cursor-pointer" />
                             </TableCell>
-                            <TableCell className="text-[10px] font-black uppercase">STEEL_MT_A36</TableCell>
-                            <TableCell className="text-[10px] font-bold text-slate-600 uppercase">SETTLE_RFQ</TableCell>
-                            <TableCell className="text-[10px] font-black">2.45 ETH</TableCell>
+                            <TableCell className="text-[10px] font-black uppercase">ACERO_MT_A36</TableCell>
+                            <TableCell className="text-[10px] font-bold text-slate-600 uppercase">LIQUIDACIÓN_DIGITAL</TableCell>
+                            <TableCell className="text-[10px] font-black">$7,240.50</TableCell>
                             <TableCell className="text-right px-8">
-                              <Badge className="bg-emerald-500 text-[8px] font-black uppercase px-3 py-1">FINALIZED</Badge>
+                              <Badge className="bg-emerald-500 text-[8px] font-black uppercase px-3 py-1">FINALIZADO</Badge>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -1054,7 +1058,7 @@ export default function ArkhaGlobalApp() {
         </DialogContent>
       </Dialog>
 
-      {/* Blockchain Transaction Simulation Dialog */}
+      {/* Business Liquidation Simulation Dialog */}
       <Dialog open={isProcessingPayment} onOpenChange={(open) => !open && !paymentSuccess && setIsProcessingPayment(false)}>
         <DialogContent className="max-w-md bg-slate-950 border-primary/20 p-8 rounded-[2rem] text-center">
           {!paymentSuccess ? (
@@ -1063,23 +1067,23 @@ export default function ArkhaGlobalApp() {
                 <div className="absolute inset-0 rounded-full border-4 border-primary/10" />
                 <div className="absolute inset-0 rounded-full border-t-4 border-primary animate-spin" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <LinkIcon className="h-8 w-8 text-primary animate-pulse" />
+                  <RefreshCcw className="h-8 w-8 text-primary animate-pulse" />
                 </div>
               </div>
               <div className="space-y-3">
-                <h3 className="text-xl font-black uppercase tracking-widest text-white">ARBITRUM SETTLEMENT</h3>
+                <h3 className="text-xl font-black uppercase tracking-widest text-white">PROCESANDO LIQUIDACIÓN</h3>
                 <p className="text-[11px] font-black text-primary animate-pulse tracking-[0.2em]">
                    {[
-                    "VALIDATING SMART CONTRACT...",
-                    "FETCHING L2 GAS QUOTE...",
-                    "INITIATING ARBITRUM BRIDGE...",
-                    "BROADCASTING TO MAINNET...",
-                    "FINALIZING SETTLEMENT..."
+                    "VALIDANDO CONTRATO DIGITAL...",
+                    "CALCULANDO COMISIÓN DE RED...",
+                    "PREPARANDO TRANSFERENCIA SEGURA...",
+                    "REGISTRANDO OPERACIÓN EN RED...",
+                    "FINALIZANDO LIQUIDACIÓN..."
                   ][paymentStep]}
                 </p>
               </div>
               <div className="bg-slate-900/50 p-4 rounded-xl border border-white/5 font-mono text-[9px] text-white/40 break-all">
-                0x{Math.random().toString(16).substring(2, 64)}
+                OPR-{Math.random().toString(16).substring(2, 34).toUpperCase()}
               </div>
             </div>
           ) : (
@@ -1088,21 +1092,21 @@ export default function ArkhaGlobalApp() {
                  <CheckCircle2 className="h-12 w-12 text-emerald-500" />
                </div>
                <div className="space-y-2">
-                 <h3 className="text-2xl font-black uppercase tracking-widest text-white">SUCCESSFUL BUY</h3>
-                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">TRANSACTION FINALIZED ON ARBITRUM L2</p>
+                 <h3 className="text-2xl font-black uppercase tracking-widest text-white">COMPRA EXITOSA</h3>
+                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">LIQUIDACIÓN DIGITAL COMPLETADA CON ÉXITO</p>
                </div>
                <div className="bg-slate-900/80 p-6 rounded-2xl border border-emerald-500/20 space-y-4">
                  <div className="flex justify-between items-center text-[10px] font-black uppercase">
-                   <span className="text-muted-foreground">STATUS</span>
-                   <span className="text-emerald-500">CONFIRMED</span>
+                   <span className="text-muted-foreground">ESTADO</span>
+                   <span className="text-emerald-500">CONFIRMADO</span>
                  </div>
                  <div className="flex justify-between items-center text-[10px] font-black uppercase">
-                   <span className="text-muted-foreground">NETWORK</span>
-                   <span className="text-primary">ARBITRUM ONE</span>
+                   <span className="text-muted-foreground">RED</span>
+                   <span className="text-primary">RED DE LIQUIDACIÓN ARKHA</span>
                  </div>
                  <div className="flex justify-between items-center text-[10px] font-black uppercase border-t border-white/5 pt-4">
-                   <span className="text-muted-foreground">TX HASH</span>
-                   <span className="text-white font-mono truncate ml-4">0x7d...{Math.random().toString(16).substring(2, 6)}</span>
+                   <span className="text-muted-foreground">ID OPERACIÓN</span>
+                   <span className="text-white font-mono truncate ml-4">OPR-{Math.random().toString(16).substring(2, 10).toUpperCase()}</span>
                  </div>
                </div>
                <Button onClick={() => setIsProcessingPayment(false)} className="w-full h-12 bg-primary font-black uppercase tracking-widest text-xs rounded-xl">
@@ -1191,7 +1195,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
   const menuItems: { icon: any, label: string, tab: TabType }[] = [
     { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
     { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
-    { icon: Wallet, label: t.sidebar.payments, tab: 'payments' },
+    { icon: Banknote, label: t.sidebar.payments, tab: 'payments' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
     { icon: Radar, label: t.sidebar.border, tab: 'border' },
     { icon: Activity, label: t.sidebar.audit, tab: 'audit' },

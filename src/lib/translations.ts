@@ -41,7 +41,7 @@ export const translations = {
       border: "Logística Fronteriza",
       audit: "Auditoría Universal",
       branding: "Personalización",
-      payments: "Liquidación Arbitrum",
+      payments: "Liquidación Digital",
       globalOps: "Ops Globales",
       status: "Núcleo de inteligencia al 100%.",
       logout: "CERRAR SESIÓN"
@@ -161,16 +161,16 @@ export const translations = {
       allow: "Por favor permite el acceso para usar el escaneo físico."
     },
     payments: {
-      title: "Liquidación en Arbitrum One",
-      desc: "Pagos instantáneos mediante Layer 2 de Ethereum con comisiones ultra bajas.",
-      balance: "Balance en Wallet",
-      transactions: "Transacciones en Cadena",
-      gas: "Costo de Gas L2",
+      title: "Liquidación Digital",
+      desc: "Transferencias inmediatas con seguridad criptográfica de baja latencia.",
+      balance: "Saldo disponible",
+      transactions: "Historial de Operaciones",
+      gas: "Comisión de liquidación",
       settle: "LIQUIDAR PAGO",
-      secure: "Transacción Protegida",
-      history: "Historial de Smart Contracts",
-      status: "Estado del Nodo",
-      network: "Arbitrum Network"
+      secure: "Operación Protegida",
+      history: "ID de Operación",
+      status: "Estado de la Red",
+      network: "Red de Liquidación"
     }
   },
   en: {
@@ -215,7 +215,7 @@ export const translations = {
       border: "Border Logistics",
       audit: "Universal Audit",
       branding: "Branding",
-      payments: "Arbitrum Settlement",
+      payments: "Digital Settlement",
       globalOps: "Global Ops",
       status: "Intelligence core at 100% capacity.",
       logout: "LOGOUT"
@@ -335,16 +335,16 @@ export const translations = {
       allow: "Please allow camera access to use physical scanning."
     },
     payments: {
-      title: "Arbitrum One Settlement",
-      desc: "Instant payments via Ethereum Layer 2 with ultra-low fees.",
-      balance: "Wallet Balance",
-      transactions: "On-Chain Transactions",
-      gas: "L2 Gas Cost",
+      title: "Digital Settlement",
+      desc: "Instant transfers with low-latency cryptographic security.",
+      balance: "Available Balance",
+      transactions: "Operation History",
+      gas: "Settlement fee",
       settle: "SETTLE PAYMENT",
-      secure: "Protected Transaction",
-      history: "Smart Contract History",
-      status: "Node Status",
-      network: "Arbitrum Network"
+      secure: "Protected Operation",
+      history: "Operation ID",
+      status: "Network Status",
+      network: "Settlement Network"
     }
   }
 };
