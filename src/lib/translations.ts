@@ -52,7 +52,6 @@ export const translations = {
       verified: "Proveedor Verificado",
       createRfq: "Crear Solicitud de Operación"
     },
-    // Resto de traducciones previas mantenidas para consistencia
     auth: { login: "Iniciar Sesión", signup: "Registrarse", error: "Error de acceso." },
     dashboard: { nucleus: "Núcleo de Cumplimiento", nucleusSpan: "Universal", health: "Salud de Red", manual: "Eficiencia IA" },
     logistics: { title: "Logística Predictiva", vesselTracker: "Monitor Satelital" },
