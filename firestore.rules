@@ -14,7 +14,9 @@ service cloud.firestore {
     }
 
     function hasRole(role) {
-      return isSignedIn() && get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.role == role;
+      return isSignedIn() && 
+        exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.role == role;
     }
 
     // --- Collection Rules ---
@@ -23,7 +25,13 @@ service cloud.firestore {
       allow get: if isOwner(userId) || hasRole('admin');
       allow list: if hasRole('admin');
       allow create: if isOwner(userId);
-      allow update: if isOwner(userId) && request.resource.data.role == resource.data.role;
+      allow update: if isOwner(userId);
+      allow delete: if hasRole('admin');
+    }
+
+    match /deals/{dealId} {
+      // Permite lectura y escritura a usuarios autenticados para el flujo del Deal Room
+      allow read, create, update: if isSignedIn();
       allow delete: if hasRole('admin');
     }
 
