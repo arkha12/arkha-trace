@@ -71,7 +71,9 @@ import {
   ExternalLink,
   CreditCard,
   Banknote,
-  ShieldEllipsis
+  ShieldEllipsis,
+  ShieldAlert,
+  Calendar
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -110,6 +112,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type TabType = 'control' | 'agent' | 'risk' | 'border' | 'audit' | 'marketplace' | 'branding' | 'payments';
 
@@ -166,6 +169,9 @@ export default function ArkhaGlobalApp() {
   const [paymentStep, setPaymentStep] = useState(0);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [walletBalance, setWalletBalance] = useState(42895.50);
+
+  const [isRfqOpen, setIsRfqOpen] = useState(false);
+  const [selectedCommodity, setSelectedCommodity] = useState<any>(null);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -192,9 +198,69 @@ export default function ArkhaGlobalApp() {
   }, [user, userProfile, isProfileLoading, firestore]);
 
   const [commodities, setCommodities] = useState([
-    { id: '1', ticker: 'STEEL', name: 'marketplace.steel', price: '840.00', unit: 'MT', change: '+2.4%', trend: 'up', icon: HardHat, grade: 'ASTM A36', location: 'Tijuana Yard', provider: 'Ternium Mexico', verified: true, isLive: false },
-    { id: '2', ticker: 'OIL', name: 'marketplace.oil', price: '72.45', unit: 'BBL', change: '-1.1%', trend: 'down', icon: Droplets, grade: 'WTI Crude', location: 'Ensenada Port', provider: 'Dragon Heavy Industries', verified: true, isLive: false },
-    { id: '3', ticker: 'ALUMINUM', name: 'marketplace.aluminum', price: '2,450.00', unit: 'MT', change: '+0.8%', trend: 'up', icon: Building2, grade: '6061-T6', location: 'Otay Warehouse', provider: 'Alcoa North America', verified: true, isLive: false },
+    { 
+      id: '1', 
+      ticker: 'STEEL', 
+      name: 'marketplace.steel', 
+      price: '840.00', 
+      unit: 'MT', 
+      change: '+2.4%', 
+      trend: 'up', 
+      icon: HardHat, 
+      grade: 'ASTM A36', 
+      location: 'Monterrey, MX', 
+      provider: 'Ternium Mexico', 
+      verified: true, 
+      isLive: true,
+      moq: '25 MT',
+      incoterm: 'FOB',
+      leadTime: '12-18 days',
+      trustScore: 92,
+      source: 'LME',
+      docs: ['MTC', 'COA', 'CO']
+    },
+    { 
+      id: '2', 
+      ticker: 'OIL', 
+      name: 'marketplace.oil', 
+      price: '72.45', 
+      unit: 'BBL', 
+      change: '-1.1%', 
+      trend: 'down', 
+      icon: Droplets, 
+      grade: 'WTI Crude', 
+      location: 'Ensenada Port', 
+      provider: 'Dragon Heavy Industries', 
+      verified: true, 
+      isLive: true,
+      moq: '1,000 BBL',
+      incoterm: 'CIF',
+      leadTime: '30 days',
+      trustScore: 98,
+      source: 'CME',
+      docs: ['COA', 'SGS']
+    },
+    { 
+      id: '3', 
+      ticker: 'ALUMINUM', 
+      name: 'marketplace.aluminum', 
+      price: '2,450.00', 
+      unit: 'MT', 
+      change: '+0.8%', 
+      trend: 'up', 
+      icon: Building2, 
+      grade: 'Purity 99.7%', 
+      location: 'Otay Warehouse', 
+      provider: 'Alcoa North America', 
+      verified: true, 
+      isLive: true,
+      moq: '10 MT',
+      incoterm: 'DDP',
+      leadTime: '7-14 days',
+      trustScore: 95,
+      source: 'Platts',
+      docs: ['MTC', 'CO']
+    },
   ]);
 
   const auditsQuery = useMemoFirebase(() => {
@@ -316,6 +382,11 @@ export default function ArkhaGlobalApp() {
         setTimeout(() => { setIsCapturing(false); processAnalysis([{ dataUri }]); }, 300);
       }
     }
+  };
+
+  const handleOpenRfq = (item: any) => {
+    setSelectedCommodity(item);
+    setIsRfqOpen(true);
   };
 
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -849,51 +920,107 @@ export default function ArkhaGlobalApp() {
 
             {activeTab === 'marketplace' && (
               <div className="space-y-6">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border">
-                  <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
-                  <Button variant="outline" size="sm" onClick={syncMarketData} disabled={isSyncingMarket} className="border-primary text-primary h-9 font-black text-[9px] tracking-widest">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
+                  <div className="space-y-1">
+                    <h1 className="text-2xl font-black tracking-tighter uppercase">{t.marketplace.title}</h1>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{t.marketplace.desc}</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={syncMarketData} disabled={isSyncingMarket} className="border-primary text-primary h-9 font-black text-[9px] tracking-widest px-4 rounded-xl">
                     {isSyncingMarket ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <RefreshCcw className="h-3 w-3 mr-2" />}
-                    {isSyncingMarket ? 'SYNCING' : 'REFRESH MARKET'}
+                    {isSyncingMarket ? 'SYNCING' : t.marketplace.inventory.toUpperCase()}
                   </Button>
                 </div>
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {commodities.map((item) => (
-                    <Card key={item.id} className="bg-card border-border shadow-xl rounded-2xl overflow-hidden hover:border-primary/50 transition-all group">
-                      <div className="h-40 bg-muted relative">
-                        <img src={`https://picsum.photos/seed/${item.ticker}/600/300`} alt={item.ticker} className="w-full h-full object-cover opacity-60" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                        <div className="absolute bottom-4 left-4 flex items-center gap-2">
-                           <div className="p-2 rounded-xl bg-primary/20 backdrop-blur-md">
-                              <item.icon className="h-5 w-5 text-primary" />
-                           </div>
-                           <span className="text-[10px] font-black text-white uppercase tracking-widest">
-                             {t.marketplace[item.ticker.toLowerCase() as keyof typeof t.marketplace] || item.name}
-                           </span>
+                    <Card key={item.id} className="bg-white border-border shadow-xl rounded-2xl overflow-hidden hover:border-primary/50 transition-all group flex flex-col">
+                      <div className="h-44 bg-slate-100 relative overflow-hidden">
+                        <img src={`https://picsum.photos/seed/${item.ticker}/600/300`} alt={item.ticker} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                        
+                        <div className="absolute top-4 left-4 flex gap-2">
+                           <Badge className="bg-slate-900/80 backdrop-blur-md text-white border-none text-[8px] font-black uppercase px-2 py-0.5 tracking-widest">{item.grade}</Badge>
+                           {item.verified && (
+                             <Badge className="bg-primary/90 backdrop-blur-md text-white border-none text-[8px] font-black uppercase px-2 py-0.5 flex gap-1 items-center">
+                               <Verified className="h-2.5 w-2.5" /> {t.marketplace.verified}
+                             </Badge>
+                           )}
                         </div>
-                        {item.isLive && (
-                          <div className="absolute top-4 right-4">
-                            <Badge className="bg-emerald-500 text-[8px] font-black uppercase animate-pulse">VALOR EN TIEMPO REAL</Badge>
-                          </div>
-                        )}
-                      </div>
-                      <CardContent className="p-6 space-y-4">
-                        <div className="flex justify-between items-end">
-                           <div className="space-y-1">
-                             <p className="text-[9px] font-black text-muted-foreground uppercase">PRECIO DIRECTO</p>
-                             <div className="flex items-center gap-2">
-                               <span className="text-2xl font-black tracking-tighter">${item.price}</span>
-                               <span className="text-[10px] font-black text-muted-foreground">{item.unit}</span>
-                             </div>
+
+                        <div className="absolute bottom-4 left-4 flex items-center gap-3">
+                           <div className="p-2.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+                              <item.icon className="h-5 w-5 text-white" />
                            </div>
-                           <Badge variant="outline" className={cn("text-[9px] font-black", item.trend === 'up' ? "text-emerald-500" : "text-red-500")}>
+                           <div>
+                             <p className="text-[10px] font-black text-white uppercase tracking-widest">
+                               {t.marketplace[item.ticker.toLowerCase() as keyof typeof t.marketplace] || item.name}
+                             </p>
+                             <p className="text-[8px] font-bold text-white/60 uppercase">{item.provider}</p>
+                           </div>
+                        </div>
+
+                        <div className="absolute top-4 right-4">
+                          <div className="bg-white/90 backdrop-blur-md rounded-xl p-2 border border-slate-200 flex flex-col items-center gap-0.5 shadow-xl">
+                            <span className="text-[7px] font-black text-slate-500 uppercase">TRUST</span>
+                            <span className="text-xs font-black text-primary leading-none">{item.trustScore}/100</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <CardContent className="p-6 space-y-6 flex-1 flex flex-col">
+                        <div className="flex justify-between items-start">
+                           <div className="space-y-1">
+                             <div className="flex items-center gap-2">
+                               <p className="text-[8px] font-black text-muted-foreground uppercase">{t.marketplace.price}</p>
+                               <span className="h-3 w-px bg-border" />
+                               <p className="text-[8px] font-black text-primary uppercase">{item.source} INDEX</p>
+                             </div>
+                             <div className="flex items-end gap-2">
+                               <span className="text-2xl font-black tracking-tighter leading-none">${item.price}</span>
+                               <span className="text-[10px] font-black text-muted-foreground uppercase mb-0.5">{item.unit}</span>
+                             </div>
+                             <p className="text-[7px] font-bold text-muted-foreground uppercase">{t.marketplace.updated}: 2m ago</p>
+                           </div>
+                           <Badge variant="outline" className={cn("text-[9px] font-black px-2 py-0.5 border-none", item.trend === 'up' ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600")}>
+                             {item.trend === 'up' ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
                              {item.change}
                            </Badge>
                         </div>
-                        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border/50">
-                           <Button variant="outline" onClick={() => handlePurchase(item)} className="text-[9px] font-black uppercase h-11 border-primary text-primary hover:bg-primary/5">
-                             <CreditCard className="h-3.5 w-3.5 mr-2" /> LIQUIDACIÓN DIGITAL
+
+                        <div className="grid grid-cols-2 gap-4 py-4 border-y border-slate-100">
+                           <div className="space-y-1">
+                             <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.moq}</p>
+                             <p className="text-[10px] font-black text-slate-800">{item.moq}</p>
+                           </div>
+                           <div className="space-y-1">
+                             <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.incoterm}</p>
+                             <p className="text-[10px] font-black text-slate-800">{item.incoterm}</p>
+                           </div>
+                           <div className="space-y-1">
+                             <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.origin}</p>
+                             <p className="text-[10px] font-black text-slate-800">{item.location}</p>
+                           </div>
+                           <div className="space-y-1">
+                             <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{t.marketplace.leadTime}</p>
+                             <p className="text-[10px] font-black text-slate-800">{item.leadTime}</p>
+                           </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          {item.docs.map(doc => (
+                            <Badge key={doc} variant="outline" className="bg-slate-50 text-[7px] font-black uppercase text-slate-500 border-slate-200">
+                              <CheckCircle2 className="h-2.5 w-2.5 mr-1 text-emerald-500" /> {doc} READY
+                            </Badge>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 pt-2 mt-auto">
+                           <Button variant="outline" onClick={() => handleOpenRfq(item)} className="text-[9px] font-black uppercase h-11 border-slate-200 text-slate-800 hover:bg-slate-50 rounded-xl">
+                             {t.marketplace.requestQuote}
                            </Button>
-                           <Button onClick={() => handlePurchase(item)} className="text-[9px] font-black uppercase h-11 bg-primary shadow-lg shadow-primary/20">COMPRAR AHORA</Button>
+                           <Button onClick={() => handlePurchase(item)} className="text-[9px] font-black uppercase h-11 bg-primary shadow-lg shadow-primary/20 rounded-xl gap-2">
+                             <ShieldCheck className="h-3.5 w-3.5" />
+                             {t.marketplace.instantSettle}
+                           </Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -1055,6 +1182,102 @@ export default function ArkhaGlobalApp() {
             </Button>
             <div className="w-24" />
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* RFQ Dialog */}
+      <Dialog open={isRfqOpen} onOpenChange={setIsRfqOpen}>
+        <DialogContent className="max-w-2xl bg-white p-8 rounded-[2.5rem] border-none shadow-2xl">
+          <DialogHeader className="space-y-4">
+             <div className="flex items-center gap-4">
+               <div className="p-3 rounded-2xl bg-primary/10">
+                 <ClipboardCheck className="h-6 w-6 text-primary" />
+               </div>
+               <div className="space-y-1">
+                 <DialogTitle className="text-2xl font-black uppercase tracking-tighter text-slate-800">{t.marketplace.createRfq}</DialogTitle>
+                 <DialogDescription className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">FORMULARIO TÉCNICO DE COTIZACIÓN INDUSTRIAL</DialogDescription>
+               </div>
+             </div>
+          </DialogHeader>
+
+          <div className="grid gap-6 py-6">
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-6">
+              <div className="h-16 w-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center">
+                {selectedCommodity?.icon && <selectedCommodity.icon className="h-8 w-8 text-primary" />}
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t.marketplace.provider}</p>
+                <p className="text-xl font-black text-slate-800 uppercase leading-none">{selectedCommodity?.provider}</p>
+                <div className="flex gap-2 items-center mt-2">
+                  <Badge variant="outline" className="text-[8px] font-black uppercase bg-white">{selectedCommodity?.grade}</Badge>
+                  <Badge variant="outline" className="text-[8px] font-black uppercase bg-white">{selectedCommodity?.location}</Badge>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest ml-1">CANTIDAD REQUERIDA ({selectedCommodity?.unit})</Label>
+                <Input type="number" placeholder={`Min: ${selectedCommodity?.moq}`} className="h-12 font-black text-lg bg-slate-50 border-slate-200" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest ml-1">{t.marketplace.incoterm} PREFERIDO</Label>
+                <Select defaultValue={selectedCommodity?.incoterm}>
+                  <SelectTrigger className="h-12 font-black uppercase bg-slate-50 border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FOB">FOB - FREE ON BOARD</SelectItem>
+                    <SelectItem value="CIF">CIF - COST, INSURANCE & FREIGHT</SelectItem>
+                    <SelectItem value="DDP">DDP - DELIVERED DUTY PAID</SelectItem>
+                    <SelectItem value="EXW">EXW - EX WORKS</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest ml-1">FECHA DE ENTREGA DESEADA</Label>
+                <Input type="date" className="h-12 font-black bg-slate-50 border-slate-200" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest ml-1">MÉTODO DE LIQUIDACIÓN</Label>
+                <Select defaultValue="instant">
+                  <SelectTrigger className="h-12 font-black uppercase bg-slate-50 border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="instant">LIQUIDACIÓN INSTANTÁNEA ARKHA</SelectItem>
+                    <SelectItem value="lc">CARTA DE CRÉDITO (LC)</SelectItem>
+                    <SelectItem value="escrow">ESCROW SEGURO</SelectItem>
+                    <SelectItem value="net30">NET 30 (CRÉDITO)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Label className="text-[10px] font-black uppercase tracking-widest ml-1">REQUERIMIENTOS ESPECIALES / CERTIFICACIONES</Label>
+              <div className="flex flex-wrap gap-2">
+                {['MTC', 'SGS INSPECTION', 'CO (ORIGIN)', 'INSURANCE'].map(cert => (
+                  <Badge key={cert} variant="outline" className="px-4 py-1.5 text-[9px] font-black uppercase cursor-pointer hover:bg-primary hover:text-white transition-colors">
+                    {cert}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="pt-6 border-t border-slate-100 flex gap-4">
+            <Button variant="ghost" onClick={() => setIsRfqOpen(false)} className="h-12 flex-1 font-black uppercase tracking-widest text-xs">CANCELAR</Button>
+            <Button onClick={() => {
+              setIsRfqOpen(false);
+              toast({
+                title: "RFQ GENERADO",
+                description: `Tu solicitud de cotización para ${selectedCommodity?.grade} ha sido enviada a ${selectedCommodity?.provider}.`,
+              });
+            }} className="h-12 flex-1 bg-primary font-black uppercase tracking-widest text-xs shadow-xl shadow-primary/20 gap-2">
+              <FileText className="h-4 w-4" /> ENVIAR COTIZACIÓN
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
