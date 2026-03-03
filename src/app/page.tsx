@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useUser, useFirebase, useCollection, useDoc, useMemoFirebase } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { initiateAnonymousSignIn, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { signOut } from 'firebase/auth';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,7 +19,10 @@ import {
   Building2, 
   ArrowLeft,
   Wallet,
-  LayoutDashboard
+  LayoutDashboard,
+  Mail,
+  Lock,
+  UserPlus
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -55,6 +58,7 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
@@ -74,7 +78,6 @@ export default function ArkhaTerminal() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
-  // Bootstrap de Identidad: Asegura perfil y orgId antes de las queries
   useEffect(() => {
     async function checkBootstrap() {
       if (isAuthLoading) return;
@@ -83,20 +86,17 @@ export default function ArkhaTerminal() {
         return;
       }
       
-      console.log(`[ARKHA-BOOTSTRAP] Verificando perfil para UID: ${user.uid}`);
       try {
         const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
         
         if (!profileSnap.exists()) {
-          console.log("[ARKHA-BOOTSTRAP] Perfil no encontrado, activando onboarding.");
           setShowOnboarding(true);
         } else {
-          console.log("[ARKHA-BOOTSTRAP] Perfil activo encontrado.");
           setShowOnboarding(false);
         }
       } catch (e) {
-        console.error("[ARKHA-BOOTSTRAP] Error de acceso inicial:", e);
+        console.error("[ARKHA] Error de acceso inicial:", e);
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -117,14 +117,12 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: organization } = useDoc(orgRef);
 
-  // Marketplace Query: Protegida por Gate pattern
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || !user || showOnboarding) return null;
     return query(collectionGroup(firestore, 'listings'), limit(50));
   }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // Deals Queries: Root level
   const buyerDealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
@@ -143,7 +141,6 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  // Filtrado de Marketplace en cliente para evitar índices complejos en Fase 1
   const marketListings = allListings?.filter(l => 
     l.status === 'ACTIVE' && 
     l.sellerOrgId !== profile?.orgId
@@ -390,38 +387,120 @@ function LoadingScreen() {
 function AuthScreen() {
   const { auth } = useFirebase();
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isRegistering, setIsRegistering] = useState(false);
   const { toast } = useToast();
 
-  const handleLogin = () => {
+  const handleQuickLogin = () => {
     setLoading(true);
     initiateAnonymousSignIn(auth, (err) => {
       setLoading(false);
       toast({
         variant: "destructive",
         title: "Error de Conexión",
-        description: "No se pudo inicializar la terminal. Revisa tu conexión."
+        description: "No se pudo inicializar la terminal."
+      });
+    });
+  };
+
+  const handleCredentialAuth = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) return;
+    setLoading(true);
+    
+    const authMethod = isRegistering ? initiateEmailSignUp : initiateEmailSignIn;
+    
+    authMethod(auth, email, password, (err) => {
+      setLoading(false);
+      toast({
+        variant: "destructive",
+        title: isRegistering ? "Error de Registro" : "Error de Acceso",
+        description: err.message || "Verifica tus credenciales."
       });
     });
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)] opacity-10 animate-pulse" />
-      <div className="text-center space-y-12 max-w-sm w-full relative z-10">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)] opacity-10" />
+      <div className="text-center space-y-10 max-w-md w-full relative z-10">
         <div className="flex items-center justify-center gap-3">
           <Zap className="h-14 w-14 text-white fill-white" />
           <span className="text-6xl font-black text-white lowercase tracking-tighter italic">arkha<span className="text-primary">.</span></span>
         </div>
-        <Card className="p-10 bg-white/5 border-white/10 backdrop-blur-3xl rounded-[48px] shadow-2xl">
-          <CardContent className="p-0 pt-0">
-            <p className="text-white/60 text-sm font-medium mb-8">Autonomous Trade Terminal</p>
-            <Button 
-              disabled={loading}
-              className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/40 transition-all hover:scale-[1.02]" 
-              onClick={handleLogin}
-            >
-              {loading ? <Loader2 className="h-8 w-8 animate-spin" /> : "INITIALIZE TERMINAL"}
-            </Button>
+        
+        <Card className="bg-white/5 border-white/10 backdrop-blur-3xl rounded-[48px] shadow-2xl overflow-hidden">
+          <CardContent className="p-8">
+            <Tabs defaultValue="quick" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-white/5 rounded-2xl mb-8">
+                <TabsTrigger value="quick" className="rounded-xl font-bold data-[state=active]:bg-primary">Acceso Rápido</TabsTrigger>
+                <TabsTrigger value="institutional" className="rounded-xl font-bold data-[state=active]:bg-primary">Institucional</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="quick" className="space-y-6">
+                <div className="space-y-2">
+                  <p className="text-white/60 text-sm font-medium">Prueba la terminal sin registro persistente.</p>
+                </div>
+                <Button 
+                  disabled={loading}
+                  className="w-full h-16 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-lg shadow-2xl shadow-primary/40" 
+                  onClick={handleQuickLogin}
+                >
+                  {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : "ACCESO TEMPORAL"}
+                </Button>
+              </TabsContent>
+              
+              <TabsContent value="institutional">
+                <form onSubmit={handleCredentialAuth} className="space-y-5 text-left">
+                  <div className="space-y-2">
+                    <Label className="text-white/40 text-[10px] font-black uppercase tracking-widest pl-1">Corporative Email</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20" />
+                      <Input 
+                        type="email" 
+                        placeholder="ejemplo@empresa.com" 
+                        className="bg-white/5 border-white/10 text-white h-12 rounded-xl pl-12 focus:border-primary"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-white/40 text-[10px] font-black uppercase tracking-widest pl-1">Security Token (Pass)</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20" />
+                      <Input 
+                        type="password" 
+                        placeholder="••••••••" 
+                        className="bg-white/5 border-white/10 text-white h-12 rounded-xl pl-12 focus:border-primary"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <Button 
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-16 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-lg shadow-2xl shadow-primary/40 mt-4"
+                  >
+                    {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isRegistering ? "CREATE ACCOUNT" : "SIGN IN")}
+                  </Button>
+                  
+                  <div className="text-center pt-4">
+                    <button 
+                      type="button"
+                      onClick={() => setIsRegistering(!isRegistering)}
+                      className="text-white/40 text-xs font-bold hover:text-white transition-colors"
+                    >
+                      {isRegistering ? "¿Ya tienes cuenta? Accede aquí" : "¿Eres nuevo? Regístrate aquí"}
+                    </button>
+                  </div>
+                </form>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </div>
