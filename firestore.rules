@@ -3,8 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- Helper Functions ---
-
+    // --- Funciones de Utilidad ---
     function isSignedIn() {
       return request.auth != null;
     }
@@ -13,57 +12,38 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function hasRole(role) {
-      return isSignedIn() && 
-        exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid)) && 
-        get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.role == role;
-    }
-
-    // --- Collection Rules ---
-
+    // --- Perfiles de Usuario ---
     match /userProfiles/{userId} {
-      allow get: if isOwner(userId) || hasRole('ADMIN');
-      allow list: if hasRole('ADMIN');
-      allow create, update: if isOwner(userId);
-      allow delete: if hasRole('ADMIN');
+      allow read, write: if isOwner(userId);
     }
 
+    // --- Organizaciones ---
     match /orgs/{orgId} {
-      // Permitir lectura a cualquier usuario firmado para el Marketplace
       allow read: if isSignedIn();
-      // Permitir creación a cualquier usuario firmado (onboarding inicial)
       allow create: if isSignedIn();
-      // Permitir actualización si el usuario pertenece a la organización
-      allow update: if isSignedIn() && (get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId == orgId || hasRole('ADMIN'));
+      allow update: if isSignedIn() && (
+        get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId == orgId
+      );
     }
 
+    // --- Listings (Ofertas) ---
     match /orgs/{orgId}/listings/{listingId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId == orgId;
+      allow write: if isSignedIn() && get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId == orgId;
     }
 
-    // Permitir collectionGroup queries para listings (Marketplace Global)
+    // --- Regla Crítica para Marketplace (Queries de Grupo) ---
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
+    // --- Operaciones (Deals) ---
     match /deals/{dealId} {
-      // Permite lectura a participantes del Deal
-      allow read: if isSignedIn() && (
-        resource.data.buyerOrgId == get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId ||
-        resource.data.sellerOrgId == get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId ||
-        hasRole('ADMIN')
-      );
-      // Permite creación inicial
       allow create: if isSignedIn();
-      // Permite actualización a participantes
-      allow update: if isSignedIn();
-      allow delete: if hasRole('ADMIN');
-    }
-
-    // Global Deny
-    match /{path=**} {
-      allow read, write: if false;
+      allow read, update: if isSignedIn() && (
+        resource.data.buyerOrgId == get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId ||
+        resource.data.sellerOrgId == get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId
+      );
     }
   }
 }
