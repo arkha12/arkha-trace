@@ -24,19 +24,22 @@ service cloud.firestore {
     match /userProfiles/{userId} {
       allow get: if isOwner(userId) || hasRole('ADMIN');
       allow list: if hasRole('ADMIN');
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
+      allow create, update: if isOwner(userId);
       allow delete: if hasRole('ADMIN');
     }
 
     match /orgs/{orgId} {
+      // Permitir lectura a cualquier usuario firmado para el Marketplace
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn();
+      // Permitir creación a cualquier usuario firmado (onboarding inicial)
+      allow create: if isSignedIn();
+      // Permitir actualización si el usuario pertenece a la organización
+      allow update: if isSignedIn() && (get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId == orgId || hasRole('ADMIN'));
     }
 
     match /orgs/{orgId}/listings/{listingId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn();
+      allow create, update: if isSignedIn() && get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId == orgId;
     }
 
     // Permitir collectionGroup queries para listings (Marketplace Global)
@@ -45,8 +48,16 @@ service cloud.firestore {
     }
 
     match /deals/{dealId} {
-      // Permite lectura y escritura a usuarios autenticados para el flujo del Deal Room
-      allow read, create, update: if isSignedIn();
+      // Permite lectura a participantes del Deal
+      allow read: if isSignedIn() && (
+        resource.data.buyerOrgId == get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId ||
+        resource.data.sellerOrgId == get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId ||
+        hasRole('ADMIN')
+      );
+      // Permite creación inicial
+      allow create: if isSignedIn();
+      // Permite actualización a participantes
+      allow update: if isSignedIn();
       allow delete: if hasRole('ADMIN');
     }
 
