@@ -69,7 +69,7 @@ export default function ArkhaFaseUno() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
-  // 1. BOOTSTRAP LOGIC (Senior Pattern)
+  // 1. BOOTSTRAP LOGIC
   useEffect(() => {
     async function checkBootstrap() {
       if (isUserLoading) return;
@@ -78,6 +78,7 @@ export default function ArkhaFaseUno() {
         return;
       }
       
+      console.log(`[ARKHA] Verificando perfil para UID: ${user.uid}`);
       try {
         const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
@@ -86,6 +87,7 @@ export default function ArkhaFaseUno() {
           console.warn("[ARKHA] Perfil no encontrado. Activando Onboarding.");
           setShowOnboarding(true);
         } else {
+          console.log("[ARKHA] Perfil institucional activo.");
           setShowOnboarding(false);
         }
       } catch (e) {
@@ -98,7 +100,7 @@ export default function ArkhaFaseUno() {
     checkBootstrap();
   }, [user, firestore, isUserLoading]);
 
-  // 2. QUERY GATES (Preventing Permission Errors)
+  // 2. QUERY GATES
   const profileRef = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || !user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -111,14 +113,12 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: organization } = useDoc(orgRef);
 
-  // Marketplace: Gate strictly until system is initialized and user profile status is known
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || !firestore || !user || showOnboarding) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
   }, [firestore, isInitializing, isUserLoading, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // Deals & Inventory: Gate strictly until orgId is available
   const dealsQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
@@ -137,7 +137,6 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  // Data processing
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
   const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
@@ -148,7 +147,6 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
-      // Step 1: Create Organization
       setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -156,7 +154,6 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
-      // Step 2: Create User Profile
       setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -617,4 +614,3 @@ function DealRoomView({ deal, onBack }: any) {
     </div>
   );
 }
-

@@ -1,40 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Función base de autenticación
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Permitir a cualquier usuario autenticado gestionar su propio perfil
-    match /userProfiles/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
-    }
-
-    // Permitir a cualquier usuario autenticado crear y leer organizaciones (Fase 1)
-    match /orgs/{orgId} {
-      allow read, write: if isSignedIn();
-      
-      // Regla recursiva para subcolecciones de la org (listings, etc)
-      match /{allSubcollections=**} {
-        allow read, write: if isSignedIn();
-      }
-    }
-
-    // REGLAS CRÍTICAS PARA COLLECTION GROUP (Marketplace y Deals)
-    // Permite consultas globales a través de toda la base de datos
-    match /{path=**}/listings/{listingId} {
-      allow read, list: if isSignedIn();
-    }
-
-    match /{path=**}/deals/{dealId} {
-      allow read, list: if isSignedIn();
-    }
-    
-    // Regla de seguridad por defecto para asegurar que nada falle por falta de match
+    // REGLA UNIVERSAL PARA FASE 1:
+    // Permite lectura y escritura a cualquier usuario autenticado en cualquier documento.
+    // Esto incluye colecciones raíz, subcolecciones y consultas de grupo (collectionGroup).
     match /{document=**} {
-      allow read, write: if isSignedIn();
+      allow read, write: if request.auth != null;
     }
   }
 }
