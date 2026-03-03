@@ -607,7 +607,6 @@ export default function ArkhaGlobalApp() {
 
 function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
   if (!deal) return null;
-  const TransportIcon = deal.transportType === 'MARITIME' ? Ship : deal.transportType === 'AIR' ? Plane : Truck;
 
   return (
     <div className="space-y-8 animate-in slide-in-from-right duration-300">
@@ -1096,7 +1095,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 pt-2 space-y-6">
+      <SidebarContent className="px-3 pt-2 space-y-2">
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -1116,81 +1115,34 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         </SidebarGroup>
 
         <SidebarGroup>
-          <Collapsible defaultOpen className="group/collapsible">
-            <SidebarMenuItem className="list-none">
-              <CollapsibleTrigger asChild>
-                <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
-                  <Globe className="h-5 w-5" />
-                  <span className="font-semibold text-sm">Forwarding</span>
-                  <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                </SidebarMenuButton>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <SidebarMenuSub className="border-none ml-4 space-y-1 pt-1">
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton 
-                      isActive={activeTab === 'marketplace'} 
-                      onClick={() => onTabChange('marketplace')}
-                      className={cn(
-                        "h-10 text-white/70 hover:text-white transition-all",
-                        activeTab === 'marketplace' && "text-white font-bold"
-                      )}
-                    >
-                      <span className="text-sm">Quotes</span>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton 
-                      isActive={activeTab === 'deals'} 
-                      onClick={() => onTabChange('deals')}
-                      className={cn(
-                        "h-10 text-white/70 hover:text-white transition-all",
-                        activeTab === 'deals' && "text-white font-bold"
-                      )}
-                    >
-                      <span className="text-sm">Shipments</span>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton 
-                      isActive={activeTab === 'border'} 
-                      onClick={() => onTabChange('border')}
-                      className={cn(
-                        "h-10 text-white/70 hover:text-white transition-all",
-                        activeTab === 'border' && "text-white font-bold"
-                      )}
-                    >
-                      <span className="text-sm">Containers</span>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
-              </CollapsibleContent>
-            </SidebarMenuItem>
-          </Collapsible>
-        </SidebarGroup>
-
-        <SidebarGroup>
+          <SidebarGroupLabel className="text-white/40 px-3 py-2 text-[10px] uppercase font-bold tracking-widest">Forwarding</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton 
-                isActive={activeTab === 'payments'} 
-                onClick={() => onTabChange('payments')}
-                className={cn("h-11 rounded-lg", activeTab === 'payments' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+                isActive={activeTab === 'marketplace'} 
+                onClick={() => onTabChange('marketplace')}
+                className={cn("h-11 rounded-lg", activeTab === 'marketplace' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
               >
-                <FileText className="h-5 w-5" />
-                <span className="font-semibold text-sm">Invoices</span>
+                <Globe className="h-5 w-5" />
+                <span className="font-semibold text-sm">Marketplace</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton 
-                isActive={activeTab === 'audit'} 
-                onClick={() => onTabChange('audit')}
-                className={cn("h-11 rounded-lg", activeTab === 'audit' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+                isActive={activeTab === 'deals'} 
+                onClick={() => onTabChange('deals')}
+                className={cn("h-11 rounded-lg", activeTab === 'deals' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
               >
-                <History className="h-5 w-5" />
-                <span className="font-semibold text-sm">Reports</span>
+                <Handshake className="h-5 w-5" />
+                <span className="font-semibold text-sm">Deal Rooms</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-white/40 px-3 py-2 text-[10px] uppercase font-bold tracking-widest">Infrastructure</SidebarGroupLabel>
+          <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton 
                 isActive={activeTab === 'agent'} 
@@ -1201,25 +1153,27 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                 <span className="font-semibold text-sm">Compliance</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'audit'} 
+                onClick={() => onTabChange('audit')}
+                className={cn("h-11 rounded-lg", activeTab === 'audit' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+              >
+                <Scale className="h-5 w-5" />
+                <span className="font-semibold text-sm">Audit Hub</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
 
         <SidebarGroup className="mt-auto">
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
-                <Star className="h-5 w-5" />
-                <span className="font-semibold text-sm">Favorites</span>
-                <ChevronRight className="ml-auto h-4 w-4" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
-                <HelpCircle className="h-5 w-5" />
-                <span className="font-semibold text-sm">Help Center</span>
-                <ChevronRight className="ml-auto h-4 w-4" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
+                  <HelpCircle className="h-5 w-5" />
+                  <span className="font-semibold text-sm">Support Center</span>
+                </SidebarMenuButton>
+             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
