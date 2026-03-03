@@ -98,7 +98,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-type TabType = 'control' | 'deals' | 'marketplace' | 'agent' | 'border' | 'branding' | 'payments';
+type TabType = 'control' | 'deals' | 'marketplace' | 'agent' | 'border' | 'audit' | 'branding' | 'payments';
 type TransportType = 'MARITIME' | 'AIR' | 'TERRESTRIAL';
 
 export default function ArkhaGlobalApp() {
@@ -980,6 +980,51 @@ export default function ArkhaGlobalApp() {
               </div>
             )}
 
+            {activeTab === 'audit' && (
+              <div className="space-y-6">
+                <Card className="bg-white border-none shadow-xl rounded-2xl p-8">
+                  <h1 className="text-3xl font-black tracking-tighter uppercase leading-none text-slate-800">{t.sidebar.audit}</h1>
+                </Card>
+                <div className="grid gap-6 md:grid-cols-3">
+                  <StatCard title="TOTAL AUDITADO" value="$1.2M" icon={Scale} color="text-primary" badge="Q1 2024" description="Volumen total procesado" />
+                  <StatCard title="SCORE PROMEDIO" value="94.2%" icon={ShieldCheck} color="text-emerald-500" badge="+2.1%" description="Cumplimiento organizacional" />
+                  <StatCard title="DISCREPANCIAS" value="14" icon={AlertTriangle} color="text-orange-500" badge="RESOLVED" description="Incidentes detectados" />
+                </div>
+                <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
+                   <CardHeader className="bg-slate-50 border-b border-slate-100 py-4 px-6 flex flex-row items-center justify-between">
+                      <div className="flex items-center gap-3"><History className="h-4 w-4 text-slate-700" /><CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-700">LOG GLOBAL DE AUDITORÍA</CardTitle></div>
+                      <Button variant="outline" size="sm" className="text-[9px] font-black uppercase rounded-lg">EXPORTAR REPORTE</Button>
+                   </CardHeader>
+                   <CardContent className="p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-[9px] font-black uppercase">ID DEAL</TableHead>
+                            <TableHead className="text-[9px] font-black uppercase">COMMODITY</TableHead>
+                            <TableHead className="text-[9px] font-black uppercase">FECHA</TableHead>
+                            <TableHead className="text-[9px] font-black uppercase">CUMPLIMIENTO</TableHead>
+                            <TableHead className="text-[9px] font-black uppercase text-right">AUDITOR</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {deals?.map((deal) => (
+                            <TableRow key={deal.id}>
+                              <TableCell className="text-[10px] font-bold">#{deal.id.substring(0, 8).toUpperCase()}</TableCell>
+                              <TableCell className="text-[10px] font-bold uppercase">{deal.commodity}</TableCell>
+                              <TableCell className="text-[10px] font-medium">{format(new Date(deal.createdAt), 'dd/MM/yyyy')}</TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-none font-black text-[8px]">{deal.complianceScore}% OK</Badge>
+                              </TableCell>
+                              <TableCell className="text-right text-[10px] font-black text-primary">ARKHA AI</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                   </CardContent>
+                </Card>
+              </div>
+            )}
+
             {activeTab === 'branding' && (
               <div className="space-y-6">
                 <Card className="bg-card border-border shadow-xl rounded-2xl p-8">
@@ -1012,6 +1057,7 @@ export default function ArkhaGlobalApp() {
                     <div className="space-y-6">
                       <p className="text-[10px] font-black uppercase opacity-60">{t.payments.balance}</p>
                       <h2 className="text-4xl font-black tracking-tighter">${walletBalance.toLocaleString()}</h2>
+                      <p className="text-[10px] font-black uppercase text-primary">LIQUIDACIÓN USD DIGITAL (L2)</p>
                     </div>
                 </Card>
               </div>
@@ -1219,6 +1265,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
     { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
     { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
     { icon: Radar, label: t.sidebar.border, tab: 'border' },
+    { icon: History, label: t.sidebar.audit, tab: 'audit' },
     { icon: Palette, label: t.sidebar.branding, tab: 'branding' },
     { icon: Banknote, label: t.sidebar.payments, tab: 'payments' },
   ];
