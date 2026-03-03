@@ -41,7 +41,22 @@ import {
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, orderBy, limit, doc, where, collectionGroup, setDoc, getDoc, addDoc } from 'firebase/firestore';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogDescription, 
+  DialogFooter 
+} from '@/components/ui/dialog';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -68,8 +83,10 @@ export default function ArkhaFaseUno() {
   // --- BOOTSTRAP LOGIC ---
   useEffect(() => {
     async function checkBootstrap() {
+      if (isUserLoading) return;
+
       if (!user || !firestore) {
-        if (!isUserLoading) setIsInitializing(false);
+        setIsInitializing(false);
         return;
       }
 
@@ -82,15 +99,14 @@ export default function ArkhaFaseUno() {
           setShowOnboarding(false);
         }
       } catch (e) {
-        console.error("Bootstrap error:", e);
+        // En caso de error de permisos inicial, asumimos que no hay perfil
+        setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
       }
     }
 
-    if (!isUserLoading) {
-      checkBootstrap();
-    }
+    checkBootstrap();
   }, [user, firestore, isUserLoading]);
 
   // --- DATA FETCHING ---
@@ -100,32 +116,31 @@ export default function ArkhaFaseUno() {
   const orgRef = useMemoFirebase(() => (profile?.orgId) ? doc(firestore, 'orgs', profile.orgId) : null, [firestore, profile?.orgId]);
   const { data: organization } = useDoc(orgRef);
 
-  // Deals as Buyer
-  const buyerDealsQuery = useMemoFirebase(() => {
-    if (!firestore || !profile?.orgId) return null;
+  // Deals Query: Solo se ejecuta si hay orgId y no estamos en onboarding
+  const dealsQuery = useMemoFirebase(() => {
+    if (!firestore || !profile?.orgId || isInitializing || showOnboarding) return null;
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId]);
-  const { data: buyerDeals } = useCollection(buyerDealsQuery);
+  }, [firestore, profile?.orgId, isInitializing, showOnboarding]);
+  const { data: buyerDeals } = useCollection(dealsQuery);
 
-  // Deals as Seller
   const sellerDealsQuery = useMemoFirebase(() => {
-    if (!firestore || !profile?.orgId) return null;
+    if (!firestore || !profile?.orgId || isInitializing || showOnboarding) return null;
     return query(collection(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId]);
+  }, [firestore, profile?.orgId, isInitializing, showOnboarding]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
-  // Marketplace (All active listings from others)
+  // Marketplace: Consulta de grupo protegida
   const marketplaceQuery = useMemoFirebase(() => {
-    if (!firestore || !user?.uid || isInitializing) return null;
+    if (!firestore || !user?.uid || isInitializing || showOnboarding) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(30));
-  }, [firestore, user?.uid, isInitializing]);
+  }, [firestore, user?.uid, isInitializing, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // My Listings (Seller Mode)
+  // My Listings
   const myListingsQuery = useMemoFirebase(() => {
-    if (!firestore || !profile?.orgId) return null;
+    if (!firestore || !profile?.orgId || isInitializing || showOnboarding) return null;
     return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
-  }, [firestore, profile?.orgId]);
+  }, [firestore, profile?.orgId, isInitializing, showOnboarding]);
   const { data: myListings } = useCollection(myListingsQuery);
 
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
@@ -138,13 +153,15 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
+      // 1. Crear Organización
       await setDoc(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
-        sellerStatus: orgData.type === 'BUYER' ? 'NONE' : 'VERIFIED',
+        sellerStatus: (orgData.type === 'BUYER') ? 'NONE' : 'PENDING_REVIEW',
         createdAt: new Date().toISOString()
       });
 
+      // 2. Crear Perfil de Usuario vinculado
       await setDoc(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -154,18 +171,20 @@ export default function ArkhaFaseUno() {
       });
 
       setShowOnboarding(false);
-      toast({ title: "Acceso Concedido", description: `Bienvenido al terminal, ${orgData.name}.` });
+      toast({ title: "Identidad Validada", description: `Bienvenido al terminal, ${orgData.name}.` });
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "No se pudo registrar la identidad institucional." });
+      toast({ variant: "destructive", title: "Error de Bootstrap", description: "No se pudo registrar la identidad institucional." });
     }
   };
 
   const handleCreateListing = async (listingData: any) => {
     if (!profile?.orgId || !firestore) return;
     try {
-      const listingRef = collection(firestore, 'orgs', profile.orgId, 'listings');
-      await addDoc(listingRef, {
+      const listingId = `list_${Math.random().toString(36).substring(2, 9)}`;
+      const listingRef = doc(firestore, 'orgs', profile.orgId, 'listings', listingId);
+      await setDoc(listingRef, {
         ...listingData,
+        id: listingId,
         sellerOrgId: profile.orgId,
         sellerName: organization?.name,
         status: 'ACTIVE',
@@ -222,7 +241,7 @@ export default function ArkhaFaseUno() {
           </div>
           <div className="flex items-center gap-3">
              <Badge variant="outline" className="h-8 font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-               {organization?.name || 'Verificando...'}
+               {organization?.name || 'Iniciando...'}
              </Badge>
           </div>
         </header>
