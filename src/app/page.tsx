@@ -79,8 +79,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarGroup,
-  SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -107,6 +105,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 
 type TabType = 'control' | 'deals' | 'marketplace' | 'agent' | 'border' | 'branding' | 'payments';
 type TransportType = 'MARITIME' | 'AIR' | 'TERRESTRIAL';
@@ -128,7 +127,7 @@ export default function ArkhaGlobalApp() {
   const [livePrices, setLivePrices] = useState<CommodityPrice[]>([]);
   const [isSyncingMarket, setIsSyncingMarket] = useState(false);
 
-  const [orgName, setOrgName] = useState('ARKHA');
+  const [orgName, setOrgName] = useState('arkha');
 
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentStep, setPaymentStep] = useState(0);
@@ -361,12 +360,15 @@ export default function ArkhaGlobalApp() {
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background text-foreground overflow-hidden">
         <ArkhaSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSelectedDealId(null); }} orgName={orgName} onLogout={() => signOut(auth)} />
-        <SidebarInset className="relative flex flex-col min-h-screen w-full overflow-hidden">
+        <SidebarInset className="relative flex flex-col h-screen w-full overflow-hidden">
           <header className="flex h-14 w-full items-center justify-between px-6 border-b border-border bg-white z-20 shrink-0">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="hover:text-primary transition-colors h-8 w-8" />
+              <SidebarTrigger className="-ml-1 hover:text-primary transition-colors h-8 w-8" />
+              <Separator orientation="vertical" className="h-4" />
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{activeTab === 'control' ? 'Centro de Control' : activeTab.toUpperCase()}</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  {activeTab === 'control' ? 'Centro de Control' : activeTab.toUpperCase()}
+                </span>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -1093,10 +1095,10 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
     <Sidebar className="bg-primary border-none shadow-none text-white z-30 h-full" style={{ "--sidebar-width": "18rem" } as any}>
       <SidebarHeader className="h-20 flex items-center px-6 shrink-0">
         <div className="flex items-center gap-3 font-bold text-xl tracking-tight text-white group cursor-pointer" onClick={() => onTabChange('control')}>
-          <div className="h-8 w-8 bg-white/20 flex items-center justify-center rounded-lg rotate-6 border border-white/20">
-            <Zap className="h-5 w-5 text-white -rotate-6" />
+          <div className="h-10 w-10 bg-white/20 flex items-center justify-center rounded-xl border border-white/30">
+            <Zap className="h-6 w-6 text-white" />
           </div>
-          <span className="font-extrabold lowercase">{orgName}</span>
+          <span className="font-extrabold text-2xl lowercase tracking-tighter">{orgName}</span>
         </div>
       </SidebarHeader>
 
@@ -1114,7 +1116,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <Home className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Centro de Control</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Centro de Control</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1128,7 +1130,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <Handshake className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Operaciones (Deal Rooms)</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Operaciones (Deal Rooms)</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1142,7 +1144,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <ShoppingBag className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Marketplace</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Marketplace</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1156,7 +1158,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <FileSearch className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Agente de Cumplimiento</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Agente de Cumplimiento</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1170,7 +1172,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <Radar className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Logística Fronteriza</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Logística Fronteriza</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1184,7 +1186,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <Palette className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Personalización</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Personalización</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1198,7 +1200,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   )}
                 >
                   <Banknote className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Cuentas y Liquidación</span>
+                  <span className="font-bold text-xs uppercase tracking-widest truncate">Cuentas y Liquidación</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
