@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -56,7 +55,12 @@ import {
   MessageSquare,
   Plane,
   Truck,
-  Settings
+  Settings,
+  Scale,
+  CalendarClock,
+  SearchCode,
+  MapPin,
+  Check
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -219,6 +223,16 @@ export default function ArkhaGlobalApp() {
     return [...base, { type: 'CARTA PORTE', status: 'PENDING', url: '#' }];
   };
 
+  const getMilestones = (type: TransportType) => {
+    const base = [
+      { label: 'SALIDA PLANTA', status: 'COMPLETE', timestamp: '08:45 AM' },
+      { label: 'EN TRÁNSITO', status: 'ACTIVE', timestamp: '-' },
+    ];
+    if (type === 'MARITIME') return [...base, { label: 'ZARPE PUERTO', status: 'PENDING', timestamp: '-' }, { label: 'ATRAQUE DESTINO', status: 'PENDING', timestamp: '-' }, { label: 'ENTREGA FINAL', status: 'PENDING', timestamp: '-' }];
+    if (type === 'AIR') return [...base, { label: 'DESPEGUE', status: 'PENDING', timestamp: '-' }, { label: 'ATERRIZAJE', status: 'PENDING', timestamp: '-' }, { label: 'ENTREGA FINAL', status: 'PENDING', timestamp: '-' }];
+    return [...base, { label: 'CRUCE FRONTERA', status: 'PENDING', timestamp: '-' }, { label: 'RECINTO ADUANAL', status: 'PENDING', timestamp: '-' }, { label: 'ENTREGA FINAL', status: 'PENDING', timestamp: '-' }];
+  };
+
   const createDeal = (commodity: any) => {
     if (!user || !firestore) return;
     const newDeal = {
@@ -230,11 +244,15 @@ export default function ArkhaGlobalApp() {
       amount: parseFloat(commodity.price.replace(',', '')),
       quantity: parseInt(commodity.moq),
       unit: commodity.unit,
+      complianceScore: 85,
       riskScore: 5,
       disputeProbability: 12,
+      delayProbability: 18,
+      inspectionProbability: 5,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       documents: getRequiredDocs(rfqTransport),
+      logisticsMilestones: getMilestones(rfqTransport),
       activity: [
         { time: format(new Date(), 'hh:mm a'), user: 'SYSTEM', action: 'DEAL_ROOM_OPENED', desc: `Operación ${rfqTransport} iniciada automáticamente.` },
         { time: format(new Date(), 'hh:mm a'), user: 'ARKHA AI', action: 'DOC_VALIDATED', desc: 'Contrato base validado por inteligencia regional.' }
@@ -305,7 +323,8 @@ export default function ArkhaGlobalApp() {
             updateDocumentNonBlocking(doc(firestore, 'deals', selectedDealId), { 
               documents: updatedDocs,
               activity: newActivity,
-              riskScore: result.analysis.riskStatus === 'LOW' ? 2 : 15
+              riskScore: result.analysis.riskStatus === 'LOW' ? 2 : 15,
+              complianceScore: result.analysis.riskStatus === 'LOW' ? 98 : 75
             });
           }
         }
@@ -498,9 +517,9 @@ export default function ArkhaGlobalApp() {
                                       <div className="space-y-1.5">
                                         <div className="flex justify-between items-end">
                                           <span className="text-[9px] font-bold text-muted-foreground uppercase">{t.deals.disputeProb}</span>
-                                          <span className="text-xs font-black text-slate-800">{deal.disputeProbability}%</span>
+                                          <span className="text-xs font-black text-slate-800">{deal.disputeProbability || 0}%</span>
                                         </div>
-                                        <Progress value={deal.disputeProbability} className="h-1 bg-slate-200" />
+                                        <Progress value={deal.disputeProbability || 0} className="h-1 bg-slate-200" />
                                       </div>
                                    </div>
                                 </div>
@@ -535,7 +554,7 @@ export default function ArkhaGlobalApp() {
                   </>
                 ) : (
                   <div className="space-y-6 animate-in slide-in-from-right duration-500">
-                    <div className="flex items-center justify-between bg-white p-6 rounded-2xl shadow-xl">
+                    <div className="flex items-center justify-between bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
                       <div className="flex items-center gap-4">
                         <Button variant="ghost" size="icon" onClick={() => setSelectedDealId(null)} className="h-10 w-10 rounded-full hover:bg-slate-100">
                           <ArrowLeft className="h-5 w-5" />
@@ -550,36 +569,122 @@ export default function ArkhaGlobalApp() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex gap-3">
-                        <Button variant="outline" className="h-10 text-[10px] font-black uppercase tracking-widest gap-2 rounded-xl">
+                      <div className="flex items-center gap-8">
+                         <div className="text-center">
+                           <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">MONTO TOTAL</p>
+                           <p className="text-xl font-black text-slate-800">${selectedDeal?.amount.toLocaleString()}</p>
+                         </div>
+                         <div className="h-10 w-px bg-slate-100" />
+                         <div className="text-center">
+                           <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">COMPLIANCE HEALTH</p>
+                           <div className="flex items-center gap-2">
+                             <span className={cn("text-xl font-black", (selectedDeal?.complianceScore || 0) > 90 ? "text-emerald-500" : "text-orange-500")}>
+                               {selectedDeal?.complianceScore || 0}%
+                             </span>
+                             <ShieldCheck className={cn("h-4 w-4", (selectedDeal?.complianceScore || 0) > 90 ? "text-emerald-500" : "text-orange-500")} />
+                           </div>
+                         </div>
+                         <Button variant="outline" className="h-10 text-[10px] font-black uppercase tracking-widest gap-2 rounded-xl">
                           <MessageSquare className="h-4 w-4" /> CHAT
                         </Button>
                       </div>
                     </div>
 
                     {selectedDeal?.status === 'NEGOTIATION' && (
-                      <Card className="bg-orange-500 border-none shadow-xl rounded-2xl p-6 text-white">
-                        <div className="flex items-center justify-between">
+                      <Card className="bg-orange-500 border-none shadow-xl rounded-2xl p-6 text-white overflow-hidden relative">
+                        <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
+                        <div className="flex items-center justify-between relative z-10">
                           <div className="flex items-center gap-4">
-                            <ShieldAlert className="h-8 w-8" />
+                            <div className="h-12 w-12 rounded-xl bg-white/20 flex items-center justify-center">
+                              <ShieldAlert className="h-6 w-6 text-white" />
+                            </div>
                             <div className="space-y-1">
-                              <h3 className="text-lg font-black uppercase tracking-tighter">ACCIÓN REQUERIDA: FONDEAR OPERACIÓN</h3>
+                              <h3 className="text-lg font-black uppercase tracking-tighter">ACCIÓN REQUERIDA: FONDEAR OPERACIÓN EN ESCROW</h3>
+                              <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">DEPÓSITO DE SEGURIDAD PARA INICIAR LOGÍSTICA</p>
                             </div>
                           </div>
-                          <Button onClick={() => handlePurchase(selectedDeal)} className="bg-white text-orange-600 hover:bg-white/90 font-black uppercase text-xs h-12 px-8 rounded-xl">
+                          <Button onClick={() => handlePurchase(selectedDeal)} className="bg-white text-orange-600 hover:bg-white/90 font-black uppercase text-xs h-12 px-8 rounded-xl shadow-lg">
                             FONDEAR $ {selectedDeal.amount.toLocaleString()}
                           </Button>
                         </div>
                       </Card>
                     )}
 
-                    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+                    <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
                       <div className="space-y-6">
+                        
+                        <div className="grid grid-cols-2 gap-6">
+                          {/* Risk Engine Card */}
+                          <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-900 text-white py-4 px-6 flex flex-row items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <SearchCode className="h-4 w-4 text-primary" />
+                                <CardTitle className="text-[10px] font-black uppercase tracking-widest">MOTOR DE RIESGO IA</CardTitle>
+                              </div>
+                              <Badge variant="outline" className="text-[8px] font-black border-primary/40 text-primary">PREDICTIVE</Badge>
+                            </CardHeader>
+                            <CardContent className="p-6 space-y-4">
+                              <div className="grid gap-4">
+                                <div className="space-y-1.5">
+                                  <div className="flex justify-between items-end">
+                                    <span className="text-[9px] font-bold text-muted-foreground uppercase">PROBABILIDAD DISPUTA</span>
+                                    <span className="text-xs font-black">{selectedDeal?.disputeProbability}%</span>
+                                  </div>
+                                  <Progress value={selectedDeal?.disputeProbability} className="h-1.5 bg-slate-100" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <div className="flex justify-between items-end">
+                                    <span className="text-[9px] font-bold text-muted-foreground uppercase">PROBABILIDAD RETRASO</span>
+                                    <span className="text-xs font-black">{selectedDeal?.delayProbability}%</span>
+                                  </div>
+                                  <Progress value={selectedDeal?.delayProbability} className="h-1.5 bg-slate-100" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <div className="flex justify-between items-end">
+                                    <span className="text-[9px] font-bold text-muted-foreground uppercase">PROBABILIDAD INSPECCIÓN</span>
+                                    <span className="text-xs font-black">{selectedDeal?.inspectionProbability}%</span>
+                                  </div>
+                                  <Progress value={selectedDeal?.inspectionProbability} className="h-1.5 bg-slate-100" />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* Logistics Milestones */}
+                          <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-50 border-b border-slate-100 py-4 px-6">
+                              <div className="flex items-center gap-3">
+                                <MapPin className="h-4 w-4 text-slate-700" />
+                                <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-700">HITOS LOGÍSTICOS</CardTitle>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="p-6">
+                               <div className="space-y-4">
+                                 {(selectedDeal?.logisticsMilestones || getMilestones(selectedDeal?.transportType || 'TERRESTRIAL')).map((m: any, idx: number) => (
+                                   <div key={idx} className="flex items-center justify-between">
+                                      <div className="flex items-center gap-3">
+                                        <div className={cn(
+                                          "h-5 w-5 rounded-full flex items-center justify-center",
+                                          m.status === 'COMPLETE' ? "bg-emerald-500 text-white" : 
+                                          m.status === 'ACTIVE' ? "bg-primary animate-pulse text-white" : "bg-slate-100 text-slate-300"
+                                        )}>
+                                          {m.status === 'COMPLETE' ? <Check className="h-3 w-3" /> : <div className="h-1.5 w-1.5 rounded-full bg-current" />}
+                                        </div>
+                                        <span className={cn("text-[10px] font-black uppercase tracking-tight", m.status === 'PENDING' ? "text-slate-400" : "text-slate-700")}>{m.label}</span>
+                                      </div>
+                                      <span className="text-[9px] font-bold text-muted-foreground uppercase">{m.timestamp}</span>
+                                   </div>
+                                 ))}
+                               </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+
                         <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
                           <CardHeader className="bg-slate-50 border-b border-slate-100 py-4 px-6 flex flex-row items-center justify-between">
                             <div className="flex items-center gap-3">
                               <FileCheck className="h-4 w-4 text-slate-700" />
-                              <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">BIBLIOTECA DE DOCUMENTOS ({selectedDeal?.transportType})</CardTitle>
+                              <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-700">BIBLIOTECA DE DOCUMENTOS ({selectedDeal?.transportType})</CardTitle>
                             </div>
                             <Button variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()} className="text-[10px] font-black uppercase text-primary rounded-lg gap-2">
                               <Plus className="h-3.5 w-3.5" /> SUBIR
@@ -605,8 +710,9 @@ export default function ArkhaGlobalApp() {
                                     </TableCell>
                                     <TableCell>
                                       <Badge variant="outline" className={cn(
-                                        "text-[8px] font-black uppercase border-none px-2",
-                                        doc.status === 'VALIDATED' || doc.status === 'READY' ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500"
+                                        "text-[8px] font-black uppercase border-none px-2 py-0.5",
+                                        doc.status === 'VALIDATED' || doc.status === 'READY' ? "bg-emerald-50 text-emerald-600" : 
+                                        doc.status === 'RISK_DETECTED' ? "bg-red-50 text-red-600" : "bg-slate-100 text-slate-500"
                                       )}>
                                         {doc.status}
                                       </Badge>
@@ -624,58 +730,60 @@ export default function ArkhaGlobalApp() {
                         <Card className="bg-white border-none shadow-xl rounded-2xl overflow-hidden">
                           <CardHeader className="bg-slate-50 border-b border-slate-100 py-4 px-6">
                             <div className="flex items-center gap-3">
-                              <Wallet className="h-4 w-4 text-slate-700" />
-                              <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">FLUJO FINANCIERO (ESCROW)</CardTitle>
+                              <Banknote className="h-4 w-4 text-slate-700" />
+                              <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-700">FLUJO FINANCIERO (ESCROW)</CardTitle>
                             </div>
                           </CardHeader>
                           <CardContent className="p-8">
                             <div className="grid grid-cols-4 gap-4 relative">
                               {[
                                 { label: 'ESCROW CREADO', status: 'COMPLETE', icon: Plus },
-                                { label: 'FONDOS DEPOSITADOS', status: selectedDeal?.status !== 'NEGOTIATION' ? 'COMPLETE' : 'PENDING', icon: Banknote },
+                                { label: 'FONDOS DEPOSITADOS', status: selectedDeal?.status !== 'NEGOTIATION' ? 'COMPLETE' : 'PENDING', icon: Wallet },
                                 { label: 'INSPECCIÓN OK', status: 'PENDING', icon: ShieldCheck },
-                                { label: 'LIQUIDACIÓN', status: 'PENDING', icon: Zap }
+                                { label: 'LIQUIDACIÓN FINAL', status: 'PENDING', icon: Zap }
                               ].map((step, i) => (
                                 <div key={i} className="flex flex-col items-center gap-3 relative z-10">
                                   <div className={cn(
-                                    "h-10 w-10 rounded-full flex items-center justify-center border-4",
-                                    step.status === 'COMPLETE' ? "bg-primary border-primary/20 text-white" : "bg-white border-slate-100 text-slate-300"
+                                    "h-12 w-12 rounded-2xl flex items-center justify-center border-4 transition-all duration-500",
+                                    step.status === 'COMPLETE' ? "bg-primary border-primary/20 text-white shadow-lg" : "bg-white border-slate-100 text-slate-300"
                                   )}>
-                                    <step.icon className="h-5 w-5" />
+                                    <step.icon className="h-6 w-6" />
                                   </div>
-                                  <span className="text-[9px] font-black uppercase tracking-widest text-center">{step.label}</span>
+                                  <span className="text-[9px] font-black uppercase tracking-widest text-center leading-tight max-w-[80px]">{step.label}</span>
                                 </div>
                               ))}
+                              {/* Connector Lines */}
+                              <div className="absolute top-6 left-0 w-full h-0.5 bg-slate-100 -z-0" />
                             </div>
                           </CardContent>
                         </Card>
                       </div>
 
-                      <Card className="bg-white border-none shadow-xl rounded-2xl flex flex-col h-[700px]">
+                      <Card className="bg-white border-none shadow-xl rounded-2xl flex flex-col h-[750px]">
                         <CardHeader className="bg-slate-50 border-b border-slate-100 py-4 px-6 flex flex-row items-center justify-between">
                           <div className="flex items-center gap-3">
                             <History className="h-4 w-4 text-slate-700" />
-                            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-700">HISTORIAL VIVO</CardTitle>
+                            <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-700">HISTORIAL VIVO DE OPERACIÓN</CardTitle>
                           </div>
-                          <Badge className="bg-emerald-500/10 text-emerald-500 text-[8px] font-black uppercase">LIVE</Badge>
+                          <Badge className="bg-emerald-500/10 text-emerald-500 text-[8px] font-black uppercase animate-pulse">LIVE TRACK</Badge>
                         </CardHeader>
                         <ScrollArea className="flex-1 p-6">
                           <div className="space-y-8 relative">
                             {selectedDeal?.activity?.map((act: any, i: number) => (
                               <div key={i} className="flex gap-4 relative z-10">
                                 <div className={cn(
-                                  "h-8 w-8 rounded-lg flex items-center justify-center shrink-0 border",
-                                  act.user === 'ARKHA AI' ? "bg-primary text-white" : "bg-white text-slate-600"
+                                  "h-8 w-8 rounded-lg flex items-center justify-center shrink-0 border shadow-sm",
+                                  act.user === 'ARKHA AI' ? "bg-slate-900 text-primary border-slate-800" : "bg-white text-slate-600 border-slate-100"
                                 )}>
                                   {act.user === 'ARKHA AI' ? <Zap className="h-4 w-4" /> : <User className="h-4 w-4" />}
                                 </div>
-                                <div className="space-y-1 pb-2">
+                                <div className="space-y-1 pb-2 border-b border-slate-50 w-full">
                                   <div className="flex items-center gap-3">
                                     <span className="text-[9px] font-black text-primary uppercase">{act.user}</span>
                                     <span className="text-[9px] font-bold text-muted-foreground">{act.time}</span>
                                   </div>
                                   <p className="text-xs font-black uppercase text-slate-800 tracking-tight leading-tight">{act.action}</p>
-                                  <p className="text-[10px] font-medium text-slate-600">{act.desc}</p>
+                                  <p className="text-[10px] font-medium text-slate-600 leading-relaxed">{act.desc}</p>
                                 </div>
                               </div>
                             ))}
@@ -961,7 +1069,7 @@ export default function ArkhaGlobalApp() {
                 <SelectContent>
                   <SelectItem value="MARITIME" className="font-bold">🚢 MARÍTIMO (Sea Freight)</SelectItem>
                   <SelectItem value="AIR" className="font-bold">✈️ AÉREO (Air Freight)</SelectItem>
-                  <SelectItem value="TERRESTRIAL" className="font-bold">🚛 TERRESTRE (Land Transport)</SelectItem>
+                  <SelectItem value="TERRESTRIAL" className="font-bold">🚛 TERRESTE (Land Transport)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

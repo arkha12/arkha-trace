@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "UserProfile": {
@@ -32,8 +31,11 @@
         "amount": { "type": "number" },
         "quantity": { "type": "number" },
         "unit": { "type": "string" },
-        "riskScore": { "type": "number" },
+        "complianceScore": { "type": "number", "description": "Global compliance health percentage." },
+        "riskScore": { "type": "number", "description": "Documentary risk level." },
         "disputeProbability": { "type": "number" },
+        "delayProbability": { "type": "number" },
+        "inspectionProbability": { "type": "number" },
         "documents": {
           "type": "array",
           "items": {
@@ -45,7 +47,30 @@
             }
           }
         },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "logisticsMilestones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string" },
+              "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "COMPLETE"] },
+              "timestamp": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "activity": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "time": { "type": "string" },
+              "user": { "type": "string" },
+              "action": { "type": "string" },
+              "desc": { "type": "string" }
+            }
+          }
+        }
       },
       "required": ["id", "status", "transportType", "commodity", "sellerId", "buyerId", "amount", "createdAt"]
     }
