@@ -19,8 +19,7 @@ import {
   Building2, 
   ArrowLeft,
   Wallet,
-  LayoutDashboard,
-  AlertCircle
+  LayoutDashboard
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -61,7 +60,7 @@ import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 type TabType = 'control' | 'deals' | 'marketplace' | 'my-listings';
 
-export default function ArkhaFaseUno() {
+export default function ArkhaTerminal() {
   const { user, isUserLoading: isAuthLoading } = useUser();
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
@@ -75,7 +74,7 @@ export default function ArkhaFaseUno() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
-  // 1. BOOTSTRAP GATE: Verificamos perfil antes de activar queries
+  // BOOTSTRAP: Verificar perfil antes de activar queries
   useEffect(() => {
     async function checkBootstrap() {
       if (isAuthLoading) return;
@@ -84,21 +83,17 @@ export default function ArkhaFaseUno() {
         return;
       }
       
-      console.log(`[ARKHA] Bootstrap Check for UID: ${user.uid}`);
       try {
         const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
         
         if (!profileSnap.exists()) {
-          console.log("[ARKHA] No profile found. Triggering Onboarding.");
           setShowOnboarding(true);
         } else {
-          console.log("[ARKHA] Profile detected. orgId:", profileSnap.data()?.orgId);
           setShowOnboarding(false);
         }
       } catch (e) {
         console.error("[ARKHA] Bootstrap Error:", e);
-        // Si hay error de permisos al leer el propio perfil, probablemente no existe
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -107,11 +102,11 @@ export default function ArkhaFaseUno() {
     checkBootstrap();
   }, [user, firestore, isAuthLoading]);
 
-  // 2. QUERY GATES: Solo se activan si !isInitializing && profile?.orgId existe
+  // QUERY GATES: No se ejecutan hasta que isInitializing es false y existe un usuario
   const profileRef = useMemoFirebase(() => {
-    if (isInitializing || isAuthLoading || !user?.uid) return null;
+    if (isInitializing || !user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
-  }, [firestore, user?.uid, isInitializing, isAuthLoading]);
+  }, [firestore, user?.uid, isInitializing]);
   const { data: profile } = useDoc(profileRef);
 
   const orgRef = useMemoFirebase(() => {
@@ -120,14 +115,12 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId]);
   const { data: organization } = useDoc(orgRef);
 
-  // Marketplace: Visible para todos los autenticados (con gate de inicialización)
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || !user || showOnboarding) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
   }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // Mis Negocios: Solo si tengo OrgId
   const dealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
@@ -156,7 +149,6 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
-      // 1. Crear Organización
       setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -164,7 +156,6 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
-      // 2. Crear Perfil de Usuario (Esto desbloquea el resto de las reglas)
       setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -239,7 +230,7 @@ export default function ArkhaFaseUno() {
             </div>
           </div>
           <Badge variant="outline" className="font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-            {organization?.name || 'Iniciando...'}
+            {organization?.name || 'Iniciando Terminal...'}
           </Badge>
         </header>
 
