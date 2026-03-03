@@ -7,14 +7,11 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // En Next.js 15, allowedDevOrigins se configura en la raíz de experimental o según la versión
-  // El error indicaba que no se reconocía dentro de experimental, intentamos moverlo o ajustar
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',
     },
   },
-  // Algunos entornos de workstations requieren esto para HMR y previsualización
   async headers() {
     return [
       {

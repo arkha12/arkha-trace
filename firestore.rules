@@ -2,38 +2,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Funciones de utilidad Senior
+    // Función base de autenticación
     function isSignedIn() {
       return request.auth != null;
     }
-    
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
 
-    // Permitir a cualquier usuario autenticado crear su perfil inicial
+    // Permitir a cualquier usuario autenticado gestionar su propio perfil
     match /userProfiles/{userId} {
-      allow read, write: if isSignedIn() && isOwner(userId);
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Organizaciones: Permitir creación y lectura para miembros
+    // Permitir a cualquier usuario autenticado crear y leer organizaciones (Fase 1)
     match /orgs/{orgId} {
-      allow create: if isSignedIn();
-      allow read: if isSignedIn(); // Permitimos leer datos básicos para el Marketplace
-      allow update: if isSignedIn(); // Simplificado para el MVP de Fase 1
+      allow read, write: if isSignedIn();
       
-      match /listings/{listingId} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn();
-      }
-      
-      match /deals/{dealId} {
+      // Regla recursiva para subcolecciones de la org (listings, etc)
+      match /{allSubcollections=**} {
         allow read, write: if isSignedIn();
       }
     }
 
-    // REGLAS CRÍTICAS PARA COLLECTION GROUP (Marketplace)
-    // Esto resuelve el error "method: list path: /"
+    // REGLAS CRÍTICAS PARA COLLECTION GROUP (Marketplace y Deals)
+    // Permite consultas globales a través de toda la base de datos
     match /{path=**}/listings/{listingId} {
       allow read, list: if isSignedIn();
     }
@@ -42,7 +32,7 @@ service cloud.firestore {
       allow read, list: if isSignedIn();
     }
     
-    // Regla de seguridad por defecto para otros documentos
+    // Regla de seguridad por defecto para asegurar que nada falle por falta de match
     match /{document=**} {
       allow read, write: if isSignedIn();
     }

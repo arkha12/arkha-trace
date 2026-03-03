@@ -36,7 +36,7 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
-import { collection, query, limit, doc, where, collectionGroup, setDoc, getDoc } from 'firebase/firestore';
+import { collection, query, limit, doc, where, collectionGroup, getDoc } from 'firebase/firestore';
 import { 
   Dialog, 
   DialogContent, 
@@ -51,6 +51,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 type TabType = 'control' | 'deals' | 'marketplace' | 'my-listings';
 
@@ -110,15 +111,14 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: organization } = useDoc(orgRef);
 
-  // Market: Gate query until profile is ready OR explicitly allow if authenticated
+  // Marketplace: Gate strictly until system is initialized and user profile status is known
   const marketplaceQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !firestore || !user) return null;
-    // Permitimos ver el marketplace incluso si no hay perfil aún, si las reglas lo permiten
+    if (isInitializing || isUserLoading || !firestore || !user || showOnboarding) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
-  }, [firestore, isInitializing, isUserLoading, user]);
+  }, [firestore, isInitializing, isUserLoading, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // Deals: Gate query strictly until orgId is available
+  // Deals & Inventory: Gate strictly until orgId is available
   const dealsQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
@@ -137,7 +137,7 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  // Processing state
+  // Data processing
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
   const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
@@ -149,21 +149,21 @@ export default function ArkhaFaseUno() {
     
     try {
       // Step 1: Create Organization
-      await setDoc(doc(firestore, 'orgs', orgId), {
+      setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
         sellerStatus: (orgData.type === 'BUYER') ? 'NONE' : 'VERIFIED',
         createdAt: new Date().toISOString()
-      });
+      }, { merge: true });
 
       // Step 2: Create User Profile
-      await setDoc(doc(firestore, 'userProfiles', user.uid), {
+      setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
         orgId: orgId,
         role: 'ADMIN',
         createdAt: new Date().toISOString()
-      });
+      }, { merge: true });
 
       setShowOnboarding(false);
       toast({ title: "Terminal Activada", description: "Configuración corporativa completa." });
@@ -176,45 +176,37 @@ export default function ArkhaFaseUno() {
 
   const handleCreateListing = async (listingData: any) => {
     if (!profile?.orgId || !firestore) return;
-    try {
-      const listingId = `list_${Math.random().toString(36).substring(2, 9)}`;
-      await setDoc(doc(firestore, 'orgs', profile.orgId, 'listings', listingId), {
-        ...listingData,
-        id: listingId,
-        sellerOrgId: profile.orgId,
-        sellerName: organization?.name,
-        status: 'ACTIVE',
-        createdAt: new Date().toISOString()
-      });
-      setIsNewListingOpen(false);
-      toast({ title: "Activo Publicado", description: "La oferta es ahora visible en el mercado." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Error", description: "Fallo al publicar." });
-    }
+    const listingId = `list_${Math.random().toString(36).substring(2, 9)}`;
+    setDocumentNonBlocking(doc(firestore, 'orgs', profile.orgId, 'listings', listingId), {
+      ...listingData,
+      id: listingId,
+      sellerOrgId: profile.orgId,
+      sellerName: organization?.name,
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString()
+    }, { merge: true });
+    setIsNewListingOpen(false);
+    toast({ title: "Activo Publicado", description: "La oferta es ahora visible en el mercado." });
   };
 
   const handleCreateDeal = async () => {
     if (!selectedListing || !profile?.orgId || !firestore) return;
-    try {
-      const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
-      await setDoc(doc(firestore, 'orgs', selectedListing.sellerOrgId, 'deals', dealId), {
-        id: dealId,
-        listingId: selectedListing.id,
-        buyerOrgId: profile.orgId,
-        sellerOrgId: selectedListing.sellerOrgId,
-        commodity: selectedListing.commodity,
-        amount: selectedListing.price * selectedListing.moq,
-        status: 'NEGOTIATION',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-      setIsRfqOpen(false);
-      setActiveTab('deals');
-      setSelectedDealId(dealId);
-      toast({ title: "Operación Iniciada", description: "Deal Room creado correctamente." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Error", description: "Fallo al conectar." });
-    }
+    const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
+    setDocumentNonBlocking(doc(firestore, 'orgs', selectedListing.sellerOrgId, 'deals', dealId), {
+      id: dealId,
+      listingId: selectedListing.id,
+      buyerOrgId: profile.orgId,
+      sellerOrgId: selectedListing.sellerOrgId,
+      commodity: selectedListing.commodity,
+      amount: selectedListing.price * (selectedListing.moq || 1),
+      status: 'NEGOTIATION',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+    setIsRfqOpen(false);
+    setActiveTab('deals');
+    setSelectedDealId(dealId);
+    toast({ title: "Operación Iniciada", description: "Deal Room creado correctamente." });
   };
 
   if (isUserLoading || isInitializing) return <LoadingScreen />;
@@ -228,7 +220,7 @@ export default function ArkhaFaseUno() {
         onLogout={() => signOut(auth)}
         isSeller={organization?.type !== 'BUYER'}
       />
-      <SidebarInset>
+      <SidebarInset className="overflow-hidden">
         <header className="flex h-16 shrink-0 items-center justify-between px-6 border-b bg-white sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <SidebarTrigger />
@@ -273,8 +265,8 @@ export default function ArkhaFaseUno() {
                         <img src={`https://picsum.photos/seed/${item.id}/600/400`} className="w-full h-full object-cover transition-transform group-hover:scale-105" alt="" data-ai-hint="industrial material" />
                         <Badge className="absolute top-3 left-3 bg-white text-primary font-black shadow-sm">{item.incoterm || 'FOB'}</Badge>
                       </div>
-                      <CardContent className="p-6 space-y-4">
-                        <div className="pt-2">
+                      <CardContent className="p-6 pt-6 space-y-4">
+                        <div>
                           <h3 className="font-bold text-lg text-slate-900">{item.commodity}</h3>
                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.sellerName || 'Verified Supplier'}</p>
                         </div>
@@ -318,8 +310,8 @@ export default function ArkhaFaseUno() {
                 <div className="grid gap-4">
                   {myListings?.map(item => (
                     <Card key={item.id} className="rounded-[32px] border-slate-200 bg-white">
-                      <CardContent className="p-6 flex items-center justify-between">
-                        <div className="flex items-center gap-6 pt-2">
+                      <CardContent className="p-6 pt-6 flex items-center justify-between">
+                        <div className="flex items-center gap-6">
                           <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden">
                             <img src={`https://picsum.photos/seed/${item.id}/100/100`} className="w-full h-full object-cover" alt="" data-ai-hint="steel plate" />
                           </div>
@@ -348,8 +340,8 @@ export default function ArkhaFaseUno() {
                     <h1 className="text-2xl font-black">Open Deal Rooms</h1>
                     {allDeals.map(deal => (
                       <Card key={deal.id} className="hover:border-primary/40 cursor-pointer transition-all rounded-[32px] shadow-sm bg-white" onClick={() => setSelectedDealId(deal.id)}>
-                        <CardContent className="p-6 flex items-center justify-between">
-                          <div className="flex items-center gap-5 pt-2">
+                        <CardContent className="p-6 pt-6 flex items-center justify-between">
+                          <div className="flex items-center gap-5">
                             <div className="h-14 w-14 bg-primary/10 text-primary flex items-center justify-center rounded-2xl">
                               <Handshake className="h-7 w-7" />
                             </div>
@@ -412,7 +404,7 @@ function AuthScreen() {
           <span className="text-6xl font-black text-white lowercase tracking-tighter italic">arkha<span className="text-primary">.</span></span>
         </div>
         <Card className="p-10 bg-white/5 border-white/10 backdrop-blur-3xl rounded-[48px] shadow-2xl">
-          <CardContent className="p-0">
+          <CardContent className="p-0 pt-0">
             <p className="text-white/60 text-sm font-medium mb-8">Autonomous Trade Terminal</p>
             <Button 
               className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/40 transition-all hover:scale-[1.02]" 
@@ -470,7 +462,7 @@ function SidebarItem({ tab, current, onClick, icon: Icon, label }: any) {
 function StatCard({ title, value, icon: Icon, color }: any) {
   return (
     <Card className="rounded-[24px] shadow-sm bg-white">
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-6 pt-6 space-y-4">
         <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-slate-50", color)}><Icon className="h-6 w-6" /></div>
         <div className="pt-2">
           <h2 className="text-3xl font-black text-slate-900 tracking-tighter">{value}</h2>
@@ -588,7 +580,7 @@ function RfqDialog({ open, setOpen, listing, onConfirm }: any) {
         </DialogHeader>
         <div className="p-8 bg-slate-50 rounded-[24px] my-6 border border-slate-100">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Estimated Deal Value</p>
-          <p className="text-5xl font-black text-primary tracking-tighter">${(listing.price * listing.moq).toLocaleString()}</p>
+          <p className="text-5xl font-black text-primary tracking-tighter">${(listing.price * (listing.moq || 1)).toLocaleString()}</p>
         </div>
         <Button className="w-full h-20 rounded-2xl font-black text-xl shadow-2xl shadow-primary/30" onClick={onConfirm}>OPEN TRADE CHANNEL</Button>
       </DialogContent>
@@ -609,7 +601,7 @@ function DealRoomView({ deal, onBack }: any) {
         <Badge className="ml-auto bg-primary/10 text-primary font-black px-6 py-2 rounded-full border-primary/20">{deal.status}</Badge>
       </div>
       <Card className="rounded-[32px] border-slate-100 bg-white p-12 shadow-sm">
-        <CardContent className="p-0">
+        <CardContent className="p-0 pt-0">
           <div className="text-center space-y-6 max-w-sm mx-auto">
             <div className="h-20 w-20 bg-blue-50 text-blue-500 rounded-[24px] flex items-center justify-center mx-auto shadow-sm">
                <Wallet className="h-10 w-10" />
@@ -625,3 +617,4 @@ function DealRoomView({ deal, onBack }: any) {
     </div>
   );
 }
+
