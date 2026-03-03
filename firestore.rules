@@ -22,24 +22,32 @@ service cloud.firestore {
     // --- Collection Rules ---
 
     match /userProfiles/{userId} {
-      allow get: if isOwner(userId) || hasRole('admin');
-      allow list: if hasRole('admin');
+      allow get: if isOwner(userId) || hasRole('ADMIN');
+      allow list: if hasRole('ADMIN');
       allow create: if isOwner(userId);
       allow update: if isOwner(userId);
-      allow delete: if hasRole('admin');
+      allow delete: if hasRole('ADMIN');
+    }
+
+    match /orgs/{orgId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+    }
+
+    match /orgs/{orgId}/listings/{listingId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+    }
+
+    // Permitir collectionGroup queries para listings (Marketplace Global)
+    match /{path=**}/listings/{listingId} {
+      allow read: if isSignedIn();
     }
 
     match /deals/{dealId} {
       // Permite lectura y escritura a usuarios autenticados para el flujo del Deal Room
       allow read, create, update: if isSignedIn();
-      allow delete: if hasRole('admin');
-    }
-
-    match /users/{userId}/complianceAudits/{auditId} {
-      allow get, list: if isOwner(userId) || hasRole('admin');
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
-      allow delete: if hasRole('admin');
+      allow delete: if hasRole('ADMIN');
     }
 
     // Global Deny
