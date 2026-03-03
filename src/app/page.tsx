@@ -160,7 +160,7 @@ export default function ArkhaTerminal() {
       setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
-        sellerStatus: (orgData.type === 'BUYER') ? 'NONE' : 'VERIFIED',
+        sellerStatus: 'NONE',
         createdAt: new Date().toISOString()
       }, { merge: true });
 
@@ -618,7 +618,6 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
               <SelectTrigger className="h-14 bg-slate-50 rounded-2xl border-slate-100 text-lg font-bold"><SelectValue placeholder="Role" /></SelectTrigger>
               <SelectContent className="rounded-2xl">
                 <SelectItem value="BUYER">Comprador (Constructor/Fábrica)</SelectItem>
-                <SelectItem value="SELLER">Vendedor (Siderúrgica/Broker)</SelectItem>
                 <SelectItem value="BOTH">Operador Logístico</SelectItem>
               </SelectContent>
             </Select>
