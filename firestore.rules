@@ -11,7 +11,7 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
-    // Verifica si el perfil existe antes de intentar leerlo
+    // Verifica si el perfil existe
     function hasProfile() {
       return exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
     }
@@ -20,47 +20,44 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
     }
 
-    // 1. Perfiles de Usuario: Crucial para el Bootstrap
+    // 1. Perfiles de Usuario
     match /userProfiles/{userId} {
-      // Permite crear el perfil si el usuario está autenticado y es su propio ID
       allow create: if isSignedIn() && isOwner(userId);
-      // Permite leer/actualizar si es el dueño
-      allow read, update, delete: if isSignedIn() && isOwner(userId);
+      allow read, update: if isSignedIn() && isOwner(userId);
     }
 
-    // 2. Organizaciones: Permite creación inicial y lectura por miembros
+    // 2. Organizaciones
     match /orgs/{orgId} {
-      // Durante el registro (Bootstrap), permitimos crear la org
       allow create: if isSignedIn(); 
-      // Lectura permitida si el usuario pertenece a la org (vía su perfil)
-      allow read: if isSignedIn() && (hasProfile() && getOrgId() == orgId);
+      allow read: if isSignedIn(); // Permitimos lectura para validación institucional
       
-      // 3. Listings (Anidados): Ofertas de la empresa
+      // Listings y Deals anidados
       match /listings/{listingId} {
-        allow write: if isSignedIn() && (hasProfile() && getOrgId() == orgId);
-        allow read: if isSignedIn(); // Permitimos que otros vean las ofertas
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && hasProfile() && getOrgId() == orgId;
       }
       
-      // 4. Deals (Anidados): Negociaciones privadas
       match /deals/{dealId} {
-        // Permitimos escribir si el usuario es de la organización padre
-        allow read, write: if isSignedIn() && (hasProfile() && getOrgId() == orgId);
+        allow read, write: if isSignedIn() && hasProfile() && 
+          (getOrgId() == orgId || resource.data.buyerOrgId == getOrgId());
       }
     }
 
-    // 5. Soporte para Collection Group (Marketplace)
-    // Esto es lo que soluciona el error "method: list path: /"
+    // 3. Soporte para Collection Group (Marketplace Global)
+    // Esto soluciona el error "method: list path: /"
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // 6. Deals Globales (Si se usan en la raíz o vía collectionGroup)
     match /{path=**}/deals/{dealId} {
-       // Permite leer si el usuario es parte de la negociación (comprador o vendedor)
-       // Nota: Esto requiere que los documentos de 'deal' guarden los IDs de las orgs
        allow read: if isSignedIn() && hasProfile() && 
          (resource.data.buyerOrgId == getOrgId() || resource.data.sellerOrgId == getOrgId());
        allow write: if isSignedIn();
+    }
+    
+    // Soporte para la raíz (Evita errores de listado accidental)
+    match /{document=**} {
+      allow read: if isSignedIn() && hasProfile();
     }
   }
 }

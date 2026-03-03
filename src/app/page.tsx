@@ -73,7 +73,7 @@ export default function ArkhaFaseUno() {
     async function checkBootstrap() {
       if (isUserLoading) return;
       if (!user || !firestore) {
-        console.log("[ARKHA] No user detected. Halting initialization.");
+        console.log("[ARKHA] Esperando autenticación...");
         setIsInitializing(false);
         return;
       }
@@ -84,14 +84,14 @@ export default function ArkhaFaseUno() {
         const profileSnap = await getDoc(profileRef);
         
         if (!profileSnap.exists()) {
-          console.warn("[ARKHA] Profile NOT FOUND. Opening onboarding.");
+          console.warn("[ARKHA] Perfil no encontrado. Activando Onboarding.");
           setShowOnboarding(true);
         } else {
-          console.log("[ARKHA] Profile LOADED for Org:", profileSnap.data()?.orgId);
+          console.log("[ARKHA] Perfil cargado. OrgId:", profileSnap.data()?.orgId);
           setShowOnboarding(false);
         }
       } catch (e) {
-        console.error("[ARKHA] Bootstrap check error:", e);
+        console.error("[ARKHA] Error de Bootstrap:", e);
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -113,10 +113,16 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: organization } = useDoc(orgRef);
 
-  // Deals: Only query if profile and orgId exist
+  // Market: Gate query until profile is confirmed
+  const marketplaceQuery = useMemoFirebase(() => {
+    if (isInitializing || isUserLoading || showOnboarding || !firestore) return null;
+    return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
+  }, [firestore, showOnboarding, isInitializing, isUserLoading]);
+  const { data: allListings } = useCollection(marketplaceQuery);
+
+  // Deals: Gate query until orgId is available
   const dealsQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
-    // We use a root-level collectionGroup for cross-org deals
     return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
   }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: buyerDeals } = useCollection(dealsQuery);
@@ -127,21 +133,13 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
-  // Marketplace: Global Discovery
-  const marketplaceQuery = useMemoFirebase(() => {
-    // GATE: Do not query marketplace until onboarding is finished to avoid race conditions
-    if (isInitializing || isUserLoading || showOnboarding || !firestore) return null;
-    return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(30));
-  }, [firestore, showOnboarding, isInitializing, isUserLoading]);
-  const { data: allListings } = useCollection(marketplaceQuery);
-
   const myListingsQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
   }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  // State Management
+  // Processing state
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
   const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
@@ -152,13 +150,11 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
-      console.log("[ARKHA] Iniciando registro atómico para Org:", orgId);
-      
       // Step 1: Create Organization
       await setDoc(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
-        sellerStatus: (orgData.type === 'BUYER') ? 'NONE' : 'PENDING_REVIEW',
+        sellerStatus: (orgData.type === 'BUYER') ? 'NONE' : 'VERIFIED',
         createdAt: new Date().toISOString()
       });
 
@@ -172,10 +168,9 @@ export default function ArkhaFaseUno() {
       });
 
       setShowOnboarding(false);
-      toast({ title: "Terminal Activada", description: "Acceso concedido al mercado global." });
+      toast({ title: "Terminal Activada", description: "Configuración corporativa completa." });
     } catch (error: any) {
-      console.error("[ARKHA] Error de Onboarding:", error);
-      toast({ variant: "destructive", title: "Falla de Sistema", description: error.message });
+      toast({ variant: "destructive", title: "Error", description: error.message });
     } finally {
       setIsProcessingOnboarding(false);
     }
@@ -194,7 +189,7 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       });
       setIsNewListingOpen(false);
-      toast({ title: "Activo Publicado", description: "Visible en el terminal global." });
+      toast({ title: "Activo Publicado", description: "La oferta es ahora visible en el mercado." });
     } catch (e) {
       toast({ variant: "destructive", title: "Error", description: "Fallo al publicar." });
     }
@@ -204,7 +199,6 @@ export default function ArkhaFaseUno() {
     if (!selectedListing || !profile?.orgId || !firestore) return;
     try {
       const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
-      // Deals are nested in the seller org for this MVP structure
       await setDoc(doc(firestore, 'orgs', selectedListing.sellerOrgId, 'deals', dealId), {
         id: dealId,
         listingId: selectedListing.id,
@@ -219,7 +213,7 @@ export default function ArkhaFaseUno() {
       setIsRfqOpen(false);
       setActiveTab('deals');
       setSelectedDealId(dealId);
-      toast({ title: "Operación Iniciada", description: "Deal Room activo." });
+      toast({ title: "Operación Iniciada", description: "Deal Room creado correctamente." });
     } catch (e) {
       toast({ variant: "destructive", title: "Error", description: "Fallo al conectar." });
     }
@@ -271,8 +265,8 @@ export default function ArkhaFaseUno() {
             {activeTab === 'marketplace' && (
               <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
                 <div className="space-y-1">
-                  <h1 className="text-2xl font-black tracking-tight">Commodity Market</h1>
-                  <p className="text-slate-500 text-sm">Activos industriales verificados en tiempo real.</p>
+                  <h1 className="text-2xl font-black tracking-tight">Marketplace</h1>
+                  <p className="text-slate-500 text-sm">Descubrimiento de activos industriales verificados.</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-3">
                   {marketListings.map(item => (
@@ -282,7 +276,7 @@ export default function ArkhaFaseUno() {
                         <Badge className="absolute top-3 left-3 bg-white text-primary font-black shadow-sm">{item.incoterm || 'FOB'}</Badge>
                       </div>
                       <CardContent className="p-6 space-y-4">
-                        <div className="pt-4">
+                        <div className="pt-2">
                           <h3 className="font-bold text-lg text-slate-900">{item.commodity}</h3>
                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.sellerName || 'Verified Supplier'}</p>
                         </div>
@@ -317,7 +311,7 @@ export default function ArkhaFaseUno() {
                 <div className="flex justify-between items-end">
                   <div className="space-y-1">
                     <h1 className="text-2xl font-black tracking-tight">Active Inventory</h1>
-                    <p className="text-slate-500 text-sm">Control de activos publicados en la red.</p>
+                    <p className="text-slate-500 text-sm">Control de activos publicados por tu organización.</p>
                   </div>
                   <Button className="rounded-2xl font-black h-12 px-8 gap-2 shadow-xl shadow-primary/20" onClick={() => setIsNewListingOpen(true)}>
                     <Plus className="h-5 w-5" /> PUBLISH ASSET
@@ -327,7 +321,7 @@ export default function ArkhaFaseUno() {
                   {myListings?.map(item => (
                     <Card key={item.id} className="rounded-[32px] border-slate-200 bg-white">
                       <CardContent className="p-6 flex items-center justify-between">
-                        <div className="flex items-center gap-6 pt-6">
+                        <div className="flex items-center gap-6 pt-2">
                           <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden">
                             <img src={`https://picsum.photos/seed/${item.id}/100/100`} className="w-full h-full object-cover" alt="" />
                           </div>
@@ -357,7 +351,7 @@ export default function ArkhaFaseUno() {
                     {allDeals.map(deal => (
                       <Card key={deal.id} className="hover:border-primary/40 cursor-pointer transition-all rounded-[32px] shadow-sm bg-white" onClick={() => setSelectedDealId(deal.id)}>
                         <CardContent className="p-6 flex items-center justify-between">
-                          <div className="flex items-center gap-5 pt-6">
+                          <div className="flex items-center gap-5 pt-2">
                             <div className="h-14 w-14 bg-primary/10 text-primary flex items-center justify-center rounded-2xl">
                               <Handshake className="h-7 w-7" />
                             </div>
@@ -389,7 +383,11 @@ export default function ArkhaFaseUno() {
         </ScrollArea>
       </SidebarInset>
 
-      <OnboardingDialog open={showOnboarding} onComplete={handleOnboardingComplete} isProcessing={isProcessingOnboarding} />
+      <OnboardingDialog 
+        open={showOnboarding} 
+        onComplete={handleOnboardingComplete} 
+        isProcessing={isProcessingOnboarding} 
+      />
       <NewListingDialog open={isNewListingOpen} setOpen={setIsNewListingOpen} onConfirm={handleCreateListing} />
       <RfqDialog open={isRfqOpen} setOpen={setIsRfqOpen} listing={selectedListing} onConfirm={handleCreateDeal} />
     </SidebarProvider>
@@ -400,7 +398,7 @@ function LoadingScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 gap-6">
       <Zap className="h-12 w-12 text-primary fill-primary animate-pulse" />
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Initializing Core...</p>
+      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Iniciando Terminal...</p>
     </div>
   );
 }
@@ -476,7 +474,7 @@ function StatCard({ title, value, icon: Icon, color }: any) {
     <Card className="rounded-[24px] shadow-sm bg-white">
       <CardContent className="p-6 space-y-4">
         <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-slate-50", color)}><Icon className="h-6 w-6" /></div>
-        <div>
+        <div className="pt-2">
           <h2 className="text-3xl font-black text-slate-900 tracking-tighter">{value}</h2>
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{title}</p>
         </div>
@@ -502,16 +500,16 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
           <div className="space-y-6 pb-8">
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-400">Legal Entity Name</Label>
-              <Input value={data.name} onChange={e => setData({...data, name: e.target.value})} className="rounded-xl h-12 bg-slate-50" placeholder="Steel Corp Inc." />
+              <Input value={data.name} onChange={e => setData({...data, name: e.target.value})} className="rounded-xl h-12 bg-slate-50" placeholder="Nombre de tu empresa" />
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-400">Trade Profile</Label>
               <Select onValueChange={v => setData({...data, type: v})} defaultValue="BOTH">
                 <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue placeholder="Role" /></SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  <SelectItem value="BUYER">Importer (Buyer)</SelectItem>
-                  <SelectItem value="SELLER">Exporter (Seller)</SelectItem>
-                  <SelectItem value="BOTH">Dual Operator</SelectItem>
+                  <SelectItem value="BUYER">Comprador (Importador)</SelectItem>
+                  <SelectItem value="SELLER">Vendedor (Exportador)</SelectItem>
+                  <SelectItem value="BOTH">Operador Dual</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -520,9 +518,9 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
               <Select onValueChange={v => setData({...data, industry: v})} defaultValue="Steel">
                 <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue placeholder="Vertical" /></SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  <SelectItem value="Steel">Steel & Metals</SelectItem>
-                  <SelectItem value="Energy">Energy / Oil & Gas</SelectItem>
-                  <SelectItem value="Agro">Agri-commodities</SelectItem>
+                  <SelectItem value="Steel">Acero y Metales</SelectItem>
+                  <SelectItem value="Energy">Energía / Oil & Gas</SelectItem>
+                  <SelectItem value="Agro">Agro-commodities</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -535,7 +533,7 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
             onClick={() => onComplete(data)} 
             disabled={!data.name || data.name.length < 3 || isProcessing}
           >
-            {isProcessing ? <Loader2 className="h-6 w-6 animate-spin" /> : "ACTIVATE TERMINAL"}
+            {isProcessing ? <Loader2 className="h-6 w-6 animate-spin" /> : "ACTIVAR TERMINAL"}
           </Button>
         </div>
       </DialogContent>
@@ -555,7 +553,7 @@ function NewListingDialog({ open, setOpen, onConfirm }: any) {
         <div className="grid md:grid-cols-2 gap-6 py-6">
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-400">Commodity Name</Label>
-            <Input value={data.commodity} onChange={e => setData({...data, commodity: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="ASTM A36 Plate" />
+            <Input value={data.commodity} onChange={e => setData({...data, commodity: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="Ej. ASTM A36 Plate" />
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-400">Unit Price (USD)</Label>
@@ -618,9 +616,9 @@ function DealRoomView({ deal, onBack }: any) {
             <div className="h-20 w-20 bg-blue-50 text-blue-500 rounded-[24px] flex items-center justify-center mx-auto shadow-sm">
                <Wallet className="h-10 w-10" />
             </div>
-            <div>
+            <div className="pt-2">
               <h2 className="text-5xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
-              <p className="text-slate-400 text-sm font-medium mt-2">Digital Escrow Protection Active</p>
+              <p className="text-slate-400 text-sm font-medium mt-2">Protección Escrow Digital Activa</p>
             </div>
             <Button className="w-full h-16 rounded-2xl bg-slate-950 hover:bg-slate-900 font-black text-lg shadow-xl">AUTHORIZE SETTLEMENT</Button>
           </div>
