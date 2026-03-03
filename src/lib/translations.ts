@@ -14,9 +14,9 @@ export const translations = {
       agent: "Agente de Cumplimiento",
       border: "Operaciones de Frontera",
       audit: "Auditoría Universal",
-      branding: "Configuración de Red",
-      payments: "Cuentas de Liquidación",
-      logout: "CERRAR SESIÓN"
+      branding: "Personalización",
+      payments: "Cuentas y Liquidación",
+      logout: "Cerrar Sesión"
     },
     deals: {
       title: "ARKHA Trade Deals",
@@ -57,7 +57,7 @@ export const translations = {
     results: { intelligence: "Verificación del Sistema", risk: "ESTADO DE RIESGO" },
     camera: { title: "Escáner ARKHA", capture: "CAPTURAR", close: "CERRAR" },
     payments: { title: "Liquidación de Cuentas", balance: "Balance Disponible", history: "ID de Liquidación" },
-    branding: { title: "Configuración de Red", save: "GUARDAR", upload: "SUBIR LOGOTIPO" }
+    branding: { title: "Personalización", save: "GUARDAR", upload: "SUBIR LOGOTIPO" }
   },
   en: {
     nav: {
@@ -73,9 +73,9 @@ export const translations = {
       agent: "Compliance Agent",
       border: "Border Operations",
       audit: "Universal Audit",
-      branding: "Network Config",
-      payments: "Settlement Accounts",
-      logout: "LOGOUT"
+      branding: "Personalization",
+      payments: "Accounts & Settlement",
+      logout: "Logout"
     },
     deals: {
       title: "ARKHA Trade Deals",
@@ -116,6 +116,6 @@ export const translations = {
     results: { intelligence: "System Verification", risk: "RISK STATUS" },
     camera: { title: "ARKHA Scanner", capture: "CAPTURE", close: "CLOSE" },
     payments: { title: "Account Settlement", balance: "Available Balance", history: "Settlement ID" },
-    branding: { title: "Network Config", save: "SAVE", upload: "UPLOAD LOGO" }
+    branding: { title: "Personalization", save: "SAVE", upload: "UPLOAD LOGO" }
   }
 };

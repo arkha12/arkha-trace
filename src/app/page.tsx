@@ -79,12 +79,8 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarGroupContent
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -111,9 +107,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
-type TabType = 'control' | 'deals' | 'marketplace' | 'agent' | 'border' | 'audit' | 'branding' | 'payments';
+type TabType = 'control' | 'deals' | 'marketplace' | 'agent' | 'border' | 'branding' | 'payments';
 type TransportType = 'MARITIME' | 'AIR' | 'TERRESTRIAL';
 
 export default function ArkhaGlobalApp() {
@@ -160,7 +155,7 @@ export default function ArkhaGlobalApp() {
     { 
       id: '1', 
       ticker: 'STEEL', 
-      name: 'marketplace.steel', 
+      name: 'Acero Estructural', 
       price: '840.00', 
       unit: 'MT', 
       change: '+0.4%', 
@@ -180,7 +175,7 @@ export default function ArkhaGlobalApp() {
     { 
       id: '2', 
       ticker: 'OIL', 
-      name: 'marketplace.oil', 
+      name: 'Crudo Pesado', 
       price: '72.45', 
       unit: 'BBL', 
       change: '-0.1%', 
@@ -371,7 +366,7 @@ export default function ArkhaGlobalApp() {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="hover:text-primary transition-colors h-8 w-8" />
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{activeTab === 'control' ? 'Dashboard' : activeTab.toUpperCase()}</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{activeTab === 'control' ? 'Centro de Control' : activeTab.toUpperCase()}</span>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -391,10 +386,10 @@ export default function ArkhaGlobalApp() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56 mt-2 rounded-lg shadow-xl border" align="end">
-                  <DropdownMenuLabel className="text-[10px] font-bold uppercase text-muted-foreground px-3 py-2">Account Settings</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-[10px] font-bold uppercase text-muted-foreground px-3 py-2">Configuración</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setActiveTab('branding')} className="cursor-pointer text-sm gap-3 px-3 py-2"><Settings className="h-4 w-4" /> Configuration</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => signOut(auth)} className="cursor-pointer text-sm gap-3 px-3 py-2 text-destructive"><LogOut className="h-4 w-4" /> Logout</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setActiveTab('branding')} className="cursor-pointer text-sm gap-3 px-3 py-2"><Settings className="h-4 w-4" /> Red</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => signOut(auth)} className="cursor-pointer text-sm gap-3 px-3 py-2 text-destructive"><LogOut className="h-4 w-4" /> Cerrar Sesión</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -417,14 +412,14 @@ export default function ArkhaGlobalApp() {
             {activeTab === 'control' && (
               <div className="space-y-8">
                 <div className="space-y-1">
-                  <h1 className="text-2xl font-bold tracking-tight">Welcome back, {user.email?.split('@')[0]}</h1>
-                  <p className="text-muted-foreground text-sm">Here's what's happening with your operations today.</p>
+                  <h1 className="text-2xl font-bold tracking-tight">Bienvenido, {user.email?.split('@')[0]}</h1>
+                  <p className="text-muted-foreground text-sm">Resumen operativo de tus canales comerciales.</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-4">
-                  <StatCard title="System Integrity" value="99.9%" icon={ShieldCheck} color="text-primary" badge="Nominal" description="Network status" />
-                  <StatCard title="Total Balance" value={`$${walletBalance.toLocaleString()}`} icon={Banknote} color="text-primary" badge="USD" description="Settlement capital" />
-                  <StatCard title="Active Deals" value={deals?.length || 0} icon={Handshake} color="text-primary" badge="Live" description="Trade operations" />
-                  <StatCard title="Compliance Health" value="98%" icon={ShieldAlert} color="text-primary" badge="Secure" description="Overall rating" />
+                  <StatCard title="Integridad de Red" value="99.9%" icon={ShieldCheck} color="text-primary" badge="Nominal" description="Estado del sistema" />
+                  <StatCard title="Saldo Disponible" value={`$${walletBalance.toLocaleString()}`} icon={Banknote} color="text-primary" badge="USD" description="Fondos liquidables" />
+                  <StatCard title="Operaciones Activas" value={deals?.length || 0} icon={Handshake} color="text-primary" badge="Live" description="Deal Rooms" />
+                  <StatCard title="Salud de Cumplimiento" value="98%" icon={ShieldAlert} color="text-primary" badge="Secure" description="Rating Global" />
                 </div>
               </div>
             )}
@@ -435,11 +430,11 @@ export default function ArkhaGlobalApp() {
                   <>
                     <div className="flex items-center justify-between">
                       <div className="space-y-1">
-                        <h1 className="text-2xl font-bold tracking-tight">{t.deals.title}</h1>
-                        <p className="text-muted-foreground text-sm">{t.deals.desc}</p>
+                        <h1 className="text-2xl font-bold tracking-tight">Canales Operativos (Deal Rooms)</h1>
+                        <p className="text-muted-foreground text-sm">Gestión unificada de operaciones de comercio industrial.</p>
                       </div>
                       <Button onClick={() => setActiveTab('marketplace')} className="bg-primary text-white font-semibold">
-                        New Operation
+                        Nueva Operación
                       </Button>
                     </div>
 
@@ -462,21 +457,21 @@ export default function ArkhaGlobalApp() {
                                         <h3 className="font-bold text-lg">{deal.commodity}</h3>
                                         <Badge variant="secondary" className="text-[10px] font-bold uppercase">{deal.transportType}</Badge>
                                       </div>
-                                      <p className="text-sm text-muted-foreground">ID: {deal.id.substring(0, 8).toUpperCase()} • Supplier: {deal.sellerId}</p>
+                                      <p className="text-sm text-muted-foreground">ID: {deal.id.substring(0, 8).toUpperCase()} • Proveedor: {deal.sellerId}</p>
                                     </div>
                                   </div>
 
                                   <div className="flex-1 max-w-sm space-y-2">
                                     <div className="flex justify-between items-center text-xs font-semibold uppercase text-muted-foreground">
-                                      <span>{t.deals.status}</span>
-                                      <span className="text-primary">{t.deals.timeline[deal.status.toLowerCase() as keyof typeof t.deals.timeline]}</span>
+                                      <span>Estado Operativo</span>
+                                      <span className="text-primary">{deal.status}</span>
                                     </div>
                                     <Progress value={(['NEGOTIATION', 'FUNDED', 'SHIPPING', 'DELIVERED', 'SETTLED'].indexOf(deal.status) + 1) * 20} className="h-2" />
                                   </div>
 
                                   <div className="flex items-center gap-6">
                                     <div className="text-right">
-                                      <p className="text-xs font-semibold text-muted-foreground uppercase">Amount</p>
+                                      <p className="text-xs font-semibold text-muted-foreground uppercase">Monto</p>
                                       <p className="text-lg font-bold">${deal.amount.toLocaleString()}</p>
                                     </div>
                                     <Button variant="ghost" size="icon" className="rounded-full"><ChevronRight className="h-5 w-5" /></Button>
@@ -493,10 +488,10 @@ export default function ArkhaGlobalApp() {
                           <Handshake className="h-8 w-8 text-muted-foreground" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="font-bold text-lg">No active operations</h3>
-                          <p className="text-sm text-muted-foreground">Initialize your first deal from the marketplace.</p>
+                          <h3 className="font-bold text-lg">Sin operaciones activas</h3>
+                          <p className="text-sm text-muted-foreground">Inicia tu primera solicitud desde el Marketplace.</p>
                         </div>
-                        <Button onClick={() => setActiveTab('marketplace')} className="font-semibold">Explore Marketplace</Button>
+                        <Button onClick={() => setActiveTab('marketplace')} className="font-semibold">Explorar Mercado</Button>
                       </Card>
                     )}
                   </>
@@ -513,6 +508,16 @@ export default function ArkhaGlobalApp() {
             {activeTab === 'agent' && (
               <ComplianceAgent isAnalyzing={isAnalyzing} analysisResult={analysisResult} analysisProgress={analysisProgress} onCapture={() => setIsCameraOpen(true)} onUpload={() => fileInputRef.current?.click()} onReset={() => setAnalysisResult(null)} t={t} />
             )}
+            
+            {(activeTab === 'border' || activeTab === 'branding' || activeTab === 'payments') && (
+              <div className="min-h-[400px] flex items-center justify-center border-2 border-dashed rounded-3xl">
+                <div className="text-center space-y-3">
+                  <Activity className="h-12 w-12 text-muted-foreground mx-auto" />
+                  <h3 className="text-lg font-bold uppercase tracking-widest">Protocolo en Desarrollo</h3>
+                  <p className="text-sm text-muted-foreground">Módulo de {activeTab.toUpperCase()} estará disponible en la próxima actualización de red.</p>
+                </div>
+              </div>
+            )}
           </main>
         </SidebarInset>
       </div>
@@ -524,9 +529,9 @@ export default function ArkhaGlobalApp() {
           </div>
           <div className="p-6 bg-slate-900 flex justify-between items-center">
             <Button onClick={captureImage} disabled={isCapturing} className="h-12 px-10 bg-white text-slate-900 font-bold hover:bg-slate-100 transition-colors gap-3">
-              {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scan className="h-4 w-4" />} Capture Document
+              {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scan className="h-4 w-4" />} Capturar Documento
             </Button>
-            <Button variant="ghost" onClick={() => setIsCameraOpen(false)} className="text-white">Cancel</Button>
+            <Button variant="ghost" onClick={() => setIsCameraOpen(false)} className="text-white">Cancelar</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -539,9 +544,9 @@ export default function ArkhaGlobalApp() {
                 <RefreshCcw className="h-10 w-10 text-primary animate-spin" />
               </div>
               <div className="space-y-2">
-                <h3 className="text-xl font-bold">Executing Protocol</h3>
+                <h3 className="text-xl font-bold">Ejecutando Liquidación</h3>
                 <p className="text-sm text-muted-foreground animate-pulse">
-                   {["VALIDATING DIGITAL AGREEMENT...", "CALCULATING SETTLEMENT FEES...", "PREPARING ESCROW TRANSFER...", "REGISTERING TRANSACTION...", "SETTLEMENT COMPLETE."][paymentStep]}
+                   {["VALIDANDO CONTRATO DIGITAL...", "CALCULANDO COMISIONES...", "PREPARANDO ESCROW...", "REGISTRANDO OPERACIÓN...", "LIQUIDACIÓN COMPLETADA."][paymentStep]}
                 </p>
               </div>
             </div>
@@ -551,14 +556,14 @@ export default function ArkhaGlobalApp() {
                  <CheckCircle2 className="h-10 w-10 text-green-600" />
                </div>
                <div className="space-y-2">
-                 <h3 className="text-xl font-bold">Settlement Verified</h3>
-                 <p className="text-sm text-muted-foreground">Transaction has been successfully registered on the network.</p>
+                 <h3 className="text-xl font-bold">Operación Verificada</h3>
+                 <p className="text-sm text-muted-foreground">La transacción ha sido registrada exitosamente en la red de liquidación.</p>
                </div>
                <div className="p-4 bg-muted rounded-lg text-left space-y-1">
-                 <p className="text-[10px] font-bold text-muted-foreground uppercase">OPERATION ID</p>
+                 <p className="text-[10px] font-bold text-muted-foreground uppercase">ID DE OPERACIÓN</p>
                  <p className="text-xs font-mono break-all text-primary">ARKH_TX_{Math.random().toString(36).substring(2, 15).toUpperCase()}</p>
                </div>
-               <Button onClick={() => setIsProcessingPayment(false)} className="w-full h-11">Close Receipt</Button>
+               <Button onClick={() => setIsProcessingPayment(false)} className="w-full h-11">Cerrar Recibo</Button>
             </div>
           )}
         </DialogContent>
@@ -567,26 +572,26 @@ export default function ArkhaGlobalApp() {
       <Dialog open={isRfqOpen} onOpenChange={setIsRfqOpen}>
         <DialogContent className="max-w-xl p-8">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">Initiate RFQ</DialogTitle>
-            <DialogDescription>Specify operational terms for protocol activation.</DialogDescription>
+            <DialogTitle className="text-xl font-bold">Iniciar Solicitud (RFQ)</DialogTitle>
+            <DialogDescription>Especifica los términos logísticos para activar el canal.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-6 py-4">
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-muted-foreground uppercase">Transport Logistics Mode</Label>
+              <Label className="text-xs font-bold text-muted-foreground uppercase">Modo de Transporte</Label>
               <Select defaultValue={rfqTransport} onValueChange={(v) => setRfqTransport(v as TransportType)}>
                 <SelectTrigger className="h-12">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="MARITIME">🚢 Maritime (Sea Freight)</SelectItem>
-                  <SelectItem value="AIR">✈️ Air (Air Freight)</SelectItem>
-                  <SelectItem value="TERRESTRIAL">🚛 Terrestrial (Land Transport)</SelectItem>
+                  <SelectItem value="MARITIME">🚢 Marítimo (Sea Freight)</SelectItem>
+                  <SelectItem value="AIR">✈️ Aéreo (Air Freight)</SelectItem>
+                  <SelectItem value="TERRESTRIAL">🚛 Terrestre (Land Transport)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-4">
                <div className="space-y-2">
-                 <Label className="text-xs font-bold text-muted-foreground uppercase">Quantity ({selectedCommodity?.unit})</Label>
+                 <Label className="text-xs font-bold text-muted-foreground uppercase">Cantidad ({selectedCommodity?.unit})</Label>
                  <Input defaultValue={selectedCommodity?.moq} className="h-12" />
                </div>
                <div className="space-y-2">
@@ -596,8 +601,8 @@ export default function ArkhaGlobalApp() {
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsRfqOpen(false)} className="h-11 px-6">Cancel</Button>
-            <Button onClick={() => createDeal(selectedCommodity)} className="h-11 px-8">Initialize Deal Room</Button>
+            <Button variant="outline" onClick={() => setIsRfqOpen(false)} className="h-11 px-6">Cancelar</Button>
+            <Button onClick={() => createDeal(selectedCommodity)} className="h-11 px-8">Abrir Deal Room</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -620,17 +625,17 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
               <h1 className="text-2xl font-bold tracking-tight">{deal.commodity}</h1>
               <Badge className="bg-primary text-white">#{deal.id.substring(0, 8).toUpperCase()}</Badge>
             </div>
-            <p className="text-sm text-muted-foreground">Deal Room operational channel</p>
+            <p className="text-sm text-muted-foreground">Centro operativo del trato industrial</p>
           </div>
         </div>
         <div className="flex items-center gap-8">
            <div className="text-right">
-             <p className="text-xs font-semibold text-muted-foreground uppercase">Settlement Value</p>
+             <p className="text-xs font-semibold text-muted-foreground uppercase">Valor de Liquidación</p>
              <p className="text-xl font-bold">${deal.amount.toLocaleString()} USD</p>
            </div>
            <div className="h-10 w-px bg-border" />
            <div className="text-right">
-             <p className="text-xs font-semibold text-muted-foreground uppercase">Integrity Score</p>
+             <p className="text-xs font-semibold text-muted-foreground uppercase">Salud de Cumplimiento</p>
              <div className="flex items-center gap-2 justify-end">
                <span className={cn("text-xl font-bold", deal.complianceScore > 90 ? "text-green-600" : "text-orange-600")}>
                  {deal.complianceScore}%
@@ -649,12 +654,12 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
                 <ShieldAlert className="h-6 w-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold">Action Required: Capital Deposit</h3>
-                <p className="text-sm opacity-80">Transfer funds to operational escrow to initiate logistics protocol.</p>
+                <h3 className="font-bold">Acción Requerida: Fondear Operación</h3>
+                <p className="text-sm opacity-80">Deposita los fondos en el Escrow digital para iniciar el protocolo logístico.</p>
               </div>
             </div>
             <Button onClick={() => onPurchase(deal)} className="bg-white text-primary hover:bg-white/90 font-bold px-8 h-12">
-              Deposit $ {deal.amount.toLocaleString()}
+              Depositar $ {deal.amount.toLocaleString()}
             </Button>
           </CardContent>
         </Card>
@@ -666,20 +671,20 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                  <SearchCode className="h-4 w-4" /> Predictive Risk Rating
+                  <SearchCode className="h-4 w-4" /> Motor de Riesgo IA
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between items-end text-xs font-bold">
-                    <span>DISPUTE PROBABILITY</span>
+                    <span>PROBABILIDAD DE DISPUTA</span>
                     <span className="text-primary">{deal.disputeProbability}%</span>
                   </div>
                   <Progress value={deal.disputeProbability} className="h-2" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between items-end text-xs font-bold">
-                    <span>DELAY PROBABILITY</span>
+                    <span>PROBABILIDAD DE RETRASO</span>
                     <span className="text-primary">{deal.delayProbability}%</span>
                   </div>
                   <Progress value={deal.delayProbability} className="h-2" />
@@ -690,7 +695,7 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                  <MapPin className="h-4 w-4" /> Logistics Milestones
+                  <MapPin className="h-4 w-4" /> Hitos Logísticos
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -716,18 +721,18 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
           <Card className="overflow-hidden">
             <CardHeader className="border-b bg-muted/30 flex flex-row items-center justify-between py-4">
               <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                <FileCheck className="h-4 w-4" /> Document Repository
+                <FileCheck className="h-4 w-4" /> Repositorio de Documentación
               </CardTitle>
               <Button size="sm" onClick={onUpload} className="h-8 gap-2 font-bold text-xs">
-                <Plus className="h-3.5 w-3.5" /> UPLOAD
+                <Plus className="h-3.5 w-3.5" /> SUBIR
               </Button>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader className="bg-muted/10">
                   <TableRow>
-                    <TableHead className="text-[10px] font-bold uppercase py-3">Document Type</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase py-3">Verification Status</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase py-3">Tipo de Documento</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase py-3">Validación Sistema</TableHead>
                     <TableHead className="text-right py-3"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -746,7 +751,7 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
                           doc.status === 'VERIFIED' || doc.status === 'READY' ? "bg-green-100 text-green-700" : 
                           doc.status === 'RISK_DETECTED' ? "bg-red-100 text-red-700" : "bg-muted text-muted-foreground"
                         )}>
-                          {doc.status}
+                          {doc.status === 'VERIFIED' ? 'VALIDADO IA' : doc.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -764,11 +769,11 @@ function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
           <CardHeader className="border-b py-4">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                <History className="h-4 w-4" /> Operational Log
+                <History className="h-4 w-4" /> Historial de Operación
               </CardTitle>
               <div className="flex items-center gap-1.5">
                 <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse" />
-                <span className="text-[10px] font-bold text-green-600 uppercase">Live Monitoring</span>
+                <span className="text-[10px] font-bold text-green-600 uppercase">Live</span>
               </div>
             </div>
           </CardHeader>
@@ -800,12 +805,12 @@ function Marketplace({ commodities, onRfq, t, onSync, isSyncing }: any) {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t.marketplace.title}</h1>
-          <p className="text-muted-foreground text-sm">{t.marketplace.desc}</p>
+          <h1 className="text-2xl font-bold tracking-tight">Marketplace de Commodities</h1>
+          <p className="text-muted-foreground text-sm">Descubrimiento de activos industriales con verificación institucional.</p>
         </div>
         <Button variant="outline" onClick={onSync} disabled={isSyncing} className="rounded-full h-10 gap-2 border-border">
           <RefreshCcw className={cn("h-4 w-4", isSyncing && "animate-spin")} />
-          Sync Market Data
+          Sincronizar Mercado
         </Button>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -815,7 +820,7 @@ function Marketplace({ commodities, onRfq, t, onSync, isSyncing }: any) {
               <img src={`https://picsum.photos/seed/${item.ticker}/600/300`} alt={item.ticker} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
               <div className="absolute top-4 left-4 flex gap-2">
                  <Badge className="bg-white/90 text-black backdrop-blur-sm border-none font-bold text-[10px] uppercase px-3 py-1 rounded-full">{item.grade}</Badge>
-                 {item.verified && <Badge className="bg-primary/90 text-white backdrop-blur-sm border-none font-bold text-[10px] uppercase px-3 py-1 rounded-full flex gap-1"><Verified className="h-3 w-3" /> VERIFIED</Badge>}
+                 {item.verified && <Badge className="bg-primary/90 text-white backdrop-blur-sm border-none font-bold text-[10px] uppercase px-3 py-1 rounded-full flex gap-1"><Verified className="h-3 w-3" /> VERIFICADO</Badge>}
               </div>
             </div>
             <CardContent className="p-6 space-y-6">
@@ -834,21 +839,21 @@ function Marketplace({ commodities, onRfq, t, onSync, isSyncing }: any) {
 
               <div className="grid grid-cols-2 gap-y-4 py-4 border-y border-muted/50">
                  <div className="space-y-1">
-                   <p className="text-[10px] font-bold text-muted-foreground uppercase">Min Order Volume</p>
+                   <p className="text-[10px] font-bold text-muted-foreground uppercase">Pedido Mínimo (MOQ)</p>
                    <p className="text-sm font-bold">{item.moq}</p>
                  </div>
                  <div className="space-y-1">
-                   <p className="text-[10px] font-bold text-muted-foreground uppercase">Incoterm / Port</p>
+                   <p className="text-[10px] font-bold text-muted-foreground uppercase">Incoterm / Origen</p>
                    <p className="text-sm font-bold">{item.incoterm} / {item.location.split(',')[0]}</p>
                  </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2">
                  <Button variant="outline" onClick={() => onRfq(item)} className="rounded-full font-bold h-11 border-border">
-                   {t.marketplace.requestQuote}
+                   Cotizar (RFQ)
                  </Button>
                  <Button onClick={() => onRfq(item)} className="rounded-full font-bold h-11 bg-primary">
-                   Initiate Deal
+                   Iniciar Trato
                  </Button>
               </div>
             </CardContent>
@@ -863,8 +868,8 @@ function ComplianceAgent({ isAnalyzing, analysisResult, analysisProgress, onCapt
   return (
     <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">System Compliance Hub</h1>
-        <p className="text-sm text-muted-foreground">Automated verification of physical documents and trade protocol.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Agente de Cumplimiento IA</h1>
+        <p className="text-sm text-muted-foreground">Verificación automatizada de documentos físicos y protocolos de comercio.</p>
       </div>
 
       {!isAnalyzing && !analysisResult && (
@@ -873,15 +878,15 @@ function ComplianceAgent({ isAnalyzing, analysisResult, analysisProgress, onCapt
             <Scan className="h-10 w-10 text-primary" />
           </div>
           <div className="space-y-3 mb-10">
-            <h2 className="text-2xl font-bold tracking-tight">Ready to verify</h2>
-            <p className="text-muted-foreground max-w-sm mx-auto">Upload or capture trade documents for real-time automated verification and risk analysis.</p>
+            <h2 className="text-2xl font-bold tracking-tight">Listo para Verificación</h2>
+            <p className="text-muted-foreground max-w-sm mx-auto">Sube o captura fotos de documentos comerciales para un análisis de riesgo en tiempo real.</p>
           </div>
           <div className="flex gap-4">
             <Button onClick={onCapture} className="h-12 px-10 rounded-full font-bold shadow-lg shadow-primary/20">
-              <Camera className="h-5 w-5 mr-3" /> Capture Document
+              <Camera className="h-5 w-5 mr-3" /> Capturar Documento
             </Button>
             <Button variant="outline" onClick={onUpload} className="h-12 px-10 rounded-full font-bold border-border">
-              <Upload className="h-5 w-5 mr-3" /> Upload PDF/JPG
+              <Upload className="h-5 w-5 mr-3" /> Subir PDF/JPG
             </Button>
           </div>
         </div>
@@ -897,7 +902,7 @@ function ComplianceAgent({ isAnalyzing, analysisResult, analysisProgress, onCapt
               </div>
             </div>
             <div className="space-y-4">
-              <h3 className="text-lg font-bold">Synchronizing Intel Protocol...</h3>
+              <h3 className="text-lg font-bold">Analizando Protocolo con IA...</h3>
               <Progress value={analysisProgress} className="h-2" />
             </div>
           </div>
@@ -914,20 +919,20 @@ function ComplianceAgent({ isAnalyzing, analysisResult, analysisProgress, onCapt
                     <ShieldCheck className="h-6 w-6" />
                   </div>
                   <div>
-                    <CardTitle className="text-xl">Verification Data</CardTitle>
-                    <p className="text-sm opacity-80 font-medium">Protocol automated analysis result</p>
+                    <CardTitle className="text-xl">Datos Extraídos</CardTitle>
+                    <p className="text-sm opacity-80 font-medium">Resultados del análisis automatizado</p>
                   </div>
                 </div>
-                <Badge className="bg-white text-primary font-bold px-4 h-8 rounded-full">RISK: {analysisResult.analysis.riskStatus}</Badge>
+                <Badge className="bg-white text-primary font-bold px-4 h-8 rounded-full">RIESGO: {analysisResult.analysis.riskStatus}</Badge>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader className="bg-muted/30">
                   <TableRow>
-                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase">Item Description</TableHead>
+                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase">Descripción del Item</TableHead>
                     <TableHead className="px-8 h-12 text-[10px] font-bold uppercase">Heat / Batch ID</TableHead>
-                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase text-right">System Status</TableHead>
+                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase text-right">Estado Sistema</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -936,20 +941,20 @@ function ComplianceAgent({ isAnalyzing, analysisResult, analysisProgress, onCapt
                       <TableCell className="px-8 font-bold">{item.description}</TableCell>
                       <TableCell className="px-8 font-mono text-sm text-primary font-bold">{item.heatNumber || 'N/A'}</TableCell>
                       <TableCell className="px-8 text-right">
-                        <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-100 font-bold px-3 py-1 rounded-full">VALIDATED</Badge>
+                        <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-100 font-bold px-3 py-1 rounded-full">VALIDADO</Badge>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
               <div className="p-8 bg-muted/20 border-t border-muted">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2 tracking-widest">Expert Recommendation</p>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2 tracking-widest">Recomendación del Sistema</p>
                 <p className="text-lg font-semibold leading-snug">{analysisResult.recommendation}</p>
               </div>
             </CardContent>
           </Card>
           <Button onClick={onReset} variant="outline" className="rounded-full h-12 px-10 font-bold border-border">
-            New Analysis
+            Nuevo Análisis
           </Button>
         </div>
       )}
@@ -990,7 +995,7 @@ function AuthScreen() {
     setIsLoading(true);
     const onError = (err: any) => { 
       setIsLoading(false); 
-      toast({ variant: "destructive", title: t.auth.error, description: err.message }); 
+      toast({ variant: "destructive", title: "Error de Acceso", description: err.message }); 
     };
     if (isLogin) initiateEmailSignIn(auth, email, password, onError);
     else initiateEmailSignUp(auth, email, password, onError);
@@ -1000,7 +1005,7 @@ function AuthScreen() {
     setIsLoading(true);
     initiateAnonymousSignIn(auth, (err) => {
       setIsLoading(false);
-      toast({ variant: "destructive", title: t.auth.error, description: err.message });
+      toast({ variant: "destructive", title: "Error de Acceso", description: err.message });
     });
   };
 
@@ -1015,18 +1020,18 @@ function AuthScreen() {
              <Zap className="h-8 w-8 text-primary -rotate-12" />
            </div>
            <div className="space-y-2">
-             <h1 className="text-2xl font-bold text-white tracking-tight">{isLogin ? 'Operator Access' : 'Create Account'}</h1>
-             <p className="text-xs font-bold text-white/40 uppercase tracking-[0.3em]">Arkha Network v4.0</p>
+             <h1 className="text-2xl font-bold text-white tracking-tight">{isLogin ? 'Acceso Operador' : 'Crear Cuenta'}</h1>
+             <p className="text-xs font-bold text-white/40 uppercase tracking-[0.3em]">Arkha Global OS</p>
            </div>
         </div>
         
         <form onSubmit={handleAuth} className="space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-white/40 tracking-widest ml-1">Corporate Email</Label>
+              <Label className="text-[10px] font-bold uppercase text-white/40 tracking-widest ml-1">Email Corporativo</Label>
               <Input 
                 type="email" 
-                placeholder="name@organization.com" 
+                placeholder="usuario@arkha.com" 
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
                 required 
@@ -1034,7 +1039,7 @@ function AuthScreen() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-white/40 tracking-widest ml-1">Security Credential</Label>
+              <Label className="text-[10px] font-bold uppercase text-white/40 tracking-widest ml-1">Clave de Seguridad</Label>
               <Input 
                 type="password" 
                 placeholder="••••••••" 
@@ -1048,7 +1053,7 @@ function AuthScreen() {
 
           <div className="space-y-3 pt-4">
             <Button type="submit" disabled={isLoading} className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold text-sm tracking-widest rounded-xl">
-              {isLoading ? <Loader2 className="animate-spin h-5 w-5" /> : (isLogin ? 'INITIALIZE SESSION' : 'CREATE ACCOUNT')}
+              {isLoading ? <Loader2 className="animate-spin h-5 w-5" /> : (isLogin ? 'INICIAR SESIÓN' : 'REGISTRAR OPERADOR')}
             </Button>
             
             <Button 
@@ -1058,7 +1063,7 @@ function AuthScreen() {
               disabled={isLoading}
               className="w-full h-12 border-white/10 bg-transparent text-white font-bold text-sm tracking-widest rounded-xl hover:bg-white/5"
             >
-              GUEST ACCESS (DEMO)
+              ACCESO DEMO (GUEST)
             </Button>
           </div>
 
@@ -1068,24 +1073,22 @@ function AuthScreen() {
               onClick={() => setIsLogin(!isLogin)} 
               className="text-[10px] font-bold text-white/30 hover:text-white transition-colors uppercase tracking-widest"
             >
-              {isLogin ? 'Need a corporate account?' : 'Already have access?'}
+              {isLogin ? '¿No tienes cuenta corporativa?' : '¿Ya tienes acceso?'}
             </button>
           </div>
         </form>
       </Card>
       
       <div className="absolute bottom-10 text-[10px] font-bold text-white/20 uppercase tracking-[0.5em]">
-        Arkha Global Infrastructure • Secure Operational Channel
+        ARKHA GLOBAL INFRASTRUCTURE • SECURE CHANNEL
       </div>
     </div>
   );
 }
 
-function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab: any, onTabChange: (tab: any) => void, orgName: string, onLogout: () => void }) {
-  const { t } = useLanguage();
-  
+function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, onLogout: () => void }) {
   return (
-    <Sidebar className="bg-primary border-none shadow-none text-white" style={{ "--sidebar-width": "16rem" } as any}>
+    <Sidebar className="bg-primary border-none shadow-none text-white" style={{ "--sidebar-width": "18rem" } as any}>
       <SidebarHeader className="h-20 flex items-center px-6">
         <div className="flex items-center gap-3 font-bold text-xl tracking-tight text-white group cursor-pointer" onClick={() => onTabChange('control')}>
           <div className="h-8 w-8 bg-white/20 flex items-center justify-center rounded-lg rotate-6 border border-white/20">
@@ -1095,7 +1098,7 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 pt-2 space-y-2">
+      <SidebarContent className="px-4 pt-2 space-y-2">
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -1103,101 +1106,100 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                 isActive={activeTab === 'control'} 
                 onClick={() => onTabChange('control')}
                 className={cn(
-                  "h-11 rounded-lg transition-all",
-                  activeTab === 'control' ? "bg-white/10 text-white" : "text-white/70 hover:text-white hover:bg-white/5"
+                  "h-12 rounded-xl transition-all gap-4 px-4",
+                  activeTab === 'control' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
                 )}
               >
                 <Home className="h-5 w-5" />
-                <span className="font-semibold text-sm">Home</span>
+                <span className="font-bold text-xs uppercase tracking-widest">Centro de Control</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-white/40 px-3 py-2 text-[10px] uppercase font-bold tracking-widest">Forwarding</SidebarGroupLabel>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'marketplace'} 
-                onClick={() => onTabChange('marketplace')}
-                className={cn("h-11 rounded-lg", activeTab === 'marketplace' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
-              >
-                <Globe className="h-5 w-5" />
-                <span className="font-semibold text-sm">Marketplace</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton 
                 isActive={activeTab === 'deals'} 
                 onClick={() => onTabChange('deals')}
-                className={cn("h-11 rounded-lg", activeTab === 'deals' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+                className={cn(
+                  "h-14 rounded-xl transition-all gap-4 px-4 text-center justify-center flex-col",
+                  activeTab === 'deals' ? "bg-white text-primary shadow-xl scale-105" : "text-white/70 hover:text-white hover:bg-white/10"
+                )}
               >
-                <Handshake className="h-5 w-5" />
-                <span className="font-semibold text-sm">Deal Rooms</span>
+                <Handshake className={cn("h-5 w-5", activeTab === 'deals' ? "text-primary" : "text-white")} />
+                <span className="font-bold text-[10px] uppercase tracking-widest leading-none">Operaciones (Deal Rooms)</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-white/40 px-3 py-2 text-[10px] uppercase font-bold tracking-widest">Infrastructure</SidebarGroupLabel>
-          <SidebarMenu>
+          <SidebarMenu className="space-y-1">
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'marketplace'} 
+                onClick={() => onTabChange('marketplace')}
+                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'marketplace' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
+              >
+                <ShoppingBag className="h-5 w-5" />
+                <span className="font-bold text-[10px] uppercase tracking-widest">Marketplace</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+
             <SidebarMenuItem>
               <SidebarMenuButton 
                 isActive={activeTab === 'agent'} 
                 onClick={() => onTabChange('agent')}
-                className={cn("h-11 rounded-lg", activeTab === 'agent' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'agent' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
               >
                 <FileSearch className="h-5 w-5" />
-                <span className="font-semibold text-sm">Compliance</span>
+                <span className="font-bold text-[10px] uppercase tracking-widest leading-tight">Agente de Cumplimiento</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+
             <SidebarMenuItem>
               <SidebarMenuButton 
-                isActive={activeTab === 'audit'} 
-                onClick={() => onTabChange('audit')}
-                className={cn("h-11 rounded-lg", activeTab === 'audit' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+                isActive={activeTab === 'border'} 
+                onClick={() => onTabChange('border')}
+                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'border' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
               >
-                <Scale className="h-5 w-5" />
-                <span className="font-semibold text-sm">Audit Hub</span>
+                <Radar className="h-5 w-5" />
+                <span className="font-bold text-[10px] uppercase tracking-widest">Logística Fronteriza</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
 
-        <SidebarGroup className="mt-auto">
-          <SidebarMenu>
-             <SidebarMenuItem>
-                <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
-                  <HelpCircle className="h-5 w-5" />
-                  <span className="font-semibold text-sm">Support Center</span>
-                </SidebarMenuButton>
-             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'branding'} 
+                onClick={() => onTabChange('branding')}
+                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'branding' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
+              >
+                <Palette className="h-5 w-5" />
+                <span className="font-bold text-[10px] uppercase tracking-widest">Personalización</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'payments'} 
+                onClick={() => onTabChange('payments')}
+                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'payments' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
+              >
+                <Banknote className="h-5 w-5" />
+                <span className="font-bold text-[10px] uppercase tracking-widest leading-tight">Cuentas y Liquidación</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="p-4 mt-auto border-t border-white/10">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="w-full justify-start h-12 px-2 hover:bg-white/5 gap-3">
-              <Avatar className="h-8 w-8 border border-white/20">
-                <AvatarFallback className="bg-white/20 text-white text-[10px] font-bold">PR</AvatarFallback>
-              </Avatar>
-              <div className="flex-1 text-left">
-                <p className="text-sm font-bold leading-none">prueba</p>
-                <p className="text-[10px] opacity-60">Admin Role</p>
-              </div>
-              <ChevronRight className="h-4 w-4 opacity-40" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" className="w-56 mb-4">
-            <DropdownMenuItem onClick={onLogout} className="text-destructive gap-3">
-              <LogOut className="h-4 w-4" /> Logout
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Button variant="ghost" onClick={onLogout} className="w-full justify-start h-12 px-2 hover:bg-white/10 gap-3 text-white/70 hover:text-white transition-colors">
+          <LogOut className="h-4 w-4" />
+          <span className="text-[10px] font-bold uppercase tracking-widest">Cerrar Sesión</span>
+        </Button>
       </SidebarFooter>
     </Sidebar>
   );
