@@ -1,40 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // --- Utility Functions ---
+    
+    // Función de utilidad para verificar autenticación
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // --- User Profiles ---
+    // Perfiles de usuario: Solo el dueño puede leer/escribir su perfil
     match /userProfiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // --- Organizations ---
+    // Organizaciones: Cualquier usuario autenticado puede crear y leer (para el Marketplace)
     match /orgs/{orgId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
       allow update: if isSignedIn();
+
+      // Ofertas (Listings): Sub-colección dentro de la organización
+      match /listings/{listingId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
     }
 
-    // --- Listings (Sub-collection) ---
-    match /orgs/{orgId}/listings/{listingId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
-    }
-
-    // --- Marketplace Group Query ---
+    // Marketplace: Permite consultas de grupo para ver todas las ofertas activas
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // --- Trade Deals ---
+    // Deal Rooms: Acceso para las partes involucradas (demo simplificada: cualquier usuario logueado)
     match /deals/{dealId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
+      allow read, write: if isSignedIn();
     }
   }
 }
