@@ -9,17 +9,17 @@ service cloud.firestore {
 
     // --- REGLAS DE COLECCIONES ---
 
-    // Perfiles: El usuario solo gestiona su propio perfil
+    // Perfiles: El usuario puede crear su perfil inicial y luego solo gestionarlo
     match /userProfiles/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      allow read, create, update: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Organizaciones: Cualquier usuario autenticado puede crear su org y leer datos institucionales
+    // Organizaciones: Cualquier usuario autenticado puede crear su org
     match /orgs/{orgId} {
       allow read, create: if isSignedIn();
-      allow update: if isSignedIn(); // Simplificado para MVP Fase 1
+      allow update: if isSignedIn(); 
       
-      // Ofertas: Lectura global para el mercado, escritura para el dueño
+      // Ofertas: Lectura global para usuarios registrados, escritura para el dueño
       match /listings/{listingId} {
         allow read: if isSignedIn();
         allow write: if isSignedIn();
@@ -27,7 +27,7 @@ service cloud.firestore {
     }
 
     // Deals: Operaciones entre empresas. 
-    // Por seguridad en MVP, permitimos lectura/escritura a usuarios autenticados involucrados.
+    // Para el MVP, permitimos acceso a usuarios autenticados.
     match /deals/{dealId} {
       allow read, write: if isSignedIn();
     }

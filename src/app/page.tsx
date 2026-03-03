@@ -79,6 +79,7 @@ export default function ArkhaFaseUno() {
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [isRfqOpen, setIsRfqOpen] = useState(false);
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
+  const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
   // --- BOOTSTRAP LOGIC ---
   useEffect(() => {
@@ -99,7 +100,7 @@ export default function ArkhaFaseUno() {
           setShowOnboarding(false);
         }
       } catch (e) {
-        // En caso de error de permisos inicial, asumimos que no hay perfil
+        console.error("Bootstrap profile error:", e);
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -110,10 +111,11 @@ export default function ArkhaFaseUno() {
   }, [user, firestore, isUserLoading]);
 
   // --- DATA FETCHING ---
-  const profileRef = useMemoFirebase(() => (user?.uid && !isInitializing) ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid, isInitializing]);
+  // Blindar queries para que no se disparen si estamos en onboarding
+  const profileRef = useMemoFirebase(() => (user?.uid && !isInitializing && !showOnboarding) ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid, isInitializing, showOnboarding]);
   const { data: profile } = useDoc(profileRef);
 
-  const orgRef = useMemoFirebase(() => (profile?.orgId) ? doc(firestore, 'orgs', profile.orgId) : null, [firestore, profile?.orgId]);
+  const orgRef = useMemoFirebase(() => (profile?.orgId && !showOnboarding) ? doc(firestore, 'orgs', profile.orgId) : null, [firestore, profile?.orgId, showOnboarding]);
   const { data: organization } = useDoc(orgRef);
 
   // Deals Query: Solo se ejecuta si hay orgId y no estamos en onboarding
@@ -150,6 +152,7 @@ export default function ArkhaFaseUno() {
   // --- ACTIONS ---
   const handleOnboardingComplete = async (orgData: any) => {
     if (!user || !firestore) return;
+    setIsProcessingOnboarding(true);
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
@@ -172,8 +175,11 @@ export default function ArkhaFaseUno() {
 
       setShowOnboarding(false);
       toast({ title: "Identidad Validada", description: `Bienvenido al terminal, ${orgData.name}.` });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Error de Bootstrap", description: "No se pudo registrar la identidad institucional." });
+    } catch (error: any) {
+      console.error("Onboarding error:", error);
+      toast({ variant: "destructive", title: "Error de Registro", description: error.message || "No se pudo registrar la identidad institucional." });
+    } finally {
+      setIsProcessingOnboarding(false);
     }
   };
 
@@ -241,7 +247,7 @@ export default function ArkhaFaseUno() {
           </div>
           <div className="flex items-center gap-3">
              <Badge variant="outline" className="h-8 font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-               {organization?.name || 'Iniciando...'}
+               {organization?.name || 'Identidad Pendiente'}
              </Badge>
           </div>
         </header>
@@ -397,7 +403,11 @@ export default function ArkhaFaseUno() {
         </ScrollArea>
       </SidebarInset>
 
-      <OnboardingDialog open={showOnboarding} onComplete={handleOnboardingComplete} />
+      <OnboardingDialog 
+        open={showOnboarding} 
+        onComplete={handleOnboardingComplete} 
+        isProcessing={isProcessingOnboarding}
+      />
       <NewListingDialog open={isNewListingOpen} setOpen={setIsNewListingOpen} onConfirm={handleCreateListing} />
       <RfqDialog open={isRfqOpen} setOpen={setIsRfqOpen} listing={selectedListing} onConfirm={handleCreateDeal} />
     </SidebarProvider>
@@ -521,11 +531,11 @@ function StatCard({ title, value, icon: Icon, color }: any) {
   );
 }
 
-function OnboardingDialog({ open, onComplete }: any) {
+function OnboardingDialog({ open, onComplete, isProcessing }: any) {
   const [data, setData] = useState({ name: '', country: 'México', type: 'BOTH' as any, industry: 'Steel' });
   return (
-    <Dialog open={open}>
-      <DialogContent className="max-w-md rounded-[48px] border-none shadow-2xl p-12">
+    <Dialog open={open} onOpenChange={() => {}}>
+      <DialogContent className="max-w-md rounded-[48px] border-none shadow-2xl p-12 [&>button]:hidden">
         <DialogHeader>
           <div className="h-20 w-20 bg-primary/10 rounded-[24px] flex items-center justify-center mb-8">
              <Building2 className="h-10 w-10 text-primary" />
@@ -571,9 +581,9 @@ function OnboardingDialog({ open, onComplete }: any) {
           <Button 
             className="w-full font-black h-20 rounded-[28px] text-2xl shadow-2xl shadow-primary/30 active:scale-95 transition-all" 
             onClick={() => onComplete(data)} 
-            disabled={!data.name || data.name.length < 3}
+            disabled={!data.name || data.name.length < 3 || isProcessing}
           >
-            VALIDAR IDENTIDAD
+            {isProcessing ? <Loader2 className="h-8 w-8 animate-spin" /> : "VALIDAR IDENTIDAD"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -796,3 +806,4 @@ function DealRoomView({ deal, onBack }: any) {
     </div>
   );
 }
+
