@@ -359,10 +359,10 @@ export default function ArkhaGlobalApp() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background text-foreground">
+      <div className="flex min-h-screen w-full bg-background text-foreground overflow-hidden">
         <ArkhaSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSelectedDealId(null); }} orgName={orgName} onLogout={() => signOut(auth)} />
-        <SidebarInset>
-          <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-white sticky top-0 z-50">
+        <SidebarInset className="relative flex flex-col min-h-screen w-full overflow-hidden">
+          <header className="flex h-14 w-full items-center justify-between px-6 border-b border-border bg-white z-20 shrink-0">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="hover:text-primary transition-colors h-8 w-8" />
               <div className="flex items-center gap-2">
@@ -395,130 +395,132 @@ export default function ArkhaGlobalApp() {
             </div>
           </header>
 
-          <main className="p-8 space-y-8 max-w-7xl mx-auto animate-in fade-in duration-500">
-            <input type="file" ref={fileInputRef} className="hidden" multiple onChange={(e) => {
-              const files = e.target.files;
-              if (files) {
-                 const documentPromises = Array.from(files).map(file => new Promise<{dataUri: string}>((resolve) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => resolve({ dataUri: reader.result as string });
-                    reader.readAsDataURL(file);
-                 }));
-                 Promise.all(documentPromises).then(processAnalysis);
-              }
-            }} />
-            <canvas ref={canvasRef} className="hidden" />
+          <ScrollArea className="flex-1 w-full h-full">
+            <main className="p-8 space-y-8 max-w-7xl mx-auto animate-in fade-in duration-500 pb-20">
+              <input type="file" ref={fileInputRef} className="hidden" multiple onChange={(e) => {
+                const files = e.target.files;
+                if (files) {
+                   const documentPromises = Array.from(files).map(file => new Promise<{dataUri: string}>((resolve) => {
+                      const reader = new FileReader();
+                      reader.onloadend = () => resolve({ dataUri: reader.result as string });
+                      reader.readAsDataURL(file);
+                   }));
+                   Promise.all(documentPromises).then(processAnalysis);
+                }
+              }} />
+              <canvas ref={canvasRef} className="hidden" />
 
-            {activeTab === 'control' && (
-              <div className="space-y-8">
-                <div className="space-y-1">
-                  <h1 className="text-2xl font-bold tracking-tight">Bienvenido, {user.email?.split('@')[0]}</h1>
-                  <p className="text-muted-foreground text-sm">Resumen operativo de tus canales comerciales.</p>
+              {activeTab === 'control' && (
+                <div className="space-y-8">
+                  <div className="space-y-1">
+                    <h1 className="text-2xl font-bold tracking-tight">Bienvenido, {user.email?.split('@')[0]}</h1>
+                    <p className="text-muted-foreground text-sm">Resumen operativo de tus canales comerciales.</p>
+                  </div>
+                  <div className="grid gap-6 md:grid-cols-4">
+                    <StatCard title="Integridad de Red" value="99.9%" icon={ShieldCheck} color="text-primary" badge="Nominal" description="Estado del sistema" />
+                    <StatCard title="Saldo Disponible" value={`$${walletBalance.toLocaleString()}`} icon={Banknote} color="text-primary" badge="USD" description="Fondos liquidables" />
+                    <StatCard title="Operaciones Activas" value={deals?.length || 0} icon={Handshake} color="text-primary" badge="Live" description="Deal Rooms" />
+                    <StatCard title="Salud de Cumplimiento" value="98%" icon={ShieldAlert} color="text-primary" badge="Secure" description="Rating Global" />
+                  </div>
                 </div>
-                <div className="grid gap-6 md:grid-cols-4">
-                  <StatCard title="Integridad de Red" value="99.9%" icon={ShieldCheck} color="text-primary" badge="Nominal" description="Estado del sistema" />
-                  <StatCard title="Saldo Disponible" value={`$${walletBalance.toLocaleString()}`} icon={Banknote} color="text-primary" badge="USD" description="Fondos liquidables" />
-                  <StatCard title="Operaciones Activas" value={deals?.length || 0} icon={Handshake} color="text-primary" badge="Live" description="Deal Rooms" />
-                  <StatCard title="Salud de Cumplimiento" value="98%" icon={ShieldAlert} color="text-primary" badge="Secure" description="Rating Global" />
-                </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === 'deals' && (
-              <div className="space-y-6">
-                {!selectedDealId ? (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <h1 className="text-2xl font-bold tracking-tight">Canales Operativos (Deal Rooms)</h1>
-                        <p className="text-muted-foreground text-sm">Gestión unificada de operaciones de comercio industrial.</p>
-                      </div>
-                      <Button onClick={() => setActiveTab('marketplace')} className="bg-primary text-white font-semibold">
-                        Nueva Operación
-                      </Button>
-                    </div>
-
-                    {isDealsLoading ? (
-                      <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-                    ) : deals && deals.length > 0 ? (
-                      <div className="grid gap-4">
-                        {deals.map((deal) => {
-                          const CurrentIcon = getTransportIcon(deal.transportType);
-                          return (
-                            <Card key={deal.id} className="hover:border-primary/50 transition-all cursor-pointer" onClick={() => setSelectedDealId(deal.id)}>
-                              <CardContent className="p-6">
-                                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                                  <div className="flex gap-4 items-center">
-                                    <div className="h-12 w-12 bg-secondary flex items-center justify-center rounded-xl shrink-0">
-                                      <CurrentIcon className="h-6 w-6 text-primary" />
-                                    </div>
-                                    <div>
-                                      <div className="flex items-center gap-2">
-                                        <h3 className="font-bold text-lg">{deal.commodity}</h3>
-                                        <Badge variant="secondary" className="text-[10px] font-bold uppercase">{deal.transportType}</Badge>
-                                      </div>
-                                      <p className="text-sm text-muted-foreground">ID: {deal.id.substring(0, 8).toUpperCase()} • Proveedor: {deal.sellerId}</p>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex-1 max-w-sm space-y-2">
-                                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-muted-foreground">
-                                      <span>Estado Operativo</span>
-                                      <span className="text-primary">{deal.status}</span>
-                                    </div>
-                                    <Progress value={(['NEGOTIATION', 'FUNDED', 'SHIPPING', 'DELIVERED', 'SETTLED'].indexOf(deal.status) + 1) * 20} className="h-2" />
-                                  </div>
-
-                                  <div className="flex items-center gap-6">
-                                    <div className="text-right">
-                                      <p className="text-xs font-semibold text-muted-foreground uppercase">Monto</p>
-                                      <p className="text-lg font-bold">${deal.amount.toLocaleString()}</p>
-                                    </div>
-                                    <Button variant="ghost" size="icon" className="rounded-full"><ChevronRight className="h-5 w-5" /></Button>
-                                  </div>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <Card className="border-dashed py-20 flex flex-col items-center justify-center text-center space-y-4">
-                        <div className="h-16 w-16 bg-muted flex items-center justify-center rounded-full">
-                          <Handshake className="h-8 w-8 text-muted-foreground" />
-                        </div>
+              {activeTab === 'deals' && (
+                <div className="space-y-6">
+                  {!selectedDealId ? (
+                    <>
+                      <div className="flex items-center justify-between">
                         <div className="space-y-1">
-                          <h3 className="font-bold text-lg">Sin operaciones activas</h3>
-                          <p className="text-sm text-muted-foreground">Inicia tu primera solicitud desde el Marketplace.</p>
+                          <h1 className="text-2xl font-bold tracking-tight">Canales Operativos (Deal Rooms)</h1>
+                          <p className="text-muted-foreground text-sm">Gestión unificada de operaciones de comercio industrial.</p>
                         </div>
-                        <Button onClick={() => setActiveTab('marketplace')} className="font-semibold">Explorar Mercado</Button>
-                      </Card>
-                    )}
-                  </>
-                ) : (
-                  <DealRoom deal={selectedDeal} onBack={() => setSelectedDealId(null)} onPurchase={handlePurchase} onUpload={() => fileInputRef.current?.click()} t={t} />
-                )}
-              </div>
-            )}
+                        <Button onClick={() => setActiveTab('marketplace')} className="bg-primary text-white font-semibold">
+                          Nueva Operación
+                        </Button>
+                      </div>
 
-            {activeTab === 'marketplace' && (
-              <Marketplace commodities={commodities} onRfq={(c) => { setSelectedCommodity(c); setIsRfqOpen(true); }} t={t} onSync={syncMarketData} isSyncing={isSyncingMarket} />
-            )}
+                      {isDealsLoading ? (
+                        <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+                      ) : deals && deals.length > 0 ? (
+                        <div className="grid gap-4">
+                          {deals.map((deal) => {
+                            const CurrentIcon = getTransportIcon(deal.transportType);
+                            return (
+                              <Card key={deal.id} className="hover:border-primary/50 transition-all cursor-pointer" onClick={() => setSelectedDealId(deal.id)}>
+                                <CardContent className="p-6">
+                                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                                    <div className="flex gap-4 items-center">
+                                      <div className="h-12 w-12 bg-secondary flex items-center justify-center rounded-xl shrink-0">
+                                        <CurrentIcon className="h-6 w-6 text-primary" />
+                                      </div>
+                                      <div>
+                                        <div className="flex items-center gap-2">
+                                          <h3 className="font-bold text-lg">{deal.commodity}</h3>
+                                          <Badge variant="secondary" className="text-[10px] font-bold uppercase">{deal.transportType}</Badge>
+                                        </div>
+                                        <p className="text-sm text-muted-foreground">ID: {deal.id.substring(0, 8).toUpperCase()} • Proveedor: {deal.sellerId}</p>
+                                      </div>
+                                    </div>
 
-            {activeTab === 'agent' && (
-              <ComplianceAgent isAnalyzing={isAnalyzing} analysisResult={analysisResult} analysisProgress={analysisProgress} onCapture={() => setIsCameraOpen(true)} onUpload={() => fileInputRef.current?.click()} onReset={() => setAnalysisResult(null)} t={t} />
-            )}
-            
-            {(activeTab === 'border' || activeTab === 'branding' || activeTab === 'payments') && (
-              <div className="min-h-[400px] flex items-center justify-center border-2 border-dashed rounded-3xl">
-                <div className="text-center space-y-3">
-                  <Activity className="h-12 w-12 text-muted-foreground mx-auto" />
-                  <h3 className="text-lg font-bold uppercase tracking-widest">Protocolo en Desarrollo</h3>
-                  <p className="text-sm text-muted-foreground">Módulo de {activeTab.toUpperCase()} estará disponible en la próxima actualización de red.</p>
+                                    <div className="flex-1 max-w-sm space-y-2">
+                                      <div className="flex justify-between items-center text-xs font-semibold uppercase text-muted-foreground">
+                                        <span>Estado Operativo</span>
+                                        <span className="text-primary">{deal.status}</span>
+                                      </div>
+                                      <Progress value={(['NEGOTIATION', 'FUNDED', 'SHIPPING', 'DELIVERED', 'SETTLED'].indexOf(deal.status) + 1) * 20} className="h-2" />
+                                    </div>
+
+                                    <div className="flex items-center gap-6">
+                                      <div className="text-right">
+                                        <p className="text-xs font-semibold text-muted-foreground uppercase">Monto</p>
+                                        <p className="text-lg font-bold">${deal.amount.toLocaleString()}</p>
+                                      </div>
+                                      <Button variant="ghost" size="icon" className="rounded-full"><ChevronRight className="h-5 w-5" /></Button>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <Card className="border-dashed py-20 flex flex-col items-center justify-center text-center space-y-4">
+                          <div className="h-16 w-16 bg-muted flex items-center justify-center rounded-full">
+                            <Handshake className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                          <div className="space-y-1">
+                            <h3 className="font-bold text-lg">Sin operaciones activas</h3>
+                            <p className="text-sm text-muted-foreground">Inicia tu primera solicitud desde el Marketplace.</p>
+                          </div>
+                          <Button onClick={() => setActiveTab('marketplace')} className="font-semibold">Explorar Mercado</Button>
+                        </Card>
+                      )}
+                    </>
+                  ) : (
+                    <DealRoom deal={selectedDeal} onBack={() => setSelectedDealId(null)} onPurchase={handlePurchase} onUpload={() => fileInputRef.current?.click()} t={t} />
+                  )}
                 </div>
-              </div>
-            )}
-          </main>
+              )}
+
+              {activeTab === 'marketplace' && (
+                <Marketplace commodities={commodities} onRfq={(c) => { setSelectedCommodity(c); setIsRfqOpen(true); }} t={t} onSync={syncMarketData} isSyncing={isSyncingMarket} />
+              )}
+
+              {activeTab === 'agent' && (
+                <ComplianceAgent isAnalyzing={isAnalyzing} analysisResult={analysisResult} analysisProgress={analysisProgress} onCapture={() => setIsCameraOpen(true)} onUpload={() => fileInputRef.current?.click()} onReset={() => setAnalysisResult(null)} t={t} />
+              )}
+              
+              {(activeTab === 'border' || activeTab === 'branding' || activeTab === 'payments') && (
+                <div className="min-h-[400px] flex items-center justify-center border-2 border-dashed rounded-3xl">
+                  <div className="text-center space-y-3">
+                    <Activity className="h-12 w-12 text-muted-foreground mx-auto" />
+                    <h3 className="text-lg font-bold uppercase tracking-widest">Protocolo en Desarrollo</h3>
+                    <p className="text-sm text-muted-foreground">Módulo de {activeTab.toUpperCase()} estará disponible en la próxima actualización de red.</p>
+                  </div>
+                </div>
+              )}
+            </main>
+          </ScrollArea>
         </SidebarInset>
       </div>
 
@@ -1088,8 +1090,8 @@ function AuthScreen() {
 
 function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, onLogout: () => void }) {
   return (
-    <Sidebar className="bg-primary border-none shadow-none text-white" style={{ "--sidebar-width": "18rem" } as any}>
-      <SidebarHeader className="h-20 flex items-center px-6">
+    <Sidebar className="bg-primary border-none shadow-none text-white z-30 h-full" style={{ "--sidebar-width": "18rem" } as any}>
+      <SidebarHeader className="h-20 flex items-center px-6 shrink-0">
         <div className="flex items-center gap-3 font-bold text-xl tracking-tight text-white group cursor-pointer" onClick={() => onTabChange('control')}>
           <div className="h-8 w-8 bg-white/20 flex items-center justify-center rounded-lg rotate-6 border border-white/20">
             <Zap className="h-5 w-5 text-white -rotate-6" />
@@ -1098,115 +1100,121 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-4 pt-2 space-y-4 overflow-y-auto">
-        <SidebarMenu className="space-y-2">
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'control'} 
-              onClick={() => onTabChange('control')}
-              className={cn(
-                "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full",
-                activeTab === 'control' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
-              )}
-            >
-              <Home className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Centro de Control</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+      <SidebarContent className="flex-1 overflow-hidden px-4">
+        <ScrollArea className="h-full w-full">
+          <div className="space-y-2 py-4">
+            <SidebarMenu className="space-y-1">
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'control'} 
+                  onClick={() => onTabChange('control')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start",
+                    activeTab === 'control' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
+                  )}
+                >
+                  <Home className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Centro de Control</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'deals'} 
-              onClick={() => onTabChange('deals')}
-              className={cn(
-                "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full",
-                activeTab === 'deals' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
-              )}
-            >
-              <Handshake className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Operaciones (Deal Rooms)</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'deals'} 
+                  onClick={() => onTabChange('deals')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start",
+                    activeTab === 'deals' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
+                  )}
+                >
+                  <Handshake className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Operaciones (Deal Rooms)</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'marketplace'} 
-              onClick={() => onTabChange('marketplace')}
-              className={cn(
-                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
-                activeTab === 'marketplace' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <ShoppingBag className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Marketplace</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'marketplace'} 
+                  onClick={() => onTabChange('marketplace')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    activeTab === 'marketplace' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <ShoppingBag className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Marketplace</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'agent'} 
-              onClick={() => onTabChange('agent')}
-              className={cn(
-                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
-                activeTab === 'agent' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <FileSearch className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Agente de Cumplimiento</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'agent'} 
+                  onClick={() => onTabChange('agent')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    activeTab === 'agent' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <FileSearch className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Agente de Cumplimiento</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'border'} 
-              onClick={() => onTabChange('border')}
-              className={cn(
-                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
-                activeTab === 'border' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <Radar className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Logística Fronteriza</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'border'} 
+                  onClick={() => onTabChange('border')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    activeTab === 'border' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <Radar className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Logística Fronteriza</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'branding'} 
-              onClick={() => onTabChange('branding')}
-              className={cn(
-                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
-                activeTab === 'branding' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <Palette className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Personalización</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'branding'} 
+                  onClick={() => onTabChange('branding')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    activeTab === 'branding' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <Palette className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Personalización</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton 
-              isActive={activeTab === 'payments'} 
-              onClick={() => onTabChange('payments')}
-              className={cn(
-                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
-                activeTab === 'payments' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <Banknote className="h-5 w-5 shrink-0" />
-              <span className="font-bold text-xs uppercase tracking-widest truncate">Cuentas y Liquidación</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  isActive={activeTab === 'payments'} 
+                  onClick={() => onTabChange('payments')}
+                  className={cn(
+                    "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    activeTab === 'payments' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <Banknote className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-[10px] uppercase tracking-widest truncate">Cuentas y Liquidación</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </div>
+        </ScrollArea>
       </SidebarContent>
 
-      <SidebarFooter className="p-6 mt-auto border-t border-white/10">
+      <SidebarFooter className="p-6 shrink-0 border-t border-white/10">
         <Button 
           variant="ghost" 
           onClick={onLogout} 
           className="w-full h-12 px-4 hover:bg-white/10 gap-4 text-white hover:text-white transition-colors rounded-xl flex items-center justify-start"
         >
-          <LogOut className="h-4 w-4 shrink-0" />
+          <div className="h-8 w-8 bg-black/40 rounded-full flex items-center justify-center shrink-0">
+             <LogOut className="h-4 w-4" />
+          </div>
           <span className="text-[10px] font-bold uppercase tracking-widest truncate">Cerrar Sesión</span>
         </Button>
       </SidebarFooter>
