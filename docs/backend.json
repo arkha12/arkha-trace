@@ -25,6 +25,7 @@
       "properties": {
         "id": { "type": "string" },
         "status": { "type": "string", "enum": ["NEGOTIATION", "FUNDED", "SHIPPING", "DELIVERED", "SETTLED"] },
+        "transportType": { "type": "string", "enum": ["MARITIME", "AIR", "TERRESTRIAL"] },
         "commodity": { "type": "string" },
         "sellerId": { "type": "string" },
         "buyerId": { "type": "string" },
@@ -46,7 +47,7 @@
         },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "status", "commodity", "sellerId", "buyerId", "amount", "createdAt"]
+      "required": ["id", "status", "transportType", "commodity", "sellerId", "buyerId", "amount", "createdAt"]
     }
   },
   "auth": {
