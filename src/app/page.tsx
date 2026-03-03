@@ -74,7 +74,6 @@ export default function ArkhaTerminal() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
-  // BOOTSTRAP: Verificar perfil antes de activar queries
   useEffect(() => {
     async function checkBootstrap() {
       if (isAuthLoading) return;
@@ -102,7 +101,6 @@ export default function ArkhaTerminal() {
     checkBootstrap();
   }, [user, firestore, isAuthLoading]);
 
-  // QUERY GATES: No se ejecutan hasta que isInitializing es false y existe un usuario
   const profileRef = useMemoFirebase(() => {
     if (isInitializing || !user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -115,9 +113,11 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: organization } = useDoc(orgRef);
 
+  // Simplificamos la query para evitar el error de índice de Firestore
+  // Filtramos por 'status' en el cliente más adelante
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || !user || showOnboarding) return null;
-    return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
+    return query(collectionGroup(firestore, 'listings'), limit(50));
   }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
@@ -139,7 +139,12 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
+  // Filtramos en el cliente para evitar requerir índices compuestos de collectionGroup
+  const marketListings = allListings?.filter(l => 
+    l.status === 'ACTIVE' && 
+    l.sellerOrgId !== profile?.orgId
+  ) || [];
+
   const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
 
@@ -285,6 +290,12 @@ export default function ArkhaTerminal() {
                       </CardContent>
                     </Card>
                   ))}
+                  {marketListings.length === 0 && (
+                    <div className="col-span-full py-20 text-center space-y-4">
+                      <Store className="h-12 w-12 text-slate-200 mx-auto" />
+                      <p className="text-slate-400 font-medium">No hay activos disponibles en este momento.</p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -350,6 +361,12 @@ export default function ArkhaTerminal() {
                         </CardContent>
                       </Card>
                     ))}
+                    {allDeals.length === 0 && (
+                      <div className="py-20 text-center space-y-4">
+                        <Handshake className="h-12 w-12 text-slate-200 mx-auto" />
+                        <p className="text-slate-400 font-medium">No hay negociaciones activas.</p>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <DealRoomView deal={selectedDeal} onBack={() => setSelectedDealId(null)} />
