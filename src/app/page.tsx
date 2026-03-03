@@ -22,7 +22,6 @@ import {
   LayoutDashboard,
   Mail,
   Lock,
-  UserPlus,
   FileSearch,
   Truck,
   Globe,
@@ -83,7 +82,6 @@ export default function ArkhaTerminal() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [isRfqOpen, setIsRfqOpen] = useState(false);
-  const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
   useEffect(() => {
@@ -131,25 +129,12 @@ export default function ArkhaTerminal() {
   }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  const buyerDealsQuery = useMemoFirebase(() => {
+  const dealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
+    // Querying the root deals collection
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
   }, [firestore, profile?.orgId]);
-  const { data: buyerDeals } = useCollection(buyerDealsQuery);
-
-  const sellerDealsQuery = useMemoFirebase(() => {
-    if (!profile?.orgId) return null;
-    return query(collection(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId]);
-  const { data: sellerDeals } = useCollection(sellerDealsQuery);
-
-  const marketListings = allListings?.filter(l => 
-    l.status === 'ACTIVE' && 
-    l.sellerOrgId !== profile?.orgId
-  ) || [];
-
-  const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-  const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
+  const { data: userDeals } = useCollection(dealsQuery);
 
   const handleOnboardingComplete = async (orgData: any) => {
     if (!user || !firestore) return;
@@ -179,20 +164,6 @@ export default function ArkhaTerminal() {
     } finally {
       setIsProcessingOnboarding(false);
     }
-  };
-
-  const handleCreateListing = async (listingData: any) => {
-    if (!profile?.orgId || !firestore) return;
-    const listingId = `list_${Math.random().toString(36).substring(2, 9)}`;
-    setDocumentNonBlocking(doc(firestore, 'orgs', profile.orgId, 'listings', listingId), {
-      ...listingData,
-      id: listingId,
-      sellerOrgId: profile.orgId,
-      sellerName: organization?.name,
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString()
-    }, { merge: true });
-    setIsNewListingOpen(false);
   };
 
   const handleCreateDeal = async () => {
@@ -262,12 +233,12 @@ export default function ArkhaTerminal() {
                   <StatCard 
                     title="SALDO DISPONIBLE" 
                     value="$124.895,5" 
-                    icon={CircleDollarSign} 
+                    icon={Wallet} 
                     badge="USD"
                   />
                   <StatCard 
                     title="OPERACIONES ACTIVAS" 
-                    value={allDeals.length.toString()} 
+                    value={(userDeals?.length || 0).toString()} 
                     icon={Handshake} 
                     badge="Live"
                   />
@@ -285,16 +256,16 @@ export default function ArkhaTerminal() {
               <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
                 <div className="flex justify-between items-end">
                   <div className="space-y-1">
-                    <h1 className="text-3xl font-black tracking-tight">Marketplace</h1>
-                    <p className="text-slate-500 text-sm">Descubrimiento de activos industriales verificados.</p>
+                    <h1 className="text-3xl font-black tracking-tight text-slate-900">Marketplace</h1>
+                    <p className="text-slate-500 text-sm font-medium">Descubrimiento de activos industriales verificados.</p>
                   </div>
                 </div>
-                <div className="grid gap-6 md:grid-cols-3">
-                  {marketListings.map(item => (
-                    <Card key={item.id} className="overflow-hidden border-slate-100 shadow-sm hover:shadow-2xl transition-all rounded-[40px] group bg-white">
-                      <div className="h-52 bg-slate-50 relative overflow-hidden">
+                <div className="grid gap-8 md:grid-cols-3">
+                  {(allListings || []).map(item => (
+                    <Card key={item.id} className="overflow-hidden border-none shadow-xl hover:shadow-2xl transition-all rounded-[40px] group bg-white">
+                      <div className="h-56 bg-slate-50 relative overflow-hidden">
                         <img src={`https://picsum.photos/seed/${item.id}/600/400`} className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-700" alt="" data-ai-hint="industrial steel" />
-                        <div className="absolute top-4 left-4 flex gap-2">
+                        <div className="absolute top-4 left-4">
                            <Badge className="bg-white/90 backdrop-blur-sm text-primary font-bold shadow-sm border-none px-4 py-1 rounded-full">{item.incoterm || 'FOB'}</Badge>
                         </div>
                       </div>
@@ -324,15 +295,15 @@ export default function ArkhaTerminal() {
             )}
 
             {activeTab === 'deals' && (
-              <div className="space-y-8">
+              <div className="space-y-8 animate-in fade-in duration-500">
                 {!selectedDealId ? (
-                  <div className="space-y-8 animate-in fade-in duration-500">
+                  <>
                     <div className="space-y-1">
-                      <h1 className="text-3xl font-black">Open Deal Rooms</h1>
+                      <h1 className="text-3xl font-black text-slate-900">Open Deal Rooms</h1>
                       <p className="text-slate-500 text-sm font-medium">Gestión de operaciones activas.</p>
                     </div>
                     <div className="grid gap-4">
-                      {allDeals.map(deal => (
+                      {(userDeals || []).map(deal => (
                         <Card key={deal.id} className="hover:border-primary/40 cursor-pointer transition-all rounded-[32px] shadow-sm bg-white group border-slate-100" onClick={() => setSelectedDealId(deal.id)}>
                           <CardContent className="p-8 flex items-center justify-between">
                             <div className="flex items-center gap-6">
@@ -357,10 +328,16 @@ export default function ArkhaTerminal() {
                           </CardContent>
                         </Card>
                       ))}
+                      {(!userDeals || userDeals.length === 0) && (
+                        <div className="h-64 flex flex-col items-center justify-center border-2 border-dashed border-slate-100 rounded-[40px] text-slate-400 gap-4">
+                           <Handshake className="h-12 w-12 opacity-20" />
+                           <p className="font-bold uppercase tracking-widest text-[10px]">No active operations found</p>
+                        </div>
+                      )}
                     </div>
-                  </div>
+                  </>
                 ) : (
-                  <DealRoomView deal={selectedDeal} onBack={() => setSelectedDealId(null)} />
+                  <DealRoomView deal={userDeals?.find(d => d.id === selectedDealId)} onBack={() => setSelectedDealId(null)} />
                 )}
               </div>
             )}
@@ -371,7 +348,7 @@ export default function ArkhaTerminal() {
                    <Zap className="h-12 w-12" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Terminal Capabilitity</h2>
+                  <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Terminal Capability</h2>
                   <p className="text-slate-500 font-medium">Este módulo está siendo inicializado por el núcleo ARKHA.</p>
                 </div>
               </div>
@@ -528,7 +505,7 @@ function AuthScreen() {
   );
 }
 
-function ArkhaSidebar({ activeTab, onTabChange, onLogout, userInitials }: any) {
+function ArkhaSidebar({ activeTab, onTabChange, onLogout }: any) {
   return (
     <Sidebar className="border-none bg-[#4F46E5] text-white" collapsible="icon">
       <SidebarHeader className="h-28 flex items-center justify-center">
@@ -583,7 +560,7 @@ function StatCard({ title, value, icon: Icon, badge }: any) {
         <div className="h-12 w-12 rounded-2xl flex items-center justify-center bg-primary/5 text-primary">
           <Icon className="h-6 w-6" />
         </div>
-        <Badge variant="secondary" className="bg-slate-100 text-slate-500 font-bold px-4 py-1 rounded-full border-none">{badge}</Badge>
+        <Badge variant="secondary" className="bg-slate-100 text-slate-500 font-bold px-4 py-1 rounded-full border-none text-[10px]">{badge}</Badge>
       </div>
       <div>
         <h2 className="text-4xl font-black text-slate-900 tracking-tight">{value}</h2>
@@ -647,8 +624,8 @@ function RfqDialog({ open, setOpen, listing, onConfirm }: any) {
           <div className="h-20 w-20 bg-primary/5 text-primary rounded-[32px] flex items-center justify-center mx-auto">
              <Handshake className="h-10 w-10" />
           </div>
-          <DialogTitle className="text-3xl font-black tracking-tight">Iniciar Deal Room</DialogTitle>
-          <DialogDescription className="font-medium">Abriendo canal de negociación privada para {listing.commodity}.</DialogDescription>
+          <DialogTitle className="text-3xl font-black tracking-tight text-slate-900">Iniciar Deal Room</DialogTitle>
+          <DialogDescription className="font-medium text-slate-500">Abriendo canal de negociación privada para {listing.commodity}.</DialogDescription>
         </DialogHeader>
         <div className="p-8 bg-slate-50 rounded-[40px] my-10 border border-slate-100 text-center space-y-2">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Initial Deal Value</p>
