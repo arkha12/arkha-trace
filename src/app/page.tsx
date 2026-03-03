@@ -1098,107 +1098,116 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-4 pt-2 space-y-2">
-        <SidebarGroup>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'control'} 
-                onClick={() => onTabChange('control')}
-                className={cn(
-                  "h-12 rounded-xl transition-all gap-4 px-4",
-                  activeTab === 'control' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
-                )}
-              >
-                <Home className="h-5 w-5" />
-                <span className="font-bold text-xs uppercase tracking-widest">Centro de Control</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+      <SidebarContent className="px-4 pt-2 space-y-4 overflow-y-auto">
+        <SidebarMenu className="space-y-2">
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'control'} 
+              onClick={() => onTabChange('control')}
+              className={cn(
+                "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full",
+                activeTab === 'control' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
+              )}
+            >
+              <Home className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Centro de Control</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
 
-        <SidebarGroup>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'deals'} 
-                onClick={() => onTabChange('deals')}
-                className={cn(
-                  "h-14 rounded-xl transition-all gap-4 px-4 text-center justify-center flex-col",
-                  activeTab === 'deals' ? "bg-white text-primary shadow-xl scale-105" : "text-white/70 hover:text-white hover:bg-white/10"
-                )}
-              >
-                <Handshake className={cn("h-5 w-5", activeTab === 'deals' ? "text-primary" : "text-white")} />
-                <span className="font-bold text-[10px] uppercase tracking-widest leading-none">Operaciones (Deal Rooms)</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'deals'} 
+              onClick={() => onTabChange('deals')}
+              className={cn(
+                "h-12 rounded-xl transition-all gap-4 px-4 flex items-center w-full",
+                activeTab === 'deals' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
+              )}
+            >
+              <Handshake className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Operaciones (Deal Rooms)</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
 
-        <SidebarGroup>
-          <SidebarMenu className="space-y-1">
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'marketplace'} 
-                onClick={() => onTabChange('marketplace')}
-                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'marketplace' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
-              >
-                <ShoppingBag className="h-5 w-5" />
-                <span className="font-bold text-[10px] uppercase tracking-widest">Marketplace</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'marketplace'} 
+              onClick={() => onTabChange('marketplace')}
+              className={cn(
+                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
+                activeTab === 'marketplace' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+              )}
+            >
+              <ShoppingBag className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Marketplace</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
 
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'agent'} 
-                onClick={() => onTabChange('agent')}
-                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'agent' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
-              >
-                <FileSearch className="h-5 w-5" />
-                <span className="font-bold text-[10px] uppercase tracking-widest leading-tight">Agente de Cumplimiento</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'agent'} 
+              onClick={() => onTabChange('agent')}
+              className={cn(
+                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
+                activeTab === 'agent' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+              )}
+            >
+              <FileSearch className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Agente de Cumplimiento</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
 
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'border'} 
-                onClick={() => onTabChange('border')}
-                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'border' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
-              >
-                <Radar className="h-5 w-5" />
-                <span className="font-bold text-[10px] uppercase tracking-widest">Logística Fronteriza</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'border'} 
+              onClick={() => onTabChange('border')}
+              className={cn(
+                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
+                activeTab === 'border' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+              )}
+            >
+              <Radar className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Logística Fronteriza</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
 
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'branding'} 
-                onClick={() => onTabChange('branding')}
-                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'branding' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
-              >
-                <Palette className="h-5 w-5" />
-                <span className="font-bold text-[10px] uppercase tracking-widest">Personalización</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'branding'} 
+              onClick={() => onTabChange('branding')}
+              className={cn(
+                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
+                activeTab === 'branding' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+              )}
+            >
+              <Palette className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Personalización</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
 
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                isActive={activeTab === 'payments'} 
-                onClick={() => onTabChange('payments')}
-                className={cn("h-12 rounded-xl px-4 gap-4", activeTab === 'payments' ? "bg-white/20" : "text-white/70 hover:bg-white/10")}
-              >
-                <Banknote className="h-5 w-5" />
-                <span className="font-bold text-[10px] uppercase tracking-widest leading-tight">Cuentas y Liquidación</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              isActive={activeTab === 'payments'} 
+              onClick={() => onTabChange('payments')}
+              className={cn(
+                "h-12 rounded-xl px-4 gap-4 flex items-center w-full", 
+                activeTab === 'payments' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
+              )}
+            >
+              <Banknote className="h-5 w-5 shrink-0" />
+              <span className="font-bold text-xs uppercase tracking-widest truncate">Cuentas y Liquidación</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 mt-auto border-t border-white/10">
-        <Button variant="ghost" onClick={onLogout} className="w-full justify-start h-12 px-2 hover:bg-white/10 gap-3 text-white/70 hover:text-white transition-colors">
-          <LogOut className="h-4 w-4" />
-          <span className="text-[10px] font-bold uppercase tracking-widest">Cerrar Sesión</span>
+      <SidebarFooter className="p-6 mt-auto border-t border-white/10">
+        <Button 
+          variant="ghost" 
+          onClick={onLogout} 
+          className="w-full h-12 px-4 hover:bg-white/10 gap-4 text-white hover:text-white transition-colors rounded-xl flex items-center justify-start"
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          <span className="text-[10px] font-bold uppercase tracking-widest truncate">Cerrar Sesión</span>
         </Button>
       </SidebarFooter>
     </Sidebar>
