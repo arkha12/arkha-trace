@@ -1,22 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Regla Maestra: Permitir todo a usuarios autenticados para evitar fricción en Fase 1
+    // Regla Maestra: Permitir lectura y escritura a cualquier usuario autenticado
+    // Esto es necesario para el bootstrap de la Fase 1 (crear perfiles y organizaciones)
     match /{document=**} {
       allow read, write: if request.auth != null;
     }
     
-    // Regla explícita necesaria para Marketplace (collectionGroup query)
+    // Regla explícita para consultas de grupo (collectionGroup)
+    // El Marketplace usa query(collectionGroup(db, 'listings'), ...)
+    // Para que funcione, el nombre de la colección debe coincidir en cualquier parte del path
     match /{path=**}/listings/{listingId} {
       allow read: if request.auth != null;
     }
 
-    // Regla explícita para Deals
-    match /deals/{dealId} {
+    // Regla explícita para Deals (operaciones cruzadas)
+    match /{path=**}/deals/{dealId} {
       allow read, write: if request.auth != null;
     }
     
-    // Regla explícita para perfiles
+    // Regla para perfiles de usuario
     match /userProfiles/{userId} {
       allow read, write: if request.auth != null;
     }

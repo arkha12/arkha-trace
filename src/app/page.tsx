@@ -5,7 +5,7 @@ import { useUser, useFirebase, useCollection, useDoc, useMemoFirebase } from '@/
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { signOut } from 'firebase/auth';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { 
   Loader2, 
   ShieldCheck, 
@@ -110,7 +110,7 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: organization } = useDoc(orgRef);
 
-  // Deals queries: ONLY fire if we have an orgId
+  // Deals queries: ONLY fire if we have an orgId and onboarding is finished
   const dealsQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
@@ -123,7 +123,7 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
-  // Marketplace: Global Discovery
+  // Marketplace: Global Discovery - CRITICAL: Locked until bootstrap is complete
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || isUserLoading || showOnboarding || !firestore || !user?.uid) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(30));
@@ -274,7 +274,7 @@ export default function ArkhaFaseUno() {
                         <Badge className="absolute top-3 left-3 bg-white text-primary font-black shadow-sm">{item.incoterm || 'FOB'}</Badge>
                       </div>
                       <CardContent className="p-6 space-y-4">
-                        <div>
+                        <div className="pt-4">
                           <h3 className="font-bold text-lg text-slate-900">{item.commodity}</h3>
                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.sellerName || 'Proveedor ARKHA'}</p>
                         </div>
@@ -319,7 +319,7 @@ export default function ArkhaFaseUno() {
                   {myListings?.map(item => (
                     <Card key={item.id} className="rounded-[32px] border-slate-200 bg-white">
                       <CardContent className="p-6 flex items-center justify-between">
-                        <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-6 pt-6">
                           <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden">
                             <img src={`https://picsum.photos/seed/${item.id}/100/100`} className="w-full h-full object-cover" alt="" />
                           </div>
@@ -349,7 +349,7 @@ export default function ArkhaFaseUno() {
                     {allDeals.map(deal => (
                       <Card key={deal.id} className="hover:border-primary/40 cursor-pointer transition-all rounded-[32px] shadow-sm bg-white" onClick={() => setSelectedDealId(deal.id)}>
                         <CardContent className="p-6 flex items-center justify-between">
-                          <div className="flex items-center gap-5">
+                          <div className="flex items-center gap-5 pt-6">
                             <div className="h-14 w-14 bg-primary/10 text-primary flex items-center justify-center rounded-2xl">
                               <Handshake className="h-7 w-7" />
                             </div>
@@ -408,13 +408,15 @@ function AuthScreen() {
           <span className="text-6xl font-black text-white lowercase tracking-tighter italic">arkha<span className="text-primary">.</span></span>
         </div>
         <Card className="p-10 bg-white/5 border-white/10 backdrop-blur-3xl rounded-[48px] shadow-2xl">
-          <p className="text-white/60 text-sm font-medium mb-8">Terminal Autónoma de Comercio</p>
-          <Button 
-            className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/40 transition-all hover:scale-[1.02]" 
-            onClick={() => initiateAnonymousSignIn(auth)}
-          >
-            ENTRAR AL NÚCLEO
-          </Button>
+          <CardContent className="p-0">
+            <p className="text-white/60 text-sm font-medium mb-8">Terminal Autónoma de Comercio</p>
+            <Button 
+              className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/40 transition-all hover:scale-[1.02]" 
+              onClick={() => initiateAnonymousSignIn(auth)}
+            >
+              ENTRAR AL NÚCLEO
+            </Button>
+          </CardContent>
         </Card>
       </div>
     </div>
@@ -485,7 +487,7 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
              <Building2 className="h-8 w-8 text-primary" />
           </div>
           <DialogTitle className="text-3xl font-black tracking-tighter">Perfil Corporativo</DialogTitle>
-          <DialogDescription className="text-slate-500 text-sm mt-2">Configura tu identidad institucional.</DialogDescription>
+          <DialogDescription className="text-slate-500 text-sm mt-2">Configura tu identidad institucional para operar en la red.</DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="max-h-[50vh] px-8">
@@ -540,7 +542,7 @@ function NewListingDialog({ open, setOpen, onConfirm }: any) {
       <DialogContent className="max-w-xl rounded-[40px] p-10 border-none shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-black">Nueva Oferta de Activo</DialogTitle>
-          <DialogDescription>Publica un nuevo activo industrial en el mercado global.</DialogDescription>
+          <DialogDescription>Publica un nuevo activo industrial en el mercado global con verificación ARKHA.</DialogDescription>
         </DialogHeader>
         <div className="grid md:grid-cols-2 gap-6 py-6">
           <div className="space-y-2">
@@ -603,16 +605,18 @@ function DealRoomView({ deal, onBack }: any) {
         <Badge className="ml-auto bg-primary/10 text-primary font-black px-6 py-2 rounded-full border-primary/20">{deal.status}</Badge>
       </div>
       <Card className="rounded-[32px] border-slate-100 bg-white p-12 shadow-sm">
-        <div className="text-center space-y-6 max-w-sm mx-auto">
-          <div className="h-20 w-20 bg-blue-50 text-blue-500 rounded-[24px] flex items-center justify-center mx-auto shadow-sm">
-             <Wallet className="h-10 w-10" />
+        <CardContent className="p-0">
+          <div className="text-center space-y-6 max-w-sm mx-auto">
+            <div className="h-20 w-20 bg-blue-50 text-blue-500 rounded-[24px] flex items-center justify-center mx-auto shadow-sm">
+               <Wallet className="h-10 w-10" />
+            </div>
+            <div>
+              <h2 className="text-5xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
+              <p className="text-slate-400 text-sm font-medium mt-2">Fondeo Escrow Protegido por ARKHA</p>
+            </div>
+            <Button className="w-full h-16 rounded-2xl bg-slate-950 hover:bg-slate-900 font-black text-lg shadow-xl">AUTORIZAR LIQUIDACIÓN</Button>
           </div>
-          <div>
-            <h2 className="text-5xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
-            <p className="text-slate-400 text-sm font-medium mt-2">Fondeo Escrow Protegido por ARKHA</p>
-          </div>
-          <Button className="w-full h-16 rounded-2xl bg-slate-950 hover:bg-slate-900 font-black text-lg shadow-xl">AUTORIZAR LIQUIDACIÓN</Button>
-        </div>
+        </CardContent>
       </Card>
     </div>
   );
