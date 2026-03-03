@@ -357,10 +357,10 @@ export default function ArkhaGlobalApp() {
   if (!user) return <AuthScreen />;
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={true}>
       <ArkhaSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSelectedDealId(null); }} orgName={orgName} onLogout={() => signOut(auth)} />
-      <SidebarInset className="relative flex flex-col h-screen overflow-hidden">
-        <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-white shrink-0 z-20">
+      <SidebarInset className="relative flex flex-col min-h-screen overflow-hidden">
+        <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-white sticky top-0 z-30 shrink-0">
           <div className="flex items-center gap-4">
             <SidebarTrigger className="-ml-1 hover:text-primary transition-colors h-8 w-8" />
             <Separator orientation="vertical" className="h-4" />
@@ -396,17 +396,17 @@ export default function ArkhaGlobalApp() {
           </div>
         </header>
 
-        <ScrollArea className="flex-1 w-full h-full">
-          <main className="p-8 space-y-8 max-w-7xl mx-auto animate-in fade-in duration-500 pb-20">
+        <main className="flex-1 overflow-auto p-8 animate-in fade-in duration-500 pb-20 w-full">
+          <div className="max-w-7xl mx-auto space-y-8">
             <input type="file" ref={fileInputRef} className="hidden" multiple onChange={(e) => {
               const files = e.target.files;
               if (files) {
-                 const documentPromises = Array.from(files).map(file => new Promise<{dataUri: string}>((resolve) => {
+                  const documentPromises = Array.from(files).map(file => new Promise<{dataUri: string}>((resolve) => {
                     const reader = new FileReader();
                     reader.onloadend = () => resolve({ dataUri: reader.result as string });
                     reader.readAsDataURL(file);
-                 }));
-                 Promise.all(documentPromises).then(processAnalysis);
+                  }));
+                  Promise.all(documentPromises).then(processAnalysis);
               }
             }} />
             <canvas ref={canvasRef} className="hidden" />
@@ -520,8 +520,8 @@ export default function ArkhaGlobalApp() {
                 </div>
               </div>
             )}
-          </main>
-        </ScrollArea>
+          </div>
+        </main>
       </SidebarInset>
 
       <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
@@ -1019,7 +1019,7 @@ function AuthScreen() {
       <Card className="w-full max-w-md bg-white/5 border-white/10 shadow-2xl backdrop-blur-xl rounded-[2rem] p-10 relative z-10 overflow-hidden">
         <div className="text-center space-y-6 mb-10">
            <div className="h-16 w-16 bg-primary/20 flex items-center justify-center mx-auto rounded-[2rem] rotate-12 border border-primary/20">
-             <Zap className="h-8 w-8 text-primary -rotate-12" />
+             <Zap className="h-8 w-8 text-white" />
            </div>
            <div className="space-y-2">
              <h1 className="text-2xl font-bold text-white tracking-tight">{isLogin ? 'Acceso Operador' : 'Crear Cuenta'}</h1>
@@ -1090,31 +1090,32 @@ function AuthScreen() {
 
 function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab: TabType, onTabChange: (tab: TabType) => void, orgName: string, onLogout: () => void }) {
   return (
-    <Sidebar className="bg-primary border-none shadow-none text-white z-30" style={{ "--sidebar-width": "18.5rem" } as any}>
-      <SidebarHeader className="h-24 flex items-center px-6 shrink-0">
+    <Sidebar className="bg-primary border-none shadow-none text-white z-40" collapsible="icon">
+      <SidebarHeader className="h-24 flex items-center px-4 shrink-0 overflow-hidden">
         <div className="flex items-center gap-3 font-bold text-xl tracking-tight text-white group cursor-pointer" onClick={() => onTabChange('control')}>
-          <div className="h-12 w-12 bg-white/20 flex items-center justify-center rounded-xl border border-white/30">
-            <Zap className="h-8 w-8 text-white" />
+          <div className="h-10 w-10 bg-white/20 flex items-center justify-center rounded-xl border border-white/30 shrink-0">
+            <Zap className="h-6 w-6 text-white" />
           </div>
-          <span className="font-extrabold text-2xl lowercase tracking-tighter">{orgName}</span>
+          <span className="font-extrabold text-2xl lowercase tracking-tighter truncate group-data-[collapsible=icon]:hidden">{orgName}</span>
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="flex-1 overflow-hidden px-4">
+      <SidebarContent className="flex-1 px-2 overflow-hidden">
         <ScrollArea className="h-full w-full">
-          <div className="space-y-2 py-4">
-            <SidebarMenu className="space-y-1">
+          <div className="space-y-1 py-4">
+            <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton 
                   isActive={activeTab === 'control'} 
                   onClick={() => onTabChange('control')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start",
+                    "h-12 rounded-xl transition-all gap-4 px-3",
                     activeTab === 'control' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
                   )}
+                  tooltip="Centro de Control"
                 >
                   <Home className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Centro de Control</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Centro de Control</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1123,12 +1124,13 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   isActive={activeTab === 'deals'} 
                   onClick={() => onTabChange('deals')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start",
+                    "h-12 rounded-xl transition-all gap-4 px-3",
                     activeTab === 'deals' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:text-white hover:bg-white/10"
                   )}
+                  tooltip="Operaciones"
                 >
                   <Handshake className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Operaciones (Deal Rooms)</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Operaciones</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1137,12 +1139,13 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   isActive={activeTab === 'marketplace'} 
                   onClick={() => onTabChange('marketplace')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    "h-12 rounded-xl transition-all gap-4 px-3", 
                     activeTab === 'marketplace' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
                   )}
+                  tooltip="Marketplace"
                 >
                   <ShoppingBag className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Marketplace</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Marketplace</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1151,12 +1154,13 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   isActive={activeTab === 'agent'} 
                   onClick={() => onTabChange('agent')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    "h-12 rounded-xl transition-all gap-4 px-3", 
                     activeTab === 'agent' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
                   )}
+                  tooltip="Cumplimiento"
                 >
                   <FileSearch className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Agente de Cumplimiento</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Cumplimiento IA</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1165,12 +1169,13 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   isActive={activeTab === 'border'} 
                   onClick={() => onTabChange('border')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    "h-12 rounded-xl transition-all gap-4 px-3", 
                     activeTab === 'border' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
                   )}
+                  tooltip="Frontera"
                 >
                   <Radar className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Logística Fronteriza</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Logística Fronteriza</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1179,12 +1184,13 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   isActive={activeTab === 'branding'} 
                   onClick={() => onTabChange('branding')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    "h-12 rounded-xl transition-all gap-4 px-3", 
                     activeTab === 'branding' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
                   )}
+                  tooltip="Red"
                 >
                   <Palette className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Personalización</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Red Personalizada</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
@@ -1193,12 +1199,13 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
                   isActive={activeTab === 'payments'} 
                   onClick={() => onTabChange('payments')}
                   className={cn(
-                    "h-14 rounded-xl transition-all gap-4 px-4 flex items-center w-full justify-start", 
+                    "h-12 rounded-xl transition-all gap-4 px-3", 
                     activeTab === 'payments' ? "bg-white/20 text-white shadow-lg" : "text-white/70 hover:bg-white/10 hover:text-white"
                   )}
+                  tooltip="Liquidación"
                 >
                   <Banknote className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-xs uppercase tracking-widest truncate">Cuentas y Liquidación</span>
+                  <span className="font-bold text-[11px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Liquidación Digital</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -1206,16 +1213,17 @@ function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab
         </ScrollArea>
       </SidebarContent>
 
-      <SidebarFooter className="p-6 shrink-0 border-t border-white/10">
+      <SidebarFooter className="p-4 shrink-0 border-t border-white/10">
         <Button 
           variant="ghost" 
           onClick={onLogout} 
-          className="w-full h-12 px-4 hover:bg-white/10 gap-4 text-white hover:text-white transition-colors rounded-xl flex items-center justify-start"
+          className="w-full h-11 px-3 hover:bg-white/10 gap-4 text-white hover:text-white transition-colors rounded-xl justify-start overflow-hidden"
+          title="Cerrar Sesión"
         >
           <div className="h-8 w-8 bg-black/40 rounded-full flex items-center justify-center shrink-0">
              <LogOut className="h-4 w-4" />
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-widest truncate">Cerrar Sesión</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">Cerrar Sesión</span>
         </Button>
       </SidebarFooter>
     </Sidebar>
