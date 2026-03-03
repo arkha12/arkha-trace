@@ -8,33 +8,33 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Verifica si el usuario tiene un perfil creado y si ese perfil tiene un orgId
-    function getUserOrgId() {
-      return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
-    }
-
+    // Verifica si el perfil existe antes de intentar leerlo para evitar errores de bootstrap
     function hasProfile() {
       return exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
     }
 
-    // --- REGLAS POR COLECCIÓN ---
-
-    // Perfiles: El usuario puede crear su propio perfil y leerlo
-    match /userProfiles/{userId} {
-      allow read, create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isSignedIn() && request.auth.uid == userId;
+    // Obtiene el orgId del usuario. Solo llamar si hasProfile() es true.
+    function getUserOrgId() {
+      return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
     }
 
-    // Organizaciones: Lectura para miembros de la red, escritura para miembros de la org
+    // --- REGLAS POR COLECCIÓN ---
+
+    // Perfiles: El usuario puede crear su perfil inicial y leerlo
+    match /userProfiles/{userId} {
+      allow read, create, update: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Organizaciones: Lectura pública para la red, escritura para miembros
     match /orgs/{orgId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn(); // Permitir creación durante onboarding
-      allow update: if isSignedIn() && getUserOrgId() == orgId;
+      allow create: if isSignedIn(); // Permite creación durante onboarding
+      allow update: if isSignedIn() && hasProfile() && getUserOrgId() == orgId;
 
-      // Listings anidados: Cualquier usuario registrado puede leer (Marketplace)
+      // Listings: El marketplace es visible para todos los miembros registrados
       match /listings/{listingId} {
         allow read: if isSignedIn();
-        allow write: if isSignedIn() && getUserOrgId() == orgId;
+        allow write: if isSignedIn() && hasProfile() && getUserOrgId() == orgId;
       }
     }
 
@@ -43,7 +43,7 @@ service cloud.firestore {
       allow read: if isSignedIn();
     }
 
-    // Deal Rooms: El comprador o el vendedor pueden acceder
+    // Deal Rooms: Acceso si el usuario pertenece a la org compradora o vendedora
     match /deals/{dealId} {
       allow create: if isSignedIn();
       allow read, update: if isSignedIn() && hasProfile() && (
