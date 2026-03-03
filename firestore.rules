@@ -1,9 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Regla de Fase 1: Permite acceso total a usuarios autenticados
-    // Esto garantiza que el bootstrap y las queries de Comprador no fallen.
     match /{document=**} {
+      // Permite acceso total a usuarios autenticados para Fase 1 / DEV
       allow read, write: if request.auth != null;
     }
   }
