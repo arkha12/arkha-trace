@@ -12,25 +12,21 @@ service cloud.firestore {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Organizaciones: Cualquier usuario autenticado puede crear y leer (para el Marketplace)
+    // Organizaciones y sus subcolecciones
     match /orgs/{orgId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-
-      // Ofertas (Listings): Sub-colección dentro de la organización
+      allow read, write: if isSignedIn();
+      
       match /listings/{listingId} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn();
+        allow read, write: if isSignedIn();
       }
     }
 
-    // Marketplace: Permite consultas de grupo para ver todas las ofertas activas
+    // Marketplace: Permite consultas de grupo (collectionGroup) de forma global
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // Deal Rooms: Acceso para las partes involucradas (demo simplificada: cualquier usuario logueado)
+    // Deal Rooms
     match /deals/{dealId} {
       allow read, write: if isSignedIn();
     }
