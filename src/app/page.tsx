@@ -120,12 +120,11 @@ export default function ArkhaTerminal() {
   // Marketplace Query: Protegida por Gate pattern
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || !user || showOnboarding) return null;
-    // Usamos collectionGroup para listings pero filtramos en el cliente para evitar índices compuestos en Fase 1
     return query(collectionGroup(firestore, 'listings'), limit(50));
   }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // Deals Queries: Movidas a raíz para evitar errores de COLLECTION_GROUP y simplificar permisos
+  // Deals Queries: Root level
   const buyerDealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
@@ -144,7 +143,7 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  // Filtrado de Marketplace en cliente
+  // Filtrado de Marketplace en cliente para evitar índices complejos en Fase 1
   const marketListings = allListings?.filter(l => 
     l.status === 'ACTIVE' && 
     l.sellerOrgId !== profile?.orgId
@@ -159,7 +158,6 @@ export default function ArkhaTerminal() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
-      // Escrituras no bloqueantes siguiendo el patrón de diseño
       setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -201,7 +199,6 @@ export default function ArkhaTerminal() {
   const handleCreateDeal = async () => {
     if (!selectedListing || !profile?.orgId || !firestore) return;
     const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
-    // Ahora guardamos los deals en la raíz para simplificar arquitectura
     setDocumentNonBlocking(doc(firestore, 'deals', dealId), {
       id: dealId,
       listingId: selectedListing.id,
@@ -392,6 +389,21 @@ function LoadingScreen() {
 
 function AuthScreen() {
   const { auth } = useFirebase();
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleLogin = () => {
+    setLoading(true);
+    initiateAnonymousSignIn(auth, (err) => {
+      setLoading(false);
+      toast({
+        variant: "destructive",
+        title: "Error de Conexión",
+        description: "No se pudo inicializar la terminal. Revisa tu conexión."
+      });
+    });
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)] opacity-10 animate-pulse" />
@@ -404,10 +416,11 @@ function AuthScreen() {
           <CardContent className="p-0 pt-0">
             <p className="text-white/60 text-sm font-medium mb-8">Autonomous Trade Terminal</p>
             <Button 
+              disabled={loading}
               className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/40 transition-all hover:scale-[1.02]" 
-              onClick={() => initiateAnonymousSignIn(auth)}
+              onClick={handleLogin}
             >
-              INITIALIZE TERMINAL
+              {loading ? <Loader2 className="h-8 w-8 animate-spin" /> : "INITIALIZE TERMINAL"}
             </Button>
           </CardContent>
         </Card>

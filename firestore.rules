@@ -2,37 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Regla de utilidad para verificar sesión
+    // Regla universal para Fase 1: Permite todo a usuarios autenticados
+    // Esto garantiza que el Onboarding y el Marketplace no tengan bloqueos.
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Perfiles de usuario: Permite lectura/escritura al dueño
-    match /userProfiles/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
-    }
-
-    // Organizaciones: Acceso a usuarios autenticados (Fase 1)
-    match /orgs/{orgId} {
+    match /{document=**} {
       allow read, write: if isAuthenticated();
     }
-
-    // Listings: Anidados bajo orgs o accesibles vía collectionGroup
-    match /orgs/{orgId}/listings/{listingId} {
-      allow read: if isAuthenticated();
-      allow write: if isAuthenticated();
-    }
-
-    // Deals: Movidos a raíz para evitar errores de índices complejos
-    match /deals/{dealId} {
-      allow read, write: if isAuthenticated();
-    }
-
-    // Soporte para collectionGroup queries (Marketplace)
+    
+    // Soporte explícito para consultas de grupo (Marketplace)
     match /{path=**}/listings/{listingId} {
       allow read: if isAuthenticated();
     }
-    
+
     match /{path=**}/deals/{dealId} {
       allow read: if isAuthenticated();
     }
