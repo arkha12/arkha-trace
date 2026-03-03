@@ -73,12 +73,10 @@ export default function ArkhaFaseUno() {
     async function checkBootstrap() {
       if (isUserLoading) return;
       if (!user || !firestore) {
-        console.log("[ARKHA] Esperando autenticación...");
         setIsInitializing(false);
         return;
       }
       
-      console.log("[ARKHA] Verificando perfil para UID:", user.uid);
       try {
         const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
@@ -87,7 +85,6 @@ export default function ArkhaFaseUno() {
           console.warn("[ARKHA] Perfil no encontrado. Activando Onboarding.");
           setShowOnboarding(true);
         } else {
-          console.log("[ARKHA] Perfil cargado. OrgId:", profileSnap.data()?.orgId);
           setShowOnboarding(false);
         }
       } catch (e) {
@@ -113,30 +110,31 @@ export default function ArkhaFaseUno() {
   }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: organization } = useDoc(orgRef);
 
-  // Market: Gate query until profile is confirmed
+  // Market: Gate query until profile is ready OR explicitly allow if authenticated
   const marketplaceQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || showOnboarding || !firestore) return null;
+    if (isInitializing || isUserLoading || !firestore || !user) return null;
+    // Permitimos ver el marketplace incluso si no hay perfil aún, si las reglas lo permiten
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
-  }, [firestore, showOnboarding, isInitializing, isUserLoading]);
+  }, [firestore, isInitializing, isUserLoading, user]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  // Deals: Gate query until orgId is available
+  // Deals: Gate query strictly until orgId is available
   const dealsQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: buyerDeals } = useCollection(dealsQuery);
 
   const sellerDealsQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
   const myListingsQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
-  }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: myListings } = useCollection(myListingsQuery);
 
   // Processing state
@@ -272,7 +270,7 @@ export default function ArkhaFaseUno() {
                   {marketListings.map(item => (
                     <Card key={item.id} className="overflow-hidden border-slate-200 shadow-sm hover:shadow-xl transition-all rounded-[32px] group bg-white">
                       <div className="h-44 bg-slate-100 relative">
-                        <img src={`https://picsum.photos/seed/${item.id}/600/400`} className="w-full h-full object-cover transition-transform group-hover:scale-105" alt="" />
+                        <img src={`https://picsum.photos/seed/${item.id}/600/400`} className="w-full h-full object-cover transition-transform group-hover:scale-105" alt="" data-ai-hint="industrial material" />
                         <Badge className="absolute top-3 left-3 bg-white text-primary font-black shadow-sm">{item.incoterm || 'FOB'}</Badge>
                       </div>
                       <CardContent className="p-6 space-y-4">
@@ -323,7 +321,7 @@ export default function ArkhaFaseUno() {
                       <CardContent className="p-6 flex items-center justify-between">
                         <div className="flex items-center gap-6 pt-2">
                           <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden">
-                            <img src={`https://picsum.photos/seed/${item.id}/100/100`} className="w-full h-full object-cover" alt="" />
+                            <img src={`https://picsum.photos/seed/${item.id}/100/100`} className="w-full h-full object-cover" alt="" data-ai-hint="steel plate" />
                           </div>
                           <div>
                             <h3 className="font-bold text-lg text-slate-900">{item.commodity}</h3>
