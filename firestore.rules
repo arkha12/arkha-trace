@@ -2,33 +2,54 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Función de utilidad para verificar autenticación
+    // --- FUNCIONES DE UTILIDAD ---
+    
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Perfiles de usuario: Solo el dueño puede leer/escribir su perfil
-    match /userProfiles/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    // Verifica si el usuario tiene un perfil creado y si ese perfil tiene un orgId
+    function getUserOrgId() {
+      return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
     }
 
-    // Organizaciones y sus subcolecciones
+    function hasProfile() {
+      return exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
+    }
+
+    // --- REGLAS POR COLECCIÓN ---
+
+    // Perfiles: El usuario puede crear su propio perfil y leerlo
+    match /userProfiles/{userId} {
+      allow read, create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Organizaciones: Lectura para miembros de la red, escritura para miembros de la org
     match /orgs/{orgId} {
-      allow read, write: if isSignedIn();
-      
+      allow read: if isSignedIn();
+      allow create: if isSignedIn(); // Permitir creación durante onboarding
+      allow update: if isSignedIn() && getUserOrgId() == orgId;
+
+      // Listings anidados: Cualquier usuario registrado puede leer (Marketplace)
       match /listings/{listingId} {
-        allow read, write: if isSignedIn();
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && getUserOrgId() == orgId;
       }
     }
 
-    // Marketplace: Permite consultas de grupo (collectionGroup) de forma global
+    // Marketplace Global (Soporte para collectionGroup)
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // Deal Rooms
+    // Deal Rooms: El comprador o el vendedor pueden acceder
     match /deals/{dealId} {
-      allow read, write: if isSignedIn();
+      allow create: if isSignedIn();
+      allow read, update: if isSignedIn() && hasProfile() && (
+        getUserOrgId() == resource.data.buyerOrgId || 
+        getUserOrgId() == resource.data.sellerOrgId
+      );
     }
   }
 }
