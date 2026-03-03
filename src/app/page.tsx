@@ -22,7 +22,14 @@ import {
   LayoutDashboard,
   Mail,
   Lock,
-  UserPlus
+  UserPlus,
+  FileSearch,
+  Truck,
+  Globe,
+  CircleDollarSign,
+  Moon,
+  ChevronDown,
+  Bell
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -61,8 +68,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-type TabType = 'control' | 'deals' | 'marketplace' | 'my-listings';
+type TabType = 'control' | 'deals' | 'marketplace' | 'compliance' | 'logistics' | 'network' | 'settlement';
 
 export default function ArkhaTerminal() {
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -134,12 +142,6 @@ export default function ArkhaTerminal() {
     return query(collection(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
   }, [firestore, profile?.orgId]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
-
-  const myListingsQuery = useMemoFirebase(() => {
-    if (!profile?.orgId) return null;
-    return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
-  }, [firestore, profile?.orgId]);
-  const { data: myListings } = useCollection(myListingsQuery);
 
   const marketListings = allListings?.filter(l => 
     l.status === 'ACTIVE' && 
@@ -221,69 +223,97 @@ export default function ArkhaTerminal() {
         activeTab={activeTab} 
         onTabChange={(tab: any) => { setActiveTab(tab); setSelectedDealId(null); }} 
         onLogout={() => signOut(auth)}
-        isSeller={organization?.type !== 'BUYER'}
+        userInitials={user?.email?.substring(0, 1).toUpperCase() || 'A'}
       />
-      <SidebarInset className="overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center justify-between px-6 border-b bg-white sticky top-0 z-30">
+      <SidebarInset className="overflow-hidden bg-white">
+        <header className="flex h-16 shrink-0 items-center justify-between px-8 border-b border-slate-100 sticky top-0 z-30 bg-white/80 backdrop-blur-md">
           <div className="flex items-center gap-4">
-            <SidebarTrigger />
-            <Separator orientation="vertical" className="h-6" />
+            <SidebarTrigger className="text-slate-400 hover:text-primary transition-colors" />
+            <Separator orientation="vertical" className="h-4 bg-slate-200" />
             <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-primary fill-primary" />
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{activeTab}</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{activeTab.replace('-', ' ')}</span>
             </div>
           </div>
-          <Badge variant="outline" className="font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-            {organization?.name || 'Iniciando Terminal...'}
-          </Badge>
+          <div className="flex items-center gap-6">
+            <button className="text-slate-400 hover:text-slate-600 transition-colors"><Moon className="h-5 w-5" /></button>
+            <div className="text-[10px] font-bold text-slate-600">EN</div>
+            <Avatar className="h-8 w-8 bg-primary/10 border border-primary/20">
+              <AvatarFallback className="text-[10px] font-black text-primary">BY</AvatarFallback>
+            </Avatar>
+          </div>
         </header>
 
-        <ScrollArea className="flex-1 bg-slate-50/50">
-          <div className="max-w-6xl mx-auto p-8">
+        <ScrollArea className="flex-1">
+          <div className="p-12 max-w-7xl mx-auto">
             {activeTab === 'control' && (
-              <div className="space-y-8 animate-in fade-in duration-500">
+              <div className="space-y-12 animate-in fade-in slide-in-from-top-4 duration-700">
                 <div className="space-y-2">
-                  <h1 className="text-4xl font-black tracking-tighter text-slate-900 lowercase italic">arkha<span className="text-primary">.</span></h1>
-                  <p className="text-slate-500 text-sm font-medium">Terminal de comercio autónomo.</p>
+                  <h1 className="text-4xl font-bold tracking-tight text-slate-900">Bienvenido,</h1>
+                  <p className="text-slate-500 font-medium text-lg">Resumen operativo de tus canales comerciales.</p>
                 </div>
-                <div className="grid gap-6 md:grid-cols-4">
-                  <StatCard title="Deals" value={allDeals.length} icon={Handshake} color="text-primary" />
-                  <StatCard title="Listings" value={myListings?.length || 0} icon={Package} color="text-indigo-600" />
-                  <StatCard title="Audit Score" value="A+" icon={ShieldCheck} color="text-emerald-600" />
-                  <StatCard title="System" value="Active" icon={Zap} color="text-amber-500" />
+                
+                <div className="grid gap-8 md:grid-cols-4">
+                  <StatCard 
+                    title="INTEGRIDAD DE RED" 
+                    value="99.9%" 
+                    icon={ShieldCheck} 
+                    badge="Nominal"
+                  />
+                  <StatCard 
+                    title="SALDO DISPONIBLE" 
+                    value="$124.895,5" 
+                    icon={CircleDollarSign} 
+                    badge="USD"
+                  />
+                  <StatCard 
+                    title="OPERACIONES ACTIVAS" 
+                    value={allDeals.length.toString()} 
+                    icon={Handshake} 
+                    badge="Live"
+                  />
+                  <StatCard 
+                    title="SALUD DE CUMPLIMIENTO" 
+                    value="98%" 
+                    icon={ShieldCheck} 
+                    badge="Secure"
+                  />
                 </div>
               </div>
             )}
 
             {activeTab === 'marketplace' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="space-y-1">
-                  <h1 className="text-2xl font-black tracking-tight">Marketplace</h1>
-                  <p className="text-slate-500 text-sm">Descubrimiento de activos industriales verificados.</p>
+              <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+                <div className="flex justify-between items-end">
+                  <div className="space-y-1">
+                    <h1 className="text-3xl font-black tracking-tight">Marketplace</h1>
+                    <p className="text-slate-500 text-sm">Descubrimiento de activos industriales verificados.</p>
+                  </div>
                 </div>
                 <div className="grid gap-6 md:grid-cols-3">
                   {marketListings.map(item => (
-                    <Card key={item.id} className="overflow-hidden border-slate-200 shadow-sm hover:shadow-xl transition-all rounded-[32px] group bg-white">
-                      <div className="h-44 bg-slate-100 relative">
-                        <img src={`https://picsum.photos/seed/${item.id}/600/400`} className="w-full h-full object-cover transition-transform group-hover:scale-105" alt="" data-ai-hint="industrial material" />
-                        <Badge className="absolute top-3 left-3 bg-white text-primary font-black shadow-sm">{item.incoterm || 'FOB'}</Badge>
+                    <Card key={item.id} className="overflow-hidden border-slate-100 shadow-sm hover:shadow-2xl transition-all rounded-[40px] group bg-white">
+                      <div className="h-52 bg-slate-50 relative overflow-hidden">
+                        <img src={`https://picsum.photos/seed/${item.id}/600/400`} className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-700" alt="" data-ai-hint="industrial steel" />
+                        <div className="absolute top-4 left-4 flex gap-2">
+                           <Badge className="bg-white/90 backdrop-blur-sm text-primary font-bold shadow-sm border-none px-4 py-1 rounded-full">{item.incoterm || 'FOB'}</Badge>
+                        </div>
                       </div>
-                      <CardContent className="p-6 pt-6 space-y-4">
+                      <CardContent className="p-8 space-y-6">
                         <div>
-                          <h3 className="font-bold text-lg text-slate-900">{item.commodity}</h3>
+                          <h3 className="font-bold text-xl text-slate-900 mb-1">{item.commodity}</h3>
                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.sellerName || 'Verified Supplier'}</p>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-3xl">
                           <div>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase">Price</p>
+                            <p className="text-[9px] font-bold text-slate-400 uppercase">Unit Price</p>
                             <p className="text-xl font-black text-primary">${item.price}</p>
                           </div>
                           <div>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase">Volume</p>
-                            <p className="text-sm font-bold">{item.moq} {item.unit || 'MT'}</p>
+                            <p className="text-[9px] font-bold text-slate-400 uppercase">Volume (MOQ)</p>
+                            <p className="text-sm font-bold text-slate-700">{item.moq} {item.unit || 'MT'}</p>
                           </div>
                         </div>
-                        <Button className="w-full rounded-2xl font-black h-12 shadow-lg shadow-primary/20" onClick={() => { setSelectedListing(item); setIsRfqOpen(true); }}>
+                        <Button className="w-full rounded-2xl font-black h-14 shadow-xl shadow-primary/20 text-lg transition-transform active:scale-95" onClick={() => { setSelectedListing(item); setIsRfqOpen(true); }}>
                           Initiate RFQ
                         </Button>
                       </CardContent>
@@ -293,71 +323,57 @@ export default function ArkhaTerminal() {
               </div>
             )}
 
-            {activeTab === 'my-listings' && (
-              <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div className="flex justify-between items-end">
-                  <div className="space-y-1">
-                    <h1 className="text-2xl font-black tracking-tight">Active Inventory</h1>
-                    <p className="text-slate-500 text-sm">Control de activos publicados por tu organización.</p>
-                  </div>
-                  <Button className="rounded-2xl font-black h-12 px-8 gap-2 shadow-xl shadow-primary/20" onClick={() => setIsNewListingOpen(true)}>
-                    <Plus className="h-5 w-5" /> PUBLISH ASSET
-                  </Button>
-                </div>
-                <div className="grid gap-4">
-                  {myListings?.map(item => (
-                    <Card key={item.id} className="rounded-[32px] border-slate-200 bg-white">
-                      <CardContent className="p-6 pt-6 flex items-center justify-between">
-                        <div className="flex items-center gap-6">
-                          <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden">
-                            <img src={`https://picsum.photos/seed/${item.id}/100/100`} className="w-full h-full object-cover" alt="" data-ai-hint="steel plate" />
-                          </div>
-                          <div>
-                            <h3 className="font-bold text-lg text-slate-900">{item.commodity}</h3>
-                            <div className="flex gap-4 mt-1">
-                              <Badge variant="secondary" className="text-[9px] font-black">{item.incoterm}</Badge>
-                              <p className="text-xs font-medium text-slate-500">Price: ${item.price} | Volume: {item.moq} {item.unit}</p>
-                            </div>
-                          </div>
-                        </div>
-                        <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 rounded-lg font-black">
-                          {item.status}
-                        </Badge>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {activeTab === 'deals' && (
-              <div className="space-y-6">
+              <div className="space-y-8">
                 {!selectedDealId ? (
-                  <div className="grid gap-4">
-                    <h1 className="text-2xl font-black">Open Deal Rooms</h1>
-                    {allDeals.map(deal => (
-                      <Card key={deal.id} className="hover:border-primary/40 cursor-pointer transition-all rounded-[32px] shadow-sm bg-white" onClick={() => setSelectedDealId(deal.id)}>
-                        <CardContent className="p-6 pt-6 flex items-center justify-between">
-                          <div className="flex items-center gap-5">
-                            <div className="h-14 w-14 bg-primary/10 text-primary flex items-center justify-center rounded-2xl">
-                              <Handshake className="h-7 w-7" />
-                            </div>
-                            <div>
-                              <p className="font-black text-slate-900 text-lg">{deal.commodity}</p>
-                              <div className="flex gap-3 items-center mt-1">
-                                <Badge className="text-[9px] font-black uppercase tracking-widest px-2 bg-slate-900">{deal.status}</Badge>
-                                <span className="text-[10px] font-bold text-slate-400"># {deal.id.split('_')[1]}</span>
+                  <div className="space-y-8 animate-in fade-in duration-500">
+                    <div className="space-y-1">
+                      <h1 className="text-3xl font-black">Open Deal Rooms</h1>
+                      <p className="text-slate-500 text-sm font-medium">Gestión de operaciones activas.</p>
+                    </div>
+                    <div className="grid gap-4">
+                      {allDeals.map(deal => (
+                        <Card key={deal.id} className="hover:border-primary/40 cursor-pointer transition-all rounded-[32px] shadow-sm bg-white group border-slate-100" onClick={() => setSelectedDealId(deal.id)}>
+                          <CardContent className="p-8 flex items-center justify-between">
+                            <div className="flex items-center gap-6">
+                              <div className="h-16 w-16 bg-primary/5 text-primary flex items-center justify-center rounded-3xl group-hover:bg-primary group-hover:text-white transition-all duration-500">
+                                <Handshake className="h-8 w-8" />
+                              </div>
+                              <div>
+                                <p className="font-bold text-slate-900 text-xl">{deal.commodity}</p>
+                                <div className="flex gap-4 items-center mt-1">
+                                  <Badge className="text-[9px] font-black uppercase tracking-widest px-3 py-1 bg-slate-900 rounded-full">{deal.status}</Badge>
+                                  <span className="text-[10px] font-bold text-slate-400">ID: {deal.id.split('_')[1]}</span>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <ChevronRight className="h-5 w-5 text-slate-300" />
-                        </CardContent>
-                      </Card>
-                    ))}
+                            <div className="text-right flex items-center gap-8">
+                               <div>
+                                  <p className="text-[9px] font-black text-slate-400 uppercase">Amount</p>
+                                  <p className="font-bold text-slate-900">${deal.amount?.toLocaleString()}</p>
+                               </div>
+                               <ChevronRight className="h-6 w-6 text-slate-300 group-hover:translate-x-2 transition-transform" />
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
                   </div>
                 ) : (
                   <DealRoomView deal={selectedDeal} onBack={() => setSelectedDealId(null)} />
                 )}
+              </div>
+            )}
+            
+            {(activeTab === 'compliance' || activeTab === 'logistics' || activeTab === 'network' || activeTab === 'settlement') && (
+              <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6 animate-in zoom-in-95 duration-500">
+                <div className="h-24 w-24 rounded-[40px] bg-slate-100 flex items-center justify-center text-slate-300">
+                   <Zap className="h-12 w-12" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Terminal Capabilitity</h2>
+                  <p className="text-slate-500 font-medium">Este módulo está siendo inicializado por el núcleo ARKHA.</p>
+                </div>
               </div>
             )}
           </div>
@@ -369,7 +385,6 @@ export default function ArkhaTerminal() {
         onComplete={handleOnboardingComplete} 
         isProcessing={isProcessingOnboarding} 
       />
-      <NewListingDialog open={isNewListingOpen} setOpen={setIsNewListingOpen} onConfirm={handleCreateListing} />
       <RfqDialog open={isRfqOpen} setOpen={setIsRfqOpen} listing={selectedListing} onConfirm={handleCreateDeal} />
     </SidebarProvider>
   );
@@ -378,8 +393,10 @@ export default function ArkhaTerminal() {
 function LoadingScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 gap-6">
-      <Zap className="h-12 w-12 text-primary fill-primary animate-pulse" />
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Iniciando Terminal...</p>
+      <div className="h-16 w-16 bg-primary rounded-[24px] flex items-center justify-center animate-bounce shadow-2xl shadow-primary/20">
+        <Zap className="h-8 w-8 text-white fill-white" />
+      </div>
+      <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Initializing ARKHA Nucleus...</p>
     </div>
   );
 }
@@ -398,8 +415,8 @@ function AuthScreen() {
       setLoading(false);
       toast({
         variant: "destructive",
-        title: "Error de Conexión",
-        description: "No se pudo inicializar la terminal."
+        title: "Connection Failure",
+        description: "Could not establish terminal link."
       });
     });
   };
@@ -415,36 +432,39 @@ function AuthScreen() {
       setLoading(false);
       toast({
         variant: "destructive",
-        title: isRegistering ? "Error de Registro" : "Error de Acceso",
-        description: err.message || "Verifica tus credenciales."
+        title: isRegistering ? "Registration Error" : "Auth Failure",
+        description: err.message || "Invalid credentials."
       });
     });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)] opacity-10" />
-      <div className="text-center space-y-10 max-w-md w-full relative z-10">
-        <div className="flex items-center justify-center gap-3">
-          <Zap className="h-14 w-14 text-white fill-white" />
-          <span className="text-6xl font-black text-white lowercase tracking-tighter italic">arkha<span className="text-primary">.</span></span>
+    <div className="min-h-screen flex items-center justify-center bg-[#4F46E5] p-6 relative overflow-hidden">
+      <div className="absolute inset-0 bg-white/5 opacity-20 radar-grid" />
+      <div className="text-center space-y-12 max-w-md w-full relative z-10">
+        <div className="flex items-center justify-center gap-4 animate-in slide-in-from-top-12 duration-1000">
+          <div className="h-16 w-16 bg-white rounded-[24px] flex items-center justify-center shadow-2xl">
+            <Zap className="h-10 w-10 text-primary fill-primary" />
+          </div>
+          <span className="text-6xl font-black text-white lowercase tracking-tighter italic">arkha<span className="text-white/40">.</span></span>
         </div>
         
-        <Card className="bg-white/5 border-white/10 backdrop-blur-3xl rounded-[48px] shadow-2xl overflow-hidden">
-          <CardContent className="p-8">
+        <Card className="bg-white/10 border-white/20 backdrop-blur-3xl rounded-[56px] shadow-2xl overflow-hidden border">
+          <CardContent className="p-10">
             <Tabs defaultValue="quick" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-white/5 rounded-2xl mb-8">
-                <TabsTrigger value="quick" className="rounded-xl font-bold data-[state=active]:bg-primary">Acceso Rápido</TabsTrigger>
-                <TabsTrigger value="institutional" className="rounded-xl font-bold data-[state=active]:bg-primary">Institucional</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 bg-black/20 rounded-2xl mb-10 p-1">
+                <TabsTrigger value="quick" className="rounded-xl font-bold py-3 data-[state=active]:bg-white data-[state=active]:text-primary">Acceso Rápido</TabsTrigger>
+                <TabsTrigger value="institutional" className="rounded-xl font-bold py-3 data-[state=active]:bg-white data-[state=active]:text-primary">Institucional</TabsTrigger>
               </TabsList>
               
-              <TabsContent value="quick" className="space-y-6">
+              <TabsContent value="quick" className="space-y-8">
                 <div className="space-y-2">
-                  <p className="text-white/60 text-sm font-medium">Prueba la terminal sin registro persistente.</p>
+                  <h2 className="text-white text-xl font-bold">Terminal de Pruebas</h2>
+                  <p className="text-white/60 text-sm font-medium">Accede al modo Sandbox sin registro persistente.</p>
                 </div>
                 <Button 
                   disabled={loading}
-                  className="w-full h-16 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-lg shadow-2xl shadow-primary/40" 
+                  className="w-full h-16 font-black bg-white hover:bg-slate-100 text-primary rounded-[28px] text-lg shadow-2xl transition-all" 
                   onClick={handleQuickLogin}
                 >
                   {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : "ACCESO TEMPORAL"}
@@ -452,15 +472,15 @@ function AuthScreen() {
               </TabsContent>
               
               <TabsContent value="institutional">
-                <form onSubmit={handleCredentialAuth} className="space-y-5 text-left">
+                <form onSubmit={handleCredentialAuth} className="space-y-6 text-left">
                   <div className="space-y-2">
-                    <Label className="text-white/40 text-[10px] font-black uppercase tracking-widest pl-1">Corporative Email</Label>
+                    <Label className="text-white/40 text-[10px] font-black uppercase tracking-widest pl-1">Corporate Identity</Label>
                     <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20" />
+                      <Mail className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-white/30" />
                       <Input 
                         type="email" 
-                        placeholder="ejemplo@empresa.com" 
-                        className="bg-white/5 border-white/10 text-white h-12 rounded-xl pl-12 focus:border-primary"
+                        placeholder="email@arkha.ai" 
+                        className="bg-white/10 border-white/20 text-white h-14 rounded-2xl pl-14 focus:border-white focus:bg-white/20 transition-all placeholder:text-white/20"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
@@ -468,13 +488,13 @@ function AuthScreen() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-white/40 text-[10px] font-black uppercase tracking-widest pl-1">Security Token (Pass)</Label>
+                    <Label className="text-white/40 text-[10px] font-black uppercase tracking-widest pl-1">Security Key</Label>
                     <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20" />
+                      <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-white/30" />
                       <Input 
                         type="password" 
                         placeholder="••••••••" 
-                        className="bg-white/5 border-white/10 text-white h-12 rounded-xl pl-12 focus:border-primary"
+                        className="bg-white/10 border-white/20 text-white h-14 rounded-2xl pl-14 focus:border-white focus:bg-white/20 transition-all placeholder:text-white/20"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
@@ -484,18 +504,18 @@ function AuthScreen() {
                   <Button 
                     type="submit"
                     disabled={loading}
-                    className="w-full h-16 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-lg shadow-2xl shadow-primary/40 mt-4"
+                    className="w-full h-16 font-black bg-white hover:bg-slate-100 text-primary rounded-[28px] text-lg shadow-2xl mt-4"
                   >
-                    {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isRegistering ? "CREATE ACCOUNT" : "SIGN IN")}
+                    {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isRegistering ? "ACTIVATE ACCOUNT" : "SIGN IN")}
                   </Button>
                   
                   <div className="text-center pt-4">
                     <button 
                       type="button"
                       onClick={() => setIsRegistering(!isRegistering)}
-                      className="text-white/40 text-xs font-bold hover:text-white transition-colors"
+                      className="text-white/60 text-xs font-bold hover:text-white transition-colors"
                     >
-                      {isRegistering ? "¿Ya tienes cuenta? Accede aquí" : "¿Eres nuevo? Regístrate aquí"}
+                      {isRegistering ? "¿Ya eres miembro? Iniciar Sesión" : "¿Nueva Institución? Registrarse"}
                     </button>
                   </div>
                 </form>
@@ -508,29 +528,37 @@ function AuthScreen() {
   );
 }
 
-function ArkhaSidebar({ activeTab, onTabChange, onLogout, isSeller }: any) {
+function ArkhaSidebar({ activeTab, onTabChange, onLogout, userInitials }: any) {
   return (
-    <Sidebar className="border-none bg-primary text-white" collapsible="icon">
-      <SidebarHeader className="h-24 flex items-center justify-center">
-        <div className="flex items-center gap-3 group-data-[collapsible=icon]:gap-0">
-          <Zap className="h-9 w-9 text-white fill-white shrink-0" />
-          <span className="text-4xl lowercase font-black tracking-tighter italic group-data-[collapsible=icon]:hidden">arkha<span className="text-white/40">.</span></span>
+    <Sidebar className="border-none bg-[#4F46E5] text-white" collapsible="icon">
+      <SidebarHeader className="h-28 flex items-center justify-center">
+        <div className="flex items-center gap-4 group-data-[collapsible=icon]:gap-0 px-6">
+          <div className="h-10 w-10 bg-white rounded-xl flex items-center justify-center shrink-0 shadow-lg">
+            <Zap className="h-6 w-6 text-primary fill-primary" />
+          </div>
+          <span className="text-3xl lowercase font-black tracking-tighter italic group-data-[collapsible=icon]:hidden">arkha<span className="text-white/40">.</span></span>
         </div>
       </SidebarHeader>
-      <SidebarContent className="px-4 mt-6">
-        <SidebarMenu className="space-y-3">
-          <SidebarItem tab="control" current={activeTab} onClick={onTabChange} icon={LayoutDashboard} label="Control" />
-          <SidebarItem tab="marketplace" current={activeTab} onClick={onTabChange} icon={Store} label="Market" />
-          {isSeller && (
-            <SidebarItem tab="my-listings" current={activeTab} onClick={onTabChange} icon={Package} label="Inventory" />
-          )}
-          <SidebarItem tab="deals" current={activeTab} onClick={onTabChange} icon={Handshake} label="Deals" />
+      <SidebarContent className="px-4 mt-4">
+        <SidebarMenu className="space-y-2">
+          <SidebarItem tab="control" current={activeTab} onClick={onTabChange} icon={LayoutDashboard} label="CENTRO DE CONTROL" />
+          <SidebarItem tab="deals" current={activeTab} onClick={onTabChange} icon={Handshake} label="OPERACIONES" />
+          <SidebarItem tab="marketplace" current={activeTab} onClick={onTabChange} icon={Store} label="MARKETPLACE" />
+          <SidebarItem tab="compliance" current={activeTab} onClick={onTabChange} icon={FileSearch} label="CUMPLIMIENTO IA" />
+          <SidebarItem tab="logistics" current={activeTab} onClick={onTabChange} icon={Truck} label="LOGÍSTICA FRONTERIZA" />
+          <SidebarItem tab="network" current={activeTab} onClick={onTabChange} icon={Globe} label="RED PERSONALIZADA" />
+          <SidebarItem tab="settlement" current={activeTab} onClick={onTabChange} icon={CircleDollarSign} label="LIQUIDACIÓN DIGITAL" />
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-6">
-        <Button variant="ghost" onClick={onLogout} className="w-full text-white/50 hover:text-white rounded-2xl group-data-[collapsible=icon]:p-0">
-          <LogOut className="h-6 w-6" /> 
-        </Button>
+        <div className="flex items-center gap-4 bg-white/10 p-3 rounded-2xl group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent">
+          <Avatar className="h-10 w-10 border border-white/20">
+            <AvatarFallback className="bg-black text-white font-black text-xs">N</AvatarFallback>
+          </Avatar>
+          <button onClick={onLogout} className="text-[10px] font-black text-white/70 hover:text-white tracking-widest group-data-[collapsible=icon]:hidden">
+            CERRAR SESIÓN
+          </button>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );
@@ -540,75 +568,66 @@ function SidebarItem({ tab, current, onClick, icon: Icon, label }: any) {
   const active = current === tab;
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton isActive={active} onClick={() => onClick(tab)} className={cn("h-14 rounded-2xl gap-5 transition-all", active ? "bg-white/20 text-white" : "text-white/40 hover:bg-white/10 hover:text-white")}>
-        <Icon className="h-6 w-6" />
-        <span className="font-black text-[10px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">{label}</span>
+      <SidebarMenuButton isActive={active} onClick={() => onClick(tab)} className={cn("h-14 rounded-2xl px-5 transition-all duration-300", active ? "bg-white/20 text-white font-bold" : "text-white/60 hover:bg-white/10 hover:text-white")}>
+        <Icon className={cn("h-6 w-6 shrink-0", active ? "text-white" : "text-white/60")} />
+        <span className="text-[11px] font-black uppercase tracking-wider group-data-[collapsible=icon]:hidden">{label}</span>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
 }
 
-function StatCard({ title, value, icon: Icon, color }: any) {
+function StatCard({ title, value, icon: Icon, badge }: any) {
   return (
-    <Card className="rounded-[24px] shadow-sm bg-white">
-      <CardContent className="p-6 pt-6 space-y-4">
-        <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-slate-50", color)}><Icon className="h-6 w-6" /></div>
-        <div className="pt-2">
-          <h2 className="text-3xl font-black text-slate-900 tracking-tighter">{value}</h2>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{title}</p>
+    <Card className="rounded-[32px] border-none shadow-sm bg-white p-8 space-y-8 relative overflow-hidden group">
+      <div className="flex justify-between items-start">
+        <div className="h-12 w-12 rounded-2xl flex items-center justify-center bg-primary/5 text-primary">
+          <Icon className="h-6 w-6" />
         </div>
-      </CardContent>
+        <Badge variant="secondary" className="bg-slate-100 text-slate-500 font-bold px-4 py-1 rounded-full border-none">{badge}</Badge>
+      </div>
+      <div>
+        <h2 className="text-4xl font-black text-slate-900 tracking-tight">{value}</h2>
+        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">{title}</p>
+      </div>
+      <div className="absolute bottom-0 left-0 h-1 bg-primary/20 w-0 group-hover:w-full transition-all duration-700" />
     </Card>
   );
 }
 
 function OnboardingDialog({ open, onComplete, isProcessing }: any) {
-  const [data, setData] = useState({ name: '', type: 'BOTH' as any, industry: 'Steel' });
+  const [data, setData] = useState({ name: '', type: 'BUYER' as any, industry: 'Steel' });
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-md rounded-[40px] p-0 border-none shadow-2xl overflow-hidden [&>button]:hidden">
-        <DialogHeader className="p-8 pb-4 text-left">
-          <div className="h-16 w-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
-             <Building2 className="h-8 w-8 text-primary" />
+      <DialogContent className="max-w-md rounded-[48px] p-0 border-none shadow-3xl overflow-hidden [&>button]:hidden">
+        <div className="p-10 pb-4 text-left">
+          <div className="h-16 w-16 bg-primary rounded-[24px] flex items-center justify-center mb-8 shadow-xl shadow-primary/20">
+             <Building2 className="h-8 w-8 text-white" />
           </div>
-          <DialogTitle className="text-3xl font-black tracking-tighter lowercase italic">perfil institucional<span className="text-primary">.</span></DialogTitle>
-          <DialogDescription className="text-slate-500 text-sm mt-2">Configura tu identidad corporativa para operar en la red ARKHA.</DialogDescription>
-        </DialogHeader>
+          <DialogTitle className="text-3xl font-black tracking-tighter text-slate-900">Perímetro Institucional</DialogTitle>
+          <DialogDescription className="text-slate-500 font-medium text-sm mt-3">Configura tu identidad comercial para activar la terminal ARKHA.</DialogDescription>
+        </div>
         
-        <ScrollArea className="max-h-[50vh] px-8">
-          <div className="space-y-6 pb-8">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-400">Legal Entity Name</Label>
-              <Input value={data.name} onChange={e => setData({...data, name: e.target.value})} className="rounded-xl h-12 bg-slate-50" placeholder="Nombre de tu empresa" />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-400">Trade Profile</Label>
-              <Select onValueChange={v => setData({...data, type: v})} defaultValue="BOTH">
-                <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue placeholder="Role" /></SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  <SelectItem value="BUYER">Comprador (Importador)</SelectItem>
-                  <SelectItem value="SELLER">Vendedor (Exportador)</SelectItem>
-                  <SelectItem value="BOTH">Operador Dual</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-400">Industry</Label>
-              <Select onValueChange={v => setData({...data, industry: v})} defaultValue="Steel">
-                <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue placeholder="Vertical" /></SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  <SelectItem value="Steel">Acero y Metales</SelectItem>
-                  <SelectItem value="Energy">Energía / Oil & Gas</SelectItem>
-                  <SelectItem value="Agro">Agro-commodities</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="px-10 space-y-8 pb-10">
+          <div className="space-y-3">
+            <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Legal Entity Name</Label>
+            <Input value={data.name} onChange={e => setData({...data, name: e.target.value})} className="rounded-2xl h-14 bg-slate-50 border-slate-100 focus:bg-white text-lg font-bold transition-all" placeholder="Nombre Corporativo" />
           </div>
-        </ScrollArea>
+          <div className="space-y-3">
+            <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Operational Profile</Label>
+            <Select onValueChange={v => setData({...data, type: v})} defaultValue="BUYER">
+              <SelectTrigger className="h-14 bg-slate-50 rounded-2xl border-slate-100 text-lg font-bold"><SelectValue placeholder="Role" /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
+                <SelectItem value="BUYER">Comprador (Constructor/Fábrica)</SelectItem>
+                <SelectItem value="SELLER">Vendedor (Siderúrgica/Broker)</SelectItem>
+                <SelectItem value="BOTH">Operador Logístico</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
-        <div className="p-8 pt-4 border-t bg-slate-50">
+        <div className="p-10 pt-6 border-t border-slate-50 bg-slate-50">
           <Button 
-            className="w-full font-black h-16 rounded-2xl text-lg shadow-xl shadow-primary/20" 
+            className="w-full font-black h-18 rounded-[28px] text-xl shadow-2xl shadow-primary/20 transition-all hover:scale-105 active:scale-95" 
             onClick={() => onComplete(data)} 
             disabled={!data.name || data.name.length < 3 || isProcessing}
           >
@@ -620,58 +639,23 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
   );
 }
 
-function NewListingDialog({ open, setOpen, onConfirm }: any) {
-  const [data, setData] = useState({ commodity: '', price: 0, moq: 1, unit: 'MT', incoterm: 'FOB', origin: '', leadTimeDays: 15 });
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-xl rounded-[40px] p-10 border-none shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-black lowercase italic">nueva oferta de activo<span className="text-primary">.</span></DialogTitle>
-          <DialogDescription>Publica un nuevo activo industrial con verificación técnica ARKHA.</DialogDescription>
-        </DialogHeader>
-        <div className="grid md:grid-cols-2 gap-6 py-6">
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-400">Commodity Name</Label>
-            <Input value={data.commodity} onChange={e => setData({...data, commodity: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="Ej. ASTM A36 Plate" />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-400">Unit Price (USD)</Label>
-            <Input type="number" value={data.price} onChange={e => setData({...data, price: parseFloat(e.target.value)})} className="h-12 bg-slate-50 rounded-xl" />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-400">Incoterm</Label>
-            <Select onValueChange={v => setData({...data, incoterm: v})} defaultValue="FOB">
-              <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue placeholder="Incoterm" /></SelectTrigger>
-              <SelectContent className="rounded-xl"><SelectItem value="FOB">FOB</SelectItem><SelectItem value="CIF">CIF</SelectItem><SelectItem value="EXW">EXW</SelectItem></SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-400">Origin Port</Label>
-            <Input value={data.origin} onChange={e => setData({...data, origin: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="e.g. Veracruz / Manzanillo" />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button className="w-full h-14 rounded-2xl font-black shadow-xl shadow-primary/20" onClick={() => onConfirm(data)}>PUBLISH TO MARKET</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function RfqDialog({ open, setOpen, listing, onConfirm }: any) {
   if (!listing) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="rounded-[40px] p-10 border-none shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-3xl font-black lowercase italic">iniciar deal room<span className="text-primary">.</span></DialogTitle>
-          <DialogDescription>Abriendo canal de negociación privada para {listing.commodity}.</DialogDescription>
+      <DialogContent className="max-w-md rounded-[56px] p-12 border-none shadow-3xl bg-white">
+        <DialogHeader className="text-center space-y-4">
+          <div className="h-20 w-20 bg-primary/5 text-primary rounded-[32px] flex items-center justify-center mx-auto">
+             <Handshake className="h-10 w-10" />
+          </div>
+          <DialogTitle className="text-3xl font-black tracking-tight">Iniciar Deal Room</DialogTitle>
+          <DialogDescription className="font-medium">Abriendo canal de negociación privada para {listing.commodity}.</DialogDescription>
         </DialogHeader>
-        <div className="p-8 bg-slate-50 rounded-[24px] my-6 border border-slate-100">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Estimated Deal Value</p>
+        <div className="p-8 bg-slate-50 rounded-[40px] my-10 border border-slate-100 text-center space-y-2">
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Initial Deal Value</p>
           <p className="text-5xl font-black text-primary tracking-tighter">${(listing.price * (listing.moq || 1)).toLocaleString()}</p>
         </div>
-        <Button className="w-full h-20 rounded-2xl font-black text-xl shadow-2xl shadow-primary/30" onClick={onConfirm}>OPEN TRADE CHANNEL</Button>
+        <Button className="w-full h-20 rounded-[32px] font-black text-xl shadow-2xl shadow-primary/20 transition-all hover:scale-105" onClick={onConfirm}>OPEN TRADE CHANNEL</Button>
       </DialogContent>
     </Dialog>
   );
@@ -680,29 +664,53 @@ function RfqDialog({ open, setOpen, listing, onConfirm }: any) {
 function DealRoomView({ deal, onBack }: any) {
   if (!deal) return null;
   return (
-    <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
-      <div className="flex items-center gap-6 bg-white p-8 rounded-[32px] border shadow-sm">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full hover:bg-slate-50"><ArrowLeft className="h-6 w-6" /></Button>
-        <div>
-          <h1 className="text-2xl font-black text-slate-900">{deal.commodity}</h1>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">DEAL ID: {deal.id}</p>
+    <div className="space-y-8 animate-in slide-in-from-right-8 duration-700">
+      <div className="flex items-center gap-8 bg-white p-10 rounded-[48px] border border-slate-100 shadow-sm">
+        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full h-12 w-12 hover:bg-slate-50"><ArrowLeft className="h-6 w-6" /></Button>
+        <div className="flex-1">
+          <h1 className="text-3xl font-black text-slate-900">{deal.commodity}</h1>
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">SECURE TRANSACTION ID: {deal.id}</p>
         </div>
-        <Badge className="ml-auto bg-primary/10 text-primary font-black px-6 py-2 rounded-full border-primary/20">{deal.status}</Badge>
+        <Badge className="bg-primary/10 text-primary font-black px-8 py-3 rounded-full border-none text-xs">{deal.status}</Badge>
       </div>
-      <Card className="rounded-[32px] border-slate-100 bg-white p-12 shadow-sm">
-        <CardContent className="p-0 pt-0">
-          <div className="text-center space-y-6 max-w-sm mx-auto">
-            <div className="h-20 w-20 bg-blue-50 text-blue-500 rounded-[24px] flex items-center justify-center mx-auto shadow-sm">
-               <Wallet className="h-10 w-10" />
-            </div>
-            <div className="pt-2">
-              <h2 className="text-5xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
-              <p className="text-slate-400 text-sm font-medium mt-2">Protección Escrow Digital Activa</p>
-            </div>
-            <Button className="w-full h-16 rounded-2xl bg-slate-950 hover:bg-slate-900 font-black text-lg shadow-xl">AUTHORIZE SETTLEMENT</Button>
-          </div>
-        </CardContent>
-      </Card>
+      
+      <div className="grid md:grid-cols-3 gap-8">
+        <Card className="md:col-span-2 rounded-[48px] border-slate-100 bg-white p-12 shadow-sm flex flex-col items-center justify-center space-y-10 min-h-[400px]">
+           <div className="h-24 w-24 bg-primary/5 text-primary rounded-[40px] flex items-center justify-center">
+              <CircleDollarSign className="h-12 w-12" />
+           </div>
+           <div className="text-center space-y-3">
+              <h2 className="text-6xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
+              <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Protección Escrow ARKHA Activa</p>
+           </div>
+           <Button className="w-full max-w-sm h-20 rounded-[32px] bg-slate-950 hover:bg-slate-900 font-black text-xl shadow-2xl">
+              AUTHORIZE SETTLEMENT
+           </Button>
+        </Card>
+        
+        <Card className="rounded-[48px] border-slate-100 bg-slate-50 p-10 flex flex-col justify-between">
+           <div className="space-y-8">
+              <h3 className="font-black text-slate-400 text-[10px] uppercase tracking-widest">Event Timeline</h3>
+              <div className="space-y-6">
+                 <div className="flex gap-4 items-start">
+                    <div className="h-3 w-3 rounded-full bg-primary mt-1" />
+                    <div>
+                       <p className="text-sm font-bold">Terminal initialized</p>
+                       <p className="text-[10px] text-slate-400">Just now</p>
+                    </div>
+                 </div>
+                 <div className="flex gap-4 items-start opacity-40">
+                    <div className="h-3 w-3 rounded-full bg-slate-300 mt-1" />
+                    <div>
+                       <p className="text-sm font-bold">Funding secured</p>
+                       <p className="text-[10px] text-slate-400">Pending</p>
+                    </div>
+                 </div>
+              </div>
+           </div>
+           <Button variant="outline" className="rounded-2xl h-14 border-slate-200 font-bold hover:bg-white">VIEW AUDIT LOG</Button>
+        </Card>
+      </div>
     </div>
   );
 }
