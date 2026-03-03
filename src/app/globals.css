@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    /* Arkha Institutional Theme - Deep Steel & Corporate Navy */
+    /* Nowports Inspired Palette - Vibrant Indigo & Clean White */
     --background: 210 20% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 11%; /* Navy Corporate */
+    --primary: 241 62% 59%; /* Nowports Indigo */
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 20% 94%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 241 62% 95%;
+    --secondary-foreground: 241 62% 20%;
     --muted: 210 20% 94%;
     --muted-foreground: 215 16% 40%;
-    --accent: 210 20% 94%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 241 62% 95%;
+    --accent-foreground: 241 62% 30%;
     --destructive: 0 70% 45%;
     --destructive-foreground: 210 40% 98%;
     --border: 214 20% 88%;
     --input: 214 20% 88%;
-    --ring: 222 47% 11%;
-    --radius: 0.375rem; /* Shorter radius for institutional look */
+    --ring: 241 62% 59%;
+    --radius: 0.5rem;
 
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 222 47% 15%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 15%;
-    --sidebar-ring: 222 47% 11%;
+    --sidebar-background: 241 62% 59%; /* Vibrant Indigo */
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 241 62% 59%;
+    --sidebar-accent: 241 62% 54%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 241 62% 64%;
+    --sidebar-ring: 241 62% 59%;
   }
 
   .dark {
@@ -43,28 +43,28 @@
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 6%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
+    --primary: 241 62% 65%;
     --primary-foreground: 222 47% 11%;
     --secondary: 222 47% 10%;
     --secondary-foreground: 210 40% 98%;
     --muted: 222 47% 10%;
     --muted-foreground: 215 20% 65%;
-    --accent: 222 47% 12%;
+    --accent: 241 62% 15%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62% 30%;
     --destructive-foreground: 210 40% 98%;
     --border: 222 47% 12%;
     --input: 222 47% 12%;
-    --ring: 210 40% 98%;
+    --ring: 241 62% 65%;
 
-    --sidebar-background: 222 47% 2%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 222 47% 10%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 8%;
-    --sidebar-ring: 210 40% 98%;
+    --sidebar-background: 241 62% 5%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 241 62% 59%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 241 62% 10%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 241 62% 15%;
+    --sidebar-ring: 241 62% 59%;
   }
 }
 
@@ -76,7 +76,7 @@
     @apply bg-background text-foreground font-sans tracking-tight;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold tracking-tighter;
+    @apply font-bold tracking-tight;
   }
 }
 

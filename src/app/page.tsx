@@ -60,7 +60,12 @@ import {
   CalendarClock,
   SearchCode,
   MapPin,
-  Check
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Star,
+  HelpCircle,
+  Home
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -70,7 +75,16 @@ import {
   SidebarHeader, 
   SidebarProvider,
   SidebarTrigger,
-  SidebarInset
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -97,6 +111,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 type TabType = 'control' | 'deals' | 'marketplace' | 'agent' | 'border' | 'audit' | 'branding' | 'payments';
 type TransportType = 'MARITIME' | 'AIR' | 'TERRESTRIAL';
@@ -118,8 +133,7 @@ export default function ArkhaGlobalApp() {
   const [livePrices, setLivePrices] = useState<CommodityPrice[]>([]);
   const [isSyncingMarket, setIsSyncingMarket] = useState(false);
 
-  const [orgName, setOrgName] = useState('ARKHA INFRASTRUCTURE');
-  const [primaryColor, setPrimaryColor] = useState('222 47% 11%');
+  const [orgName, setOrgName] = useState('ARKHA');
 
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentStep, setPaymentStep] = useState(0);
@@ -185,11 +199,6 @@ export default function ArkhaGlobalApp() {
     }
   ]);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty('--primary', primaryColor);
-    document.documentElement.style.setProperty('--sidebar-primary', primaryColor);
-  }, [primaryColor]);
-
   const syncMarketData = async () => {
     setIsSyncingMarket(true);
     try {
@@ -254,8 +263,8 @@ export default function ArkhaGlobalApp() {
       documents: getRequiredDocs(rfqTransport),
       logisticsMilestones: getMilestones(rfqTransport),
       activity: [
-        { time: format(new Date(), 'hh:mm a'), user: 'SYSTEM', action: 'PROTOCOL_INITIATED', desc: `Operation ${rfqTransport} opened in institutional channel.` },
-        { time: format(new Date(), 'hh:mm a'), user: 'SYSTEM', action: 'MASTER_AGREEMENT_VALIDATED', desc: 'Standard contract terms verified by regional compliance.' }
+        { time: format(new Date(), 'hh:mm a'), user: 'SYSTEM', action: 'PROTOCOL_INITIATED', desc: `Operation ${rfqTransport} opened in channel.` },
+        { time: format(new Date(), 'hh:mm a'), user: 'SYSTEM', action: 'MASTER_AGREEMENT_VALIDATED', desc: 'Standard contract terms verified.' }
       ]
     };
     addDocumentNonBlocking(collection(firestore, 'deals'), newDeal);
@@ -282,7 +291,7 @@ export default function ArkhaGlobalApp() {
           setPaymentSuccess(true);
           const newActivity = [
             ...(deal.activity || []),
-            { time: format(new Date(), 'hh:mm a'), user: user.email?.split('@')[0]?.toUpperCase() || 'ANONYMOUS', action: 'CAPITAL_ESCROWED', desc: `Payment of $${deal.amount.toLocaleString()} secured in operational escrow.` }
+            { time: format(new Date(), 'hh:mm a'), user: user.email?.split('@')[0]?.toUpperCase() || 'ANONYMOUS', action: 'CAPITAL_ESCROWED', desc: `Payment of $${deal.amount.toLocaleString()} secured in escrow.` }
           ];
           updateDocumentNonBlocking(doc(firestore, 'deals', deal.id), { 
             status: 'FUNDED', 
@@ -353,47 +362,45 @@ export default function ArkhaGlobalApp() {
   if (isUserLoading) return <div className="flex items-center justify-center min-h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!user) return <AuthScreen />;
 
-  const TransportIcon = getTransportIcon(selectedDeal?.transportType);
-
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background text-foreground">
         <ArkhaSidebar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setSelectedDealId(null); }} orgName={orgName} onLogout={() => signOut(auth)} />
         <SidebarInset>
-          <header className="flex h-12 items-center justify-between px-6 border-b border-border bg-white sticky top-0 z-50">
+          <header className="flex h-14 items-center justify-between px-6 border-b border-border bg-white sticky top-0 z-50">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="hover:text-primary transition-colors h-8 w-8" />
-              <div className="flex items-center gap-3">
-                <span className="text-[10px] font-bold text-muted-foreground tracking-tighter uppercase">ARKHA INFRASTRUCTURE PROTOCOL v4.0</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{activeTab === 'control' ? 'Dashboard' : activeTab.toUpperCase()}</span>
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleTheme}>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={toggleTheme}>
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </Button>
-              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest h-8 px-2 border-x rounded-none" onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}>
-                {language === 'es' ? 'ENGLISH' : 'ESPAÑOL'}
+              <Button variant="ghost" className="text-[10px] font-bold uppercase tracking-widest h-8 px-2 text-muted-foreground" onClick={() => setLanguage(language === 'es' ? 'en' : 'es')}>
+                {language === 'es' ? 'EN' : 'ES'}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-8 flex items-center gap-2 px-2 hover:bg-slate-50 rounded-none">
-                    <Avatar className="h-6 w-6 rounded-sm">
-                      <AvatarFallback className="bg-slate-900 text-white text-[9px] font-bold rounded-sm uppercase">{user.email?.substring(0, 2) || user.uid.substring(0, 2)}</AvatarFallback>
+                  <Button variant="ghost" className="h-9 flex items-center gap-2 px-2 hover:bg-slate-50 rounded-md">
+                    <Avatar className="h-7 w-7 rounded-full border border-border">
+                      <AvatarFallback className="bg-primary text-white text-[9px] font-bold uppercase">{user.email?.substring(0, 2) || user.uid.substring(0, 2)}</AvatarFallback>
                     </Avatar>
-                    <span className="text-[10px] font-bold uppercase tracking-tight hidden md:block">{user.email?.split('@')[0]}</span>
+                    <span className="text-xs font-semibold hidden md:block">{user.email?.split('@')[0]}</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 mt-1 rounded-none border-t-2 border-primary" align="end">
-                  <DropdownMenuLabel className="text-[9px] font-black uppercase text-muted-foreground">ACTIVE OPERATOR</DropdownMenuLabel>
+                <DropdownMenuContent className="w-56 mt-2 rounded-lg shadow-xl border" align="end">
+                  <DropdownMenuLabel className="text-[10px] font-bold uppercase text-muted-foreground px-3 py-2">Account Settings</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setActiveTab('branding')} className="cursor-pointer text-[10px] font-bold uppercase gap-3"><Settings className="h-3.5 w-3.5" /> SYSTEM CONFIG</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => signOut(auth)} className="cursor-pointer text-[10px] font-bold uppercase gap-3 text-destructive"><LogOut className="h-3.5 w-3.5" /> TERMINATE SESSION</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setActiveTab('branding')} className="cursor-pointer text-sm gap-3 px-3 py-2"><Settings className="h-4 w-4" /> Configuration</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => signOut(auth)} className="cursor-pointer text-sm gap-3 px-3 py-2 text-destructive"><LogOut className="h-4 w-4" /> Logout</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
           </header>
 
-          <main className="p-6 space-y-6 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+          <main className="p-8 space-y-8 max-w-7xl mx-auto animate-in fade-in duration-500">
             <input type="file" ref={fileInputRef} className="hidden" multiple onChange={(e) => {
               const files = e.target.files;
               if (files) {
@@ -408,24 +415,16 @@ export default function ArkhaGlobalApp() {
             <canvas ref={canvasRef} className="hidden" />
 
             {activeTab === 'control' && (
-              <div className="space-y-6">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 border border-border">
-                  <div className="space-y-1">
-                    <h1 className="text-xl font-bold tracking-tighter uppercase leading-none">{t.dashboard.nucleus} <span className="text-muted-foreground font-medium">/ TERMINAL</span></h1>
-                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{orgName} - OPERATIONAL NUCLEUS</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button onClick={() => setActiveTab('deals')} className="bg-slate-900 text-white gap-2 font-bold px-4 h-9 rounded-none border-b-2 border-primary hover:bg-slate-800 transition-all">
-                      <Workflow className="h-3.5 w-3.5" />
-                      <span className="text-[10px] uppercase tracking-widest">ACTIVE DEALS</span>
-                    </Button>
-                  </div>
+              <div className="space-y-8">
+                <div className="space-y-1">
+                  <h1 className="text-2xl font-bold tracking-tight">Welcome back, {user.email?.split('@')[0]}</h1>
+                  <p className="text-muted-foreground text-sm">Here's what's happening with your operations today.</p>
                 </div>
-                <div className="grid gap-4 md:grid-cols-4">
-                  <StatCard title="SYSTEM INTEGRITY" value="99.9%" icon={ShieldCheck} color="text-slate-800" badge="STABLE" description="Network Integrity Rating" />
-                  <StatCard title="CAPITAL IN CUSTODY" value={`$${walletBalance.toLocaleString()}`} icon={Banknote} color="text-slate-800" badge="AUDITED" description="Institutional Settlement Capital" />
-                  <StatCard title="ACTIVE TRADE FLOWS" value={deals?.length || 0} icon={Handshake} color="text-slate-800" badge="OPERATIONAL" description="Live Trade Operations" />
-                  <StatCard title="EXPOSURE RATING" value="1.0%" icon={ShieldAlert} color="text-slate-500" badge="LOW" description="Global Compliance Exposure" />
+                <div className="grid gap-6 md:grid-cols-4">
+                  <StatCard title="System Integrity" value="99.9%" icon={ShieldCheck} color="text-primary" badge="Nominal" description="Network status" />
+                  <StatCard title="Total Balance" value={`$${walletBalance.toLocaleString()}`} icon={Banknote} color="text-primary" badge="USD" description="Settlement capital" />
+                  <StatCard title="Active Deals" value={deals?.length || 0} icon={Handshake} color="text-primary" badge="Live" description="Trade operations" />
+                  <StatCard title="Compliance Health" value="98%" icon={ShieldAlert} color="text-primary" badge="Secure" description="Overall rating" />
                 </div>
               </div>
             )}
@@ -434,645 +433,547 @@ export default function ArkhaGlobalApp() {
               <div className="space-y-6">
                 {!selectedDealId ? (
                   <>
-                    <div className="flex items-center justify-between bg-white border border-border p-6">
+                    <div className="flex items-center justify-between">
                       <div className="space-y-1">
-                        <h1 className="text-xl font-bold tracking-tighter uppercase text-slate-900">{t.deals.title}</h1>
-                        <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.deals.desc}</p>
+                        <h1 className="text-2xl font-bold tracking-tight">{t.deals.title}</h1>
+                        <p className="text-muted-foreground text-sm">{t.deals.desc}</p>
                       </div>
-                      <Button onClick={() => setActiveTab('marketplace')} className="bg-slate-900 text-white font-bold uppercase text-[10px] tracking-widest h-10 px-6 rounded-none">
-                        NEW OPERATION
+                      <Button onClick={() => setActiveTab('marketplace')} className="bg-primary text-white font-semibold">
+                        New Operation
                       </Button>
                     </div>
 
                     {isDealsLoading ? (
-                      <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-slate-400" /></div>
+                      <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
                     ) : deals && deals.length > 0 ? (
-                      <div className="grid gap-2">
+                      <div className="grid gap-4">
                         {deals.map((deal) => {
                           const CurrentIcon = getTransportIcon(deal.transportType);
                           return (
-                            <Card key={deal.id} className="bg-white border border-border rounded-none overflow-hidden hover:border-slate-400 transition-all shadow-none">
-                              <div className="p-4 grid gap-6 lg:grid-cols-[1fr_300px_250px] items-center">
-                                <div className="flex gap-4 items-center">
-                                  <div className="h-10 w-10 bg-slate-100 flex items-center justify-center shrink-0">
-                                    <CurrentIcon className="h-5 w-5 text-slate-900" />
-                                  </div>
-                                  <div>
-                                    <div className="flex items-center gap-3">
-                                      <h3 className="text-sm font-bold uppercase tracking-tight text-slate-900">{deal.commodity}</h3>
-                                      <Badge variant="outline" className="text-[8px] font-bold uppercase border-slate-300 h-4">{deal.transportType}</Badge>
+                            <Card key={deal.id} className="hover:border-primary/50 transition-all cursor-pointer" onClick={() => setSelectedDealId(deal.id)}>
+                              <CardContent className="p-6">
+                                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                                  <div className="flex gap-4 items-center">
+                                    <div className="h-12 w-12 bg-secondary flex items-center justify-center rounded-xl shrink-0">
+                                      <CurrentIcon className="h-6 w-6 text-primary" />
                                     </div>
-                                    <div className="flex gap-2 text-[9px] font-bold text-muted-foreground uppercase mt-0.5">
-                                      <span>ID: {deal.id.substring(0, 8).toUpperCase()}</span>
-                                      <span>|</span>
-                                      <span>SUPPLIER: {deal.sellerId}</span>
+                                    <div>
+                                      <div className="flex items-center gap-2">
+                                        <h3 className="font-bold text-lg">{deal.commodity}</h3>
+                                        <Badge variant="secondary" className="text-[10px] font-bold uppercase">{deal.transportType}</Badge>
+                                      </div>
+                                      <p className="text-sm text-muted-foreground">ID: {deal.id.substring(0, 8).toUpperCase()} • Supplier: {deal.sellerId}</p>
                                     </div>
                                   </div>
-                                </div>
 
-                                <div className="space-y-2">
-                                  <div className="flex justify-between items-center px-1">
-                                    <span className="text-[8px] font-bold text-muted-foreground uppercase">{t.deals.status}</span>
-                                    <span className="text-[9px] font-bold uppercase text-slate-900">
-                                      {t.deals.timeline[deal.status.toLowerCase() as keyof typeof t.deals.timeline]}
-                                    </span>
+                                  <div className="flex-1 max-w-sm space-y-2">
+                                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-muted-foreground">
+                                      <span>{t.deals.status}</span>
+                                      <span className="text-primary">{t.deals.timeline[deal.status.toLowerCase() as keyof typeof t.deals.timeline]}</span>
+                                    </div>
+                                    <Progress value={(['NEGOTIATION', 'FUNDED', 'SHIPPING', 'DELIVERED', 'SETTLED'].indexOf(deal.status) + 1) * 20} className="h-2" />
                                   </div>
-                                  <div className="h-1 w-full bg-slate-100 relative">
-                                    <div 
-                                      className="absolute top-0 left-0 h-full bg-slate-900 transition-all duration-1000" 
-                                      style={{ width: `${(['NEGOTIATION', 'FUNDED', 'SHIPPING', 'DELIVERED', 'SETTLED'].indexOf(deal.status) + 1) * 20}%` }} 
-                                    />
-                                  </div>
-                                </div>
 
-                                <div className="flex items-center justify-end gap-6">
-                                  <div className="text-right">
-                                    <p className="text-[8px] font-bold text-muted-foreground uppercase">AMOUNT</p>
-                                    <p className="text-sm font-bold text-slate-900">${deal.amount.toLocaleString()}</p>
+                                  <div className="flex items-center gap-6">
+                                    <div className="text-right">
+                                      <p className="text-xs font-semibold text-muted-foreground uppercase">Amount</p>
+                                      <p className="text-lg font-bold">${deal.amount.toLocaleString()}</p>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="rounded-full"><ChevronRight className="h-5 w-5" /></Button>
                                   </div>
-                                  <Button onClick={() => setSelectedDealId(deal.id)} variant="outline" className="h-8 text-[9px] font-bold uppercase tracking-widest rounded-none border-slate-300">
-                                    OPEN ROOM
-                                  </Button>
                                 </div>
-                              </div>
+                              </CardContent>
                             </Card>
                           );
                         })}
                       </div>
                     ) : (
-                      <Card className="bg-white border border-border border-dashed p-20 flex flex-col items-center justify-center text-center space-y-4 rounded-none">
-                        <Handshake className="h-10 w-10 text-slate-200" />
-                        <h3 className="text-xs font-bold uppercase text-slate-400">NO ACTIVE TRADE OPERATIONS</h3>
-                        <Button onClick={() => setActiveTab('marketplace')} className="bg-slate-900 text-white px-6 h-9 font-bold uppercase text-[10px] rounded-none">MARKETPLACE</Button>
+                      <Card className="border-dashed py-20 flex flex-col items-center justify-center text-center space-y-4">
+                        <div className="h-16 w-16 bg-muted flex items-center justify-center rounded-full">
+                          <Handshake className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                        <div className="space-y-1">
+                          <h3 className="font-bold text-lg">No active operations</h3>
+                          <p className="text-sm text-muted-foreground">Initialize your first deal from the marketplace.</p>
+                        </div>
+                        <Button onClick={() => setActiveTab('marketplace')} className="font-semibold">Explore Marketplace</Button>
                       </Card>
                     )}
                   </>
                 ) : (
-                  <div className="space-y-6 animate-in slide-in-from-right duration-300">
-                    <div className="flex items-center justify-between bg-white p-4 border border-border">
-                      <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" onClick={() => setSelectedDealId(null)} className="h-8 w-8 hover:bg-slate-50 rounded-none border">
-                          <ArrowLeft className="h-4 w-4" />
-                        </Button>
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-3">
-                            <h1 className="text-lg font-bold tracking-tight uppercase text-slate-900">{selectedDeal?.commodity}</h1>
-                            <Badge className="bg-slate-900 text-[9px] font-bold uppercase px-2 h-4 rounded-none">#{selectedDeal?.id.substring(0, 8).toUpperCase()}</Badge>
-                          </div>
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">DEAL ROOM OPERATIONAL CHANNEL</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-6">
-                         <div className="text-right">
-                           <p className="text-[8px] font-bold text-muted-foreground uppercase">SETTLEMENT VALUE</p>
-                           <p className="text-base font-bold text-slate-900">${selectedDeal?.amount.toLocaleString()} USD</p>
-                         </div>
-                         <div className="h-8 w-px bg-slate-100" />
-                         <div className="text-right">
-                           <p className="text-[8px] font-bold text-muted-foreground uppercase">INTEGRITY SCORE</p>
-                           <div className="flex items-center gap-2 justify-end">
-                             <span className={cn("text-base font-bold", (selectedDeal?.complianceScore || 0) > 90 ? "text-slate-900" : "text-orange-600")}>
-                               {selectedDeal?.complianceScore || 0}%
-                             </span>
-                             <ShieldCheck className={cn("h-3.5 w-3.5", (selectedDeal?.complianceScore || 0) > 90 ? "text-slate-900" : "text-orange-600")} />
-                           </div>
-                         </div>
-                      </div>
-                    </div>
-
-                    {selectedDeal?.status === 'NEGOTIATION' && (
-                      <div className="bg-slate-900 p-5 text-white flex items-center justify-between border-b-4 border-primary shadow-xl">
-                        <div className="flex items-center gap-4">
-                          <div className="h-10 w-10 bg-white/10 flex items-center justify-center border border-white/20">
-                            <ShieldAlert className="h-5 w-5 text-white" />
-                          </div>
-                          <div className="space-y-0.5">
-                            <h3 className="text-sm font-bold uppercase tracking-tight">CRITICAL ACTION REQUIRED: CAPITAL DEPOSIT</h3>
-                            <p className="text-[9px] font-bold opacity-60 uppercase tracking-widest">TRANSFER FUNDS TO OPERATIONAL ESCROW TO INITIATE LOGISTICS PROTOCOL</p>
-                          </div>
-                        </div>
-                        <Button onClick={() => handlePurchase(selectedDeal)} className="bg-white text-slate-900 hover:bg-slate-100 font-bold uppercase text-[10px] h-10 px-8 rounded-none">
-                          DEPOSIT $ {selectedDeal.amount.toLocaleString()}
-                        </Button>
-                      </div>
-                    )}
-
-                    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-                      <div className="space-y-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                            <CardHeader className="bg-slate-50 py-3 px-4 border-b flex flex-row items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <SearchCode className="h-3.5 w-3.5 text-slate-500" />
-                                <CardTitle className="text-[9px] font-bold uppercase tracking-widest">PREDICTIVE RISK RATING</CardTitle>
-                              </div>
-                            </CardHeader>
-                            <CardContent className="p-4 space-y-4">
-                              <div className="grid gap-4">
-                                <div className="space-y-1">
-                                  <div className="flex justify-between items-end">
-                                    <span className="text-[8px] font-bold text-muted-foreground uppercase">DISPUTE PROBABILITY</span>
-                                    <span className="text-[10px] font-bold">{selectedDeal?.disputeProbability}%</span>
-                                  </div>
-                                  <Progress value={selectedDeal?.disputeProbability} className="h-1 bg-slate-100 rounded-none" />
-                                </div>
-                                <div className="space-y-1">
-                                  <div className="flex justify-between items-end">
-                                    <span className="text-[8px] font-bold text-muted-foreground uppercase">DELAY PROBABILITY</span>
-                                    <span className="text-[10px] font-bold">{selectedDeal?.delayProbability}%</span>
-                                  </div>
-                                  <Progress value={selectedDeal?.delayProbability} className="h-1 bg-slate-100 rounded-none" />
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                            <CardHeader className="bg-slate-50 py-3 px-4 border-b flex flex-row items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <MapPin className="h-3.5 w-3.5 text-slate-500" />
-                                <CardTitle className="text-[9px] font-bold uppercase tracking-widest">LOGISTICS MILESTONES</CardTitle>
-                              </div>
-                            </CardHeader>
-                            <CardContent className="p-4">
-                               <div className="space-y-3">
-                                 {(selectedDeal?.logisticsMilestones || getMilestones(selectedDeal?.transportType || 'TERRESTRIAL')).map((m: any, idx: number) => (
-                                   <div key={idx} className="flex items-center justify-between">
-                                      <div className="flex items-center gap-2">
-                                        <div className={cn(
-                                          "h-4 w-4 rounded-none flex items-center justify-center border",
-                                          m.status === 'COMPLETE' ? "bg-slate-900 text-white border-slate-900" : 
-                                          m.status === 'ACTIVE' ? "bg-slate-100 border-slate-300 text-slate-600 animate-pulse" : "bg-white border-slate-200 text-slate-200"
-                                        )}>
-                                          {m.status === 'COMPLETE' ? <Check className="h-2.5 w-2.5" /> : <div className="h-1 w-1 bg-current" />}
-                                        </div>
-                                        <span className={cn("text-[9px] font-bold uppercase tracking-tight", m.status === 'PENDING' ? "text-slate-400" : "text-slate-900")}>{m.label}</span>
-                                      </div>
-                                      <span className="text-[8px] font-bold text-muted-foreground uppercase">{m.timestamp}</span>
-                                   </div>
-                                 ))}
-                               </div>
-                            </CardContent>
-                          </Card>
-                        </div>
-
-                        <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                          <CardHeader className="bg-slate-50 py-3 px-4 border-b flex flex-row items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <FileCheck className="h-3.5 w-3.5 text-slate-500" />
-                              <CardTitle className="text-[9px] font-bold uppercase tracking-widest">DOCUMENT REPOSITORY</CardTitle>
-                            </div>
-                            <Button variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()} className="text-[9px] font-bold uppercase text-slate-900 rounded-none h-6 gap-2">
-                              <Plus className="h-3 w-3" /> UPLOAD
-                            </Button>
-                          </CardHeader>
-                          <CardContent className="p-0">
-                            <Table>
-                              <TableHeader className="bg-slate-50/50">
-                                <TableRow className="border-b h-10">
-                                  <TableHead className="text-[8px] font-bold uppercase tracking-widest px-4">DOCUMENT TYPE</TableHead>
-                                  <TableHead className="text-[8px] font-bold uppercase tracking-widest px-4">VERIFICATION STATUS</TableHead>
-                                  <TableHead className="text-right px-4"></TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {selectedDeal?.documents?.map((doc: any, i: number) => (
-                                  <TableRow key={i} className="hover:bg-slate-50/30 border-b last:border-0 h-12">
-                                    <TableCell className="px-4">
-                                      <div className="flex items-center gap-3">
-                                        <FileText className="h-4 w-4 text-slate-400" />
-                                        <span className="text-[10px] font-bold text-slate-900 uppercase">{doc.type}</span>
-                                      </div>
-                                    </TableCell>
-                                    <TableCell className="px-4">
-                                      <Badge variant="outline" className={cn(
-                                        "text-[8px] font-bold uppercase border-none px-2 py-0.5 rounded-none",
-                                        doc.status === 'VERIFIED' || doc.status === 'READY' ? "bg-slate-100 text-slate-900" : 
-                                        doc.status === 'RISK_DETECTED' ? "bg-red-50 text-red-600" : "bg-slate-50 text-slate-400"
-                                      )}>
-                                        {doc.status}
-                                      </Badge>
-                                    </TableCell>
-                                    <TableCell className="text-right px-4">
-                                      <Button variant="ghost" size="icon" className="h-6 w-6"><MoreVertical className="h-3.5 w-3.5" /></Button>
-                                    </TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </CardContent>
-                        </Card>
-
-                        <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                          <CardHeader className="bg-slate-50 py-3 px-4 border-b">
-                            <div className="flex items-center gap-2">
-                              <Banknote className="h-3.5 w-3.5 text-slate-500" />
-                              <CardTitle className="text-[9px] font-bold uppercase tracking-widest">ESCROW PROTOCOL STATUS</CardTitle>
-                            </div>
-                          </CardHeader>
-                          <CardContent className="p-6">
-                            <div className="grid grid-cols-4 gap-4 relative">
-                              {[
-                                { label: 'CHANNEL OPEN', status: 'COMPLETE', icon: Plus },
-                                { label: 'CAPITAL SECURED', status: selectedDeal?.status !== 'NEGOTIATION' ? 'COMPLETE' : 'PENDING', icon: Wallet },
-                                { label: 'INSPECTION OK', status: 'PENDING', icon: ShieldCheck },
-                                { label: 'FINAL RELEASE', status: 'PENDING', icon: Zap }
-                              ].map((step, i) => (
-                                <div key={i} className="flex flex-col items-center gap-2 relative z-10">
-                                  <div className={cn(
-                                    "h-10 w-10 flex items-center justify-center border-2 transition-all duration-500 rounded-none",
-                                    step.status === 'COMPLETE' ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-200 text-slate-200"
-                                  )}>
-                                    <step.icon className="h-5 w-5" />
-                                  </div>
-                                  <span className="text-[8px] font-bold uppercase tracking-widest text-center leading-tight">{step.label}</span>
-                                </div>
-                              ))}
-                              <div className="absolute top-5 left-0 w-full h-px bg-slate-100 -z-0" />
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </div>
-
-                      <Card className="bg-white border border-border rounded-none shadow-none flex flex-col h-[700px]">
-                        <CardHeader className="bg-slate-50 border-b py-3 px-4 flex flex-row items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <History className="h-3.5 w-3.5 text-slate-500" />
-                            <CardTitle className="text-[9px] font-bold uppercase tracking-widest">OPERATIONAL LOG</CardTitle>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <div className="h-1.5 w-1.5 bg-slate-900 animate-pulse" />
-                            <span className="text-[8px] font-bold uppercase tracking-widest text-slate-900">VERIFYING LIVE</span>
-                          </div>
-                        </CardHeader>
-                        <ScrollArea className="flex-1 p-4">
-                          <div className="space-y-6 relative">
-                            {selectedDeal?.activity?.map((act: any, i: number) => (
-                              <div key={i} className="flex gap-3 border-l-2 border-slate-100 pl-4 relative">
-                                <div className="absolute -left-[5px] top-1 h-2 w-2 bg-slate-900" />
-                                <div className="space-y-1 w-full">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-[8px] font-bold text-slate-900 uppercase tracking-widest">{act.user}</span>
-                                    <span className="text-[8px] font-medium text-muted-foreground">{act.time}</span>
-                                  </div>
-                                  <p className="text-[10px] font-bold uppercase text-slate-900 tracking-tight leading-none">{act.action}</p>
-                                  <p className="text-[10px] font-medium text-slate-600 leading-tight">{act.desc}</p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </ScrollArea>
-                      </Card>
-                    </div>
-                  </div>
+                  <DealRoom deal={selectedDeal} onBack={() => setSelectedDealId(null)} onPurchase={handlePurchase} onUpload={() => fileInputRef.current?.click()} t={t} />
                 )}
               </div>
             )}
 
             {activeTab === 'marketplace' && (
-              <div className="space-y-6">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-6 border">
-                  <div className="space-y-1">
-                    <h1 className="text-xl font-bold tracking-tighter uppercase">{t.marketplace.title}</h1>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{t.marketplace.desc}</p>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={syncMarketData} disabled={isSyncingMarket} className="border-slate-300 h-9 font-bold text-[9px] rounded-none">
-                    <RefreshCcw className={cn("h-3 w-3 mr-2", isSyncingMarket && "animate-spin")} />
-                    RE-SYNC ARKHA INDEX
-                  </Button>
-                </div>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {commodities.map((item) => (
-                    <Card key={item.id} className="bg-white border border-border rounded-none overflow-hidden hover:border-slate-400 transition-all shadow-none flex flex-col">
-                      <div className="h-40 bg-slate-100 relative overflow-hidden">
-                        <img src={`https://picsum.photos/seed/${item.ticker}/600/300`} alt={item.ticker} className="w-full h-full object-cover grayscale opacity-80" />
-                        <div className="absolute top-3 left-3 flex gap-1.5">
-                           <Badge className="bg-slate-900 text-white text-[8px] font-bold uppercase px-2 h-4 rounded-none">{item.grade}</Badge>
-                           {item.verified && <Badge className="bg-white text-slate-900 border border-slate-900 text-[8px] font-bold uppercase px-2 h-4 rounded-none flex gap-1">VERIFIED</Badge>}
-                        </div>
-                      </div>
-
-                      <CardContent className="p-5 space-y-4 flex-1 flex flex-col">
-                        <div className="flex justify-between items-start">
-                           <div className="space-y-0.5">
-                             <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{item.source}</p>
-                             <div className="flex items-end gap-1.5">
-                               <span className="text-xl font-bold tracking-tighter leading-none">${item.price}</span>
-                               <span className="text-[10px] font-bold text-muted-foreground uppercase">{item.unit}</span>
-                             </div>
-                           </div>
-                           <Badge variant="outline" className={cn("text-[9px] font-bold px-1.5 h-4 border-none rounded-none", item.trend === 'up' ? "bg-slate-50 text-slate-900" : "bg-red-50 text-red-600")}>
-                             {item.trend === 'up' ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />} {item.change}
-                           </Badge>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 py-3 border-y border-slate-50">
-                           <div className="space-y-0.5">
-                             <p className="text-[7px] font-bold text-muted-foreground uppercase">MIN ORDER VOLUME</p>
-                             <p className="text-[10px] font-bold text-slate-900 uppercase">{item.moq}</p>
-                           </div>
-                           <div className="space-y-0.5">
-                             <p className="text-[7px] font-bold text-muted-foreground uppercase">INCOTERM / PORT</p>
-                             <p className="text-[10px] font-bold text-slate-900 uppercase">{item.incoterm} / {item.location.split(',')[0]}</p>
-                           </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 pt-2 mt-auto">
-                           <Button variant="outline" onClick={() => { setSelectedCommodity(item); setIsRfqOpen(true); }} className="text-[9px] font-bold uppercase h-9 border-slate-300 rounded-none">
-                             {t.marketplace.requestQuote}
-                           </Button>
-                           <Button onClick={() => { setSelectedCommodity(item); setIsRfqOpen(true); }} className="text-[9px] font-bold uppercase h-9 bg-slate-900 text-white rounded-none hover:bg-slate-800">
-                             INITIATE DEAL
-                           </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
+              <Marketplace commodities={commodities} onRfq={(c) => { setSelectedCommodity(c); setIsRfqOpen(true); }} t={t} onSync={syncMarketData} isSyncing={isSyncingMarket} />
             )}
 
             {activeTab === 'agent' && (
-              <div className="space-y-6">
-                {!isAnalyzing && !analysisResult && (
-                  <div className="bg-white border-2 border-dashed border-slate-200 min-h-[400px] flex flex-col items-center justify-center text-center p-12 relative">
-                    <div className="absolute inset-0 scan-line-container pointer-events-none overflow-hidden">
-                       <div className="w-full h-1 bg-slate-900/5 absolute animate-scan-line" />
-                    </div>
-                    <div className="space-y-6 relative z-10">
-                      <div className="h-20 w-20 bg-slate-100 flex items-center justify-center mx-auto border border-slate-200">
-                        <Scan className="h-10 w-10 text-slate-400" />
-                      </div>
-                      <div className="space-y-2">
-                        <h2 className="text-xl font-bold tracking-tighter uppercase">{t.camera.title} / SCANNER</h2>
-                        <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">{t.camera.desc}</p>
-                      </div>
-                      <div className="flex flex-col sm:flex-row gap-2 justify-center pt-4">
-                        <Button onClick={() => setIsCameraOpen(true)} className="h-12 px-8 bg-slate-900 text-white font-bold uppercase text-[10px] tracking-widest rounded-none">
-                          <Camera className="h-4 w-4 mr-3" /> {t.camera.capture}
-                        </Button>
-                        <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="h-12 px-8 border-slate-300 font-bold uppercase text-[10px] tracking-widest rounded-none">
-                          <Upload className="h-4 w-4 mr-3" /> {t.branding.upload}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {isAnalyzing && (
-                  <div className="bg-white border p-16 flex flex-col items-center justify-center text-center min-h-[450px]">
-                    <div className="space-y-10 w-full max-w-sm">
-                      <div className="relative h-40 w-40 mx-auto">
-                        <div className="absolute inset-0 border-4 border-slate-100" />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <RefreshCcw className="h-12 w-12 text-slate-900 animate-spin" />
-                        </div>
-                      </div>
-                      <div className="space-y-4">
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-900">SYNCHRONIZING SYSTEM PROTOCOL...</h3>
-                        <Progress value={analysisProgress} className="h-1 bg-slate-100 rounded-none" />
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {analysisResult && (
-                  <div className="space-y-6">
-                    <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                      <CardHeader className="bg-slate-900 text-white py-4 px-6 flex flex-row items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <ShieldCheck className="h-5 w-5 text-white" />
-                          <CardTitle className="text-sm font-bold tracking-tight uppercase">SYSTEM VERIFICATION DATA</CardTitle>
-                        </div>
-                        <Badge className="px-3 h-5 text-[9px] font-bold uppercase bg-white text-slate-900 rounded-none">PROTOCOL: {analysisResult.analysis.riskStatus}</Badge>
-                      </CardHeader>
-                      <CardContent className="p-0">
-                        <Table>
-                          <TableHeader className="bg-slate-50">
-                            <TableRow className="h-10 border-b">
-                              <TableHead className="text-[9px] font-bold uppercase px-6">ITEM DESCRIPTION</TableHead>
-                              <TableHead className="text-[9px] font-bold uppercase px-6">HEAT / BATCH ID</TableHead>
-                              <TableHead className="text-[9px] font-bold uppercase px-6 text-right">STATUS</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {analysisResult.extractedData.commodities.map((item, idx) => (
-                              <TableRow key={idx} className="h-12 border-b last:border-0 hover:bg-slate-50/30">
-                                <TableCell className="px-6 text-[10px] font-bold uppercase">{item.description}</TableCell>
-                                <TableCell className="px-6 font-mono text-[10px] font-bold text-slate-900">{item.heatNumber || 'N/A'}</TableCell>
-                                <TableCell className="px-6 text-right">
-                                  <Badge variant="outline" className="text-[8px] font-bold uppercase border-slate-200 text-slate-900 rounded-none">SYSTEM VALIDATED</Badge>
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                        <div className="p-6 bg-slate-50 border-t border-slate-100">
-                          <p className="text-[9px] font-bold uppercase text-muted-foreground mb-1">OPERATIONAL RECOMMENDATION</p>
-                          <p className="text-xs font-bold text-slate-900 uppercase leading-relaxed tracking-tight">{analysisResult.recommendation}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                    <Button onClick={() => { setAnalysisResult(null); }} variant="outline" className="rounded-none font-bold uppercase text-[10px] h-10 px-8">NEW SCAN</Button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === 'border' && (
-              <div className="space-y-6">
-                <div className="bg-white border p-6">
-                  <h1 className="text-xl font-bold tracking-tighter uppercase leading-none text-slate-900">{t.logistics.title} / MONITOR</h1>
-                </div>
-                <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-                  <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                    <CardHeader className="py-3 px-4 border-b flex flex-row items-center justify-between bg-slate-50">
-                      <div className="flex items-center gap-2"><Radar className="h-3.5 w-3.5 text-slate-500" /><CardTitle className="text-[9px] font-bold uppercase text-slate-700 tracking-widest">{t.logistics.vesselTracker}</CardTitle></div>
-                    </CardHeader>
-                    <CardContent className="p-6 space-y-4">
-                      <div className="p-5 border bg-slate-50/50">
-                        <div className="flex items-start justify-between mb-8">
-                          <div className="flex gap-4">
-                            <Ship className="h-10 w-10 text-slate-900" />
-                            <div className="space-y-0.5">
-                              <h3 className="text-lg font-bold uppercase tracking-tight text-slate-900">ARKHA EXPLORER (AIS: 2841)</h3>
-                              <Badge className="text-[9px] font-bold uppercase bg-slate-900 text-white rounded-none">IN TRANSIT</Badge>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="bg-white p-4 border"><p className="text-[8px] font-bold text-muted-foreground uppercase">CARGO TYPE</p><p className="text-[10px] font-bold uppercase">INDUSTRIAL COILS</p></div>
-                          <div className="bg-white p-4 border"><p className="text-[8px] font-bold text-muted-foreground uppercase">SYSTEM HEALTH</p><p className="text-[10px] font-bold text-slate-900">99.4% NOMINAL</p></div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'audit' && (
-              <div className="space-y-6">
-                <div className="bg-white border p-6">
-                  <h1 className="text-xl font-bold tracking-tighter uppercase leading-none text-slate-900">{t.sidebar.audit} / LOG</h1>
-                </div>
-                <div className="grid gap-4 md:grid-cols-3">
-                  <StatCard title="TOTAL AUDITED VOLUME" value="$1.2M" icon={Scale} color="text-slate-800" badge="Q1 2026" description="Cumulative settlement volume" />
-                  <StatCard title="MEAN COMPLIANCE" value="94.2%" icon={ShieldCheck} color="text-slate-800" badge="NOMINAL" description="Organizational integrity index" />
-                  <StatCard title="SYSTEM ANOMALIES" value="14" icon={AlertTriangle} color="text-red-600" badge="RESOLVED" description="Detected discrepancies" />
-                </div>
-                <Card className="bg-white border border-border rounded-none shadow-none overflow-hidden">
-                   <CardHeader className="bg-slate-50 border-b py-3 px-4 flex flex-row items-center justify-between">
-                      <div className="flex items-center gap-2"><History className="h-3.5 w-3.5 text-slate-500" /><CardTitle className="text-[9px] font-bold uppercase tracking-widest text-slate-700">GLOBAL AUDIT REPOSITORY</CardTitle></div>
-                      <Button variant="outline" size="sm" className="text-[9px] font-bold uppercase rounded-none h-7 border-slate-300">EXPORT REPORT</Button>
-                   </CardHeader>
-                   <CardContent className="p-0">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="h-10 border-b">
-                            <TableHead className="text-[9px] font-bold uppercase px-6">DEAL ID</TableHead>
-                            <TableHead className="text-[9px] font-bold uppercase px-6">COMMODITY</TableHead>
-                            <TableHead className="text-[9px] font-bold uppercase px-6">DATE</TableHead>
-                            <TableHead className="text-[9px] font-bold uppercase px-6">INTEGRITY SCORE</TableHead>
-                            <TableHead className="text-[9px] font-bold uppercase px-6 text-right">PROTOCOL</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {deals?.map((deal) => (
-                            <TableRow key={deal.id} className="h-12 border-b last:border-0 hover:bg-slate-50/30">
-                              <TableCell className="px-6 text-[10px] font-bold">#{deal.id.substring(0, 8).toUpperCase()}</TableCell>
-                              <TableCell className="px-6 text-[10px] font-bold uppercase">{deal.commodity}</TableCell>
-                              <TableCell className="px-6 text-[10px] font-medium">{format(new Date(deal.createdAt), 'dd/MM/yyyy')}</TableCell>
-                              <TableCell className="px-6">
-                                <Badge variant="outline" className="bg-slate-50 text-slate-900 border-none font-bold text-[9px] rounded-none">{deal.complianceScore}% VALID</Badge>
-                              </TableCell>
-                              <TableCell className="px-6 text-right text-[10px] font-bold text-slate-900 uppercase">SYSTEM VERIFIED</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                   </CardContent>
-                </Card>
-              </div>
-            )}
-
-            {activeTab === 'branding' && (
-              <div className="space-y-6">
-                <div className="bg-white border p-6">
-                  <h1 className="text-xl font-bold tracking-tighter uppercase leading-none">{t.branding.title}</h1>
-                </div>
-                <Card className="bg-white border border-border rounded-none shadow-none p-8 space-y-6 max-w-md">
-                    <div className="space-y-2">
-                      <Label className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">NETWORK ORGANIZATION NAME</Label>
-                      <Input value={orgName} onChange={(e) => setOrgName(e.target.value)} className="font-bold h-11 rounded-none border-slate-300" />
-                    </div>
-                    <div className="space-y-4">
-                       <Label className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">BRAND ACCENT COLOR</Label>
-                       <div className="grid grid-cols-5 gap-3">
-                         {['222 47% 11%', '215 20% 40%', '142 30% 25%', '0 0% 0%', '217 30% 20%'].map((c) => (
-                           <button key={c} onClick={() => setPrimaryColor(c)} className={cn("aspect-square rounded-none border-2 transition-all", primaryColor === c ? "border-slate-900" : "border-transparent")} style={{ backgroundColor: `hsl(${c})` }} />
-                         ))}
-                       </div>
-                    </div>
-                    <Button className="w-full h-11 bg-slate-900 text-white font-bold uppercase tracking-widest text-[10px] rounded-none">SAVE CONFIGURATION</Button>
-                </Card>
-              </div>
-            )}
-
-            {activeTab === 'payments' && (
-              <div className="space-y-6">
-                <div className="bg-white border p-6">
-                  <h1 className="text-xl font-bold tracking-tighter uppercase leading-none text-slate-900">{t.payments.title}</h1>
-                </div>
-                <div className="grid gap-6 md:grid-cols-2">
-                  <div className="bg-slate-900 border-l-4 border-primary p-8 text-white space-y-6">
-                    <p className="text-[9px] font-bold uppercase opacity-60 tracking-widest">AVAILABLE OPERATIONAL CAPITAL</p>
-                    <h2 className="text-4xl font-bold tracking-tighter">${walletBalance.toLocaleString()} USD</h2>
-                    <div className="flex gap-4">
-                      <div className="px-3 h-6 bg-white/10 flex items-center text-[9px] font-bold uppercase tracking-widest border border-white/20">SETTLEMENT ACCOUNT: ACTIVE</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <ComplianceAgent isAnalyzing={isAnalyzing} analysisResult={analysisResult} analysisProgress={analysisProgress} onCapture={() => setIsCameraOpen(true)} onUpload={() => fileInputRef.current?.click()} onReset={() => setAnalysisResult(null)} t={t} />
             )}
           </main>
         </SidebarInset>
       </div>
 
       <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
-        <DialogContent className="max-w-4xl bg-black p-0 overflow-hidden rounded-none border-none">
+        <DialogContent className="max-w-4xl bg-black p-0 overflow-hidden rounded-xl border-none">
           <div className="relative aspect-video bg-black">
             <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
           </div>
-          <div className="p-6 bg-slate-900 flex justify-between items-center border-t border-white/10">
-            <Button onClick={captureImage} disabled={isCapturing} className="h-12 px-10 bg-white text-slate-900 font-bold uppercase text-[10px] tracking-widest rounded-none gap-3">
-              {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scan className="h-4 w-4" />} CAPTURE PROTOCOL
+          <div className="p-6 bg-slate-900 flex justify-between items-center">
+            <Button onClick={captureImage} disabled={isCapturing} className="h-12 px-10 bg-white text-slate-900 font-bold hover:bg-slate-100 transition-colors gap-3">
+              {isCapturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scan className="h-4 w-4" />} Capture Document
             </Button>
-            <Button variant="ghost" onClick={() => setIsCameraOpen(false)} className="text-white font-bold uppercase text-[10px]">CANCEL</Button>
+            <Button variant="ghost" onClick={() => setIsCameraOpen(false)} className="text-white">Cancel</Button>
           </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={isProcessingPayment} onOpenChange={(open) => !open && !paymentSuccess && setIsProcessingPayment(false)}>
-        <DialogContent className="max-w-md bg-slate-950 border-none p-8 rounded-none text-center">
+        <DialogContent className="max-w-md p-8 text-center space-y-8">
           {!paymentSuccess ? (
-            <div className="space-y-8 py-4">
-              <RefreshCcw className="h-10 w-10 text-white animate-spin mx-auto" />
-              <h3 className="text-lg font-bold uppercase text-white tracking-tight">EXECUTING SETTLEMENT PROTOCOL</h3>
-              <p className="text-[10px] font-bold text-white/60 animate-pulse tracking-widest">
-                 {["VALIDATING DIGITAL AGREEMENT...", "CALCULATING SETTLEMENT FEES...", "PREPARING ESCROW TRANSFER...", "REGISTERING TRANSACTION...", "SETTLEMENT COMPLETE."][paymentStep]}
-              </p>
+            <div className="space-y-6">
+              <div className="h-20 w-20 bg-primary/10 flex items-center justify-center mx-auto rounded-full">
+                <RefreshCcw className="h-10 w-10 text-primary animate-spin" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold">Executing Protocol</h3>
+                <p className="text-sm text-muted-foreground animate-pulse">
+                   {["VALIDATING DIGITAL AGREEMENT...", "CALCULATING SETTLEMENT FEES...", "PREPARING ESCROW TRANSFER...", "REGISTERING TRANSACTION...", "SETTLEMENT COMPLETE."][paymentStep]}
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="space-y-8 py-4">
-               <CheckCircle2 className="h-10 w-10 text-white mx-auto" />
-               <h3 className="text-xl font-bold uppercase text-white tracking-tight">SETTLEMENT VERIFIED</h3>
-               <div className="p-4 bg-white/5 border border-white/10 text-left space-y-2">
-                 <p className="text-[8px] font-bold text-white/40 uppercase">SETTLEMENT ID</p>
-                 <p className="text-[10px] font-mono text-white break-all">ARKH_TX_{Math.random().toString(36).substring(2, 15).toUpperCase()}</p>
+            <div className="space-y-6">
+               <div className="h-20 w-20 bg-green-100 flex items-center justify-center mx-auto rounded-full">
+                 <CheckCircle2 className="h-10 w-10 text-green-600" />
                </div>
-               <Button onClick={() => setIsProcessingPayment(false)} className="w-full h-11 bg-white text-slate-900 font-bold uppercase tracking-widest text-[10px] rounded-none">CLOSE RECEIPT</Button>
+               <div className="space-y-2">
+                 <h3 className="text-xl font-bold">Settlement Verified</h3>
+                 <p className="text-sm text-muted-foreground">Transaction has been successfully registered on the network.</p>
+               </div>
+               <div className="p-4 bg-muted rounded-lg text-left space-y-1">
+                 <p className="text-[10px] font-bold text-muted-foreground uppercase">OPERATION ID</p>
+                 <p className="text-xs font-mono break-all text-primary">ARKH_TX_{Math.random().toString(36).substring(2, 15).toUpperCase()}</p>
+               </div>
+               <Button onClick={() => setIsProcessingPayment(false)} className="w-full h-11">Close Receipt</Button>
             </div>
           )}
         </DialogContent>
       </Dialog>
 
       <Dialog open={isRfqOpen} onOpenChange={setIsRfqOpen}>
-        <DialogContent className="max-w-xl bg-white p-8 rounded-none border-t-4 border-slate-900">
+        <DialogContent className="max-w-xl p-8">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold uppercase tracking-tight">INITIATE REQUEST FOR QUOTE (RFQ)</DialogTitle>
-            <DialogDescription className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">SPECIFY OPERATIONAL TERMS FOR PROTOCOL ACTIVATION</DialogDescription>
+            <DialogTitle className="text-xl font-bold">Initiate RFQ</DialogTitle>
+            <DialogDescription>Specify operational terms for protocol activation.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-6 py-4">
             <div className="space-y-2">
-              <Label className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">TRANSPORT LOGISTICS MODE</Label>
+              <Label className="text-xs font-bold text-muted-foreground uppercase">Transport Logistics Mode</Label>
               <Select defaultValue={rfqTransport} onValueChange={(v) => setRfqTransport(v as TransportType)}>
-                <SelectTrigger className="h-11 font-bold rounded-none border-slate-300">
+                <SelectTrigger className="h-12">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-none">
-                  <SelectItem value="MARITIME" className="font-bold text-[10px] uppercase">🚢 MARITIME (SEA FREIGHT)</SelectItem>
-                  <SelectItem value="AIR" className="font-bold text-[10px] uppercase">✈️ AIR (AIR FREIGHT)</SelectItem>
-                  <SelectItem value="TERRESTRIAL" className="font-bold text-[10px] uppercase">🚛 TERRESTRIAL (LAND TRANSPORT)</SelectItem>
+                <SelectContent>
+                  <SelectItem value="MARITIME">🚢 Maritime (Sea Freight)</SelectItem>
+                  <SelectItem value="AIR">✈️ Air (Air Freight)</SelectItem>
+                  <SelectItem value="TERRESTRIAL">🚛 Terrestrial (Land Transport)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-4">
                <div className="space-y-2">
-                 <Label className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">QUANTITY ({selectedCommodity?.unit})</Label>
-                 <Input defaultValue={selectedCommodity?.moq} className="font-bold h-11 rounded-none border-slate-300" />
+                 <Label className="text-xs font-bold text-muted-foreground uppercase">Quantity ({selectedCommodity?.unit})</Label>
+                 <Input defaultValue={selectedCommodity?.moq} className="h-12" />
                </div>
                <div className="space-y-2">
-                 <Label className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">INCOTERM</Label>
-                 <Input defaultValue={selectedCommodity?.incoterm} className="font-bold h-11 rounded-none border-slate-300" />
+                 <Label className="text-xs font-bold text-muted-foreground uppercase">Incoterm</Label>
+                 <Input defaultValue={selectedCommodity?.incoterm} className="h-12" />
                </div>
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsRfqOpen(false)} className="font-bold uppercase text-[9px] h-11 rounded-none px-6">CANCEL</Button>
-            <Button onClick={() => createDeal(selectedCommodity)} className="bg-slate-900 text-white font-bold uppercase text-[9px] h-11 px-8 rounded-none">INITIALIZE DEAL ROOM</Button>
+            <Button variant="outline" onClick={() => setIsRfqOpen(false)} className="h-11 px-6">Cancel</Button>
+            <Button onClick={() => createDeal(selectedCommodity)} className="h-11 px-8">Initialize Deal Room</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </SidebarProvider>
+  );
+}
+
+function DealRoom({ deal, onBack, onPurchase, onUpload, t }: any) {
+  if (!deal) return null;
+  const TransportIcon = deal.transportType === 'MARITIME' ? Ship : deal.transportType === 'AIR' ? Plane : Truck;
+
+  return (
+    <div className="space-y-8 animate-in slide-in-from-right duration-300">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={onBack} className="rounded-full h-10 w-10">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-bold tracking-tight">{deal.commodity}</h1>
+              <Badge className="bg-primary text-white">#{deal.id.substring(0, 8).toUpperCase()}</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">Deal Room operational channel</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-8">
+           <div className="text-right">
+             <p className="text-xs font-semibold text-muted-foreground uppercase">Settlement Value</p>
+             <p className="text-xl font-bold">${deal.amount.toLocaleString()} USD</p>
+           </div>
+           <div className="h-10 w-px bg-border" />
+           <div className="text-right">
+             <p className="text-xs font-semibold text-muted-foreground uppercase">Integrity Score</p>
+             <div className="flex items-center gap-2 justify-end">
+               <span className={cn("text-xl font-bold", deal.complianceScore > 90 ? "text-green-600" : "text-orange-600")}>
+                 {deal.complianceScore}%
+               </span>
+               <ShieldCheck className={cn("h-5 w-5", deal.complianceScore > 90 ? "text-green-600" : "text-orange-600")} />
+             </div>
+           </div>
+        </div>
+      </div>
+
+      {deal.status === 'NEGOTIATION' && (
+        <Card className="bg-primary text-white border-none shadow-lg">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 bg-white/20 flex items-center justify-center rounded-xl">
+                <ShieldAlert className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-bold">Action Required: Capital Deposit</h3>
+                <p className="text-sm opacity-80">Transfer funds to operational escrow to initiate logistics protocol.</p>
+              </div>
+            </div>
+            <Button onClick={() => onPurchase(deal)} className="bg-white text-primary hover:bg-white/90 font-bold px-8 h-12">
+              Deposit $ {deal.amount.toLocaleString()}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
+        <div className="space-y-8">
+          <div className="grid grid-cols-2 gap-6">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                  <SearchCode className="h-4 w-4" /> Predictive Risk Rating
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between items-end text-xs font-bold">
+                    <span>DISPUTE PROBABILITY</span>
+                    <span className="text-primary">{deal.disputeProbability}%</span>
+                  </div>
+                  <Progress value={deal.disputeProbability} className="h-2" />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-end text-xs font-bold">
+                    <span>DELAY PROBABILITY</span>
+                    <span className="text-primary">{deal.delayProbability}%</span>
+                  </div>
+                  <Progress value={deal.delayProbability} className="h-2" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                  <MapPin className="h-4 w-4" /> Logistics Milestones
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                 {deal.logisticsMilestones.map((m: any, idx: number) => (
+                   <div key={idx} className="flex items-center justify-between group">
+                      <div className="flex items-center gap-3">
+                        <div className={cn(
+                          "h-5 w-5 rounded-full flex items-center justify-center border transition-all",
+                          m.status === 'COMPLETE' ? "bg-green-100 text-green-600 border-green-200" : 
+                          m.status === 'ACTIVE' ? "bg-blue-50 border-blue-200 text-blue-600 animate-pulse" : "bg-muted border-transparent text-muted-foreground"
+                        )}>
+                          {m.status === 'COMPLETE' ? <Check className="h-3 w-3" /> : <div className="h-1.5 w-1.5 bg-current rounded-full" />}
+                        </div>
+                        <span className={cn("text-xs font-semibold", m.status === 'PENDING' ? "text-muted-foreground" : "text-foreground")}>{m.label}</span>
+                      </div>
+                      <span className="text-[10px] font-bold text-muted-foreground">{m.timestamp}</span>
+                   </div>
+                 ))}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="overflow-hidden">
+            <CardHeader className="border-b bg-muted/30 flex flex-row items-center justify-between py-4">
+              <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <FileCheck className="h-4 w-4" /> Document Repository
+              </CardTitle>
+              <Button size="sm" onClick={onUpload} className="h-8 gap-2 font-bold text-xs">
+                <Plus className="h-3.5 w-3.5" /> UPLOAD
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader className="bg-muted/10">
+                  <TableRow>
+                    <TableHead className="text-[10px] font-bold uppercase py-3">Document Type</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase py-3">Verification Status</TableHead>
+                    <TableHead className="text-right py-3"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {deal.documents.map((doc: any, i: number) => (
+                    <TableRow key={i} className="group h-14">
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <FileText className="h-5 w-5 text-muted-foreground" />
+                          <span className="text-sm font-semibold">{doc.type}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn(
+                          "text-[10px] font-bold px-2 py-0.5 rounded-full border-none",
+                          doc.status === 'VERIFIED' || doc.status === 'READY' ? "bg-green-100 text-green-700" : 
+                          doc.status === 'RISK_DETECTED' ? "bg-red-100 text-red-700" : "bg-muted text-muted-foreground"
+                        )}>
+                          {doc.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" className="rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><MoreVertical className="h-4 w-4" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="flex flex-col h-[600px] border-none shadow-lg">
+          <CardHeader className="border-b py-4">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <History className="h-4 w-4" /> Operational Log
+              </CardTitle>
+              <div className="flex items-center gap-1.5">
+                <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse" />
+                <span className="text-[10px] font-bold text-green-600 uppercase">Live Monitoring</span>
+              </div>
+            </div>
+          </CardHeader>
+          <ScrollArea className="flex-1 p-6">
+            <div className="space-y-6 relative border-l-2 border-muted ml-3 pl-6">
+              {deal.activity?.map((act: any, i: number) => (
+                <div key={i} className="relative group">
+                  <div className="absolute -left-[31px] top-1.5 h-2.5 w-2.5 bg-primary rounded-full border-2 border-white ring-4 ring-white" />
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-primary uppercase">{act.user}</span>
+                      <span className="text-[10px] text-muted-foreground">{act.time}</span>
+                    </div>
+                    <p className="text-sm font-bold leading-none">{act.action}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{act.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Marketplace({ commodities, onRfq, t, onSync, isSyncing }: any) {
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">{t.marketplace.title}</h1>
+          <p className="text-muted-foreground text-sm">{t.marketplace.desc}</p>
+        </div>
+        <Button variant="outline" onClick={onSync} disabled={isSyncing} className="rounded-full h-10 gap-2 border-border">
+          <RefreshCcw className={cn("h-4 w-4", isSyncing && "animate-spin")} />
+          Sync Market Data
+        </Button>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {commodities.map((item: any) => (
+          <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-shadow border-none shadow-md group">
+            <div className="h-48 bg-muted relative overflow-hidden">
+              <img src={`https://picsum.photos/seed/${item.ticker}/600/300`} alt={item.ticker} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+              <div className="absolute top-4 left-4 flex gap-2">
+                 <Badge className="bg-white/90 text-black backdrop-blur-sm border-none font-bold text-[10px] uppercase px-3 py-1 rounded-full">{item.grade}</Badge>
+                 {item.verified && <Badge className="bg-primary/90 text-white backdrop-blur-sm border-none font-bold text-[10px] uppercase px-3 py-1 rounded-full flex gap-1"><Verified className="h-3 w-3" /> VERIFIED</Badge>}
+              </div>
+            </div>
+            <CardContent className="p-6 space-y-6">
+              <div className="flex justify-between items-start">
+                 <div className="space-y-1">
+                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{item.source}</p>
+                   <div className="flex items-baseline gap-2">
+                     <span className="text-2xl font-bold tracking-tight">${item.price}</span>
+                     <span className="text-xs font-bold text-muted-foreground">{item.unit}</span>
+                   </div>
+                 </div>
+                 <Badge variant="secondary" className={cn("font-bold px-2 py-1 gap-1", item.trend === 'up' ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700")}>
+                   {item.trend === 'up' ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />} {item.change}
+                 </Badge>
+              </div>
+
+              <div className="grid grid-cols-2 gap-y-4 py-4 border-y border-muted/50">
+                 <div className="space-y-1">
+                   <p className="text-[10px] font-bold text-muted-foreground uppercase">Min Order Volume</p>
+                   <p className="text-sm font-bold">{item.moq}</p>
+                 </div>
+                 <div className="space-y-1">
+                   <p className="text-[10px] font-bold text-muted-foreground uppercase">Incoterm / Port</p>
+                   <p className="text-sm font-bold">{item.incoterm} / {item.location.split(',')[0]}</p>
+                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                 <Button variant="outline" onClick={() => onRfq(item)} className="rounded-full font-bold h-11 border-border">
+                   {t.marketplace.requestQuote}
+                 </Button>
+                 <Button onClick={() => onRfq(item)} className="rounded-full font-bold h-11 bg-primary">
+                   Initiate Deal
+                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ComplianceAgent({ isAnalyzing, analysisResult, analysisProgress, onCapture, onUpload, onReset, t }: any) {
+  return (
+    <div className="space-y-8">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight">System Compliance Hub</h1>
+        <p className="text-sm text-muted-foreground">Automated verification of physical documents and trade protocol.</p>
+      </div>
+
+      {!isAnalyzing && !analysisResult && (
+        <div className="bg-white border-2 border-dashed rounded-3xl min-h-[450px] flex flex-col items-center justify-center text-center p-12 group transition-colors hover:border-primary/50 relative overflow-hidden">
+          <div className="h-24 w-24 bg-primary/5 flex items-center justify-center rounded-full mb-8 group-hover:bg-primary/10 transition-all">
+            <Scan className="h-10 w-10 text-primary" />
+          </div>
+          <div className="space-y-3 mb-10">
+            <h2 className="text-2xl font-bold tracking-tight">Ready to verify</h2>
+            <p className="text-muted-foreground max-w-sm mx-auto">Upload or capture trade documents for real-time automated verification and risk analysis.</p>
+          </div>
+          <div className="flex gap-4">
+            <Button onClick={onCapture} className="h-12 px-10 rounded-full font-bold shadow-lg shadow-primary/20">
+              <Camera className="h-5 w-5 mr-3" /> Capture Document
+            </Button>
+            <Button variant="outline" onClick={onUpload} className="h-12 px-10 rounded-full font-bold border-border">
+              <Upload className="h-5 w-5 mr-3" /> Upload PDF/JPG
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {isAnalyzing && (
+        <div className="bg-white border rounded-3xl p-20 flex flex-col items-center justify-center text-center min-h-[450px]">
+          <div className="space-y-12 w-full max-w-sm">
+            <div className="relative h-40 w-40 mx-auto">
+              <div className="absolute inset-0 border-4 border-muted rounded-full" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <RefreshCcw className="h-16 w-16 text-primary animate-spin" />
+              </div>
+            </div>
+            <div className="space-y-4">
+              <h3 className="text-lg font-bold">Synchronizing Intel Protocol...</h3>
+              <Progress value={analysisProgress} className="h-2" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {analysisResult && (
+        <div className="space-y-8 animate-in fade-in duration-500">
+          <Card className="rounded-3xl border-none shadow-xl overflow-hidden">
+            <CardHeader className="bg-primary text-white p-8">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 bg-white/20 flex items-center justify-center rounded-2xl">
+                    <ShieldCheck className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-xl">Verification Data</CardTitle>
+                    <p className="text-sm opacity-80 font-medium">Protocol automated analysis result</p>
+                  </div>
+                </div>
+                <Badge className="bg-white text-primary font-bold px-4 h-8 rounded-full">RISK: {analysisResult.analysis.riskStatus}</Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader className="bg-muted/30">
+                  <TableRow>
+                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase">Item Description</TableHead>
+                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase">Heat / Batch ID</TableHead>
+                    <TableHead className="px-8 h-12 text-[10px] font-bold uppercase text-right">System Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {analysisResult.extractedData.commodities.map((item: any, idx: number) => (
+                    <TableRow key={idx} className="h-16 border-b last:border-none">
+                      <TableCell className="px-8 font-bold">{item.description}</TableCell>
+                      <TableCell className="px-8 font-mono text-sm text-primary font-bold">{item.heatNumber || 'N/A'}</TableCell>
+                      <TableCell className="px-8 text-right">
+                        <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-100 font-bold px-3 py-1 rounded-full">VALIDATED</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <div className="p-8 bg-muted/20 border-t border-muted">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2 tracking-widest">Expert Recommendation</p>
+                <p className="text-lg font-semibold leading-snug">{analysisResult.recommendation}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Button onClick={onReset} variant="outline" className="rounded-full h-12 px-10 font-bold border-border">
+            New Analysis
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatCard({ title, value, icon: Icon, color, badge, description }: any) {
+  return (
+    <Card className="border-none shadow-md overflow-hidden">
+      <CardContent className="p-6 space-y-4">
+        <div className="flex justify-between items-start">
+          <div className="h-10 w-10 bg-muted/50 flex items-center justify-center rounded-xl">
+            <Icon className={cn("h-5 w-5", color)} />
+          </div>
+          <Badge variant="secondary" className="font-bold rounded-full text-[10px] py-0.5">{badge}</Badge>
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight">{value}</h2>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{title}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -1105,46 +1006,50 @@ function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 relative font-headline">
+    <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 relative overflow-hidden">
       <div className="absolute inset-0 radar-grid opacity-10 pointer-events-none" />
-      <div className="bg-white/5 border border-white/10 shadow-2xl backdrop-blur-2xl rounded-none w-full max-w-md p-10 relative z-10">
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 blur-[150px] -mr-[250px] -mt-[250px] rounded-full pointer-events-none" />
+      
+      <Card className="w-full max-w-md bg-white/5 border-white/10 shadow-2xl backdrop-blur-xl rounded-[2rem] p-10 relative z-10 overflow-hidden">
         <div className="text-center space-y-6 mb-10">
-           <Zap className="h-10 w-10 text-white mx-auto" />
-           <div className="space-y-1">
-             <h1 className="text-2xl font-bold text-white uppercase tracking-tight">{isLogin ? 'OPERATOR ACCESS' : 'NETWORK REGISTRATION'}</h1>
-             <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest">ARKHA INFRASTRUCTURE PROTOCOL v4.0</p>
+           <div className="h-16 w-16 bg-primary/20 flex items-center justify-center mx-auto rounded-[2rem] rotate-12 border border-primary/20">
+             <Zap className="h-8 w-8 text-primary -rotate-12" />
+           </div>
+           <div className="space-y-2">
+             <h1 className="text-2xl font-bold text-white tracking-tight">{isLogin ? 'Operator Access' : 'Create Account'}</h1>
+             <p className="text-xs font-bold text-white/40 uppercase tracking-[0.3em]">Arkha Network v4.0</p>
            </div>
         </div>
         
-        <form onSubmit={handleAuth} className="space-y-5">
+        <form onSubmit={handleAuth} className="space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-[9px] font-bold uppercase text-white/40 tracking-widest ml-0.5">CORPORATE EMAIL</Label>
+              <Label className="text-[10px] font-bold uppercase text-white/40 tracking-widest ml-1">Corporate Email</Label>
               <Input 
                 type="email" 
                 placeholder="name@organization.com" 
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
                 required 
-                className="bg-white/5 border-white/10 text-white font-bold h-11 rounded-none focus:ring-white/20 focus:border-white/20" 
+                className="bg-white/5 border-white/10 text-white font-bold h-12 rounded-xl focus:ring-primary/50" 
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[9px] font-bold uppercase text-white/40 tracking-widest ml-0.5">SECURITY CREDENTIAL</Label>
+              <Label className="text-[10px] font-bold uppercase text-white/40 tracking-widest ml-1">Security Credential</Label>
               <Input 
                 type="password" 
                 placeholder="••••••••" 
                 value={password} 
                 onChange={(e) => setPassword(e.target.value)} 
                 required 
-                className="bg-white/5 border-white/10 text-white font-bold h-11 rounded-none focus:ring-white/20 focus:border-white/20" 
+                className="bg-white/5 border-white/10 text-white font-bold h-12 rounded-xl focus:ring-primary/50" 
               />
             </div>
           </div>
 
           <div className="space-y-3 pt-4">
-            <Button type="submit" disabled={isLoading} className="w-full h-11 bg-white text-slate-950 hover:bg-slate-200 font-bold uppercase text-[10px] tracking-widest rounded-none">
-              {isLoading ? <Loader2 className="animate-spin h-5 w-5" /> : (isLogin ? 'INITIALIZE SESSION' : 'REGISTER TO NETWORK')}
+            <Button type="submit" disabled={isLoading} className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold text-sm tracking-widest rounded-xl">
+              {isLoading ? <Loader2 className="animate-spin h-5 w-5" /> : (isLogin ? 'INITIALIZE SESSION' : 'CREATE ACCOUNT')}
             </Button>
             
             <Button 
@@ -1152,88 +1057,193 @@ function AuthScreen() {
               variant="outline" 
               onClick={handleAnonymousAuth} 
               disabled={isLoading}
-              className="w-full h-11 border-white/10 bg-transparent text-white font-bold uppercase text-[10px] tracking-widest rounded-none hover:bg-white/5"
+              className="w-full h-12 border-white/10 bg-transparent text-white font-bold text-sm tracking-widest rounded-xl hover:bg-white/5"
             >
-              GUEST ACCESS (SANDBOX)
+              GUEST ACCESS (DEMO)
             </Button>
           </div>
 
-          <div className="text-center pt-4">
+          <div className="text-center">
             <button 
               type="button" 
               onClick={() => setIsLogin(!isLogin)} 
-              className="text-[9px] font-bold text-white/30 hover:text-white transition-colors uppercase tracking-widest"
+              className="text-[10px] font-bold text-white/30 hover:text-white transition-colors uppercase tracking-widest"
             >
-              {isLogin ? 'REQUEST CORPORATE ACCOUNT' : 'BACK TO LOGIN'}
+              {isLogin ? 'Need a corporate account?' : 'Already have access?'}
             </button>
           </div>
         </form>
-      </div>
+      </Card>
       
-      <div className="absolute bottom-10 text-[8px] font-bold text-white/10 uppercase tracking-[0.5em]">
-        ARKHA GLOBAL INFRASTRUCTURE • SECURE OPERATIONAL CHANNEL
+      <div className="absolute bottom-10 text-[10px] font-bold text-white/20 uppercase tracking-[0.5em]">
+        Arkha Global Infrastructure • Secure Operational Channel
       </div>
     </div>
   );
 }
 
-function StatCard({ title, value, icon: Icon, color, badge, description }: any) {
-  return (
-    <Card className="bg-white border border-border rounded-none shadow-none p-5 space-y-4">
-      <div className="flex justify-between items-start">
-        <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{title}</p>
-        <Icon className={cn("h-4 w-4", color)} />
-      </div>
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tighter leading-none">{value}</h2>
-        <div className="flex items-center gap-2 pt-1">
-          <Badge variant="outline" className={cn("text-[8px] font-bold uppercase h-4 px-1 rounded-none", color)}>{badge}</Badge>
-          <span className="text-[8px] text-muted-foreground font-bold uppercase">{description}</span>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
 function ArkhaSidebar({ activeTab, onTabChange, orgName, onLogout }: { activeTab: any, onTabChange: (tab: any) => void, orgName: string, onLogout: () => void }) {
   const { t } = useLanguage();
-  const menuItems: { icon: any, label: string, tab: TabType }[] = [
-    { icon: LayoutDashboard, label: t.sidebar.control, tab: 'control' },
-    { icon: Handshake, label: t.sidebar.deals, tab: 'deals' },
-    { icon: ShoppingBag, label: t.sidebar.marketplace, tab: 'marketplace' },
-    { icon: FileSearch, label: t.sidebar.agent, tab: 'agent' },
-    { icon: Radar, label: t.sidebar.border, tab: 'border' },
-    { icon: History, label: t.sidebar.audit, tab: 'audit' },
-    { icon: Palette, label: t.sidebar.branding, tab: 'branding' },
-    { icon: Banknote, label: t.sidebar.payments, tab: 'payments' },
-  ];
+  
   return (
-    <Sidebar className="bg-slate-950 border-r border-white/5" style={{ "--sidebar-width": "15rem" } as any}>
-      <SidebarHeader className="h-12 flex items-center px-6 border-b border-white/5">
-        <div className="flex items-center gap-3 font-bold text-base uppercase tracking-tight text-white">
-          <Zap className="h-4 w-4 text-white" />
-          <span className="truncate">{orgName}</span>
+    <Sidebar className="bg-primary border-none shadow-none text-white" style={{ "--sidebar-width": "16rem" } as any}>
+      <SidebarHeader className="h-20 flex items-center px-6">
+        <div className="flex items-center gap-3 font-bold text-xl tracking-tight text-white group cursor-pointer" onClick={() => onTabChange('control')}>
+          <div className="h-8 w-8 bg-white/20 flex items-center justify-center rounded-lg rotate-6 border border-white/20">
+            <Zap className="h-5 w-5 text-white -rotate-6" />
+          </div>
+          <span className="font-extrabold lowercase">{orgName}</span>
         </div>
       </SidebarHeader>
-      <SidebarContent className="px-3 py-6 space-y-1">
-        {menuItems.map((item, idx) => (
-          <button 
-            key={idx} 
-            onClick={() => onTabChange(item.tab)} 
-            className={cn(
-              "w-full flex items-center gap-4 px-4 h-11 rounded-none transition-all", 
-              activeTab === item.tab ? "bg-white text-slate-950 font-bold" : "text-white/50 hover:text-white hover:bg-white/5"
-            )}
-          >
-            <item.icon className="h-4 w-4 shrink-0" />
-            <span className="text-[9px] font-bold uppercase tracking-widest">{item.label}</span>
-          </button>
-        ))}
+
+      <SidebarContent className="px-3 pt-2 space-y-6">
+        <SidebarGroup>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'control'} 
+                onClick={() => onTabChange('control')}
+                className={cn(
+                  "h-11 rounded-lg transition-all",
+                  activeTab === 'control' ? "bg-white/10 text-white" : "text-white/70 hover:text-white hover:bg-white/5"
+                )}
+              >
+                <Home className="h-5 w-5" />
+                <span className="font-semibold text-sm">Home</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <Collapsible defaultOpen className="group/collapsible">
+            <SidebarMenuItem className="list-none">
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
+                  <Globe className="h-5 w-5" />
+                  <span className="font-semibold text-sm">Forwarding</span>
+                  <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <SidebarMenuSub className="border-none ml-4 space-y-1 pt-1">
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton 
+                      isActive={activeTab === 'marketplace'} 
+                      onClick={() => onTabChange('marketplace')}
+                      className={cn(
+                        "h-10 text-white/70 hover:text-white transition-all",
+                        activeTab === 'marketplace' && "text-white font-bold"
+                      )}
+                    >
+                      <span className="text-sm">Quotes</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton 
+                      isActive={activeTab === 'deals'} 
+                      onClick={() => onTabChange('deals')}
+                      className={cn(
+                        "h-10 text-white/70 hover:text-white transition-all",
+                        activeTab === 'deals' && "text-white font-bold"
+                      )}
+                    >
+                      <span className="text-sm">Shipments</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton 
+                      isActive={activeTab === 'border'} 
+                      onClick={() => onTabChange('border')}
+                      className={cn(
+                        "h-10 text-white/70 hover:text-white transition-all",
+                        activeTab === 'border' && "text-white font-bold"
+                      )}
+                    >
+                      <span className="text-sm">Containers</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </SidebarMenuItem>
+          </Collapsible>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'payments'} 
+                onClick={() => onTabChange('payments')}
+                className={cn("h-11 rounded-lg", activeTab === 'payments' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+              >
+                <FileText className="h-5 w-5" />
+                <span className="font-semibold text-sm">Invoices</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'audit'} 
+                onClick={() => onTabChange('audit')}
+                className={cn("h-11 rounded-lg", activeTab === 'audit' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+              >
+                <History className="h-5 w-5" />
+                <span className="font-semibold text-sm">Reports</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                isActive={activeTab === 'agent'} 
+                onClick={() => onTabChange('agent')}
+                className={cn("h-11 rounded-lg", activeTab === 'agent' ? "bg-white/10" : "text-white/70 hover:bg-white/5")}
+              >
+                <FileSearch className="h-5 w-5" />
+                <span className="font-semibold text-sm">Compliance</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+
+        <SidebarGroup className="mt-auto">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
+                <Star className="h-5 w-5" />
+                <span className="font-semibold text-sm">Favorites</span>
+                <ChevronRight className="ml-auto h-4 w-4" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton className="text-white/70 hover:text-white hover:bg-white/5 h-11 transition-all">
+                <HelpCircle className="h-5 w-5" />
+                <span className="font-semibold text-sm">Help Center</span>
+                <ChevronRight className="ml-auto h-4 w-4" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 border-t border-white/5">
-        <Button variant="ghost" onClick={onLogout} className="w-full justify-start text-[9px] font-bold uppercase gap-4 text-white/40 hover:text-white hover:bg-transparent">
-          <LogOut className="h-4 w-4" /> {t.sidebar.logout}
-        </Button>
+
+      <SidebarFooter className="p-4 mt-auto border-t border-white/10">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="w-full justify-start h-12 px-2 hover:bg-white/5 gap-3">
+              <Avatar className="h-8 w-8 border border-white/20">
+                <AvatarFallback className="bg-white/20 text-white text-[10px] font-bold">PR</AvatarFallback>
+              </Avatar>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-bold leading-none">prueba</p>
+                <p className="text-[10px] opacity-60">Admin Role</p>
+              </div>
+              <ChevronRight className="h-4 w-4 opacity-40" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="right" className="w-56 mb-4">
+            <DropdownMenuItem onClick={onLogout} className="text-destructive gap-3">
+              <LogOut className="h-4 w-4" /> Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
   );
