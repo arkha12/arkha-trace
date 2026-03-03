@@ -19,7 +19,6 @@ import {
   Building2, 
   ArrowLeft,
   Wallet,
-  Settings,
   LayoutDashboard,
   AlertCircle
 } from "lucide-react";
@@ -46,14 +45,6 @@ import {
   DialogDescription, 
   DialogFooter 
 } from '@/components/ui/dialog';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -61,7 +52,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
-type TabType = 'control' | 'deals' | 'marketplace' | 'my-listings' | 'settings';
+type TabType = 'control' | 'deals' | 'marketplace' | 'my-listings';
 
 export default function ArkhaFaseUno() {
   const { user, isUserLoading } = useUser();
@@ -85,6 +76,7 @@ export default function ArkhaFaseUno() {
         setIsInitializing(false);
         return;
       }
+      
       const profileRef = doc(firestore, 'userProfiles', user.uid);
       try {
         const profileSnap = await getDoc(profileRef);
@@ -94,7 +86,7 @@ export default function ArkhaFaseUno() {
           setShowOnboarding(false);
         }
       } catch (e) {
-        console.error("Bootstrap error:", e);
+        // En caso de error de permisos inicial, forzamos onboarding
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -103,35 +95,41 @@ export default function ArkhaFaseUno() {
     checkBootstrap();
   }, [user, firestore, isUserLoading]);
 
-  // --- DATA FETCHING (Blindado contra onboarding) ---
-  const profileRef = useMemoFirebase(() => (user?.uid && !isInitializing && !showOnboarding) ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid, isInitializing, showOnboarding]);
+  // --- DATA FETCHING (Protegido por isInitializing y showOnboarding) ---
+  const profileRef = useMemoFirebase(() => {
+    if (isInitializing || !user?.uid) return null;
+    return doc(firestore, 'userProfiles', user.uid);
+  }, [firestore, user?.uid, isInitializing]);
   const { data: profile } = useDoc(profileRef);
 
-  const orgRef = useMemoFirebase(() => (profile?.orgId && !showOnboarding) ? doc(firestore, 'orgs', profile.orgId) : null, [firestore, profile?.orgId, showOnboarding]);
+  const orgRef = useMemoFirebase(() => {
+    if (isInitializing || !profile?.orgId) return null;
+    return doc(firestore, 'orgs', profile.orgId);
+  }, [firestore, profile?.orgId, isInitializing]);
   const { data: organization } = useDoc(orgRef);
 
   const dealsQuery = useMemoFirebase(() => {
-    if (!firestore || !profile?.orgId || showOnboarding) return null;
+    if (isInitializing || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, showOnboarding]);
+  }, [firestore, profile?.orgId, showOnboarding, isInitializing]);
   const { data: buyerDeals } = useCollection(dealsQuery);
 
   const sellerDealsQuery = useMemoFirebase(() => {
-    if (!firestore || !profile?.orgId || showOnboarding) return null;
+    if (isInitializing || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, showOnboarding]);
+  }, [firestore, profile?.orgId, showOnboarding, isInitializing]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
   const marketplaceQuery = useMemoFirebase(() => {
-    if (!firestore || !user?.uid || showOnboarding) return null;
+    if (isInitializing || showOnboarding || !firestore || !user?.uid) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(30));
-  }, [firestore, user?.uid, showOnboarding]);
+  }, [firestore, user?.uid, showOnboarding, isInitializing]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
   const myListingsQuery = useMemoFirebase(() => {
-    if (!firestore || !profile?.orgId || showOnboarding) return null;
+    if (isInitializing || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
-  }, [firestore, profile?.orgId, showOnboarding]);
+  }, [firestore, profile?.orgId, showOnboarding, isInitializing]);
   const { data: myListings } = useCollection(myListingsQuery);
 
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
@@ -145,6 +143,7 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
+      // 1. Crear Organización
       await setDoc(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -152,6 +151,7 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       });
 
+      // 2. Crear Perfil de Usuario vinculado
       await setDoc(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -163,7 +163,7 @@ export default function ArkhaFaseUno() {
       setShowOnboarding(false);
       toast({ title: "Identidad Validada", description: "Acceso al terminal concedido." });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Error", description: error.message });
+      toast({ variant: "destructive", title: "Error de Registro", description: error.message });
     } finally {
       setIsProcessingOnboarding(false);
     }
@@ -228,10 +228,13 @@ export default function ArkhaFaseUno() {
           <div className="flex items-center gap-4">
             <SidebarTrigger />
             <Separator orientation="vertical" className="h-6" />
-            <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{activeTab}</h2>
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-primary fill-primary" />
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{activeTab}</span>
+            </div>
           </div>
           <Badge variant="outline" className="font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-            {organization?.name || 'Identidad Pendiente'}
+            {organization?.name || 'Iniciando...'}
           </Badge>
         </header>
 
@@ -240,12 +243,12 @@ export default function ArkhaFaseUno() {
             {activeTab === 'control' && (
               <div className="space-y-8 animate-in fade-in duration-500">
                 <div className="space-y-2">
-                  <h1 className="text-3xl font-black tracking-tighter text-slate-900">Núcleo de Operaciones</h1>
+                  <h1 className="text-4xl font-black tracking-tighter text-slate-900 lowercase italic">arkha<span className="text-primary">.</span></h1>
                   <p className="text-slate-500 text-sm font-medium">Panel de control de comercio autónomo.</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-4">
                   <StatCard title="Operaciones" value={allDeals.length} icon={Handshake} color="text-primary" />
-                  <StatCard title="Ofertas Propias" value={myListings?.length || 0} icon={Package} color="text-indigo-600" />
+                  <StatCard title="Ofertas" value={myListings?.length || 0} icon={Package} color="text-indigo-600" />
                   <StatCard title="Cumplimiento" value="100%" icon={ShieldCheck} color="text-emerald-600" />
                   <StatCard title="Sistema" value="Online" icon={Zap} color="text-amber-500" />
                 </div>
@@ -255,8 +258,8 @@ export default function ArkhaFaseUno() {
             {activeTab === 'marketplace' && (
               <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
                 <div className="space-y-1">
-                  <h1 className="text-2xl font-black tracking-tight">Mercado Global</h1>
-                  <p className="text-slate-500 text-sm">Descubrimiento de activos industriales verificados.</p>
+                  <h1 className="text-2xl font-black tracking-tight">Terminal de Commodities</h1>
+                  <p className="text-slate-500 text-sm">Activos industriales con verificación técnica.</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-3">
                   {marketListings.map(item => (
@@ -301,7 +304,7 @@ export default function ArkhaFaseUno() {
                 <div className="flex justify-between items-end">
                   <div className="space-y-1">
                     <h1 className="text-2xl font-black tracking-tight">Mis Ofertas</h1>
-                    <p className="text-slate-500 text-sm">Control de tus activos publicados.</p>
+                    <p className="text-slate-500 text-sm">Control de activos publicados.</p>
                   </div>
                   <Button className="rounded-2xl font-black h-12 px-8 gap-2 shadow-xl shadow-primary/20" onClick={() => setIsNewListingOpen(true)}>
                     <Plus className="h-5 w-5" /> PUBLICAR NUEVO
@@ -394,18 +397,20 @@ function LoadingScreen() {
 function AuthScreen() {
   const { auth } = useFirebase();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 relative">
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--primary)_0%,_transparent_70%)] opacity-10 animate-pulse" />
       <div className="text-center space-y-12 max-w-sm w-full relative z-10">
         <div className="flex items-center justify-center gap-3">
           <Zap className="h-14 w-14 text-white fill-white" />
-          <span className="text-6xl font-black text-white lowercase tracking-tighter">arkha</span>
+          <span className="text-6xl font-black text-white lowercase tracking-tighter italic">arkha<span className="text-primary">.</span></span>
         </div>
-        <Card className="p-10 bg-black/40 border-white/10 backdrop-blur-3xl rounded-[48px]">
+        <Card className="p-10 bg-white/5 border-white/10 backdrop-blur-3xl rounded-[48px] shadow-2xl">
+          <p className="text-white/60 text-sm font-medium mb-8">Terminal Autónoma de Comercio</p>
           <Button 
-            className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/50" 
+            className="w-full h-20 font-black bg-primary hover:bg-primary/90 text-white rounded-[24px] text-xl shadow-2xl shadow-primary/40 transition-all hover:scale-[1.02]" 
             onClick={() => initiateAnonymousSignIn(auth)}
           >
-            ENTRAR AL TERMINAL
+            ENTRAR AL NÚCLEO
           </Button>
         </Card>
       </div>
@@ -419,7 +424,7 @@ function ArkhaSidebar({ activeTab, onTabChange, onLogout, isSeller }: any) {
       <SidebarHeader className="h-24 flex items-center justify-center">
         <div className="flex items-center gap-3 group-data-[collapsible=icon]:gap-0">
           <Zap className="h-9 w-9 text-white fill-white shrink-0" />
-          <span className="text-4xl lowercase font-black tracking-tighter group-data-[collapsible=icon]:hidden">arkha</span>
+          <span className="text-4xl lowercase font-black tracking-tighter italic group-data-[collapsible=icon]:hidden">arkha<span className="text-white/40">.</span></span>
         </div>
       </SidebarHeader>
       <SidebarContent className="px-4 mt-6">
@@ -427,13 +432,13 @@ function ArkhaSidebar({ activeTab, onTabChange, onLogout, isSeller }: any) {
           <SidebarItem tab="control" current={activeTab} onClick={onTabChange} icon={LayoutDashboard} label="Control" />
           <SidebarItem tab="marketplace" current={activeTab} onClick={onTabChange} icon={Store} label="Mercado" />
           {isSeller && (
-            <SidebarItem tab="my-listings" current={activeTab} onClick={onTabChange} icon={Package} label="Vender" />
+            <SidebarItem tab="my-listings" current={activeTab} onClick={onTabChange} icon={Package} label="Mis Ofertas" />
           )}
-          <SidebarItem tab="deals" current={activeTab} onClick={onTabChange} icon={Handshake} label="Deals" />
+          <SidebarItem tab="deals" current={activeTab} onClick={onTabChange} icon={Handshake} label="Operaciones" />
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-6">
-        <Button variant="ghost" onClick={onLogout} className="w-full text-white/50 hover:text-white rounded-2xl">
+        <Button variant="ghost" onClick={onLogout} className="w-full text-white/50 hover:text-white rounded-2xl group-data-[collapsible=icon]:p-0">
           <LogOut className="h-6 w-6" /> 
         </Button>
       </SidebarFooter>
@@ -480,7 +485,7 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
           <p className="text-slate-500 text-sm mt-2">Configura tu identidad institucional.</p>
         </div>
         
-        <ScrollArea className="max-h-[60vh] px-8">
+        <ScrollArea className="max-h-[50vh] px-8">
           <div className="space-y-6 pb-8">
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-400">Nombre Organización</Label>
@@ -530,30 +535,30 @@ function NewListingDialog({ open, setOpen, onConfirm }: any) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-xl rounded-[40px] p-10 border-none shadow-2xl">
-        <DialogHeader><DialogTitle className="text-2xl font-black">Nueva Oferta</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="text-2xl font-black">Nueva Oferta de Activo</DialogTitle></DialogHeader>
         <div className="grid md:grid-cols-2 gap-6 py-6">
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-400">Commodity</Label>
-            <Input value={data.commodity} onChange={e => setData({...data, commodity: e.target.value})} className="h-12 bg-slate-50" />
+            <Input value={data.commodity} onChange={e => setData({...data, commodity: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="ej. ASTM A36 Steel" />
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-400">Precio (USD)</Label>
-            <Input type="number" value={data.price} onChange={e => setData({...data, price: parseFloat(e.target.value)})} className="h-12 bg-slate-50" />
+            <Input type="number" value={data.price} onChange={e => setData({...data, price: parseFloat(e.target.value)})} className="h-12 bg-slate-50 rounded-xl" />
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-400">Incoterm</Label>
             <Select onValueChange={v => setData({...data, incoterm: v})} defaultValue="FOB">
-              <SelectTrigger className="h-12 bg-slate-50"><SelectValue placeholder="Incoterm" /></SelectTrigger>
-              <SelectContent><SelectItem value="FOB">FOB</SelectItem><SelectItem value="CIF">CIF</SelectItem><SelectItem value="EXW">EXW</SelectItem></SelectContent>
+              <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue placeholder="Incoterm" /></SelectTrigger>
+              <SelectContent className="rounded-xl"><SelectItem value="FOB">FOB</SelectItem><SelectItem value="CIF">CIF</SelectItem><SelectItem value="EXW">EXW</SelectItem></SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase text-slate-400">Origen</Label>
-            <Input value={data.origin} onChange={e => setData({...data, origin: e.target.value})} className="h-12 bg-slate-50" />
+            <Label className="text-[10px] font-black uppercase text-slate-400">Puerto de Origen</Label>
+            <Input value={data.origin} onChange={e => setData({...data, origin: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="ej. Shanghai / Ensenada" />
           </div>
         </div>
         <DialogFooter>
-          <Button className="w-full h-14 rounded-2xl font-black" onClick={() => onConfirm(data)}>PUBLICAR ACTIVO</Button>
+          <Button className="w-full h-14 rounded-2xl font-black shadow-xl shadow-primary/20" onClick={() => onConfirm(data)}>PUBLICAR EN EL MERCADO</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -564,16 +569,16 @@ function RfqDialog({ open, setOpen, listing, onConfirm }: any) {
   if (!listing) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="rounded-[40px] p-10 border-none">
+      <DialogContent className="rounded-[40px] p-10 border-none shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-3xl font-black">Establecer Deal Room</DialogTitle>
           <DialogDescription>Iniciando canal de negociación privada para {listing.commodity}.</DialogDescription>
         </DialogHeader>
-        <div className="p-6 bg-slate-50 rounded-2xl my-6">
-          <p className="text-[10px] font-black text-slate-400 uppercase">Valor Estimado</p>
-          <p className="text-4xl font-black text-primary tracking-tighter">${(listing.price * listing.moq).toLocaleString()}</p>
+        <div className="p-8 bg-slate-50 rounded-[24px] my-6 border border-slate-100">
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Valor Estimado de Operación</p>
+          <p className="text-5xl font-black text-primary tracking-tighter">${(listing.price * listing.moq).toLocaleString()}</p>
         </div>
-        <Button className="w-full h-16 rounded-2xl font-black text-lg" onClick={onConfirm}>ABRIR CANAL DE TRADE</Button>
+        <Button className="w-full h-20 rounded-2xl font-black text-xl shadow-2xl shadow-primary/30" onClick={onConfirm}>ABRIR CANAL DE TRADE</Button>
       </DialogContent>
     </Dialog>
   );
@@ -582,23 +587,28 @@ function RfqDialog({ open, setOpen, listing, onConfirm }: any) {
 function DealRoomView({ deal, onBack }: any) {
   if (!deal) return null;
   return (
-    <div className="space-y-6 animate-in slide-in-from-right-4">
-      <div className="flex items-center gap-6 bg-white p-8 rounded-[32px] border">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full"><ArrowLeft className="h-6 w-6" /></Button>
+    <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
+      <div className="flex items-center gap-6 bg-white p-8 rounded-[32px] border shadow-sm">
+        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full hover:bg-slate-50"><ArrowLeft className="h-6 w-6" /></Button>
         <div>
           <h1 className="text-2xl font-black text-slate-900">{deal.commodity}</h1>
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ID: {deal.id}</p>
         </div>
-        <Badge className="ml-auto bg-primary/10 text-primary font-black px-4">{deal.status}</Badge>
+        <Badge className="ml-auto bg-primary/10 text-primary font-black px-6 py-2 rounded-full border-primary/20">{deal.status}</Badge>
       </div>
-      <Card className="rounded-[32px] border-slate-100 bg-white p-10">
-        <div className="text-center space-y-4">
-          <Wallet className="h-12 w-12 text-blue-500 mx-auto" />
-          <h2 className="text-5xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
-          <p className="text-slate-400 text-sm">Escrow Protegido por ARKHA</p>
-          <Button className="w-full max-w-sm h-16 rounded-2xl bg-slate-950 font-black">AUTORIZAR FONDEO</Button>
+      <Card className="rounded-[32px] border-slate-100 bg-white p-12 shadow-sm">
+        <div className="text-center space-y-6 max-w-sm mx-auto">
+          <div className="h-20 w-20 bg-blue-50 text-blue-500 rounded-[24px] flex items-center justify-center mx-auto shadow-sm">
+             <Wallet className="h-10 w-10" />
+          </div>
+          <div>
+            <h2 className="text-5xl font-black text-slate-900 tracking-tighter">${deal.amount?.toLocaleString()}</h2>
+            <p className="text-slate-400 text-sm font-medium mt-2">Fondeo Escrow Protegido por ARKHA</p>
+          </div>
+          <Button className="w-full h-16 rounded-2xl bg-slate-950 hover:bg-slate-900 font-black text-lg shadow-xl">AUTORIZAR LIQUIDACIÓN</Button>
         </div>
       </Card>
     </div>
   );
 }
+

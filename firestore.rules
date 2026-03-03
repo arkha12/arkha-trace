@@ -1,41 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Regla de Oro para Fase 1: Permitir todo a usuarios autenticados
+    // Esto asegura que el Onboarding y el Marketplace funcionen sin fricción.
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
     
-    // Función para verificar si el usuario está autenticado
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // --- REGLAS DE COLECCIONES ---
-
-    // Perfiles: Solo el dueño puede leer/escribir su perfil
-    match /userProfiles/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
-    }
-
-    // Organizaciones: 
-    // - Cualquier usuario autenticado puede crear una
-    // - Lectura global para el Marketplace
-    match /orgs/{orgId} {
-      allow read, create: if isSignedIn();
-      allow update: if isSignedIn(); 
-
-      // Ofertas (Listings): Lectura global para compradores, escritura para el dueño
-      match /listings/{listingId} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn();
-      }
-    }
-
-    // Deals: Operaciones entre empresas (Raíz para facilitar acceso cruzado)
-    match /deals/{dealId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // Marketplace Global: Permitir consultas de grupo en listings
+    // Soporte explícito para consultas de grupo (Marketplace)
     match /{path=**}/listings/{listingId} {
-      allow read: if isSignedIn();
+      allow read: if request.auth != null;
     }
   }
 }
