@@ -317,7 +317,7 @@ export default function ArkhaGlobalApp() {
           const deal = deals?.find(d => d.id === selectedDealId);
           if (deal) {
             const updatedDocs = deal.documents.map((d: any) => 
-              d.type.includes('MTC') ? { ...d, status: result.analysis.riskStatus === 'LOW' ? 'VERIFIED' : 'RISK_DETECTED' } : d
+              d.type.includes('MTC') || d.type.includes('INVOICE') ? { ...d, status: result.analysis.riskStatus === 'LOW' ? 'VERIFIED' : 'RISK_DETECTED' } : d
             );
             const newActivity = [
               ...(deal.activity || []),
@@ -985,7 +985,6 @@ function StatCard({ title, value, icon: Icon, color, badge, description }: any) 
 
 function AuthScreen() {
   const { auth } = useFirebase();
-  const { t } = useLanguage();
   const { toast } = useToast();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
