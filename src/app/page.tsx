@@ -74,6 +74,7 @@ export default function ArkhaTerminal() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
+  // Bootstrap de Identidad: Asegura perfil y orgId antes de las queries
   useEffect(() => {
     async function checkBootstrap() {
       if (isAuthLoading) return;
@@ -82,17 +83,20 @@ export default function ArkhaTerminal() {
         return;
       }
       
+      console.log(`[ARKHA-BOOTSTRAP] Verificando perfil para UID: ${user.uid}`);
       try {
         const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
         
         if (!profileSnap.exists()) {
+          console.log("[ARKHA-BOOTSTRAP] Perfil no encontrado, activando onboarding.");
           setShowOnboarding(true);
         } else {
+          console.log("[ARKHA-BOOTSTRAP] Perfil activo encontrado.");
           setShowOnboarding(false);
         }
       } catch (e) {
-        console.error("[ARKHA] Bootstrap Error:", e);
+        console.error("[ARKHA-BOOTSTRAP] Error de acceso inicial:", e);
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -113,23 +117,24 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: organization } = useDoc(orgRef);
 
-  // Simplificamos la query para evitar el error de índice de Firestore
-  // Filtramos por 'status' en el cliente más adelante
+  // Marketplace Query: Protegida por Gate pattern
   const marketplaceQuery = useMemoFirebase(() => {
     if (isInitializing || !user || showOnboarding) return null;
+    // Usamos collectionGroup para listings pero filtramos en el cliente para evitar índices compuestos en Fase 1
     return query(collectionGroup(firestore, 'listings'), limit(50));
   }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
-  const dealsQuery = useMemoFirebase(() => {
+  // Deals Queries: Movidas a raíz para evitar errores de COLLECTION_GROUP y simplificar permisos
+  const buyerDealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
-    return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
+    return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
   }, [firestore, profile?.orgId]);
-  const { data: buyerDeals } = useCollection(dealsQuery);
+  const { data: buyerDeals } = useCollection(buyerDealsQuery);
 
   const sellerDealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
-    return query(collectionGroup(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
+    return query(collection(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
   }, [firestore, profile?.orgId]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
@@ -139,7 +144,7 @@ export default function ArkhaTerminal() {
   }, [firestore, profile?.orgId]);
   const { data: myListings } = useCollection(myListingsQuery);
 
-  // Filtramos en el cliente para evitar requerir índices compuestos de collectionGroup
+  // Filtrado de Marketplace en cliente
   const marketListings = allListings?.filter(l => 
     l.status === 'ACTIVE' && 
     l.sellerOrgId !== profile?.orgId
@@ -154,6 +159,7 @@ export default function ArkhaTerminal() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
+      // Escrituras no bloqueantes siguiendo el patrón de diseño
       setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -172,7 +178,7 @@ export default function ArkhaTerminal() {
       setShowOnboarding(false);
       toast({ title: "Terminal Activada", description: "Configuración corporativa completa." });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Error", description: error.message });
+      toast({ variant: "destructive", title: "Error de Registro", description: error.message });
     } finally {
       setIsProcessingOnboarding(false);
     }
@@ -190,13 +196,13 @@ export default function ArkhaTerminal() {
       createdAt: new Date().toISOString()
     }, { merge: true });
     setIsNewListingOpen(false);
-    toast({ title: "Activo Publicado", description: "La oferta es ahora visible en el mercado." });
   };
 
   const handleCreateDeal = async () => {
     if (!selectedListing || !profile?.orgId || !firestore) return;
     const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
-    setDocumentNonBlocking(doc(firestore, 'orgs', selectedListing.sellerOrgId, 'deals', dealId), {
+    // Ahora guardamos los deals en la raíz para simplificar arquitectura
+    setDocumentNonBlocking(doc(firestore, 'deals', dealId), {
       id: dealId,
       listingId: selectedListing.id,
       buyerOrgId: profile.orgId,
@@ -210,7 +216,6 @@ export default function ArkhaTerminal() {
     setIsRfqOpen(false);
     setActiveTab('deals');
     setSelectedDealId(dealId);
-    toast({ title: "Operación Iniciada", description: "Deal Room creado correctamente." });
   };
 
   if (isAuthLoading || isInitializing) return <LoadingScreen />;
@@ -290,12 +295,6 @@ export default function ArkhaTerminal() {
                       </CardContent>
                     </Card>
                   ))}
-                  {marketListings.length === 0 && (
-                    <div className="col-span-full py-20 text-center space-y-4">
-                      <Store className="h-12 w-12 text-slate-200 mx-auto" />
-                      <p className="text-slate-400 font-medium">No hay activos disponibles en este momento.</p>
-                    </div>
-                  )}
                 </div>
               </div>
             )}
@@ -361,12 +360,6 @@ export default function ArkhaTerminal() {
                         </CardContent>
                       </Card>
                     ))}
-                    {allDeals.length === 0 && (
-                      <div className="py-20 text-center space-y-4">
-                        <Handshake className="h-12 w-12 text-slate-200 mx-auto" />
-                        <p className="text-slate-400 font-medium">No hay negociaciones activas.</p>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <DealRoomView deal={selectedDeal} onBack={() => setSelectedDealId(null)} />

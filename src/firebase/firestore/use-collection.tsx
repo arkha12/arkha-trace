@@ -51,7 +51,9 @@ export function useCollection<T = any>(
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
+    // GATE PATTERN: Si no hay referencia, no hacemos nada (evita errores de permisos prematuros)
     if (!memoizedTargetRefOrQuery) {
+      console.log("[ARKHA-QUERY] Esperando inicialización de referencia...");
       setData(null);
       setIsLoading(false);
       setError(null);
