@@ -1,101 +1,116 @@
+
 {
   "entities": {
     "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user within the ARKHA Trace platform, storing their profile information and roles.",
+      "description": "Vincula a un usuario de Firebase Auth con su perfil de ARKHA y su organización.",
       "properties": {
         "id": { "type": "string" },
         "email": { "type": "string", "format": "email" },
-        "firstName": { "type": "string" },
-        "lastName": { "type": "string" },
-        "role": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "orgId": { "type": "string", "description": "ID de la organización a la que pertenece." },
+        "role": { "type": "string", "enum": ["ADMIN", "OPERATOR"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "email", "firstName", "lastName", "role", "createdAt"]
+      "required": ["id", "email", "orgId", "role", "createdAt"]
+    },
+    "Organization": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Organization",
+      "type": "object",
+      "description": "Representa una entidad legal (empresa) dentro de ARKHA.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "country": { "type": "string" },
+        "city": { "type": "string" },
+        "industry": { "type": "string" },
+        "type": { "type": "string", "enum": ["BUYER", "SELLER", "BOTH"] },
+        "sellerStatus": { "type": "string", "enum": ["NONE", "PENDING_REVIEW", "VERIFIED", "REJECTED"] },
+        "taxId": { "type": "string" },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "email": { "type": "string" },
+            "phone": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "country", "type", "createdAt"]
+    },
+    "Listing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Listing",
+      "type": "object",
+      "description": "Oferta de commodity publicada por un vendedor.",
+      "properties": {
+        "id": { "type": "string" },
+        "sellerOrgId": { "type": "string" },
+        "commodity": { "type": "string" },
+        "specs": { "type": "string" },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "default": "USD" },
+        "moq": { "type": "number" },
+        "unit": { "type": "string" },
+        "incoterm": { "type": "string" },
+        "origin": { "type": "string" },
+        "leadTimeDays": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "SOLD_OUT"] },
+        "docsAvailable": {
+          "type": "object",
+          "properties": {
+            "mtc": { "type": "boolean" },
+            "coa": { "type": "boolean" },
+            "sgs": { "type": "boolean" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sellerOrgId", "commodity", "price", "moq", "unit", "createdAt"]
     },
     "TradeDeal": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "TradeDeal",
       "type": "object",
-      "description": "Represents a centralized trade operation (Deal Room) within ARKHA.",
+      "description": "Operación de comercio (Deal Room) entre dos organizaciones.",
       "properties": {
         "id": { "type": "string" },
+        "listingId": { "type": "string" },
+        "buyerOrgId": { "type": "string" },
+        "sellerOrgId": { "type": "string" },
         "status": { "type": "string", "enum": ["NEGOTIATION", "FUNDED", "SHIPPING", "DELIVERED", "SETTLED"] },
-        "transportType": { "type": "string", "enum": ["MARITIME", "AIR", "TERRESTRIAL"] },
-        "commodity": { "type": "string" },
-        "sellerId": { "type": "string" },
-        "buyerId": { "type": "string" },
         "amount": { "type": "number" },
-        "quantity": { "type": "number" },
-        "unit": { "type": "string" },
-        "complianceScore": { "type": "number", "description": "Global compliance health percentage." },
-        "riskScore": { "type": "number", "description": "Documentary risk level." },
-        "disputeProbability": { "type": "number" },
-        "delayProbability": { "type": "number" },
-        "inspectionProbability": { "type": "number" },
-        "documents": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "type": { "type": "string" },
-              "status": { "type": "string" },
-              "url": { "type": "string" }
-            }
-          }
-        },
-        "logisticsMilestones": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": { "type": "string" },
-              "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "COMPLETE"] },
-              "timestamp": { "type": "string" }
-            }
-          }
-        },
+        "transportType": { "type": "string" },
+        "commodity": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "activity": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "time": { "type": "string" },
-              "user": { "type": "string" },
-              "action": { "type": "string" },
-              "desc": { "type": "string" }
-            }
-          }
-        }
-      },
-      "required": ["id", "status", "transportType", "commodity", "sellerId", "buyerId", "amount", "createdAt"]
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "activity": { "type": "array", "items": { "type": "object" } },
+        "documents": { "type": "array", "items": { "type": "object" } }
+      }
     }
   },
   "auth": {
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/userProfiles/{userId}",
-        "definition": {
-          "entityName": "userProfile",
-          "schema": { "$ref": "#/backend/entities/UserProfile" },
-          "description": "Stores individual user profile information."
-        }
-      },
-      {
-        "path": "/deals/{dealId}",
-        "definition": {
-          "entityName": "tradeDeal",
-          "schema": { "$ref": "#/backend/entities/TradeDeal" },
-          "description": "Centralized trade operations (Deal Rooms)."
-        }
-      }
-    ]
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/backend/entities/UserProfile" },
+      "description": "Asociación usuario-org."
+    },
+    "/orgs/{orgId}": {
+      "schema": { "$ref": "#/backend/entities/Organization" },
+      "description": "Datos de la empresa."
+    },
+    "/orgs/{orgId}/listings/{listingId}": {
+      "schema": { "$ref": "#/backend/entities/Listing" },
+      "description": "Ofertas publicadas por la empresa."
+    },
+    "/deals/{dealId}": {
+      "schema": { "$ref": "#/backend/entities/TradeDeal" },
+      "description": "Operaciones activas entre empresas."
+    }
   }
 }
