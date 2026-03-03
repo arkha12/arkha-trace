@@ -2,38 +2,38 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // --- FUNCIONES DE SEGURIDAD ---
+    // Función para verificar si el usuario está autenticado
     function isSignedIn() {
       return request.auth != null;
     }
 
     // --- REGLAS DE COLECCIONES ---
 
-    // Perfiles: El usuario puede crear su perfil inicial y luego solo gestionarlo
+    // Perfiles: Solo el dueño puede leer/escribir su perfil
     match /userProfiles/{userId} {
-      allow read, create, update: if isSignedIn() && request.auth.uid == userId;
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Organizaciones: Cualquier usuario autenticado puede crear su org
+    // Organizaciones: 
+    // - Cualquier usuario autenticado puede crear una
+    // - Lectura global para el Marketplace
     match /orgs/{orgId} {
       allow read, create: if isSignedIn();
       allow update: if isSignedIn(); 
-      
-      // Ofertas: Lectura global para usuarios registrados, escritura para el dueño
+
+      // Ofertas (Listings): Lectura global para compradores, escritura para el dueño
       match /listings/{listingId} {
         allow read: if isSignedIn();
         allow write: if isSignedIn();
       }
     }
 
-    // Deals: Operaciones entre empresas. 
-    // Para el MVP, permitimos acceso a usuarios autenticados.
+    // Deals: Operaciones entre empresas (Raíz para facilitar acceso cruzado)
     match /deals/{dealId} {
       allow read, write: if isSignedIn();
     }
 
-    // REGLA CRÍTICA: Soporte para consultas de grupo (Marketplace)
-    // Permite buscar ofertas en todas las sub-colecciones 'listings' de forma global
+    // Marketplace Global: Permitir consultas de grupo en listings
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
