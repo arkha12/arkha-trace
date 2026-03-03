@@ -1,11 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // REGLA UNIVERSAL PARA FASE 1:
-    // Permite lectura y escritura a cualquier usuario autenticado en cualquier documento.
-    // Esto incluye colecciones raíz, subcolecciones y consultas de grupo (collectionGroup).
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    
+    // FUNCIONES DE SOPORTE
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Retorna el orgId del perfil del usuario (maneja inexistencia de doc)
+    function getUserOrgId() {
+      let profile = get(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
+      return profile != null ? profile.data.orgId : null;
+    }
+
+    // REGLA PARA PERFILES DE USUARIO
+    match /userProfiles/{userId} {
+      // Permite lectura si es el dueño
+      allow read: if isOwner(userId);
+      // Permite creación inicial si el usuario está autenticado y es su propio UID
+      allow create: if isOwner(userId);
+      // Permite actualización si es el dueño
+      allow update: if isOwner(userId);
+    }
+
+    // REGLA PARA ORGANIZACIONES
+    match /orgs/{orgId} {
+      // Permite crear una organización si el usuario está autenticado
+      allow create: if isAuthenticated();
+      // Permite leer si el usuario pertenece a esta organización
+      allow read: if isAuthenticated() && (getUserOrgId() == orgId || resource.data.id == getUserOrgId());
+      
+      // Sub-colecciones de la Org (Listings y Deals)
+      match /listings/{listingId} {
+        allow read, write: if isAuthenticated() && getUserOrgId() == orgId;
+      }
+      
+      match /deals/{dealId} {
+        allow read, write: if isAuthenticated() && getUserOrgId() == orgId;
+      }
+    }
+
+    // REGLA PARA QUERIES DE GRUPO (Marketplace)
+    // Esto permite collectionGroup(db, 'listings') de forma segura
+    match /{path=**}/listings/{listingId} {
+      // Opción MVP: Listings son públicos para cualquier usuario de la red ARKHA
+      allow read: if isAuthenticated();
+    }
+
+    // REGLA PARA QUERIES DE GRUPO (Deals)
+    match /{path=**}/deals/{dealId} {
+      allow read: if isAuthenticated() && (resource.data.buyerOrgId == getUserOrgId() || resource.data.sellerOrgId == getUserOrgId());
     }
   }
 }

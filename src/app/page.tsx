@@ -47,7 +47,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -56,7 +62,7 @@ import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 type TabType = 'control' | 'deals' | 'marketplace' | 'my-listings';
 
 export default function ArkhaFaseUno() {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
   
@@ -69,72 +75,75 @@ export default function ArkhaFaseUno() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
-  // 1. BOOTSTRAP LOGIC
+  // 1. BOOTSTRAP GATE: Verificamos perfil antes de activar queries
   useEffect(() => {
     async function checkBootstrap() {
-      if (isUserLoading) return;
+      if (isAuthLoading) return;
       if (!user || !firestore) {
         setIsInitializing(false);
         return;
       }
       
-      console.log(`[ARKHA] Verificando perfil para UID: ${user.uid}`);
+      console.log(`[ARKHA] Bootstrap Check for UID: ${user.uid}`);
       try {
         const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
         
         if (!profileSnap.exists()) {
-          console.warn("[ARKHA] Perfil no encontrado. Activando Onboarding.");
+          console.log("[ARKHA] No profile found. Triggering Onboarding.");
           setShowOnboarding(true);
         } else {
-          console.log("[ARKHA] Perfil institucional activo.");
+          console.log("[ARKHA] Profile detected. orgId:", profileSnap.data()?.orgId);
           setShowOnboarding(false);
         }
       } catch (e) {
-        console.error("[ARKHA] Error de Bootstrap:", e);
+        console.error("[ARKHA] Bootstrap Error:", e);
+        // Si hay error de permisos al leer el propio perfil, probablemente no existe
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
       }
     }
     checkBootstrap();
-  }, [user, firestore, isUserLoading]);
+  }, [user, firestore, isAuthLoading]);
 
-  // 2. QUERY GATES
+  // 2. QUERY GATES: Solo se activan si !isInitializing && profile?.orgId existe
   const profileRef = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !user?.uid) return null;
+    if (isInitializing || isAuthLoading || !user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
-  }, [firestore, user?.uid, isInitializing, isUserLoading]);
+  }, [firestore, user?.uid, isInitializing, isAuthLoading]);
   const { data: profile } = useDoc(profileRef);
 
   const orgRef = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !profile?.orgId) return null;
+    if (!profile?.orgId) return null;
     return doc(firestore, 'orgs', profile.orgId);
-  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId]);
   const { data: organization } = useDoc(orgRef);
 
+  // Marketplace: Visible para todos los autenticados (con gate de inicialización)
   const marketplaceQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !firestore || !user || showOnboarding) return null;
+    if (isInitializing || !user || showOnboarding) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(20));
-  }, [firestore, isInitializing, isUserLoading, user, showOnboarding]);
+  }, [firestore, isInitializing, user, showOnboarding]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
+  // Mis Negocios: Solo si tengo OrgId
   const dealsQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
+    if (!profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId]);
   const { data: buyerDeals } = useCollection(dealsQuery);
 
   const sellerDealsQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
+    if (!profile?.orgId) return null;
     return query(collectionGroup(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
   const myListingsQuery = useMemoFirebase(() => {
-    if (isInitializing || isUserLoading || !firestore || !profile?.orgId) return null;
+    if (!profile?.orgId) return null;
     return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
-  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
+  }, [firestore, profile?.orgId]);
   const { data: myListings } = useCollection(myListingsQuery);
 
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
@@ -147,6 +156,7 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
+      // 1. Crear Organización
       setDocumentNonBlocking(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -154,6 +164,7 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
+      // 2. Crear Perfil de Usuario (Esto desbloquea el resto de las reglas)
       setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -206,7 +217,7 @@ export default function ArkhaFaseUno() {
     toast({ title: "Operación Iniciada", description: "Deal Room creado correctamente." });
   };
 
-  if (isUserLoading || isInitializing) return <LoadingScreen />;
+  if (isAuthLoading || isInitializing) return <LoadingScreen />;
   if (!user) return <AuthScreen />;
 
   return (
@@ -228,7 +239,7 @@ export default function ArkhaFaseUno() {
             </div>
           </div>
           <Badge variant="outline" className="font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-            {organization?.name || 'Validando...'}
+            {organization?.name || 'Iniciando...'}
           </Badge>
         </header>
 
@@ -283,12 +294,6 @@ export default function ArkhaFaseUno() {
                       </CardContent>
                     </Card>
                   ))}
-                  {marketListings.length === 0 && (
-                    <div className="col-span-full py-24 text-center border-2 border-dashed border-slate-200 rounded-[40px] bg-white">
-                      <Store className="h-12 w-12 text-slate-200 mx-auto mb-4" />
-                      <p className="font-black text-slate-300 uppercase text-xs tracking-[0.3em]">No valid assets found</p>
-                    </div>
-                  )}
                 </div>
               </div>
             )}
@@ -354,12 +359,6 @@ export default function ArkhaFaseUno() {
                         </CardContent>
                       </Card>
                     ))}
-                    {allDeals.length === 0 && (
-                      <div className="py-24 text-center border-2 border-dashed border-slate-200 rounded-[40px] bg-white">
-                        <AlertCircle className="h-12 w-12 text-slate-200 mx-auto mb-4" />
-                        <p className="font-black text-slate-300 uppercase text-xs tracking-[0.3em]">No active trade deals</p>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <DealRoomView deal={selectedDeal} onBack={() => setSelectedDealId(null)} />
