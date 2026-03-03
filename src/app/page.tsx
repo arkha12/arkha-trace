@@ -264,7 +264,7 @@ export default function ArkhaGlobalApp() {
           setPaymentSuccess(true);
           const newActivity = [
             ...(deal.activity || []),
-            { time: format(new Date(), 'hh:mm a'), user: user.email?.split('@')[0].toUpperCase(), action: 'FUNDS_DEPOSITED', desc: `Depósito de $${deal.amount.toLocaleString()} confirmado en Escrow.` }
+            { time: format(new Date(), 'hh:mm a'), user: user.email?.split('@')[0]?.toUpperCase() || 'ANONYMOUS', action: 'FUNDS_DEPOSITED', desc: `Depósito de $${deal.amount.toLocaleString()} confirmado en Escrow.` }
           ];
           updateDocumentNonBlocking(doc(firestore, 'deals', deal.id), { 
             status: 'FUNDED', 
@@ -359,7 +359,7 @@ export default function ArkhaGlobalApp() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0 border border-border ring-1 ring-primary/20 hover:ring-primary/40 transition-all">
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-muted text-primary text-[10px] font-black uppercase">{user.email?.substring(0, 2)}</AvatarFallback>
+                      <AvatarFallback className="bg-muted text-primary text-[10px] font-black uppercase">{user.email?.substring(0, 2) || user.uid.substring(0, 2)}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
@@ -998,30 +998,91 @@ function AuthScreen() {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    const onError = (err: any) => { setIsLoading(false); toast({ variant: "destructive", title: t.auth.error, description: err.message }); };
+    const onError = (err: any) => { 
+      setIsLoading(false); 
+      toast({ variant: "destructive", title: t.auth.error, description: err.message }); 
+    };
     if (isLogin) initiateEmailSignIn(auth, email, password, onError);
     else initiateEmailSignUp(auth, email, password, onError);
+  };
+
+  const handleAnonymousAuth = () => {
+    setIsLoading(true);
+    initiateAnonymousSignIn(auth, (err) => {
+      setIsLoading(false);
+      toast({ variant: "destructive", title: t.auth.error, description: err.message });
+    });
   };
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-[#050507] relative font-headline">
       <div className="absolute inset-0 radar-grid opacity-20 pointer-events-none" />
-      <Card className="bg-black/90 border-none shadow-2xl backdrop-blur-2xl rounded-[2.5rem] w-full max-w-md p-10">
-        <form onSubmit={handleAuth} className="space-y-8">
-          <div className="text-center space-y-4">
-             <Zap className="h-12 w-12 text-primary mx-auto" />
-             <h1 className="text-3xl font-black text-white uppercase tracking-tighter">{isLogin ? 'LOGIN' : 'SIGNUP'}</h1>
-          </div>
+      <Card className="bg-black/90 border border-white/10 shadow-2xl backdrop-blur-2xl rounded-[2.5rem] w-full max-w-md p-10 relative z-10">
+        <div className="text-center space-y-4 mb-10">
+           <Zap className="h-12 w-12 text-primary mx-auto animate-pulse" />
+           <div className="space-y-1">
+             <h1 className="text-3xl font-black text-white uppercase tracking-tighter">{isLogin ? 'ACCESO OPERADOR' : 'REGISTRO ARKHA'}</h1>
+             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Trade Operating System v3.5</p>
+           </div>
+        </div>
+        
+        <form onSubmit={handleAuth} className="space-y-6">
           <div className="space-y-4">
-            <Input type="email" placeholder="EMAIL" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-white/10 border-none text-white font-black" />
-            <Input type="password" placeholder="PASSWORD" value={password} onChange={(e) => setPassword(e.target.value)} required className="bg-white/10 border-none text-white font-black" />
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Email Corporativo</Label>
+              <Input 
+                type="email" 
+                placeholder="nombre@empresa.com" 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)} 
+                required 
+                className="bg-white/5 border-white/10 text-white font-black h-12 focus:ring-primary focus:border-primary rounded-xl" 
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Contraseña</Label>
+              <Input 
+                type="password" 
+                placeholder="••••••••" 
+                value={password} 
+                onChange={(e) => setPassword(e.target.value)} 
+                required 
+                className="bg-white/5 border-white/10 text-white font-black h-12 focus:ring-primary focus:border-primary rounded-xl" 
+              />
+            </div>
           </div>
-          <Button type="submit" disabled={isLoading} className="w-full h-12 bg-primary font-black uppercase text-xs rounded-2xl">
-            {isLoading ? <Loader2 className="animate-spin" /> : (isLogin ? 'ENTER' : 'CREATE')}
-          </Button>
-          <button type="button" onClick={() => setIsLogin(!isLogin)} className="w-full text-[10px] font-black text-muted-foreground uppercase">{isLogin ? t.auth.noAccount : t.auth.hasAccount}</button>
+
+          <div className="space-y-3 pt-4">
+            <Button type="submit" disabled={isLoading} className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase text-xs rounded-xl shadow-lg shadow-primary/20">
+              {isLoading ? <Loader2 className="animate-spin h-5 w-5" /> : (isLogin ? 'INGRESAR AL NÚCLEO' : 'CREAR CUENTA ARKHA')}
+            </Button>
+            
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={handleAnonymousAuth} 
+              disabled={isLoading}
+              className="w-full h-12 border-white/10 bg-transparent text-white font-black uppercase text-xs rounded-xl hover:bg-white/5"
+            >
+              ACCESO DEMO (INVITADO)
+            </Button>
+          </div>
+
+          <div className="text-center pt-2">
+            <button 
+              type="button" 
+              onClick={() => setIsLogin(!isLogin)} 
+              className="text-[10px] font-black text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
+            >
+              {isLogin ? '¿NO TIENES CUENTA? REGÍSTRATE' : '¿YA TIENES CUENTA? INICIA SESIÓN'}
+            </button>
+          </div>
         </form>
       </Card>
+      
+      <div className="absolute bottom-10 text-[9px] font-black text-white/20 uppercase tracking-[0.3em]">
+        ARKHA GLOBAL SYSTEMS © 2026 • SECURE PROTOCOL
+      </div>
     </div>
   );
 }
