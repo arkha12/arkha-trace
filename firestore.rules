@@ -2,50 +2,45 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // --- FUNCIONES DE UTILIDAD ---
-    
+    // --- UTILIDADES ---
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Verifica si el perfil existe antes de intentar leerlo para evitar errores de bootstrap
     function hasProfile() {
       return exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
     }
 
-    // Obtiene el orgId del usuario. Solo llamar si hasProfile() es true.
     function getUserOrgId() {
       return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
     }
 
-    // --- REGLAS POR COLECCIÓN ---
+    // --- REGLAS ---
 
-    // Perfiles: El usuario puede crear su perfil inicial y leerlo
     match /userProfiles/{userId} {
       allow read, create, update: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Organizaciones: Lectura pública para la red, escritura para miembros
     match /orgs/{orgId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn(); // Permite creación durante onboarding
+      allow create: if isSignedIn();
       allow update: if isSignedIn() && hasProfile() && getUserOrgId() == orgId;
 
-      // Listings: El marketplace es visible para todos los miembros registrados
+      // Sub-colección de ofertas
       match /listings/{listingId} {
         allow read: if isSignedIn();
         allow write: if isSignedIn() && hasProfile() && getUserOrgId() == orgId;
       }
     }
 
-    // Marketplace Global (Soporte para collectionGroup)
+    // Marketplace Global (Soporta collectionGroup)
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // Deal Rooms: Acceso si el usuario pertenece a la org compradora o vendedora
     match /deals/{dealId} {
       allow create: if isSignedIn();
+      // Solo el comprador o el vendedor pueden leer/actualizar el deal
       allow read, update: if isSignedIn() && hasProfile() && (
         getUserOrgId() == resource.data.buyerOrgId || 
         getUserOrgId() == resource.data.sellerOrgId
