@@ -1,122 +1,121 @@
-
 export const translations = {
   es: {
     nav: {
-      marketplace: "Marketplace",
+      marketplace: "Terminal de Commodities",
       deals: "Deal Rooms",
-      logistics: "Logística",
-      login: "Centro de Inteligencia",
+      logistics: "Monitor Logístico",
+      login: "Acceso Institucional",
       activate: "ACTIVAR NÚCLEO"
     },
     sidebar: {
       control: "Centro de Control",
       deals: "Operaciones (Deal Rooms)",
-      marketplace: "Marketplace",
+      marketplace: "Commodities Market",
       agent: "Agente de Cumplimiento",
-      border: "Logística Fronteriza",
+      border: "Operaciones de Frontera",
       audit: "Auditoría Universal",
-      branding: "Personalización",
-      payments: "Cuentas y Liquidación",
+      branding: "Configuración de Red",
+      payments: "Cuentas de Liquidación",
       logout: "CERRAR SESIÓN"
     },
     deals: {
-      title: "ARKHA Deal Rooms",
-      desc: "Gestión centralizada de operaciones comerciales y contratos digitales.",
+      title: "ARKHA Trade Deals",
+      desc: "Gestión centralizada de operaciones de comercio internacional.",
       activeDeals: "Operaciones Activas",
-      status: "Estado del Deal",
+      status: "Estado Operativo",
       timeline: {
         negotiation: "Negociación",
-        funded: "Fondeado",
-        shipping: "Tránsito",
+        funded: "Liquidación en Custodia",
+        shipping: "En Tránsito",
         delivered: "Entregado",
-        settled: "Liquidado"
+        settled: "Operación Cerrada"
       },
-      risk: "Predicción de Riesgo IA",
-      disputeProb: "Probabilidad de Disputa",
-      escrow: "Fondos en Custodia",
-      docs: "Biblioteca de Documentos",
-      aiAnalysis: "Análisis de Cumplimiento",
-      fundDeal: "Fondeas Operación",
-      releasePayment: "Liberar Liquidación"
+      risk: "Análisis de Riesgo Predictivo",
+      disputeProb: "Exposición a Disputas",
+      escrow: "Capital en Custodia Digital",
+      docs: "Repositorio de Documentación",
+      aiAnalysis: "Verificación de Cumplimiento",
+      fundDeal: "Confirmar Fondeo",
+      releasePayment: "Autorizar Liquidación"
     },
     marketplace: {
-      title: "Marketplace B2B Industrial",
-      desc: "Descubrimiento de commodities con validación técnica Gemini.",
+      title: "Global Commodities Market",
+      desc: "Descubrimiento de activos industriales con verificación técnica institucional.",
       requestQuote: "Solicitar Cotización",
-      instantSettle: "Liquidación Digital",
-      moq: "Pedido Mínimo",
+      instantSettle: "Liquidación Prioritaria",
+      moq: "Volumen Mínimo (MOQ)",
       incoterm: "Incoterm",
-      origin: "Origen",
-      leadTime: "Entrega",
-      trustScore: "Trust Score",
-      verified: "Proveedor Verificado",
-      createRfq: "Crear Solicitud de Operación"
+      origin: "Origen / Puerto",
+      leadTime: "Tiempo de Entrega",
+      trustScore: "Trust Rating",
+      verified: "Proveedor Validado",
+      createRfq: "Iniciar Solicitud RFQ"
     },
-    auth: { login: "Iniciar Sesión", signup: "Registrarse", error: "Error de acceso." },
-    dashboard: { nucleus: "Núcleo de Cumplimiento", nucleusSpan: "Universal", health: "Salud de Red", manual: "Eficiencia IA" },
-    logistics: { title: "Logística Predictiva", vesselTracker: "Monitor Satelital" },
-    results: { intelligence: "Inteligencia Extraída", risk: "RIESGO" },
+    auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." },
+    dashboard: { nucleus: "Núcleo de Operaciones", nucleusSpan: "Central", health: "Salud del Sistema", manual: "Eficiencia Operativa" },
+    logistics: { title: "Monitor Logístico", vesselTracker: "Rastreo Satelital AIS" },
+    results: { intelligence: "Verificación del Sistema", risk: "ESTADO DE RIESGO" },
     camera: { title: "Escáner ARKHA", capture: "CAPTURAR", close: "CERRAR" },
-    payments: { title: "Liquidación Digital", balance: "Saldo disponible", history: "ID Operación" },
-    branding: { title: "Personalización", save: "APLICAR", upload: "SUBIR ARCHIVO" }
+    payments: { title: "Liquidación de Cuentas", balance: "Balance Disponible", history: "ID de Liquidación" },
+    branding: { title: "Configuración de Red", save: "GUARDAR", upload: "SUBIR LOGOTIPO" }
   },
   en: {
     nav: {
-      marketplace: "Marketplace",
-      deals: "Deal Rooms",
-      logistics: "Logistics",
-      login: "Intelligence Hub"
+      marketplace: "Commodity Terminal",
+      deals: "Trade Deal Rooms",
+      logistics: "Logistics Monitor",
+      login: "Institutional Access"
     },
     sidebar: {
       control: "Control Center",
-      deals: "Trade Deal Rooms",
-      marketplace: "Marketplace",
+      deals: "Active Trade Deals",
+      marketplace: "Commodity Market",
       agent: "Compliance Agent",
-      border: "Border Logistics",
+      border: "Border Operations",
       audit: "Universal Audit",
-      branding: "Branding",
+      branding: "Network Config",
       payments: "Settlement Accounts",
       logout: "LOGOUT"
     },
     deals: {
-      title: "ARKHA Deal Rooms",
-      desc: "Centralized trade management and digital contract execution.",
+      title: "ARKHA Trade Deals",
+      desc: "Centralized management of international trade operations.",
       activeDeals: "Active Operations",
-      status: "Deal Status",
+      status: "Operational Status",
       timeline: {
         negotiation: "Negotiation",
-        funded: "Funded",
-        shipping: "Shipping",
+        funded: "Capital in Custody",
+        shipping: "In Transit",
         delivered: "Delivered",
-        settled: "Settled"
+        settled: "Deal Settled"
       },
-      risk: "AI Risk Prediction",
-      disputeProb: "Dispute Probability",
-      escrow: "Escrowed Funds",
-      docs: "Document Library",
-      aiAnalysis: "Compliance Analysis",
-      fundDeal: "Fund Operation",
-      releasePayment: "Release Settlement"
+      risk: "Predictive Risk Engine",
+      disputeProb: "Dispute Exposure",
+      escrow: "Digital Escrow Capital",
+      docs: "Document Repository",
+      aiAnalysis: "Compliance Verification",
+      fundDeal: "Confirm Funding",
+      releasePayment: "Authorize Settlement"
     },
     marketplace: {
-      title: "B2B Industrial Marketplace",
-      desc: "Commodity discovery with Gemini technical validation.",
+      title: "Global Commodities Market",
+      desc: "Industrial asset discovery with institutional technical verification.",
       requestQuote: "Request Quote",
-      instantSettle: "Digital Settlement",
-      moq: "MOQ",
+      instantSettle: "Priority Settlement",
+      moq: "Minimum Volume (MOQ)",
       incoterm: "Incoterm",
-      origin: "Origin",
+      origin: "Origin / Port",
       leadTime: "Lead Time",
-      trustScore: "Trust Score",
-      verified: "Verified Provider",
-      createRfq: "Create Trade Request"
+      trustScore: "Trust Rating",
+      verified: "Validated Supplier",
+      createRfq: "Initiate RFQ"
     },
-    auth: { login: "Login", signup: "Sign Up", error: "Auth error." },
-    dashboard: { nucleus: "Compliance", nucleusSpan: "Nucleus", health: "Network Health", manual: "AI Efficiency" },
-    logistics: { title: "Predictive Logistics", vesselTracker: "Satellite Monitor" },
-    results: { intelligence: "Extracted Intelligence", risk: "RISK" },
+    auth: { login: "Operator Access", signup: "Corporate Registration", error: "Auth error." },
+    dashboard: { nucleus: "Operational Nucleus", nucleusSpan: "Central", health: "System Health", manual: "Operational Efficiency" },
+    logistics: { title: "Logistics Monitor", vesselTracker: "Satellite AIS Tracker" },
+    results: { intelligence: "System Verification", risk: "RISK STATUS" },
     camera: { title: "ARKHA Scanner", capture: "CAPTURE", close: "CLOSE" },
-    payments: { title: "Digital Settlement", balance: "Available Balance", history: "Operation ID" },
-    branding: { title: "Branding", save: "APPLY", upload: "UPLOAD FILE" }
+    payments: { title: "Account Settlement", balance: "Available Balance", history: "Settlement ID" },
+    branding: { title: "Network Config", save: "SAVE", upload: "UPLOAD LOGO" }
   }
 };

@@ -4,68 +4,67 @@
 
 @layer base {
   :root {
-    /* Arkha Theme - Professional Steel Blue (Light) */
-    --background: 210 40% 98%;
+    /* Arkha Institutional Theme - Deep Steel & Corporate Navy */
+    --background: 210 20% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
+    --primary: 222 47% 11%; /* Navy Corporate */
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
+    --secondary: 210 20% 94%;
     --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
+    --muted: 210 20% 94%;
+    --muted-foreground: 215 16% 40%;
+    --accent: 210 20% 94%;
     --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 70% 45%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 0.75rem;
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 222 47% 11%;
+    --radius: 0.375rem; /* Shorter radius for institutional look */
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 221 83% 53%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 40% 96%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 210 40% 98%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 222 47% 15%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 222 47% 15%;
+    --sidebar-ring: 222 47% 11%;
   }
 
   .dark {
-    /* Arkha Theme - Deep Steel (Dark) */
     --background: 222 47% 4%;
     --foreground: 210 40% 98%;
     --card: 222 47% 6%;
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 6%;
     --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
+    --primary: 210 40% 98%;
     --primary-foreground: 222 47% 11%;
-    --secondary: 217 32% 10%;
+    --secondary: 222 47% 10%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 10%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217 32% 12%;
+    --muted: 222 47% 10%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 222 47% 12%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 62% 30%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 32% 12%;
-    --input: 217 32% 12%;
-    --ring: 224 76% 48%;
+    --border: 222 47% 12%;
+    --input: 222 47% 12%;
+    --ring: 210 40% 98%;
 
-    --sidebar-background: 222 47% 4%;
+    --sidebar-background: 222 47% 2%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 32% 10%;
+    --sidebar-primary: 210 40% 98%;
+    --sidebar-primary-foreground: 222 47% 11%;
+    --sidebar-accent: 222 47% 10%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 32% 12%;
-    --sidebar-ring: 224 76% 48%;
+    --sidebar-border: 222 47% 8%;
+    --sidebar-ring: 210 40% 98%;
   }
 }
 
@@ -74,62 +73,27 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans tracking-tight;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tighter;
   }
 }
 
 @keyframes scan-line {
-  0% { top: 0%; opacity: 0.2; }
-  50% { opacity: 1; }
-  100% { top: 100%; opacity: 0.2; }
-}
-
-@keyframes flash {
-  0% { opacity: 0; }
-  50% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes radar-sweep {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes ping-slow {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(2.5); opacity: 0; }
+  0% { top: 0%; opacity: 0.1; }
+  50% { opacity: 0.5; }
+  100% { top: 100%; opacity: 0.1; }
 }
 
 .animate-scan-line {
-  animation: scan-line 3s linear infinite;
-}
-
-.animate-flash {
-  animation: flash 0.3s ease-out forwards;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-.animate-radar-sweep {
-  animation: radar-sweep 4s linear infinite;
-}
-
-.animate-ping-slow {
-  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: scan-line 4s linear infinite;
 }
 
 .radar-grid {
   background-image: 
-    radial-gradient(circle at center, transparent 0%, transparent 30%, var(--border) 31%, transparent 32%),
-    radial-gradient(circle at center, transparent 0%, transparent 60%, var(--border) 61%, transparent 62%),
+    radial-gradient(circle at center, transparent 0%, transparent 30%, var(--border) 20%, transparent 21%),
     linear-gradient(to right, var(--border) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 20% 100%, 100% 20%;
+  background-size: 100% 100%, 25% 100%, 100% 25%;
 }
