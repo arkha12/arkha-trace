@@ -68,6 +68,7 @@ export default function ArkhaFaseUno() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
+  // Bootstrap logic: Ensure profile existence before allowing any business logic queries
   useEffect(() => {
     async function checkBootstrap() {
       if (isUserLoading) return;
@@ -76,15 +77,17 @@ export default function ArkhaFaseUno() {
         return;
       }
       
-      const profileRef = doc(firestore, 'userProfiles', user.uid);
       try {
+        const profileRef = doc(firestore, 'userProfiles', user.uid);
         const profileSnap = await getDoc(profileRef);
+        
         if (!profileSnap.exists()) {
           setShowOnboarding(true);
         } else {
           setShowOnboarding(false);
         }
       } catch (e) {
+        console.error("Bootstrap check failed:", e);
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -93,42 +96,48 @@ export default function ArkhaFaseUno() {
     checkBootstrap();
   }, [user, firestore, isUserLoading]);
 
+  // Profile data hook
   const profileRef = useMemoFirebase(() => {
-    if (isInitializing || !user?.uid) return null;
+    if (isInitializing || isUserLoading || !user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
-  }, [firestore, user?.uid, isInitializing]);
+  }, [firestore, user?.uid, isInitializing, isUserLoading]);
   const { data: profile } = useDoc(profileRef);
 
+  // Organization data hook
   const orgRef = useMemoFirebase(() => {
-    if (isInitializing || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || !profile?.orgId) return null;
     return doc(firestore, 'orgs', profile.orgId);
-  }, [firestore, profile?.orgId, isInitializing]);
+  }, [firestore, profile?.orgId, isInitializing, isUserLoading]);
   const { data: organization } = useDoc(orgRef);
 
+  // Deals queries: ONLY fire if we have an orgId
   const dealsQuery = useMemoFirebase(() => {
-    if (isInitializing || showOnboarding || !firestore || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, showOnboarding, isInitializing]);
+  }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: buyerDeals } = useCollection(dealsQuery);
 
   const sellerDealsQuery = useMemoFirebase(() => {
-    if (isInitializing || showOnboarding || !firestore || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'deals'), where('sellerOrgId', '==', profile.orgId));
-  }, [firestore, profile?.orgId, showOnboarding, isInitializing]);
+  }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: sellerDeals } = useCollection(sellerDealsQuery);
 
+  // Marketplace: Global Discovery
   const marketplaceQuery = useMemoFirebase(() => {
-    if (isInitializing || showOnboarding || !firestore || !user?.uid) return null;
+    if (isInitializing || isUserLoading || showOnboarding || !firestore || !user?.uid) return null;
     return query(collectionGroup(firestore, 'listings'), where('status', '==', 'ACTIVE'), limit(30));
-  }, [firestore, user?.uid, showOnboarding, isInitializing]);
+  }, [firestore, user?.uid, showOnboarding, isInitializing, isUserLoading]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
+  // Seller specific listings
   const myListingsQuery = useMemoFirebase(() => {
-    if (isInitializing || showOnboarding || !firestore || !profile?.orgId) return null;
+    if (isInitializing || isUserLoading || showOnboarding || !firestore || !profile?.orgId) return null;
     return query(collection(firestore, 'orgs', profile.orgId, 'listings'));
-  }, [firestore, profile?.orgId, showOnboarding, isInitializing]);
+  }, [firestore, profile?.orgId, showOnboarding, isInitializing, isUserLoading]);
   const { data: myListings } = useCollection(myListingsQuery);
 
+  // Derived states
   const marketListings = allListings?.filter(l => l.sellerOrgId !== profile?.orgId) || [];
   const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
@@ -139,6 +148,7 @@ export default function ArkhaFaseUno() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
+      // Step 1: Create Organization
       await setDoc(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -146,6 +156,7 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       });
 
+      // Step 2: Create User Profile
       await setDoc(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -228,7 +239,7 @@ export default function ArkhaFaseUno() {
             </div>
           </div>
           <Badge variant="outline" className="font-bold border-primary/20 text-primary bg-primary/5 px-4 rounded-full">
-            {organization?.name || 'Iniciando...'}
+            {organization?.name || 'Validando...'}
           </Badge>
         </header>
 
