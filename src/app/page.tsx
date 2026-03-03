@@ -68,7 +68,6 @@ export default function ArkhaFaseUno() {
   const [isNewListingOpen, setIsNewListingOpen] = useState(false);
   const [isProcessingOnboarding, setIsProcessingOnboarding] = useState(false);
 
-  // --- BOOTSTRAP LOGIC ---
   useEffect(() => {
     async function checkBootstrap() {
       if (isUserLoading) return;
@@ -86,7 +85,6 @@ export default function ArkhaFaseUno() {
           setShowOnboarding(false);
         }
       } catch (e) {
-        // En caso de error de permisos inicial, forzamos onboarding
         setShowOnboarding(true);
       } finally {
         setIsInitializing(false);
@@ -95,7 +93,6 @@ export default function ArkhaFaseUno() {
     checkBootstrap();
   }, [user, firestore, isUserLoading]);
 
-  // --- DATA FETCHING (Protegido por isInitializing y showOnboarding) ---
   const profileRef = useMemoFirebase(() => {
     if (isInitializing || !user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -136,14 +133,12 @@ export default function ArkhaFaseUno() {
   const allDeals = [...(buyerDeals || []), ...(sellerDeals || [])].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const selectedDeal = allDeals?.find(d => d.id === selectedDealId);
 
-  // --- ACTIONS ---
   const handleOnboardingComplete = async (orgData: any) => {
     if (!user || !firestore) return;
     setIsProcessingOnboarding(true);
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
     
     try {
-      // 1. Crear Organización
       await setDoc(doc(firestore, 'orgs', orgId), {
         ...orgData,
         id: orgId,
@@ -151,7 +146,6 @@ export default function ArkhaFaseUno() {
         createdAt: new Date().toISOString()
       });
 
-      // 2. Crear Perfil de Usuario vinculado
       await setDoc(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'operator@arkha.ai',
@@ -383,8 +377,6 @@ export default function ArkhaFaseUno() {
   );
 }
 
-// --- SUB-COMPONENTS ---
-
 function LoadingScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 gap-6">
@@ -477,13 +469,13 @@ function OnboardingDialog({ open, onComplete, isProcessing }: any) {
   return (
     <Dialog open={open} onOpenChange={() => {}}>
       <DialogContent className="max-w-md rounded-[40px] p-0 border-none shadow-2xl overflow-hidden [&>button]:hidden">
-        <div className="p-8 pb-4">
+        <DialogHeader className="p-8 pb-4 text-left">
           <div className="h-16 w-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
              <Building2 className="h-8 w-8 text-primary" />
           </div>
-          <h2 className="text-3xl font-black tracking-tighter">Perfil Corporativo</h2>
-          <p className="text-slate-500 text-sm mt-2">Configura tu identidad institucional.</p>
-        </div>
+          <DialogTitle className="text-3xl font-black tracking-tighter">Perfil Corporativo</DialogTitle>
+          <DialogDescription className="text-slate-500 text-sm mt-2">Configura tu identidad institucional.</DialogDescription>
+        </DialogHeader>
         
         <ScrollArea className="max-h-[50vh] px-8">
           <div className="space-y-6 pb-8">
@@ -535,7 +527,10 @@ function NewListingDialog({ open, setOpen, onConfirm }: any) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-xl rounded-[40px] p-10 border-none shadow-2xl">
-        <DialogHeader><DialogTitle className="text-2xl font-black">Nueva Oferta de Activo</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle className="text-2xl font-black">Nueva Oferta de Activo</DialogTitle>
+          <DialogDescription>Publica un nuevo activo industrial en el mercado global.</DialogDescription>
+        </DialogHeader>
         <div className="grid md:grid-cols-2 gap-6 py-6">
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase text-slate-400">Commodity</Label>
@@ -611,4 +606,3 @@ function DealRoomView({ deal, onBack }: any) {
     </div>
   );
 }
-
