@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -22,7 +23,7 @@ export default function ArkhaDashboard() {
   
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Profile reference - this is the only doc read that should run for ANY auth user
+  // Profile reference
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -74,9 +75,12 @@ export default function ArkhaDashboard() {
 
   if (isUserLoading || (user && isProfileLoading)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#020617] gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Sincronizando Identidad...</p>
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#020617] gap-6">
+        <div className="relative">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <div className="absolute inset-0 h-12 w-12 animate-pulse-soft bg-primary/20 blur-xl rounded-full" />
+        </div>
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
       </div>
     );
   }

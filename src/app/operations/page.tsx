@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -82,6 +83,15 @@ export default function OperationsPage() {
     deal.commodity?.name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  if (!user || isProfileLoading || (user && !profile)) {
+    return (
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50 gap-6">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
+      </div>
+    );
+  }
+
   const handleCreateDeal = async () => {
     if (!profile?.orgId || !user) return;
     setIsCreating(true);
@@ -110,15 +120,6 @@ export default function OperationsPage() {
       setIsCreating(false);
     }
   };
-
-  if (!user || (user && isProfileLoading)) {
-    return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
@@ -153,7 +154,7 @@ export default function OperationsPage() {
             </Button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-4 pb-20">
             {isDealsLoading ? (
               <div className="flex flex-col items-center py-20 gap-4">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -267,5 +268,32 @@ export default function OperationsPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function DealRow({ deal }: any) {
+  return (
+    <Link href={`/operations/${deal.id}`}>
+      <Card className="rounded-3xl border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden">
+        <div className="flex items-center p-6 gap-6">
+          <div className="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white">
+            <Package className="h-8 w-8" />
+          </div>
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-1">
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{deal.commodity?.name}</span>
+              <Badge variant="outline" className="text-[8px] h-4 font-black">{deal.status}</Badge>
+            </div>
+            <h3 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-none">{deal.title}</h3>
+            <p className="text-xs text-slate-400 font-medium mt-2">Contraparte: {deal.counterpartName}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Monto</p>
+            <span className="text-lg font-black text-slate-900">${deal.amount?.toLocaleString()}</span>
+          </div>
+          <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-primary transition-colors" />
+        </div>
+      </Card>
+    </Link>
   );
 }

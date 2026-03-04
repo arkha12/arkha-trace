@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -112,11 +113,11 @@ export default function MarketplacePage() {
     });
   }, [displayListings, searchQuery, commodityFilter]);
 
-  if (!user || (user && isProfileLoading)) {
+  if (!user || isProfileLoading || (user && !profile)) {
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50 gap-6">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
       </div>
     );
   }
@@ -184,7 +185,7 @@ export default function MarketplacePage() {
             </Select>
           </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
             {isListingsLoading ? (
               <div className="col-span-full py-20 flex flex-col items-center">
                 <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
