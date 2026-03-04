@@ -1,207 +1,85 @@
+
 {
   "entities": {
-    "MillTestCertificate": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "MillTestCertificate",
+    "UserProfile": {
+      "title": "UserProfile",
       "type": "object",
-      "description": "Represents a Mill Test Certificate (MTC) document, including its metadata, extracted chemical analysis, and compliance status against steel standards.",
+      "description": "Información del usuario vinculado a su identidad en la red ARKHA.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the MillTestCertificate entity."
-        },
-        "storagePath": {
-          "type": "string",
-          "description": "Path to the MTC document in Firebase Storage."
-        },
-        "fileName": {
-          "type": "string",
-          "description": "Original file name of the MTC document."
-        },
-        "uploadedByUserId": {
-          "type": "string",
-          "description": "Reference to the user who uploaded the MTC. (Relationship: User 1:N MillTestCertificate)"
-        },
-        "uploadDateTime": {
-          "type": "string",
-          "description": "Timestamp when the MTC document was uploaded.",
-          "format": "date-time"
-        },
-        "processingDateTime": {
-          "type": "string",
-          "description": "Timestamp when the AI analysis of the MTC was completed.",
-          "format": "date-time"
-        },
-        "heatNumber": {
-          "type": "string",
-          "description": "Extracted heat number from the MTC, identifying the specific batch of steel."
-        },
-        "carbonPercentage": {
-          "type": "number",
-          "description": "Extracted Carbon (C) percentage from the MTC's chemical analysis."
-        },
-        "manganesePercentage": {
-          "type": "number",
-          "description": "Extracted Manganese (Mn) percentage from the MTC's chemical analysis."
-        },
-        "phosphorusPercentage": {
-          "type": "number",
-          "description": "Extracted Phosphorus (P) percentage from the MTC's chemical analysis."
-        },
-        "sulfurPercentage": {
-          "type": "number",
-          "description": "Extracted Sulfur (S) percentage from the MTC's chemical analysis."
-        },
-        "complianceStatus": {
-          "type": "string",
-          "description": "The compliance status of the steel against the specified standard (e.g., APPROVED, REJECTED, PENDING_REVIEW)."
-        },
-        "complianceReason": {
-          "type": "string",
-          "description": "Detailed reason for the compliance status, explaining any deviations or approvals."
-        },
-        "standardApplied": {
-          "type": "string",
-          "description": "The name of the steel standard applied for compliance checking, e.g., 'ASTM A36'."
-        },
-        "astmCMax": {
-          "type": "number",
-          "description": "Maximum allowed Carbon (C) percentage according to the applied standard (e.g., ASTM A36)."
-        },
-        "astmMnMin": {
-          "type": "number",
-          "description": "Minimum allowed Manganese (Mn) percentage according to the applied standard (e.g., ASTM A36)."
-        },
-        "astmMnMax": {
-          "type": "number",
-          "description": "Maximum allowed Manganese (Mn) percentage according to the applied standard (e.g., ASTM A36)."
-        },
-        "astmPMax": {
-          "type": "number",
-          "description": "Maximum allowed Phosphorus (P) percentage according to the applied standard (e.g., ASTM A36)."
-        },
-        "astmSMax": {
-          "type": "number",
-          "description": "Maximum allowed Sulfur (S) percentage according to the applied standard (e.g., ASTM A36)."
-        }
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "orgId": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "OPERATOR", "VIEWER"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "storagePath",
-        "fileName",
-        "uploadedByUserId",
-        "uploadDateTime",
-        "processingDateTime",
-        "heatNumber",
-        "carbonPercentage",
-        "manganesePercentage",
-        "phosphorusPercentage",
-        "sulfurPercentage",
-        "complianceStatus",
-        "complianceReason",
-        "standardApplied",
-        "astmCMax",
-        "astmMnMin",
-        "astmMnMax",
-        "astmPMax",
-        "astmSMax"
-      ]
+      "required": ["id", "orgId", "role"]
     },
-    "AuditLog": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AuditLog",
+    "Organization": {
+      "title": "Organization",
       "type": "object",
-      "description": "Records audit events related to MTC processing, including calculated time savings and action details.",
+      "description": "Entidad legal o empresa operando en la red.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AuditLog entity."
-        },
-        "millTestCertificateId": {
-          "type": "string",
-          "description": "Reference to the MillTestCertificate entity that this audit log entry pertains to. (Relationship: MillTestCertificate 1:N AuditLog)"
-        },
-        "actionType": {
-          "type": "string",
-          "description": "Describes the type of audited action, e.g., 'MTC_ANALYZED'."
-        },
-        "actionDateTime": {
-          "type": "string",
-          "description": "Timestamp when the audited action occurred.",
-          "format": "date-time"
-        },
-        "savingsMinutes": {
-          "type": "number",
-          "description": "The number of minutes saved by automating the review process for this document (e.g., 20 minutes per document)."
-        },
-        "performedByUserId": {
-          "type": "string",
-          "description": "Reference to the user who performed or initiated the audited action. (Relationship: User 1:N AuditLog)"
-        }
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["BUYER", "SELLER", "LOGISTICS"] },
+        "taxId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "millTestCertificateId",
-        "actionType",
-        "actionDateTime",
-        "savingsMinutes",
-        "performedByUserId"
-      ]
+      "required": ["id", "name", "type"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "type": "object",
+      "description": "Oferta de commodity en el mercado global.",
+      "properties": {
+        "id": { "type": "string" },
+        "sellerOrgId": { "type": "string" },
+        "commodity": { "type": "string" },
+        "price": { "type": "number" },
+        "unit": { "type": "string" },
+        "moq": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "CLOSED"] }
+      },
+      "required": ["id", "sellerOrgId", "commodity", "price"]
+    },
+    "TradeDeal": {
+      "title": "TradeDeal",
+      "type": "object",
+      "description": "Transacción o contrato entre dos organizaciones.",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerOrgId": { "type": "string" },
+        "sellerOrgId": { "type": "string" },
+        "listingId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["NEGOTIATION", "FUNDED", "SHIPPING", "SETTLED"] }
+      },
+      "required": ["id", "buyerOrgId", "sellerOrgId", "amount", "status"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}/millTestCertificates/{millTestCertificateId}",
-        "definition": {
-          "entityName": "MillTestCertificate",
-          "schema": {
-            "$ref": "#/backend/entities/MillTestCertificate"
-          },
-          "description": "Stores individual Mill Test Certificates, owned by a specific user. The 'uploadedByUserId' field in the document must match the 'userId' parameter in the path for authorization independence and simplified security rules.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns/uploaded the MTC."
-            },
-            {
-              "name": "millTestCertificateId",
-              "description": "The unique identifier for the MillTestCertificate document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/millTestCertificates/{millTestCertificateId}/auditLogs/{auditLogId}",
-        "definition": {
-          "entityName": "AuditLog",
-          "schema": {
-            "$ref": "#/backend/entities/AuditLog"
-          },
-          "description": "Records audit events and time savings related to a specific Mill Test Certificate, owned by a specific user. The 'performedByUserId' and 'millTestCertificateId' fields in the document must match the respective path parameters for strong authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns the parent MTC and performed the audited action."
-            },
-            {
-              "name": "millTestCertificateId",
-              "description": "The unique identifier of the parent MillTestCertificate."
-            },
-            {
-              "name": "auditLogId",
-              "description": "The unique identifier for the AuditLog entry."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure for ARKHA Trace prioritizes security, scalability, and debuggability by strictly adhering to the core design principles, especially Authorization Independence and Structural Segregation.\n\n**Authorization Independence via Denormalization:**\n\n1.  **User-Owned Data Hierarchy:** All core entities (`MillTestCertificate` and `AuditLog`) are nested under a user-specific path: `/users/{userId}/millTestCertificates/{millTestCertificateId}` and `/users/{userId}/millTestCertificates/{millTestCertificateId}/auditLogs/{auditLogId}`.\n2.  **Explicit Ownership Fields:** Each `MillTestCertificate` document includes `uploadedByUserId`, and each `AuditLog` document includes `performedByUserId` and `millTestCertificateId`. Critically, these fields are denormalized within the document itself.\n3.  **Elimination of `get()` calls in rules:** Because the `userId` is present in the document path (`{userId}`) and the relevant ownership IDs (`uploadedByUserId`, `performedByUserId`, `millTestCertificateId`) are stored *within* the document being accessed, Firestore security rules can perform authorization checks (e.g., `request.auth.uid == userId` from the path, and `request.auth.uid == resource.data.uploadedByUserId` from the document data) *without requiring any `get()` operations on parent documents*. This makes rules atomic, highly performant, and easy to debug, directly achieving Authorization Independence.\n\n**QAPs (Rules are not Filters) via Structural Segregation:**\n\n1.  **Homogeneous Security Posture:** Each collection (`millTestCertificates` under a user, `auditLogs` under an MTC) contains documents with identical security requirements. There are no mixed-access documents (e.g., public and private posts) in the same collection.\n2.  **Path-Based Authorization:** By structuring paths as `/users/{userId}/millTestCertificates/{millTestCertificateId}`, `list` operations implicitly leverage the path for security. When a user queries `/users/{request.auth.uid}/millTestCertificates`, the security rules can simply verify that the `{userId}` wildcard in the path matches `request.auth.uid`. This means that Firestore will *only* return documents whose path explicitly matches the authenticated user's ID. The rules are not acting as filters on an over-fetched dataset; they are enforcing access at the query level, thus fulfilling the QAP mandate. The same logic applies to `auditLogs` nested under a user's MTCs.\n\nThis design ensures that data access is predictable, auditable, and inherently secure, supporting the "
+    "userProfiles": {
+      "path": "/userProfiles/{userId}",
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfiles de usuario individuales."
+    },
+    "organizations": {
+      "path": "/organizations/{orgId}",
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Datos de las empresas registradas."
+    },
+    "listings": {
+      "path": "/listings/{listingId}",
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Mercado global de commodities."
+    },
+    "deals": {
+      "path": "/deals/{dealId}",
+      "schema": { "$ref": "#/entities/TradeDeal" },
+      "description": "Operaciones comerciales activas."
+    }
   }
 }
