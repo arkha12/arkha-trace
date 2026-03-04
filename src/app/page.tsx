@@ -7,7 +7,7 @@ import { doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Zap, LayoutDashboard, Handshake, Store, ShieldCheck, History, Wallet, Package, SidebarIcon, PanelLeft } from "lucide-react";
+import { Loader2, Zap, Handshake, Store, ShieldCheck, History, Wallet, Package } from "lucide-react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,9 +20,9 @@ export default function ArkhaDashboard() {
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
   
-  const [appState, setAppState] = useState<'loading' | 'auth' | 'onboarding' | 'ready'>('loading');
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Profile reference - this is the only doc read that should run for ANY auth user
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -30,20 +30,10 @@ export default function ArkhaDashboard() {
   
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  useEffect(() => {
-    if (isUserLoading) return;
-    if (!user) {
-      setAppState('auth');
-      return;
-    }
-    if (isProfileLoading) return;
-
-    if (!profile) {
-      setAppState('onboarding');
-    } else {
-      setAppState('ready');
-    }
-  }, [user, isUserLoading, profile, isProfileLoading]);
+  // Determine state
+  const isAuthRequired = !user && !isUserLoading;
+  const isOnboardingRequired = user && !isProfileLoading && !profile;
+  const isReady = user && profile && profile.orgId;
 
   const handleLogin = () => initiateAnonymousSignIn(auth);
 
@@ -58,6 +48,7 @@ export default function ArkhaDashboard() {
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
 
     try {
+      // Bootstrap the organization and profile
       setDocumentNonBlocking(doc(firestore, 'organizations', orgId), {
         id: orgId,
         name: orgName,
@@ -81,16 +72,16 @@ export default function ArkhaDashboard() {
     }
   };
 
-  if (appState === 'loading' || isUserLoading) {
+  if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#020617] gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Inicializando Red ARKHA...</p>
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Sincronizando Identidad...</p>
       </div>
     );
   }
 
-  if (appState === 'auth') {
+  if (isAuthRequired) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#020617] p-6">
         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:40px_40px]" />
@@ -115,7 +106,7 @@ export default function ArkhaDashboard() {
     );
   }
 
-  if (appState === 'onboarding') {
+  if (isOnboardingRequired) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
         <Card className="max-w-lg w-full rounded-[40px] border-none shadow-2xl p-10 space-y-8 bg-white">
@@ -154,6 +145,7 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // Dashboard is Ready
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
       <AppSidebar />
@@ -164,7 +156,7 @@ export default function ArkhaDashboard() {
               <SidebarTrigger className="h-10 w-10 text-slate-400" />
               <div>
                 <h1 className="text-4xl font-black tracking-tighter text-slate-900 leading-none">Centro de Control</h1>
-                <p className="text-slate-500 font-medium mt-2">Monitoreo de red y flujos comerciales activos.</p>
+                <p className="text-slate-500 font-medium mt-2">Monitoreo de red y flujos comerciales activos para {profile?.orgId}.</p>
               </div>
             </div>
             <div className="flex gap-3">

@@ -1,13 +1,12 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collectionGroup, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
   Store, 
-  Zap, 
   ShieldCheck, 
   Globe, 
   Clock, 
@@ -18,10 +17,9 @@ import {
   TrendingDown, 
   Anchor, 
   Briefcase,
-  AlertCircle,
   CheckCircle2,
   ChevronRight,
-  Info
+  Loader2
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -34,9 +32,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
 
 // Mock indices for the Market Snapshot
 const MARKET_INDICES = [
@@ -50,20 +46,25 @@ export default function MarketplacePage() {
   const { user } = useUser();
   const { firestore } = useFirebase();
   const { toast } = useToast();
-  const router = useRouter();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [commodityFilter, setCommodityFilter] = useState('ALL');
 
-  // Using collectionGroup to get listings from all organizations
-  // Note: This requires a composite index if filtered in query, 
-  // but for MVP we fetch and filter client-side.
-  const listingsRef = useMemoFirebase(() => collectionGroup(firestore, 'listings'), [firestore]);
-  const { data: listings, isLoading } = useCollection(listingsRef);
+  // Gate Pattern: Get profile and orgId first
+  const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid]);
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  // Fallback mock data if DB is empty
+  // Gate Pattern: Only fetch listings if signed in and profile is resolved
+  const listingsRef = useMemoFirebase(() => {
+    if (!user || isProfileLoading) return null;
+    return collectionGroup(firestore, 'listings');
+  }, [firestore, user, isProfileLoading]);
+
+  const { data: listings, isLoading: isListingsLoading } = useCollection(listingsRef);
+
   const displayListings = useMemo(() => {
     if (listings && listings.length > 0) return listings;
+    // Mock data for empty state/dev
     return [
       { 
         id: '1', 
@@ -94,22 +95,7 @@ export default function MarketplacePage() {
         trustScore: 95,
         verification: 'Compliance Checked',
         signal: 'PRICE DROP'
-      },
-      { 
-        id: '3', 
-        commodity: 'Crude Oil', 
-        grade: 'Maya Heavy', 
-        price: 74, 
-        unit: 'BBL', 
-        moq: 5000, 
-        originPort: 'Dos Bocas', 
-        supplierCountry: 'Mexico',
-        incoterm: 'FOB',
-        leadTime: '30d', 
-        trustScore: 99,
-        verification: 'Full Audit',
-        signal: 'LIMITED STOCK'
-      },
+      }
     ];
   }, [listings]);
 
@@ -122,24 +108,14 @@ export default function MarketplacePage() {
     });
   }, [displayListings, searchQuery, commodityFilter]);
 
-  const handleOpenDealRoom = (listing: any) => {
-    if (!user) {
-      toast({ title: "Acceso Requerido", description: "Inicia sesión para abrir una Deal Room." });
-      return;
-    }
-    
-    // In a real app, we'd fetch the buyer's orgId from their profile
-    const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
-    const buyerOrgId = 'YOUR_ORG_ID'; // This should come from profile
-    
-    toast({
-      title: "Abriendo Deal Room...",
-      description: `Iniciando negociación para ${listing.commodity}.`,
-    });
-    
-    // Redirect logic would go here
-    // router.push(`/operations/${dealId}`);
-  };
+  if (!user || (user && isProfileLoading)) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
@@ -147,7 +123,6 @@ export default function MarketplacePage() {
       <SidebarInset className="flex-1 overflow-auto">
         <div className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-8">
           
-          {/* Header & Global Search */}
           <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div className="flex items-center gap-4">
               <SidebarTrigger className="h-10 w-10 text-slate-400" />
@@ -171,7 +146,6 @@ export default function MarketplacePage() {
             </div>
           </header>
 
-          {/* Market Snapshot */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {MARKET_INDICES.map((index) => (
               <Card key={index.name} className="rounded-3xl border-none shadow-sm bg-white p-5 space-y-2">
@@ -183,14 +157,10 @@ export default function MarketplacePage() {
                   <span className="text-xl font-black text-slate-900">{index.value}</span>
                   <span className="text-[9px] font-bold text-slate-400 uppercase">/ {index.unit}</span>
                 </div>
-                <div className={`text-xs font-bold ${index.up ? 'text-emerald-600' : 'text-rose-600'}`}>
-                  {index.change} <span className="text-slate-300 font-normal">24h</span>
-                </div>
               </Card>
             ))}
           </section>
 
-          {/* Advanced Filters */}
           <section className="bg-white p-4 rounded-[32px] shadow-sm flex flex-wrap gap-4 items-center">
             <div className="flex items-center gap-2 text-slate-400 px-2">
               <Filter className="h-4 w-4" />
@@ -208,40 +178,20 @@ export default function MarketplacePage() {
                 <SelectItem value="ALUMINUM">Aluminum</SelectItem>
               </SelectContent>
             </Select>
-
-            <Select defaultValue="ALL">
-              <SelectTrigger className="w-[160px] h-10 rounded-xl border-slate-100 bg-slate-50 text-xs font-bold">
-                <SelectValue placeholder="Origin Port" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                <SelectItem value="ALL">Any Port</SelectItem>
-                <SelectItem value="MX">Manzanillo, MX</SelectItem>
-                <SelectItem value="US">Houston, US</SelectItem>
-                <SelectItem value="CN">Shanghai, CN</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <div className="h-8 w-px bg-slate-100 mx-2 hidden md:block" />
-            
-            <div className="flex gap-2">
-              <Badge variant="secondary" className="bg-slate-100 text-slate-600 hover:bg-primary hover:text-white cursor-pointer transition-colors rounded-lg px-3 py-1">Incoterms</Badge>
-              <Badge variant="secondary" className="bg-slate-100 text-slate-600 hover:bg-primary hover:text-white cursor-pointer transition-colors rounded-lg px-3 py-1">Verified Only</Badge>
-            </div>
           </section>
 
-          {/* Listings Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredListings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} onOpenDeal={() => handleOpenDealRoom(listing)} />
-            ))}
+            {isListingsLoading ? (
+              <div className="col-span-full py-20 flex flex-col items-center">
+                <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
+                <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Sincronizando Mercado...</p>
+              </div>
+            ) : (
+              filteredListings.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} onOpenDeal={() => toast({ title: "Iniciando Deal", description: "Conectando con el vendedor..." })} />
+              ))
+            )}
           </div>
-          
-          {isLoading && (
-            <div className="text-center py-20 animate-pulse">
-              <TrendingUp className="h-8 w-8 text-primary mx-auto mb-4 animate-bounce" />
-              <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Sincronizando Terminal de Mercado...</p>
-            </div>
-          )}
         </div>
       </SidebarInset>
     </div>
@@ -251,9 +201,7 @@ export default function MarketplacePage() {
 function ListingCard({ listing, onOpenDeal }: any) {
   return (
     <Card className="rounded-[40px] border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group overflow-hidden flex flex-col">
-      {/* Top Banner / Signal */}
       <div className="h-3 bg-primary/20 group-hover:bg-primary transition-colors" />
-      
       <CardContent className="p-7 space-y-6 flex-1">
         <div className="flex justify-between items-start">
           <div className="space-y-1">

@@ -13,15 +13,26 @@ export default function OperationsPage() {
   const { user } = useUser();
   const { firestore } = useFirebase();
   
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, 'userProfiles', user.uid) : null, [user, firestore]);
-  const { data: profile } = useDoc(profileRef);
+  // Gate Pattern Step 1: Resolve user profile
+  const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
+  // Gate Pattern Step 2: Only fetch deals if orgId is present
   const dealsRef = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
     return collection(firestore, 'organizations', profile.orgId, 'deals');
   }, [firestore, profile?.orgId]);
 
-  const { data: deals, isLoading } = useCollection(dealsRef);
+  const { data: deals, isLoading: isDealsLoading } = useCollection(dealsRef);
+
+  if (!user || (user && isProfileLoading)) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Operaciones...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
@@ -33,7 +44,7 @@ export default function OperationsPage() {
               <SidebarTrigger className="h-10 w-10 text-slate-400" />
               <div className="space-y-1">
                 <h1 className="text-4xl font-black tracking-tighter text-slate-900">Trade Deal Rooms</h1>
-                <p className="text-slate-500 font-medium">Gestión centralizada de operaciones comerciales.</p>
+                <p className="text-slate-500 font-medium">Gestión centralizada de operaciones comerciales para {profile?.orgId}.</p>
               </div>
             </div>
             <Button className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3">
@@ -46,16 +57,13 @@ export default function OperationsPage() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
               <input className="w-full h-14 pl-12 pr-4 bg-white border-none rounded-2xl shadow-sm text-sm font-medium focus:ring-2 focus:ring-primary outline-none transition-all" placeholder="Buscar por ID de trato, empresa o commodity..." />
             </div>
-            <Button variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white">
-              <Filter className="h-5 w-5" />
-            </Button>
           </div>
 
           <div className="space-y-4">
-            {isLoading ? (
+            {isDealsLoading ? (
               <div className="flex flex-col items-center py-20 gap-4">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sincronizando operaciones...</p>
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cargando Deals...</p>
               </div>
             ) : deals && deals.length > 0 ? (
               deals.map((deal) => (
@@ -64,8 +72,7 @@ export default function OperationsPage() {
             ) : (
               <Card className="rounded-[40px] border-dashed border-2 border-slate-200 bg-transparent p-20 text-center">
                 <Handshake className="h-12 w-12 text-slate-300 mx-auto mb-6" />
-                <p className="text-slate-400 font-bold italic">No hay operaciones activas en este momento.</p>
-                <Button variant="link" className="mt-4 font-black text-primary uppercase text-xs tracking-widest">Crear mi primera orden</Button>
+                <p className="text-slate-400 font-bold italic">No hay operaciones activas para tu organización.</p>
               </Card>
             )}
           </div>
@@ -99,12 +106,10 @@ function DealRow({ deal }: any) {
               </span>
             </div>
             <h3 className="text-lg font-bold text-slate-900 group-hover:text-primary transition-colors">Operación de Commodity Verificada</h3>
-            <p className="text-xs text-slate-500 font-medium">Actualizado hace poco</p>
           </div>
 
           <div className="text-right">
             <p className="text-xl font-black text-slate-900">${deal.amount?.toLocaleString()}</p>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Valor de Trato</p>
           </div>
 
           <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-primary transition-colors" />
