@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -60,10 +61,14 @@ export default function OperationsPage() {
     transport: 'MARITIME'
   });
 
-  const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
+  const profileRef = useMemoFirebase(() => {
+    if (!user?.uid) return null;
+    return doc(firestore, 'userProfiles', user.uid);
+  }, [user?.uid, firestore]);
+  
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  // Protection & Gate Pattern
+  // Protection & Gate Pattern - Ensure we don't flash content or crash without profile
   useEffect(() => {
     if (!isUserLoading && !isProfileLoading && user && !profile) {
       router.push('/');
@@ -77,16 +82,20 @@ export default function OperationsPage() {
 
   const { data: deals, isLoading: isDealsLoading } = useCollection(dealsRef);
 
-  const filteredDeals = deals?.filter(deal => 
-    deal.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    deal.counterpartName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    deal.commodity?.name?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredDeals = (deals || []).filter(deal => {
+    const query = searchQuery.toLowerCase();
+    return (
+      (deal.title || '').toLowerCase().includes(query) ||
+      (deal.counterpartName || '').toLowerCase().includes(query) ||
+      (deal.commodity?.name || '').toLowerCase().includes(query)
+    );
+  });
 
+  // Global loader to prevent layout shifts
   if (isUserLoading || isProfileLoading || (user && !profile)) {
     return (
-      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-4">
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#020617] text-white">
+        <div className="relative flex flex-col items-center gap-6">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
           <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
         </div>
@@ -107,7 +116,7 @@ export default function OperationsPage() {
         buyerOrgId: profile.orgId,
         sellerOrgId: 'EXTERNAL',
         counterpartName: formData.counterpart,
-        amount: parseFloat(formData.amount),
+        amount: parseFloat(formData.amount) || 0,
         currency: 'USD',
         transportMode: formData.transport as any,
         createdByUid: user.uid
@@ -136,7 +145,7 @@ export default function OperationsPage() {
                 <p className="text-slate-500 font-medium">Gestión centralizada de operaciones para {profile?.orgId}.</p>
               </div>
             </div>
-            <Button onClick={() => setIsWizardOpen(true)} className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3">
+            <Button onClick={() => setIsWizardOpen(true)} className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3 bg-primary hover:bg-primary/90">
               <Plus className="h-5 w-5" /> INICIAR TRATO
             </Button>
           </header>
@@ -145,13 +154,13 @@ export default function OperationsPage() {
             <div className="flex-1 relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
               <Input 
-                className="h-14 pl-12 rounded-2xl bg-white border-none shadow-sm font-medium" 
+                className="h-14 pl-12 rounded-2xl bg-white border-none shadow-sm font-medium focus:ring-2 focus:ring-primary/10" 
                 placeholder="Buscar por ID, empresa o commodity..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white">
+            <Button variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white hover:bg-slate-50">
               <Filter className="h-5 w-5 text-slate-400" />
             </Button>
           </div>
@@ -168,7 +177,9 @@ export default function OperationsPage() {
               ))
             ) : (
               <Card className="rounded-[40px] border-dashed border-2 border-slate-200 bg-transparent p-20 text-center">
-                <Handshake className="h-12 w-12 text-slate-300 mx-auto mb-6" />
+                <div className="h-20 w-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm border border-slate-100">
+                  <Handshake className="h-10 w-10 text-slate-300" />
+                </div>
                 <h3 className="text-xl font-bold text-slate-900">No hay operaciones activas</h3>
                 <p className="text-slate-400 font-medium mt-2 max-w-xs mx-auto">Comienza una nueva negociación comercial verificada en la red ARKHA.</p>
               </Card>
@@ -184,7 +195,7 @@ export default function OperationsPage() {
               <DialogTitle className="text-2xl font-black uppercase tracking-widest text-primary">Operación Paso {step}</DialogTitle>
               <DialogDescription className="text-slate-400 font-medium italic">Configuración de Deal Room Industrial.</DialogDescription>
             </div>
-            <Button variant="ghost" onClick={() => setIsWizardOpen(false)} className="text-slate-400 hover:text-white">
+            <Button variant="ghost" onClick={() => setIsWizardOpen(false)} className="text-slate-400 hover:text-white rounded-full h-10 w-10 p-0">
               <X className="h-6 w-6" />
             </Button>
           </DialogHeader>
@@ -197,7 +208,7 @@ export default function OperationsPage() {
                   <Input 
                     value={formData.title} 
                     onChange={(e) => setFormData({...formData, title: e.target.value})}
-                    className="h-14 rounded-2xl bg-slate-50 border-none font-bold" 
+                    className="h-14 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
                     placeholder="Ej: Suministro Acero Q2 - Ternium" 
                   />
                 </div>
@@ -207,7 +218,7 @@ export default function OperationsPage() {
                     <Input 
                       value={formData.commodityName} 
                       onChange={(e) => setFormData({...formData, commodityName: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold" 
+                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
                       placeholder="Ej: Steel Plates" 
                     />
                   </div>
@@ -216,7 +227,7 @@ export default function OperationsPage() {
                     <Input 
                       value={formData.counterpart} 
                       onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold" 
+                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
                       placeholder="Nombre de la empresa" 
                     />
                   </div>
@@ -232,7 +243,7 @@ export default function OperationsPage() {
                       type="number"
                       value={formData.amount} 
                       onChange={(e) => setFormData({...formData, amount: e.target.value})}
-                      className="h-14 pl-12 rounded-2xl bg-slate-50 border-none font-bold" 
+                      className="h-14 pl-12 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
                       placeholder="0.00" 
                     />
                   </div>
@@ -243,10 +254,10 @@ export default function OperationsPage() {
                     <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-none font-bold">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl">
-                      <SelectItem value="MARITIME">Marítimo (Contenedor/Carga Suelta)</SelectItem>
-                      <SelectItem value="TERRESTRIAL">Terrestre (Frontera/Ferrocarril)</SelectItem>
-                      <SelectItem value="AIR">Aéreo (Prioritario)</SelectItem>
+                    <SelectContent className="rounded-xl border-none shadow-2xl">
+                      <SelectItem value="MARITIME" className="font-bold">Marítimo (Contenedor/Carga Suelta)</SelectItem>
+                      <SelectItem value="TERRESTRIAL" className="font-bold">Terrestre (Frontera/Ferrocarril)</SelectItem>
+                      <SelectItem value="AIR" className="font-bold">Aéreo (Prioritario)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -254,14 +265,14 @@ export default function OperationsPage() {
             )}
           </div>
 
-          <DialogFooter className="p-10 border-t border-slate-50 bg-slate-50/30 flex gap-3">
+          <DialogFooter className="p-10 border-t border-slate-50 bg-slate-50/30 flex gap-4">
             {step === 2 && (
-              <Button variant="outline" onClick={() => setStep(1)} className="rounded-2xl h-14 flex-1 font-bold">ANTERIOR</Button>
+              <Button variant="outline" onClick={() => setStep(1)} className="rounded-2xl h-14 flex-1 font-bold border-none bg-white shadow-sm">ANTERIOR</Button>
             )}
             <Button 
               onClick={step === 1 ? () => setStep(2) : handleCreateDeal} 
               disabled={isCreating}
-              className="rounded-2xl h-14 flex-1 font-black shadow-lg"
+              className="rounded-2xl h-14 flex-1 font-black shadow-lg bg-primary hover:bg-primary/90"
             >
               {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? "SIGUIENTE" : "CREAR DEAL ROOM")}
             </Button>
@@ -275,24 +286,26 @@ export default function OperationsPage() {
 function DealRow({ deal }: any) {
   return (
     <Link href={`/operations/${deal.id}`}>
-      <Card className="rounded-3xl border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden">
-        <div className="flex items-center p-6 gap-6">
-          <div className="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white">
-            <Package className="h-8 w-8" />
+      <Card className="rounded-[35px] border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden border-l-4 border-l-transparent hover:border-l-primary">
+        <div className="flex items-center p-8 gap-8">
+          <div className="h-20 w-20 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white border border-slate-100">
+            <Package className="h-10 w-10" />
           </div>
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-1">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{deal.commodity?.name}</span>
-              <Badge variant="outline" className="text-[8px] h-4 font-black">{deal.status}</Badge>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">{deal.commodity?.name || 'Commodity'}</span>
+              <Badge variant="outline" className="text-[8px] h-5 font-black uppercase border-primary/20 text-primary bg-primary/5">{deal.status || 'Status'}</Badge>
             </div>
-            <h3 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-none">{deal.title}</h3>
-            <p className="text-xs text-slate-400 font-medium mt-2">Contraparte: {deal.counterpartName}</p>
+            <h3 className="text-xl font-black text-slate-900 group-hover:text-primary transition-colors leading-none tracking-tight">{deal.title || 'Sin Título'}</h3>
+            <p className="text-xs text-slate-400 font-medium mt-3 italic">Contraparte: {deal.counterpartName || 'No definida'}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Monto</p>
-            <span className="text-lg font-black text-slate-900">${deal.amount?.toLocaleString()}</span>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Monto Estimado</p>
+            <span className="text-2xl font-black text-slate-900 tracking-tighter">${(deal.amount || 0).toLocaleString()}</span>
           </div>
-          <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-primary transition-colors" />
+          <div className="h-12 w-12 rounded-full flex items-center justify-center bg-slate-50 group-hover:bg-primary/10 transition-colors">
+            <ChevronRight className="h-6 w-6 text-slate-300 group-hover:text-primary transition-colors" />
+          </div>
         </div>
       </Card>
     </Link>
