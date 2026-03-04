@@ -16,7 +16,8 @@ import {
   Filter,
   Package,
   X,
-  DollarSign
+  DollarSign,
+  TrendingUp
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -68,7 +69,6 @@ export default function OperationsPage() {
   
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  // Protection & Gate Pattern - Ensure we don't flash content or crash without profile
   useEffect(() => {
     if (!isUserLoading && !isProfileLoading && user && !profile) {
       router.push('/');
@@ -91,7 +91,6 @@ export default function OperationsPage() {
     );
   });
 
-  // Global loader to prevent layout shifts
   if (isUserLoading || isProfileLoading || (user && !profile)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#020617] text-white">
@@ -141,11 +140,11 @@ export default function OperationsPage() {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="h-10 w-10 text-slate-400" />
               <div className="space-y-1">
-                <h1 className="text-4xl font-black tracking-tighter text-slate-900 leading-none">Trade Deal Rooms</h1>
-                <p className="text-slate-500 font-medium">Gestión centralizada de operaciones para {profile?.orgId}.</p>
+                <h1 className="text-4xl font-black tracking-tighter text-slate-900 leading-none uppercase">Trade Deal Rooms</h1>
+                <p className="text-slate-500 font-medium italic">Gestión centralizada de operaciones para {profile?.orgId}.</p>
               </div>
             </div>
-            <Button onClick={() => setIsWizardOpen(true)} className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3 bg-primary hover:bg-primary/90">
+            <Button onClick={() => setIsWizardOpen(true)} className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3 bg-primary hover:bg-primary/90 text-xs tracking-widest uppercase">
               <Plus className="h-5 w-5" /> INICIAR TRATO
             </Button>
           </header>
@@ -169,7 +168,7 @@ export default function OperationsPage() {
             {isDealsLoading ? (
               <div className="flex flex-col items-center py-20 gap-4">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cargando Deals...</p>
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cargando Terminal...</p>
               </div>
             ) : filteredDeals && filteredDeals.length > 0 ? (
               filteredDeals.map((deal) => (
@@ -208,7 +207,7 @@ export default function OperationsPage() {
                   <Input 
                     value={formData.title} 
                     onChange={(e) => setFormData({...formData, title: e.target.value})}
-                    className="h-14 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
+                    className="h-14 rounded-2xl bg-slate-50 border-none font-bold px-6 focus:ring-2 focus:ring-primary/20" 
                     placeholder="Ej: Suministro Acero Q2 - Ternium" 
                   />
                 </div>
@@ -218,7 +217,7 @@ export default function OperationsPage() {
                     <Input 
                       value={formData.commodityName} 
                       onChange={(e) => setFormData({...formData, commodityName: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
+                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold px-6 focus:ring-2 focus:ring-primary/20" 
                       placeholder="Ej: Steel Plates" 
                     />
                   </div>
@@ -227,7 +226,7 @@ export default function OperationsPage() {
                     <Input 
                       value={formData.counterpart} 
                       onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold focus:ring-2 focus:ring-primary/20" 
+                      className="h-14 rounded-2xl bg-slate-50 border-none font-bold px-6 focus:ring-2 focus:ring-primary/20" 
                       placeholder="Nombre de la empresa" 
                     />
                   </div>
@@ -251,7 +250,7 @@ export default function OperationsPage() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1">Modo de Transporte</Label>
                   <Select value={formData.transport} onValueChange={(v) => setFormData({...formData, transport: v})}>
-                    <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-none font-bold">
+                    <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-none font-bold px-6">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-none shadow-2xl">
@@ -267,12 +266,12 @@ export default function OperationsPage() {
 
           <DialogFooter className="p-10 border-t border-slate-50 bg-slate-50/30 flex gap-4">
             {step === 2 && (
-              <Button variant="outline" onClick={() => setStep(1)} className="rounded-2xl h-14 flex-1 font-bold border-none bg-white shadow-sm">ANTERIOR</Button>
+              <Button variant="outline" onClick={() => setStep(1)} className="rounded-2xl h-14 flex-1 font-bold border-none bg-white shadow-sm uppercase tracking-widest text-xs">ANTERIOR</Button>
             )}
             <Button 
               onClick={step === 1 ? () => setStep(2) : handleCreateDeal} 
               disabled={isCreating}
-              className="rounded-2xl h-14 flex-1 font-black shadow-lg bg-primary hover:bg-primary/90"
+              className="rounded-2xl h-14 flex-1 font-black shadow-lg bg-primary hover:bg-primary/90 uppercase tracking-widest text-xs"
             >
               {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? "SIGUIENTE" : "CREAR DEAL ROOM")}
             </Button>
@@ -284,26 +283,54 @@ export default function OperationsPage() {
 }
 
 function DealRow({ deal }: any) {
+  // Safe amount formatter to prevent NaN
+  const amount = parseFloat(deal.amount || deal.amountUsd || 0);
+  const formattedAmount = isNaN(amount) ? "$0.00" : new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(amount);
+
+  const getStatusColor = (status: string) => {
+    switch(status) {
+      case 'SETTLED': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+      case 'FUNDED': return 'bg-blue-50 text-blue-600 border-blue-100';
+      case 'IN_TRANSIT': return 'bg-amber-50 text-amber-600 border-amber-100';
+      default: return 'bg-slate-50 text-slate-600 border-slate-100';
+    }
+  };
+
   return (
     <Link href={`/operations/${deal.id}`}>
       <Card className="rounded-[35px] border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden border-l-4 border-l-transparent hover:border-l-primary">
         <div className="flex items-center p-8 gap-8">
-          <div className="h-20 w-20 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white border border-slate-100">
+          <div className="h-20 w-20 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white border border-slate-100 shrink-0">
             <Package className="h-10 w-10" />
           </div>
-          <div className="flex-1">
+          
+          <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">{deal.commodity?.name || 'Commodity'}</span>
-              <Badge variant="outline" className="text-[8px] h-5 font-black uppercase border-primary/20 text-primary bg-primary/5">{deal.status || 'Status'}</Badge>
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">
+                {deal.commodity?.name || 'Commodity'}
+              </span>
+              <Badge variant="outline" className={`text-[8px] h-5 font-black uppercase border-none ${getStatusColor(deal.status)}`}>
+                {deal.status || 'NEGOTIATION'}
+              </Badge>
             </div>
-            <h3 className="text-xl font-black text-slate-900 group-hover:text-primary transition-colors leading-none tracking-tight">{deal.title || 'Sin Título'}</h3>
-            <p className="text-xs text-slate-400 font-medium mt-3 italic">Contraparte: {deal.counterpartName || 'No definida'}</p>
+            <h3 className="text-xl font-black text-slate-900 group-hover:text-primary transition-colors leading-none tracking-tight truncate">
+              {deal.title || 'Sin Título'}
+            </h3>
+            <div className="flex items-center gap-2 mt-3">
+              <TrendingUp className="h-3 w-3 text-emerald-500" />
+              <p className="text-xs text-slate-400 font-medium italic truncate">Contraparte: {deal.counterpartName || 'No definida'}</p>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Monto Estimado</p>
-            <span className="text-2xl font-black text-slate-900 tracking-tighter">${(deal.amount || 0).toLocaleString()}</span>
+          
+          <div className="text-right hidden sm:block">
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Valor de Operación</p>
+            <span className="text-2xl font-black text-slate-900 tracking-tighter">{formattedAmount}</span>
           </div>
-          <div className="h-12 w-12 rounded-full flex items-center justify-center bg-slate-50 group-hover:bg-primary/10 transition-colors">
+          
+          <div className="h-12 w-12 rounded-full flex items-center justify-center bg-slate-50 group-hover:bg-primary/10 transition-colors shrink-0">
             <ChevronRight className="h-6 w-6 text-slate-300 group-hover:text-primary transition-colors" />
           </div>
         </div>
