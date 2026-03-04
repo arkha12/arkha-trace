@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -14,7 +13,8 @@ import {
   LogOut,
   ChevronRight,
   User,
-  FileSearch
+  FileSearch,
+  Globe
 } from 'lucide-react';
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -31,13 +31,21 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/components/language-context';
 
 export function AppSidebar() {
   const { user } = useUser();
   const { auth, firestore } = useFirebase();
   const pathname = usePathname();
+  const { language, setLanguage, t } = useLanguage();
 
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
@@ -47,12 +55,12 @@ export function AppSidebar() {
   const { data: profile } = useDoc(profileRef);
 
   const menuItems = [
-    { icon: LayoutDashboard, label: 'Dashboard', href: '/' },
-    { icon: Handshake, label: 'Operaciones', href: '/operations' },
-    { icon: Store, label: 'Marketplace', href: '/marketplace' },
-    { icon: ShieldCheck, label: 'Cumplimiento IA', href: '/compliance' },
-    { icon: FileSearch, label: 'Auditoría', href: '/audit' },
-    { icon: Wallet, label: 'Liquidación', href: '#' },
+    { icon: LayoutDashboard, label: t.sidebar.control, href: '/' },
+    { icon: Handshake, label: t.sidebar.deals, href: '/operations' },
+    { icon: Store, label: t.sidebar.marketplace, href: '/marketplace' },
+    { icon: ShieldCheck, label: t.sidebar.agent, href: '/compliance' },
+    { icon: FileSearch, label: t.sidebar.audit, href: '/audit' },
+    { icon: Wallet, label: t.sidebar.payments, href: '#' },
   ];
 
   return (
@@ -97,12 +105,32 @@ export function AppSidebar() {
         
         <SidebarMenu>
           <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton 
+                  className="text-slate-400 hover:bg-slate-800/50 hover:text-white h-11 rounded-xl px-3"
+                  tooltip={t.sidebar.language}
+                >
+                  <Globe className="h-5 w-5" />
+                  <span className="font-bold text-sm group-data-[collapsible=icon]:hidden">
+                    {language === 'es' ? 'Español' : 'English'}
+                  </span>
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="rounded-xl border-slate-800 bg-[#020617] text-white">
+                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-bold focus:bg-primary focus:text-white cursor-pointer">Español</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-bold focus:bg-primary focus:text-white cursor-pointer">English</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+          
+          <SidebarMenuItem>
             <SidebarMenuButton 
               className="text-slate-400 hover:bg-slate-800/50 hover:text-white h-11 rounded-xl px-3"
-              tooltip="Configuración"
+              tooltip={t.sidebar.settings}
             >
               <Settings className="h-5 w-5" />
-              <span className="font-bold text-sm group-data-[collapsible=icon]:hidden">Configuración</span>
+              <span className="font-bold text-sm group-data-[collapsible=icon]:hidden">{t.sidebar.settings}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -125,7 +153,7 @@ export function AppSidebar() {
             className="w-full justify-start text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded-xl px-3"
           >
             <LogOut className="h-5 w-5 mr-3" />
-            <span className="font-bold group-data-[collapsible=icon]:hidden">Cerrar Sesión</span>
+            <span className="font-bold group-data-[collapsible=icon]:hidden">{t.sidebar.logout}</span>
           </Button>
         </div>
       </SidebarFooter>

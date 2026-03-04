@@ -15,8 +15,10 @@ export const translations = {
       border: "Operaciones de Frontera",
       audit: "Auditoría Universal",
       branding: "Personalización",
-      payments: "Cuentas y Liquidación",
-      logout: "Cerrar Sesión"
+      payments: "Liquidación",
+      logout: "Cerrar Sesión",
+      settings: "Configuración",
+      language: "Idioma"
     },
     deals: {
       title: "ARKHA Trade Deals",
@@ -52,19 +54,53 @@ export const translations = {
       createRfq: "Iniciar Solicitud RFQ"
     },
     auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." },
-    dashboard: { nucleus: "Núcleo de Operaciones", nucleusSpan: "Central", health: "Salud del Sistema", manual: "Eficiencia Operativa" },
+    dashboard: { 
+      title: "Centro de Control",
+      subtitle: "Monitoreo de red y flujos comerciales activos.",
+      nucleus: "Núcleo de Operaciones", 
+      nucleusSpan: "Central", 
+      health: "Salud del Sistema", 
+      manual: "Eficiencia Operativa",
+      synced: "Sincronizado",
+      liveHistory: "Historial Vivo",
+      liveHistoryDesc: "Eventos críticos detectados en la red global.",
+      noEvents: "No hay eventos recientes",
+      syncing: "Sincronizando con el ledger de la red ARKHA...",
+      explore: "Explorar",
+      verified: "Activos Verificados",
+      negotiation: "En Negociación",
+      integrity: "Integridad de Red",
+      escrow: "Saldo en Custodia",
+      config: "CONFIGURACIÓN",
+      newOp: "NUEVA OPERACIÓN",
+      systemActive: "SISTEMA ACTIVO"
+    },
     logistics: { title: "Monitor Logístico", vesselTracker: "Rastreo Satelital AIS" },
     results: { intelligence: "Verificación del Sistema", risk: "ESTADO DE RIESGO" },
     camera: { title: "Escáner ARKHA", capture: "CAPTURAR", close: "CERRAR" },
     payments: { title: "Liquidación de Cuentas", balance: "Balance Disponible", history: "ID de Liquidación" },
-    branding: { title: "Personalización", save: "GUARDAR", upload: "SUBIR LOGOTIPO" }
+    branding: { title: "Personalización", save: "GUARDAR", upload: "SUBIR LOGOTIPO" },
+    common: {
+      onboarding: "Registro Institucional",
+      onboardingDesc: "Configura tu identidad comercial para operar en el mercado global de commodities.",
+      orgName: "Razón Social / Empresa",
+      orgPlaceholder: "Ej: Aceros Industriales S.A.",
+      orgType: "Perfil de Operación",
+      buyer: "Comprador (Industrial)",
+      seller: "Vendedor (Distribuidor/Molino)",
+      logistics: "Operador Logístico",
+      activateNode: "ACTIVAR NODO ARKHA",
+      accessTerminal: "ACCEDER A LA TERMINAL",
+      syncing: "Sincronizando Terminal..."
+    }
   },
   en: {
     nav: {
       marketplace: "Commodity Terminal",
       deals: "Trade Deal Rooms",
       logistics: "Logistics Monitor",
-      login: "Institutional Access"
+      login: "Institutional Access",
+      activate: "ACTIVATE CORE"
     },
     sidebar: {
       control: "Control Center",
@@ -74,8 +110,10 @@ export const translations = {
       border: "Border Operations",
       audit: "Universal Audit",
       branding: "Personalization",
-      payments: "Accounts & Settlement",
-      logout: "Logout"
+      payments: "Settlement",
+      logout: "Logout",
+      settings: "Settings",
+      language: "Language"
     },
     deals: {
       title: "ARKHA Trade Deals",
@@ -111,11 +149,44 @@ export const translations = {
       createRfq: "Initiate RFQ"
     },
     auth: { login: "Operator Access", signup: "Corporate Registration", error: "Auth error." },
-    dashboard: { nucleus: "Operational Nucleus", nucleusSpan: "Central", health: "System Health", manual: "Operational Efficiency" },
+    dashboard: { 
+      title: "Control Center",
+      subtitle: "Network monitoring and active commercial flows.",
+      nucleus: "Operational Nucleus", 
+      nucleusSpan: "Central", 
+      health: "System Health", 
+      manual: "Operational Efficiency",
+      synced: "Synced",
+      liveHistory: "Live History",
+      liveHistoryDesc: "Critical events detected in the global network.",
+      noEvents: "No recent events",
+      syncing: "Syncing with the ARKHA network ledger...",
+      explore: "Explore",
+      verified: "Verified Assets",
+      negotiation: "In Negotiation",
+      integrity: "Network Integrity",
+      escrow: "Escrow Balance",
+      config: "SETTINGS",
+      newOp: "NEW OPERATION",
+      systemActive: "SYSTEM ACTIVE"
+    },
     logistics: { title: "Logistics Monitor", vesselTracker: "Satellite AIS Tracker" },
     results: { intelligence: "System Verification", risk: "RISK STATUS" },
     camera: { title: "ARKHA Scanner", capture: "CAPTURE", close: "CLOSE" },
     payments: { title: "Account Settlement", balance: "Available Balance", history: "Settlement ID" },
-    branding: { title: "Personalization", save: "SAVE", upload: "UPLOAD LOGO" }
+    branding: { title: "Personalization", save: "SAVE", upload: "UPLOAD LOGO" },
+    common: {
+      onboarding: "Institutional Registration",
+      onboardingDesc: "Set up your commercial identity to operate in the global commodities market.",
+      orgName: "Corporate Name / Company",
+      orgPlaceholder: "Ex: Industrial Steels Inc.",
+      orgType: "Operation Profile",
+      buyer: "Buyer (Industrial)",
+      seller: "Seller (Distributor/Mill)",
+      logistics: "Logistics Operator",
+      activateNode: "ACTIVATE ARKHA NODE",
+      accessTerminal: "ACCESS THE TERMINAL",
+      syncing: "Syncing Terminal..."
+    }
   }
 };
