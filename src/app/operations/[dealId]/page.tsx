@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -22,7 +23,8 @@ import {
   AlertTriangle,
   ExternalLink,
   Upload,
-  Zap
+  Zap,
+  PackageSearch
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { updateDealStatus, registerDealDocument } from '@/firebase/firestore/deal-service';
@@ -31,7 +33,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function DealRoomPage() {
   const { dealId } = useParams();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const { firestore } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
@@ -41,7 +43,7 @@ export default function DealRoomPage() {
 
   // Gate Pattern
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
-  const { data: profile } = useDoc(profileRef);
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   const dealRef = useMemoFirebase(() => {
     if (!profile?.orgId || !dealId) return null;
@@ -85,6 +87,19 @@ export default function DealRoomPage() {
     }
   };
 
+  // Sync Loader to prevent White Screen
+  if (isUserLoading || (user && isProfileLoading)) {
+    return (
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#020617] text-white">
+        <div className="relative flex flex-col items-center gap-6">
+          <Loader2 className="h-16 w-16 animate-spin text-primary" />
+          <p className="text-[10px] font-black uppercase tracking-[0.5em] animate-pulse text-primary">ARKHA SYSTEM</p>
+          <p className="text-xs font-bold text-slate-400">Sincronizando Terminal...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (isDealLoading) {
     return (
       <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
@@ -94,6 +109,8 @@ export default function DealRoomPage() {
           <div className="grid grid-cols-4 gap-6">
             <Skeleton className="h-32 rounded-[35px]" />
             <Skeleton className="h-32 rounded-[35px]" />
+            <Skeleton className="h-32 rounded-[35px]" />
+            <Skeleton className="h-32 rounded-[35px]" />
           </div>
           <Skeleton className="h-96 rounded-[40px]" />
         </SidebarInset>
@@ -101,7 +118,23 @@ export default function DealRoomPage() {
     );
   }
 
-  if (!deal) return null;
+  if (!deal) {
+    return (
+      <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="flex-1 flex items-center justify-center">
+          <div className="text-center space-y-4">
+            <div className="h-20 w-20 bg-white rounded-3xl flex items-center justify-center mx-auto shadow-sm">
+              <PackageSearch className="h-10 w-10 text-slate-300" />
+            </div>
+            <h2 className="text-xl font-black text-slate-900">Operación No Encontrada</h2>
+            <p className="text-slate-400 font-medium">El trato solicitado no existe o no tienes permisos para verlo.</p>
+            <Button variant="outline" onClick={() => router.push('/operations')} className="rounded-xl px-8">VOLVER A OPERACIONES</Button>
+          </div>
+        </SidebarInset>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden">

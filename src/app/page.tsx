@@ -32,7 +32,6 @@ export default function ArkhaDashboard() {
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   // Determine application state
-  // We use isUserLoading from useUser() which is true until Firebase Auth initializes
   const isAuthRequired = !user && !isUserLoading;
   const isOnboardingRequired = user && !isProfileLoading && !profile;
   const isReady = user && profile && profile.orgId;
@@ -74,7 +73,7 @@ export default function ArkhaDashboard() {
     }
   };
 
-  // Centered global loader for initial synchronization
+  // Fixed Absolute Loader
   if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#020617] text-white">
@@ -95,7 +94,7 @@ export default function ArkhaDashboard() {
   // Auth Screen
   if (isAuthRequired) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#020617] p-6 overflow-hidden relative">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#020617] p-6 overflow-hidden">
         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:40px_40px]" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 blur-[120px] rounded-full" />
         
@@ -126,7 +125,7 @@ export default function ArkhaDashboard() {
   // Onboarding Screen
   if (isOnboardingRequired) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 p-6">
         <Card className="max-w-lg w-full rounded-[40px] border-none shadow-2xl p-10 space-y-8 bg-white border-t-4 border-t-primary">
           <div className="space-y-4">
             <div className="h-16 w-16 bg-primary/10 text-primary rounded-[25px] flex items-center justify-center">
