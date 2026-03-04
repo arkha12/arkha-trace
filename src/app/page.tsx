@@ -118,9 +118,9 @@ export default function ArkhaTerminal() {
   }, [user, firestore, isAuthLoading]);
 
   const profileRef = useMemoFirebase(() => {
-    if (isInitializing || !user?.uid) return null;
+    if (!user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
-  }, [firestore, user?.uid, isInitializing]);
+  }, [firestore, user?.uid]);
   const { data: profile } = useDoc(profileRef);
 
   const orgRef = useMemoFirebase(() => {
@@ -130,9 +130,9 @@ export default function ArkhaTerminal() {
   const { data: organization } = useDoc(orgRef);
 
   const marketplaceQuery = useMemoFirebase(() => {
-    if (isInitializing || !user || showOnboarding) return null;
+    if (!user) return null;
     return query(collectionGroup(firestore, 'listings'), limit(50));
-  }, [firestore, isInitializing, user, showOnboarding]);
+  }, [firestore, user]);
   const { data: allListings } = useCollection(marketplaceQuery);
 
   const dealsQuery = useMemoFirebase(() => {
@@ -384,7 +384,6 @@ function ComplianceView() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Left Column (Main Intelligence) */}
         <div className="lg:col-span-2 space-y-10">
           <Card className="rounded-[40px] border-none shadow-xl bg-white p-10 space-y-8">
             <section className="space-y-6">
@@ -442,7 +441,6 @@ function ComplianceView() {
           </Card>
         </div>
 
-        {/* Right Column (Discrepancies) */}
         <div className="space-y-10">
           <Card className="rounded-[48px] border-none shadow-xl bg-white p-10 space-y-10 min-h-full">
             <header className="flex items-center gap-4">
@@ -508,11 +506,9 @@ function AuthScreen() {
     setLoading(true);
     initiateAnonymousSignIn(auth, (err) => {
       setLoading(false);
-      toast({
-        variant: "destructive",
-        title: "Connection Failure",
-        description: "Could not establish terminal link."
-      });
+      if (err) {
+        toast({ variant: "destructive", title: "Connection Failure", description: "Could not establish terminal link." });
+      }
     });
   };
 
@@ -520,16 +516,12 @@ function AuthScreen() {
     e.preventDefault();
     if (!email || !password) return;
     setLoading(true);
-    
     const authMethod = isRegistering ? initiateEmailSignUp : initiateEmailSignIn;
-    
     authMethod(auth, email, password, (err) => {
       setLoading(false);
-      toast({
-        variant: "destructive",
-        title: isRegistering ? "Registration Error" : "Auth Failure",
-        description: err.message || "Invalid credentials."
-      });
+      if (err) {
+        toast({ variant: "destructive", title: isRegistering ? "Registration Error" : "Auth Failure", description: err.message || "Invalid credentials." });
+      }
     });
   };
 
@@ -603,16 +595,6 @@ function AuthScreen() {
                   >
                     {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isRegistering ? "ACTIVATE ACCOUNT" : "SIGN IN")}
                   </Button>
-                  
-                  <div className="text-center pt-4">
-                    <button 
-                      type="button"
-                      onClick={() => setIsRegistering(!isRegistering)}
-                      className="text-white/60 text-xs font-bold hover:text-white transition-colors"
-                    >
-                      {isRegistering ? "¿Ya eres miembro? Iniciar Sesión" : "¿Nueva Institución? Registrarse"}
-                    </button>
-                  </div>
                 </form>
               </TabsContent>
             </Tabs>
