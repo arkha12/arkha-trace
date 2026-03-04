@@ -1,83 +1,94 @@
 'use server';
 /**
- * @fileOverview Núcleo de Inteligencia ARKHA Global.
- * Agente de Cumplimiento Universal optimizado para Visión y OCR de fotos físicas.
+ * @fileOverview ARKHA Compliance AI - Industrial Document Intelligence Engine.
+ * Specialized in analyzing Mill Test Certificates (MTC), assays, and industrial batch certifications.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
 const ComplianceInputSchema = z.object({
-  documents: z.array(z.object({
-    dataUri: z.string().describe("Data URI del documento (Factura, Packing List o MTC)."),
-    type: z.enum(['INVOICE', 'PACKING_LIST', 'QUALITY_CERTIFICATE', 'OTHER']).optional(),
-  })),
-  context: z.string().optional().describe("Contexto adicional de la operación."),
-  language: z.enum(['es', 'en']).default('es').describe("Idioma para el análisis."),
+  documentDataUri: z
+    .string()
+    .describe(
+      "The document image or PDF as a data URI. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+  context: z.string().optional().describe('Optional additional context for the audit.'),
 });
 export type ComplianceInput = z.infer<typeof ComplianceInputSchema>;
 
 const ComplianceOutputSchema = z.object({
-  extractedData: z.object({
-    entities: z.array(z.object({
-      name: z.string().describe("Nombre de la entidad (Proveedor, Cliente, Transportista)."),
-      taxId: z.string().optional(),
-    })),
-    commodities: z.array(z.object({
-      description: z.string(),
-      quantity: z.number(),
-      unit: z.string(),
-      weight: z.number().optional(),
-      heatNumber: z.string().optional(),
-    })),
+  entities: z.object({
+    supplier: z.string().describe('Supplier or Manufacturer identified.'),
+    tax_id: z.string().describe('Tax ID or registration number if detected.'),
+    standard: z.string().describe('Standard referenced (ASTM, EN, API, ISO, etc.).'),
+    country: z.string().describe('Country of origin.'),
+  }),
+  material: z.object({
+    type: z.string().describe('Material type (e.g., Structural Steel, Crude Oil).'),
+    grade: z.string().describe('Grade or specification.'),
+    heat_number: z.string().describe('Heat Number, Batch ID or Cargo ID.'),
+    quantity: z.string().describe('Batch size or quantity described.'),
   }),
   analysis: z.object({
-    riskStatus: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).describe("Estatus de riesgo aduanero."),
-    discrepancies: z.array(z.object({
-      issue: z.string().describe("Descripción de la discrepancia encontrada."),
-      severity: z.enum(['WARNING', 'ERROR']),
-      sourceDocuments: z.array(z.string()).describe("Documentos donde se detectó el descuadre."),
-    })),
-    regionalCompliance: z.string().describe("Nota sobre el cumplimiento en la frontera."),
-  }),
-  recommendation: z.string().describe("Acción sugerida para el Agente de Aduanas."),
+    carbon: z.string().optional(),
+    manganese: z.string().optional(),
+    phosphorus: z.string().optional(),
+    sulfur: z.string().optional(),
+    silicon: z.string().optional(),
+    api_gravity: z.string().optional(),
+    viscosity: z.string().optional(),
+    density: z.string().optional(),
+  }).describe('Chemical composition or petroleum technical values.'),
+  status: z.enum(['validated', 'warning', 'error', 'critical']),
+  discrepancies: z.array(z.object({
+    severity: z.enum(['INFO', 'WARNING', 'ERROR', 'CRITICAL']),
+    section: z.string().describe('Document section affected.'),
+    message: z.string().describe('Detailed explanation of the issue.'),
+  })),
+  compliance_risk: z.string().describe('Analysis of implications for customs and supply chain.'),
+  strategic_recommendation: z.string().describe('Professional recommendation to the logistics/procurement team.'),
 });
 export type ComplianceOutput = z.infer<typeof ComplianceOutputSchema>;
 
-export async function runComplianceAnalysis(input: ComplianceInput): Promise<ComplianceOutput> {
-  return complianceFlow(input);
+export async function runComplianceAudit(input: ComplianceInput): Promise<ComplianceOutput> {
+  return complianceAuditFlow(input);
 }
 
 const compliancePrompt = ai.definePrompt({
-  name: 'compliancePrompt',
-  input: {schema: ComplianceInputSchema},
-  output: {schema: ComplianceOutputSchema},
-  prompt: `Eres el núcleo de inteligencia de ARKHA Global. Estás analizando FOTOGRAFÍAS de documentos físicos.
+  name: 'complianceAuditPrompt',
+  input: { schema: ComplianceInputSchema },
+  output: { schema: ComplianceOutputSchema },
+  prompt: `You are ARKHA Compliance AI, an industrial document intelligence engine. 
+Your task is to extract, validate and analyze critical compliance data from the provided industrial certificate.
 
-TU TAREA:
-1. Realiza un OCR avanzado sobre las imágenes. Las fotos pueden estar rotadas o tener ruido de fondo; ignora el ruido y enfócate en el texto del documento.
-2. Identifica si es una Factura, Packing List o Certificado de Molino (MTC).
-3. Extrae datos críticos: Heat Numbers, Pesos, Cantidades y Nombres de Empresas.
-4. VALIDACIÓN CRUZADA: Si el Heat Number en la factura no coincide con el del MTC, es un RIESGO CRÍTICO.
+Behave like a trade compliance auditor for global commodity logistics.
 
-Idioma de respuesta: {{{language}}}.
+TASKS:
+1. Extract structured data (Entities, Material, Technical Analysis).
+2. Identify entities involved (Supplier, Standard, Origin).
+3. Detect discrepancies or compliance risks (Illegible fields, missing identifiers, out-of-range values).
+4. Produce a strategic compliance recommendation.
 
-Documentos capturados:
-{{#each documents}}
-- Imagen de Documento: {{media url=dataUri}}
-{{/each}}
+RULES:
+- Never hallucinate values.
+- If data is unreadable or missing, mark as "NOT DETECTED" or "ILLEGIBLE".
+- For Steel MTCs, extract C, Mn, P, S, Si.
+- For Oil certificates, extract API Gravity, Sulfur, Viscosity, Density.
+- Tone: Professional, compliance-focused.
 
-Contexto: {{{context}}}`,
+Document: {{media url=documentDataUri}}
+Context: {{{context}}}`,
 });
 
-const complianceFlow = ai.defineFlow(
+const complianceAuditFlow = ai.defineFlow(
   {
-    name: 'complianceFlow',
+    name: 'complianceAuditFlow',
     inputSchema: ComplianceInputSchema,
     outputSchema: ComplianceOutputSchema,
   },
-  async input => {
-    const {output} = await compliancePrompt(input);
+  async (input) => {
+    const { output } = await compliancePrompt(input);
     return output!;
   }
 );

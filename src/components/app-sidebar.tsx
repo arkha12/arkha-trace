@@ -48,7 +48,7 @@ export function AppSidebar() {
     { icon: LayoutDashboard, label: 'Dashboard', href: '/' },
     { icon: Handshake, label: 'Operaciones', href: '/operations' },
     { icon: Store, label: 'Marketplace', href: '/marketplace' },
-    { icon: ShieldCheck, label: 'Cumplimiento IA', href: '#' },
+    { icon: ShieldCheck, label: 'Cumplimiento IA', href: '/compliance' },
     { icon: History, label: 'Auditoría', href: '#' },
     { icon: Wallet, label: 'Liquidación', href: '#' },
   ];
