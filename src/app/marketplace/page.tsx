@@ -1,20 +1,14 @@
-
 'use client';
 
-import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Store, ArrowLeft, Zap, ShieldCheck, Globe, Clock, Scale } from "lucide-react";
-import Link from 'next/link';
+import { Store, Zap, ShieldCheck, Globe, Clock, Scale } from "lucide-react";
+import { AppSidebar } from '@/components/app-sidebar';
+import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function MarketplacePage() {
-  const { firestore } = useFirebase();
-
-  // En el MVP, los listados están en subcolecciones por organización.
-  // Para un marketplace global, se recomienda un collectionGroup o una colección raíz redundante.
-  // Aquí usamos un mock dinámico mientras se habilitan los índices de collectionGroup.
-  
   const mockListings = [
     { id: '1', commodity: 'ASTM A36 Steel Plate', price: 850, unit: 'MT', moq: 25, origin: 'Lazaro Cardenas', leadTime: '15d', trust: 98 },
     { id: '2', commodity: 'Hot Rolled Coil (HRC)', price: 780, unit: 'MT', moq: 50, origin: 'Altamira', leadTime: '12d', trust: 95 },
@@ -22,25 +16,28 @@ export default function MarketplacePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 p-10">
-      <div className="max-w-6xl mx-auto space-y-10">
-        <header className="flex justify-between items-center">
-          <div className="space-y-1">
-            <Link href="/" className="flex items-center text-slate-400 hover:text-primary font-bold text-sm gap-2 transition-colors mb-4">
-              <ArrowLeft className="h-4 w-4" /> Volver al Dashboard
-            </Link>
-            <h1 className="text-4xl font-black tracking-tighter text-slate-900">Commodity Terminal</h1>
-            <p className="text-slate-500 font-medium">Mercado global de activos industriales verificados.</p>
-          </div>
-          <Button className="rounded-2xl h-14 px-8 font-black shadow-lg">PUBLICAR LISTADO</Button>
-        </header>
+    <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="flex-1 overflow-auto">
+        <div className="p-6 md:p-10 max-w-7xl mx-auto w-full space-y-10">
+          <header className="flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="h-10 w-10 text-slate-400" />
+              <div className="space-y-1">
+                <h1 className="text-4xl font-black tracking-tighter text-slate-900">Commodity Terminal</h1>
+                <p className="text-slate-500 font-medium">Mercado global de activos industriales verificados.</p>
+              </div>
+            </div>
+            <Button className="rounded-2xl h-14 px-8 font-black shadow-lg">PUBLICAR LISTADO</Button>
+          </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {mockListings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {mockListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
         </div>
-      </div>
+      </SidebarInset>
     </div>
   );
 }

@@ -1,17 +1,20 @@
-
 'use client';
 
-import { useUser, useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Handshake, ArrowLeft, Plus, Filter, Search, ChevronRight, Circle } from "lucide-react";
+import { Handshake, Plus, Filter, Search, ChevronRight, Loader2 } from "lucide-react";
+import { AppSidebar } from '@/components/app-sidebar';
+import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
 
 export default function OperationsPage() {
   const { user } = useUser();
   const { firestore } = useFirebase();
-  const { data: profile } = useDoc(useMemoFirebase(() => user ? doc(firestore, 'userProfiles', user.uid) : null, [user, firestore]));
+  
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, 'userProfiles', user.uid) : null, [user, firestore]);
+  const { data: profile } = useDoc(profileRef);
 
   const dealsRef = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
@@ -21,50 +24,53 @@ export default function OperationsPage() {
   const { data: deals, isLoading } = useCollection(dealsRef);
 
   return (
-    <div className="min-h-screen bg-slate-50 p-10">
-      <div className="max-w-6xl mx-auto space-y-10">
-        <header className="flex justify-between items-center">
-          <div className="space-y-1">
-            <Link href="/" className="flex items-center text-slate-400 hover:text-primary font-bold text-sm gap-2 transition-colors mb-4">
-              <ArrowLeft className="h-4 w-4" /> Dashboard
-            </Link>
-            <h1 className="text-4xl font-black tracking-tighter text-slate-900">Trade Deal Rooms</h1>
-            <p className="text-slate-500 font-medium">Gestión centralizada de operaciones comerciales.</p>
-          </div>
-          <Button className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3">
-            <Plus className="h-5 w-5" /> Iniciar Trato
-          </Button>
-        </header>
-
-        <div className="flex gap-4 mb-8">
-          <div className="flex-1 relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-            <input className="w-full h-14 pl-12 pr-4 bg-white border-none rounded-2xl shadow-sm text-sm font-medium focus:ring-2 focus:ring-primary outline-none transition-all" placeholder="Buscar por ID de trato, empresa o commodity..." />
-          </div>
-          <Button variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm">
-            <Filter className="h-5 w-5" />
-          </Button>
-        </div>
-
-        <div className="space-y-4">
-          {isLoading ? (
-            <div className="flex flex-col items-center py-20 gap-4">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Sincronizando operaciones...</p>
+    <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="flex-1 overflow-auto">
+        <div className="p-6 md:p-10 max-w-7xl mx-auto w-full space-y-10">
+          <header className="flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="h-10 w-10 text-slate-400" />
+              <div className="space-y-1">
+                <h1 className="text-4xl font-black tracking-tighter text-slate-900">Trade Deal Rooms</h1>
+                <p className="text-slate-500 font-medium">Gestión centralizada de operaciones comerciales.</p>
+              </div>
             </div>
-          ) : deals && deals.length > 0 ? (
-            deals.map((deal) => (
-              <DealRow key={deal.id} deal={deal} />
-            ))
-          ) : (
-            <Card className="rounded-[40px] border-dashed border-2 border-slate-200 bg-transparent p-20 text-center">
-              <Handshake className="h-12 w-12 text-slate-300 mx-auto mb-6" />
-              <p className="text-slate-400 font-bold italic">No hay operaciones activas en este momento.</p>
-              <Button variant="link" className="mt-4 font-black text-primary uppercase text-xs tracking-widest">Crear mi primera orden</Button>
-            </Card>
-          )}
+            <Button className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3">
+              <Plus className="h-5 w-5" /> Iniciar Trato
+            </Button>
+          </header>
+
+          <div className="flex gap-4 mb-8">
+            <div className="flex-1 relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+              <input className="w-full h-14 pl-12 pr-4 bg-white border-none rounded-2xl shadow-sm text-sm font-medium focus:ring-2 focus:ring-primary outline-none transition-all" placeholder="Buscar por ID de trato, empresa o commodity..." />
+            </div>
+            <Button variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white">
+              <Filter className="h-5 w-5" />
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            {isLoading ? (
+              <div className="flex flex-col items-center py-20 gap-4">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sincronizando operaciones...</p>
+              </div>
+            ) : deals && deals.length > 0 ? (
+              deals.map((deal) => (
+                <DealRow key={deal.id} deal={deal} />
+              ))
+            ) : (
+              <Card className="rounded-[40px] border-dashed border-2 border-slate-200 bg-transparent p-20 text-center">
+                <Handshake className="h-12 w-12 text-slate-300 mx-auto mb-6" />
+                <p className="text-slate-400 font-bold italic">No hay operaciones activas en este momento.</p>
+                <Button variant="link" className="mt-4 font-black text-primary uppercase text-xs tracking-widest">Crear mi primera orden</Button>
+              </Card>
+            )}
+          </div>
         </div>
-      </div>
+      </SidebarInset>
     </div>
   );
 }
@@ -93,7 +99,7 @@ function DealRow({ deal }: any) {
               </span>
             </div>
             <h3 className="text-lg font-bold text-slate-900 group-hover:text-primary transition-colors">Operación de Commodity Verificada</h3>
-            <p className="text-xs text-slate-500 font-medium">Actualizado hace 2 horas</p>
+            <p className="text-xs text-slate-500 font-medium">Actualizado hace poco</p>
           </div>
 
           <div className="text-right">

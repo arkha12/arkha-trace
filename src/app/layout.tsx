@@ -4,6 +4,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { LanguageProvider } from '@/components/language-context';
 import { ThemeProvider } from '@/components/theme-context';
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 export const metadata: Metadata = {
   title: 'ARKHA | Autonomous Commerce Platform',
@@ -26,8 +27,10 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider>
             <FirebaseClientProvider>
-              {children}
-              <Toaster />
+              <SidebarProvider defaultOpen={true}>
+                {children}
+                <Toaster />
+              </SidebarProvider>
             </FirebaseClientProvider>
           </LanguageProvider>
         </ThemeProvider>
