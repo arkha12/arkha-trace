@@ -5,19 +5,19 @@ import React, { useState, useEffect } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { 
-  Handshake, 
+  Package, 
   Plus, 
   Search, 
   ChevronRight, 
   Loader2, 
   Filter,
-  Package,
   X,
   DollarSign,
-  TrendingUp
+  TrendingUp,
+  Anchor
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -93,11 +93,9 @@ export default function OperationsPage() {
 
   if (isUserLoading || isProfileLoading || (user && !profile)) {
     return (
-      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#020617] text-white">
-        <div className="relative flex flex-col items-center gap-6">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
-        </div>
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50 gap-6">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
       </div>
     );
   }
@@ -115,7 +113,7 @@ export default function OperationsPage() {
         buyerOrgId: profile.orgId,
         sellerOrgId: 'EXTERNAL',
         counterpartName: formData.counterpart,
-        amount: parseFloat(formData.amount) || 0,
+        amountUsd: parseFloat(formData.amount) || 0,
         currency: 'USD',
         transportMode: formData.transport as any,
         createdByUid: user.uid
@@ -172,12 +170,12 @@ export default function OperationsPage() {
               </div>
             ) : filteredDeals && filteredDeals.length > 0 ? (
               filteredDeals.map((deal) => (
-                <DealRow key={deal.id} deal={deal} />
+                <DealRowV1 key={deal.id} deal={deal} />
               ))
             ) : (
               <Card className="rounded-[40px] border-dashed border-2 border-slate-200 bg-transparent p-20 text-center">
                 <div className="h-20 w-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm border border-slate-100">
-                  <Handshake className="h-10 w-10 text-slate-300" />
+                  <Anchor className="h-10 w-10 text-slate-300" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900">No hay operaciones activas</h3>
                 <p className="text-slate-400 font-medium mt-2 max-w-xs mx-auto">Comienza una nueva negociación comercial verificada en la red ARKHA.</p>
@@ -282,13 +280,12 @@ export default function OperationsPage() {
   );
 }
 
-function DealRow({ deal }: any) {
-  // Safe amount formatter to prevent NaN
-  const amount = parseFloat(deal.amount || deal.amountUsd || 0);
-  const formattedAmount = isNaN(amount) ? "$0.00" : new Intl.NumberFormat('en-US', {
+function DealRowV1({ deal }: any) {
+  const amountUsd = Number(deal.amountUsd || deal.amount || 0);
+  const formattedAmount = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-  }).format(amount);
+  }).format(amountUsd);
 
   const getStatusColor = (status: string) => {
     switch(status) {
@@ -312,8 +309,8 @@ function DealRow({ deal }: any) {
               <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">
                 {deal.commodity?.name || 'Commodity'}
               </span>
-              <Badge variant="outline" className={`text-[8px] h-5 font-black uppercase border-none ${getStatusColor(deal.status)}`}>
-                {deal.status || 'NEGOTIATION'}
+              <Badge variant="outline" className={`text-[8px] h-5 font-black uppercase border-none ${getStatusColor(deal.status || deal.stage)}`}>
+                {deal.status || deal.stage || 'NEGOTIATION'}
               </Badge>
             </div>
             <h3 className="text-xl font-black text-slate-900 group-hover:text-primary transition-colors leading-none tracking-tight truncate">

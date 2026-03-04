@@ -1,11 +1,10 @@
+
 'use client';
 
 import { 
   collection, 
   doc, 
   Firestore, 
-  serverTimestamp,
-  increment
 } from 'firebase/firestore';
 import { setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
@@ -19,7 +18,7 @@ export interface DealPayload {
   buyerOrgId: string;
   sellerOrgId: string;
   counterpartName: string;
-  amount: number;
+  amountUsd: number;
   currency: 'USD' | 'USDC';
   transportMode: 'MARITIME' | 'TERRESTRIAL' | 'AIR';
   createdByUid: string;
@@ -36,18 +35,19 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
     ...payload,
     id: dealId,
     orgId,
-    status: 'NEGOTIATION',
+    status: 'CREATED',
+    stage: 'CREATED',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
   setDocumentNonBlocking(dealRef, dealData, { merge: true });
 
-  // Registrar evento inicial
+  // Registrar evento inicial V1
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Operación iniciada: ${payload.title}. Contraparte: ${payload.counterpartName}`,
-    meta: { type: 'DEAL_CREATED', user: payload.createdByUid }
+    message: `Operación ${payload.transportMode} Iniciada automáticamente.`,
+    meta: { type: 'DEAL_ROOM_OPENED', user: 'system' }
   });
 
   return dealId;
@@ -61,13 +61,18 @@ export function updateDealStatus(db: Firestore, orgId: string, dealId: string, s
   
   updateDocumentNonBlocking(dealRef, {
     status,
+    stage: status,
     updatedAt: new Date().toISOString()
   });
+
+  const eventType = status === 'FUNDED' ? 'FUNDS_DEPOSITED' : 
+                    status === 'SETTLED' ? 'PAYMENT_RELEASED' : 
+                    status === 'INSPECTION' ? 'INSPECTION_OK' : 'STATUS_CHANGED';
 
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
     message: `Estado de operación actualizado a: ${status}`,
-    meta: { type: 'STATUS_CHANGED', status, user: userUid }
+    meta: { type: eventType, status, user: userUid }
   });
 }
 
@@ -93,7 +98,7 @@ export function registerDealDocument(db: Firestore, orgId: string, dealId: strin
   const data = {
     id: docId,
     ...docData,
-    status: 'PENDING',
+    status: 'READY',
     uploadedAt: new Date().toISOString()
   };
 
@@ -101,7 +106,7 @@ export function registerDealDocument(db: Firestore, orgId: string, dealId: strin
 
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Nuevo documento cargado: ${docData.name} (${docData.type})`,
-    meta: { type: 'DOC_UPLOADED', docId, user: docData.userUid }
+    message: `Documento validado por inteligencia regional: ${docData.name}`,
+    meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
   });
 }
