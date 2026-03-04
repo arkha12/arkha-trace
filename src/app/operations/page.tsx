@@ -5,6 +5,7 @@ import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/
 import { collection, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from '@/components/ui/badge';
 import { 
   Handshake, 
   Plus, 
@@ -26,8 +27,8 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
-  DialogDescription,
-  DialogFooter
+  DialogDescription, 
+  DialogFooter 
 } from '@/components/ui/dialog';
 import { 
   Select, 
@@ -64,7 +65,6 @@ export default function OperationsPage() {
 
   // Protection & Gate Pattern
   useEffect(() => {
-    // Only redirect if loading is truly finished and data is null
     if (!isUserLoading && !isProfileLoading && user && !profile) {
       router.push('/');
     }
@@ -83,7 +83,6 @@ export default function OperationsPage() {
     deal.commodity?.name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Full screen centered loader
   if (isUserLoading || isProfileLoading || (user && !profile)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50">
