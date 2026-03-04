@@ -1,9 +1,98 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    /**
+     * ARKHA TRACE SECURITY RULES
+     * 
+     * Core Philosophy:
+     * This ruleset enforces a strict User-Ownership model. Access to data is tied directly to the 
+     * authenticated user's ID as represented in the document path and internal fields.
+     * 
+     * Data Structure:
+     * All data is organized hierarchically under the /users/{userId} path. 
+     * - Mill Test Certificates (MTCs) are stored at /users/{userId}/millTestCertificates/{mtcId}.
+     * - Audit Logs for a specific MTC are stored at /users/{userId}/millTestCertificates/{mtcId}/auditLogs/{logId}.
+     * 
+     * Key Security Decisions:
+     * 1. Authorization Independence: We use denormalized ownership fields (e.g., uploadedByUserId) 
+     *    within documents to allow for high-performance rules that do not require get() calls.
+     * 2. Structural Segregation: By nesting all data under the user's ID, we ensure that list 
+     *    operations are naturally scoped to the user's own data, preventing data leakage.
+     * 3. Prototyping Flexibility: These rules strictly enforce "Who" can access the data, 
+     *    but remain flexible on "What" the data looks like (schema) to support rapid development.
+     * 
+     * Denormalization for Authorization:
+     * To maintain performance and avoid costly cross-document lookups, we require that every 
+     * document contains the ID of the owner and, for subcollections, the ID of the parent resource.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Verifies ownership and ensures the document exists before modification or deletion. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for Mill Test Certificates (MTCs). Access is restricted to the owner.
+     * @path /users/{userId}/millTestCertificates/{millTestCertificateId}
+     * @allow (create) User 'abc' creating an MTC at /users/abc/millTestCertificates/mtc123 where data.uploadedByUserId == 'abc'.
+     * @deny (list) User 'abc' attempting to list certificates at /users/xyz/millTestCertificates.
+     * @principle Enforces document ownership and relational integrity between path and document data.
+     */
+    match /users/{userId}/millTestCertificates/{millTestCertificateId} {
+      allow get, list: if isOwner(userId);
+      
+      allow create: if isOwner(userId) 
+        && request.resource.data.uploadedByUserId == userId 
+        && request.resource.data.id == millTestCertificateId;
+      
+      allow update: if isExistingOwner(userId) 
+        && request.resource.data.uploadedByUserId == resource.data.uploadedByUserId 
+        && request.resource.data.id == resource.data.id;
+      
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for Audit Logs associated with a specific MTC.
+       * @path /users/{userId}/millTestCertificates/{millTestCertificateId}/auditLogs/{auditLogId}
+       * @allow (get) User 'abc' reading their own audit log entry.
+       * @deny (update) User 'abc' attempting to change the 'performedByUserId' on an existing log.
+       * @principle Hierarchical ownership check via path parameters and field immutability.
+       */
+      match /auditLogs/{auditLogId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) 
+          && request.resource.data.performedByUserId == userId 
+          && request.resource.data.millTestCertificateId == millTestCertificateId 
+          && request.resource.data.id == auditLogId;
+
+        allow update: if isExistingOwner(userId) 
+          && request.resource.data.performedByUserId == resource.data.performedByUserId 
+          && request.resource.data.millTestCertificateId == resource.data.millTestCertificateId 
+          && request.resource.data.id == resource.data.id;
+
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    // Global Deny-All (Safety Net)
     match /{document=**} {
-      // Regla de Fase 1: Permite acceso total a usuarios autenticados
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
 }
