@@ -3,36 +3,45 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Función para verificar si el usuario está autenticado
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Reglas para Perfiles de Usuario
+    function getOrgId() {
+      return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
+    }
+
+    // Perfiles de Usuario: Solo el dueño puede leer/escribir.
     match /userProfiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Reglas para Organizaciones
+    // Organizaciones: Lectura para miembros, creación para nuevos perfiles.
     match /organizations/{orgId} {
-      allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn(); // Simplificado para desarrollo inicial
+      allow read: if isSignedIn() && getOrgId() == orgId;
+      
+      // Listados: Lectura pública (Marketplace), Escritura solo miembros.
+      match /listings/{listingId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && getOrgId() == orgId;
+      }
+      
+      // Deals: Lectura/Escritura solo para la organización dueña.
+      match /deals/{dealId} {
+        allow read, write: if isSignedIn() && (getOrgId() == orgId || resource.data.buyerOrgId == getOrgId());
+        
+        match /documents/{docId} {
+          allow read, write: if isSignedIn();
+        }
+        
+        match /events/{eventId} {
+          allow read, write: if isSignedIn();
+        }
+      }
     }
 
-    // Reglas para Listados (Marketplace)
-    match /listings/{listingId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
-    }
-
-    // Reglas para Tratos Comerciales
-    match /deals/{dealId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
-    }
-
-    // Denegar todo lo demás por seguridad
+    // Denegar todo lo demás.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -4,7 +4,7 @@
     "UserProfile": {
       "title": "UserProfile",
       "type": "object",
-      "description": "Información del usuario vinculado a su identidad en la red ARKHA.",
+      "description": "Perfil de usuario vinculado a una organización.",
       "properties": {
         "id": { "type": "string" },
         "email": { "type": "string" },
@@ -17,12 +17,11 @@
     "Organization": {
       "title": "Organization",
       "type": "object",
-      "description": "Entidad legal o empresa operando en la red.",
+      "description": "Entidad corporativa en la red ARKHA.",
       "properties": {
         "id": { "type": "string" },
         "name": { "type": "string" },
         "type": { "type": "string", "enum": ["BUYER", "SELLER", "LOGISTICS"] },
-        "taxId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "name", "type"]
@@ -30,7 +29,7 @@
     "Listing": {
       "title": "Listing",
       "type": "object",
-      "description": "Oferta de commodity en el mercado global.",
+      "description": "Oferta de commodity en el Marketplace.",
       "properties": {
         "id": { "type": "string" },
         "sellerOrgId": { "type": "string" },
@@ -45,16 +44,16 @@
     "TradeDeal": {
       "title": "TradeDeal",
       "type": "object",
-      "description": "Transacción o contrato entre dos organizaciones.",
+      "description": "Contrato comercial activo entre dos organizaciones.",
       "properties": {
         "id": { "type": "string" },
         "buyerOrgId": { "type": "string" },
         "sellerOrgId": { "type": "string" },
-        "listingId": { "type": "string" },
         "amount": { "type": "number" },
-        "status": { "type": "string", "enum": ["NEGOTIATION", "FUNDED", "SHIPPING", "SETTLED"] }
+        "status": { "type": "string", "enum": ["NEGOTIATION", "FUNDED", "SHIPPING", "SETTLED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "buyerOrgId", "sellerOrgId", "amount", "status"]
+      "required": ["id", "buyerOrgId", "sellerOrgId", "status"]
     }
   },
   "auth": {
@@ -64,22 +63,22 @@
     "userProfiles": {
       "path": "/userProfiles/{userId}",
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Perfiles de usuario individuales."
+      "description": "Perfiles globales."
     },
     "organizations": {
       "path": "/organizations/{orgId}",
       "schema": { "$ref": "#/entities/Organization" },
-      "description": "Datos de las empresas registradas."
+      "description": "Datos de empresas."
     },
     "listings": {
-      "path": "/listings/{listingId}",
+      "path": "/organizations/{orgId}/listings/{listingId}",
       "schema": { "$ref": "#/entities/Listing" },
-      "description": "Mercado global de commodities."
+      "description": "Inventario por organización."
     },
     "deals": {
-      "path": "/deals/{dealId}",
+      "path": "/organizations/{orgId}/deals/{dealId}",
       "schema": { "$ref": "#/entities/TradeDeal" },
-      "description": "Operaciones comerciales activas."
+      "description": "Tratos de una organización."
     }
   }
 }
