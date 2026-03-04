@@ -7,29 +7,41 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function getOrgId() {
+    // Función optimizada para obtener el orgId del perfil del usuario
+    function getUserOrgId() {
       return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
     }
 
-    // Perfiles de Usuario: Solo el dueño puede leer/escribir.
+    // Perfiles de Usuario: El dueño tiene acceso total
     match /userProfiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Organizaciones: Lectura para miembros, creación para nuevos perfiles.
+    // REGLA CRÍTICA PARA MARKETPLACE:
+    // Permite consultas de grupo (collectionGroup) para la colección 'listings'
+    // Esto resuelve el error "Missing or insufficient permissions" en el Marketplace global.
+    match /{path=**}/listings/{listingId} {
+      allow read: if isSignedIn();
+    }
+
+    // Organizaciones y sus subcolecciones
     match /organizations/{orgId} {
       allow create: if isSignedIn();
-      allow read: if isSignedIn() && getOrgId() == orgId;
+      allow read: if isSignedIn() && getUserOrgId() == orgId;
       
-      // Listados: Lectura pública (Marketplace), Escritura solo miembros.
+      // Listados: La lectura global ya está permitida arriba.
+      // Aquí restringimos la escritura solo a miembros de la organización dueña.
       match /listings/{listingId} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn() && getOrgId() == orgId;
+        allow write: if isSignedIn() && getUserOrgId() == orgId;
       }
       
-      // Deals: Lectura/Escritura solo para la organización dueña.
+      // Deals: Acceso si eres el vendedor (orgId de la ruta) o el comprador (buyerOrgId en el documento)
       match /deals/{dealId} {
-        allow read, write: if isSignedIn() && (getOrgId() == orgId || resource.data.buyerOrgId == getOrgId());
+        allow read, write: if isSignedIn() && (
+          getUserOrgId() == orgId || 
+          resource.data.buyerOrgId == getUserOrgId() ||
+          request.resource.data.buyerOrgId == getUserOrgId()
+        );
         
         match /documents/{docId} {
           allow read, write: if isSignedIn();
@@ -41,7 +53,7 @@ service cloud.firestore {
       }
     }
 
-    // Denegar todo lo demás.
+    // Denegar acceso por defecto a cualquier otra ruta no especificada
     match /{document=**} {
       allow read, write: if false;
     }
