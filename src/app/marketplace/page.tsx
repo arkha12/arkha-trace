@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collectionGroup, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
@@ -33,8 +33,8 @@ import {
   SelectValue 
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
-// Mock indices for the Market Snapshot
 const MARKET_INDICES = [
   { name: 'Steel Index', value: '$812.50', change: '+1.2%', up: true, unit: 'MT' },
   { name: 'HRC Index', value: '$768.20', change: '-0.5%', up: false, unit: 'MT' },
@@ -46,25 +46,29 @@ export default function MarketplacePage() {
   const { user } = useUser();
   const { firestore } = useFirebase();
   const { toast } = useToast();
+  const router = useRouter();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [commodityFilter, setCommodityFilter] = useState('ALL');
 
-  // Gate Pattern: Get profile and orgId first
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  // Gate Pattern: Only fetch listings if signed in and profile is resolved
+  useEffect(() => {
+    if (user && !isProfileLoading && !profile) {
+      router.push('/');
+    }
+  }, [user, isProfileLoading, profile, router]);
+
   const listingsRef = useMemoFirebase(() => {
-    if (!user || isProfileLoading) return null;
+    if (!user || isProfileLoading || !profile) return null;
     return collectionGroup(firestore, 'listings');
-  }, [firestore, user, isProfileLoading]);
+  }, [firestore, user, isProfileLoading, profile]);
 
   const { data: listings, isLoading: isListingsLoading } = useCollection(listingsRef);
 
   const displayListings = useMemo(() => {
     if (listings && listings.length > 0) return listings;
-    // Mock data for empty state/dev
     return [
       { 
         id: '1', 
@@ -110,8 +114,8 @@ export default function MarketplacePage() {
 
   if (!user || (user && isProfileLoading)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
       </div>
     );
@@ -137,7 +141,7 @@ export default function MarketplacePage() {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                 <Input 
                   className="h-12 pl-12 rounded-2xl bg-white border-none shadow-sm font-medium" 
-                  placeholder="Search by commodity, grade or supplier..." 
+                  placeholder="Buscar por commodity, grado o proveedor..." 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />

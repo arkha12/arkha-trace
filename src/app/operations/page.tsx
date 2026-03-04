@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,6 @@ export default function OperationsPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [step, setStep] = useState(1);
 
-  // Form State
   const [formData, setFormData] = useState({
     title: '',
     commodityName: '',
@@ -61,11 +60,15 @@ export default function OperationsPage() {
     transport: 'MARITIME'
   });
 
-  // Gate Pattern Step 1: Resolve user profile
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  // Gate Pattern Step 2: Only fetch deals if orgId is present
+  useEffect(() => {
+    if (user && !isProfileLoading && !profile) {
+      router.push('/');
+    }
+  }, [user, isProfileLoading, profile, router]);
+
   const dealsRef = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
     return collection(firestore, 'organizations', profile.orgId, 'deals');
@@ -110,9 +113,9 @@ export default function OperationsPage() {
 
   if (!user || (user && isProfileLoading)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Operaciones...</p>
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
       </div>
     );
   }
@@ -264,45 +267,5 @@ export default function OperationsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function DealRow({ deal }: any) {
-  const statusColors: any = {
-    NEGOTIATION: 'bg-amber-100 text-amber-600',
-    FUNDED: 'bg-emerald-100 text-emerald-600',
-    IN_TRANSIT: 'bg-blue-100 text-blue-600',
-    DELIVERED: 'bg-indigo-100 text-indigo-600',
-    SETTLED: 'bg-slate-100 text-slate-600',
-  };
-
-  return (
-    <Link href={`/operations/${deal.id}`}>
-      <Card className="rounded-3xl border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden">
-        <div className="flex items-center p-6 gap-6">
-          <div className="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-all">
-            <Handshake className="h-8 w-8" />
-          </div>
-          
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-1">
-              <span className="text-xs font-black text-slate-400 tracking-widest">#{deal.id.substring(deal.id.length - 4).toUpperCase()}</span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${statusColors[deal.status] || 'bg-slate-100 text-slate-500'}`}>
-                {deal.status}
-              </span>
-            </div>
-            <h3 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-none">{deal.title}</h3>
-            <p className="text-xs text-slate-400 font-medium mt-2 italic">{deal.counterpartName} • {deal.commodity.name}</p>
-          </div>
-
-          <div className="text-right hidden md:block">
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Monto</p>
-            <p className="text-xl font-black text-slate-900">${deal.amount?.toLocaleString()}</p>
-          </div>
-
-          <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-primary transition-colors" />
-        </div>
-      </Card>
-    </Link>
   );
 }

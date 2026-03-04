@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { AppSidebar } from '@/components/app-sidebar';
@@ -33,9 +32,14 @@ export default function AuditListPage() {
   const router = useRouter();
   const [isCreating, setIsCreating] = useState(false);
 
-  // Gate Pattern
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
+
+  useEffect(() => {
+    if (user && !isProfileLoading && !profile) {
+      router.push('/');
+    }
+  }, [user, isProfileLoading, profile, router]);
 
   const auditsRef = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
@@ -65,9 +69,9 @@ export default function AuditListPage() {
 
   if (!user || isProfileLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Auditorías...</p>
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
       </div>
     );
   }
