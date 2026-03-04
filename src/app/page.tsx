@@ -5,7 +5,7 @@ import { useUser, useFirebase, useCollection, useDoc, useMemoFirebase } from '@/
 import { initiateAnonymousSignIn, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { signOut } from 'firebase/auth';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Loader2, 
   ShieldCheck, 
@@ -28,7 +28,12 @@ import {
   CircleDollarSign,
   Moon,
   ChevronDown,
-  Bell
+  Bell,
+  AlertCircle,
+  Info,
+  TriangleAlert,
+  Search,
+  FileText
 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -68,6 +73,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type TabType = 'control' | 'deals' | 'marketplace' | 'compliance' | 'logistics' | 'network' | 'settlement';
 
@@ -131,7 +137,6 @@ export default function ArkhaTerminal() {
 
   const dealsQuery = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
-    // Querying the root deals collection
     return query(collection(firestore, 'deals'), where('buyerOrgId', '==', profile.orgId));
   }, [firestore, profile?.orgId]);
   const { data: userDeals } = useCollection(dealsQuery);
@@ -207,7 +212,7 @@ export default function ArkhaTerminal() {
           </div>
           <div className="flex items-center gap-6">
             <button className="text-slate-400 hover:text-slate-600 transition-colors"><Moon className="h-5 w-5" /></button>
-            <div className="text-[10px] font-bold text-slate-600">EN</div>
+            <div className="text-[10px] font-bold text-slate-600">ES</div>
             <Avatar className="h-8 w-8 bg-primary/10 border border-primary/20">
               <AvatarFallback className="text-[10px] font-black text-primary">BY</AvatarFallback>
             </Avatar>
@@ -294,6 +299,10 @@ export default function ArkhaTerminal() {
               </div>
             )}
 
+            {activeTab === 'compliance' && (
+              <ComplianceView />
+            )}
+
             {activeTab === 'deals' && (
               <div className="space-y-8 animate-in fade-in duration-500">
                 {!selectedDealId ? (
@@ -328,12 +337,6 @@ export default function ArkhaTerminal() {
                           </CardContent>
                         </Card>
                       ))}
-                      {(!userDeals || userDeals.length === 0) && (
-                        <div className="h-64 flex flex-col items-center justify-center border-2 border-dashed border-slate-100 rounded-[40px] text-slate-400 gap-4">
-                           <Handshake className="h-12 w-12 opacity-20" />
-                           <p className="font-bold uppercase tracking-widest text-[10px]">No active operations found</p>
-                        </div>
-                      )}
                     </div>
                   </>
                 ) : (
@@ -342,7 +345,7 @@ export default function ArkhaTerminal() {
               </div>
             )}
             
-            {(activeTab === 'compliance' || activeTab === 'logistics' || activeTab === 'network' || activeTab === 'settlement') && (
+            {(activeTab === 'logistics' || activeTab === 'network' || activeTab === 'settlement') && (
               <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6 animate-in zoom-in-95 duration-500">
                 <div className="h-24 w-24 rounded-[40px] bg-slate-100 flex items-center justify-center text-slate-300">
                    <Zap className="h-12 w-12" />
@@ -364,6 +367,121 @@ export default function ArkhaTerminal() {
       />
       <RfqDialog open={isRfqOpen} setOpen={setIsRfqOpen} listing={selectedListing} onConfirm={handleCreateDeal} />
     </SidebarProvider>
+  );
+}
+
+function ComplianceView() {
+  return (
+    <div className="space-y-8 animate-in fade-in duration-700 pb-20">
+      <div className="flex justify-between items-center mb-10">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-black text-[#1e293b] tracking-tight flex items-center gap-3">
+             <FileSearch className="h-8 w-8 text-primary" />
+             INTELIGENCIA EXTRAÍDA
+          </h1>
+        </div>
+        <Badge className="bg-[#f1f5f9] text-[#ef4444] border-none font-bold px-6 py-2 rounded-full text-xs uppercase tracking-widest shadow-sm">RIESGO: CRITICAL</Badge>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        {/* Left Column (Main Intelligence) */}
+        <div className="lg:col-span-2 space-y-10">
+          <Card className="rounded-[40px] border-none shadow-xl bg-white p-10 space-y-8">
+            <section className="space-y-6">
+              <div className="flex items-center gap-3">
+                 <Building2 className="h-5 w-5 text-slate-400" />
+                 <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">ENTIDADES INVOLUCRADAS</h3>
+              </div>
+              <div className="bg-[#f8fafc] p-6 rounded-3xl border border-slate-100 flex items-center gap-6 max-w-sm">
+                <div className="h-12 w-12 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 font-black text-primary">E</div>
+                <div>
+                  <p className="font-bold text-slate-900 text-lg uppercase tracking-tighter leading-none">ERDEMIR STEEL</p>
+                  <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-widest">TAX ID: NOT_DETECTED</p>
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-6">
+               <div className="flex items-center gap-3">
+                 <Package className="h-5 w-5 text-slate-400" />
+                 <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">STOCK DISPONIBLE</h3>
+              </div>
+              <div className="rounded-3xl border border-slate-50 overflow-hidden bg-white shadow-sm">
+                <Table>
+                  <TableHeader className="bg-slate-50">
+                    <TableRow className="border-none">
+                      <TableHead className="text-[9px] font-black text-slate-400 uppercase tracking-widest h-12">DESCRIPTION</TableHead>
+                      <TableHead className="text-[9px] font-black text-slate-400 uppercase tracking-widest h-12">HEAT NUMBER</TableHead>
+                      <TableHead className="text-[9px] font-black text-slate-400 uppercase tracking-widest h-12">QTY/UNIT</TableHead>
+                      <TableHead className="text-[9px] font-black text-slate-400 uppercase tracking-widest h-12">STATUS</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                      <TableCell className="font-bold text-slate-700 text-xs py-6">MATERIAL DE ACERO CERTIFICADO POR MTC</TableCell>
+                      <TableCell className="font-bold text-primary text-xs py-6 tracking-widest">E-451<span className="text-primary/20">■</span>89</TableCell>
+                      <TableCell className="font-bold text-slate-700 text-xs py-6 italic">1 lote</TableCell>
+                      <TableCell className="py-6">
+                         <Badge className="bg-[#f0fdf4] text-[#16a34a] border-none font-black text-[9px] px-3 py-1 rounded-full uppercase tracking-tighter">VALIDATED</Badge>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
+            </section>
+
+            <section className="bg-[#eff6ff] p-8 rounded-[32px] border border-blue-100 flex gap-6 items-start">
+               <div className="h-10 w-10 bg-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
+                  <Info className="h-5 w-5 text-primary" />
+               </div>
+               <div className="space-y-3">
+                 <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">RECOMENDACIÓN ESTRATÉGICA</h4>
+                 <p className="text-slate-700 text-sm font-medium leading-relaxed">Solicitar urgentemente una copia legible y certificada del Mill Test Certificate (MTC) donde el Heat Number y el porcentaje de Carbono (C) sean completamente visibles y verificables. Retener la carga hasta obtener la documentación correcta para evitar problemas en frontera.</p>
+               </div>
+            </section>
+          </Card>
+        </div>
+
+        {/* Right Column (Discrepancies) */}
+        <div className="space-y-10">
+          <Card className="rounded-[48px] border-none shadow-xl bg-white p-10 space-y-10 min-h-full">
+            <header className="flex items-center gap-4">
+               <div className="h-10 w-10 bg-orange-50 rounded-2xl flex items-center justify-center">
+                  <TriangleAlert className="h-5 w-5 text-orange-500" />
+               </div>
+               <h3 className="font-black text-slate-900 text-sm uppercase tracking-tight">MOTOR DE DISCREPANCIAS</h3>
+            </header>
+
+            <div className="space-y-6">
+               <div className="bg-white border-2 border-[#fee2e2] rounded-[32px] p-6 space-y-4 shadow-sm hover:scale-[1.02] transition-transform cursor-default">
+                  <div className="flex justify-between items-center">
+                    <Badge className="bg-[#ef4444] text-white font-black text-[8px] uppercase tracking-widest px-3 py-1">ERROR</Badge>
+                    <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter">CERTIFICADO DE CALIDAD / MILL TEST CERTIFICATE</span>
+                  </div>
+                  <p className="text-slate-900 font-bold text-xs leading-relaxed">El número de colada (Heat Number) está parcialmente ilegible en el documento, lo que impide una identificación y trazabilidad precisas del material.</p>
+               </div>
+
+               <div className="bg-white border-2 border-[#fef3c7] rounded-[32px] p-6 space-y-4 shadow-sm hover:scale-[1.02] transition-transform cursor-default">
+                  <div className="flex justify-between items-center">
+                    <Badge className="bg-[#f59e0b] text-white font-black text-[8px] uppercase tracking-widest px-3 py-1">WARNING</Badge>
+                    <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter">CERTIFICADO DE CALIDAD / MILL TEST CERTIFICATE</span>
+                  </div>
+                  <p className="text-slate-900 font-bold text-xs leading-relaxed">El valor del elemento Carbono (C) está parcialmente ilegible, afectando la precisión del análisis químico.</p>
+               </div>
+            </div>
+
+            <Separator className="bg-slate-50" />
+
+            <div className="space-y-4">
+               <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest">CUMPLIMIENTO REGIONAL</h4>
+               <p className="text-slate-600 font-medium italic text-xs leading-relaxed">
+                 "La ilegibilidad de datos críticos como el Heat Number y el porcentaje de Carbono (C) en el Certificado de Calidad es una deficiencia significativa para la compliance aduanera. Podría resultar en demoras, inspecciones adicionales o el rechazo de la carga debido a la imposibilidad de verificar la trazabilidad y las especificaciones del material."
+               </p>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -521,7 +639,7 @@ function ArkhaSidebar({ activeTab, onTabChange, onLogout }: any) {
           <SidebarItem tab="control" current={activeTab} onClick={onTabChange} icon={LayoutDashboard} label="CENTRO DE CONTROL" />
           <SidebarItem tab="deals" current={activeTab} onClick={onTabChange} icon={Handshake} label="OPERACIONES" />
           <SidebarItem tab="marketplace" current={activeTab} onClick={onTabChange} icon={Store} label="MARKETPLACE" />
-          <SidebarItem tab="compliance" current={activeTab} onClick={onTabChange} icon={FileSearch} label="CUMPLIMIENTO IA" />
+          <SidebarItem tab="compliance" current={activeTab} onClick={onTabChange} icon={ShieldCheck} label="CUMPLIMIENTO IA" />
           <SidebarItem tab="logistics" current={activeTab} onClick={onTabChange} icon={Truck} label="LOGÍSTICA FRONTERIZA" />
           <SidebarItem tab="network" current={activeTab} onClick={onTabChange} icon={Globe} label="RED PERSONALIZADA" />
           <SidebarItem tab="settlement" current={activeTab} onClick={onTabChange} icon={CircleDollarSign} label="LIQUIDACIÓN DIGITAL" />
@@ -530,7 +648,7 @@ function ArkhaSidebar({ activeTab, onTabChange, onLogout }: any) {
       <SidebarFooter className="p-6">
         <div className="flex items-center gap-4 bg-white/10 p-3 rounded-2xl group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent">
           <Avatar className="h-10 w-10 border border-white/20">
-            <AvatarFallback className="bg-black text-white font-black text-xs">N</AvatarFallback>
+            <AvatarFallback className="bg-black text-white font-black text-xs">A</AvatarFallback>
           </Avatar>
           <button onClick={onLogout} className="text-[10px] font-black text-white/70 hover:text-white tracking-widest group-data-[collapsible=icon]:hidden">
             CERRAR SESIÓN
