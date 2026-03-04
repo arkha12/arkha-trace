@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -14,9 +13,8 @@ import {
   Loader2, 
   Filter,
   Package,
-  Globe,
-  DollarSign,
-  X
+  X,
+  DollarSign
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -43,7 +41,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
 export default function OperationsPage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const { firestore } = useFirebase();
   const { toast } = useToast();
   const router = useRouter();
@@ -64,11 +62,13 @@ export default function OperationsPage() {
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
+  // Protection & Gate Pattern
   useEffect(() => {
-    if (user && !isProfileLoading && !profile) {
+    // Only redirect if loading is truly finished and data is null
+    if (!isUserLoading && !isProfileLoading && user && !profile) {
       router.push('/');
     }
-  }, [user, isProfileLoading, profile, router]);
+  }, [user, isUserLoading, isProfileLoading, profile, router]);
 
   const dealsRef = useMemoFirebase(() => {
     if (!profile?.orgId) return null;
@@ -83,11 +83,14 @@ export default function OperationsPage() {
     deal.commodity?.name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (!user || isProfileLoading || (user && !profile)) {
+  // Full screen centered loader
+  if (isUserLoading || isProfileLoading || (user && !profile)) {
     return (
-      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50 gap-6">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
+        </div>
       </div>
     );
   }
@@ -175,7 +178,6 @@ export default function OperationsPage() {
         </div>
       </SidebarInset>
 
-      {/* Wizard Modal */}
       <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
         <DialogContent className="rounded-[40px] border-none max-w-2xl p-0 overflow-hidden bg-white shadow-2xl">
           <DialogHeader className="p-10 bg-slate-900 text-white flex flex-row items-center justify-between">
