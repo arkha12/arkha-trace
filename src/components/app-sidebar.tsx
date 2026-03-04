@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -12,7 +13,8 @@ import {
   Settings, 
   LogOut,
   ChevronRight,
-  User
+  User,
+  FileSearch
 } from 'lucide-react';
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -49,7 +51,7 @@ export function AppSidebar() {
     { icon: Handshake, label: 'Operaciones', href: '/operations' },
     { icon: Store, label: 'Marketplace', href: '/marketplace' },
     { icon: ShieldCheck, label: 'Cumplimiento IA', href: '/compliance' },
-    { icon: History, label: 'Auditoría', href: '#' },
+    { icon: FileSearch, label: 'Auditoría', href: '/audit' },
     { icon: Wallet, label: 'Liquidación', href: '#' },
   ];
 

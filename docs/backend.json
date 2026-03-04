@@ -54,6 +54,26 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "buyerOrgId", "sellerOrgId", "status"]
+    },
+    "Audit": {
+      "title": "Audit",
+      "type": "object",
+      "description": "Expediente de revisión de cumplimiento.",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEAL", "SUPPLIER"] },
+        "dealId": { "type": "string" },
+        "supplierId": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "RUNNING", "REVIEW", "APPROVED", "REJECTED"] },
+        "riskLevel": { "type": "string", "enum": ["LOW", "MED", "HIGH", "CRITICAL"] },
+        "riskScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdByUid": { "type": "string" }
+      },
+      "required": ["id", "orgId", "title", "status"]
     }
   },
   "auth": {
@@ -79,6 +99,11 @@
       "path": "/organizations/{orgId}/deals/{dealId}",
       "schema": { "$ref": "#/entities/TradeDeal" },
       "description": "Tratos de una organización."
+    },
+    "audits": {
+      "path": "/organizations/{orgId}/audits/{auditId}",
+      "schema": { "$ref": "#/entities/Audit" },
+      "description": "Auditorías de cumplimiento."
     }
   }
 }

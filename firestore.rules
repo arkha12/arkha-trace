@@ -7,35 +7,26 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Función optimizada para obtener el orgId del perfil del usuario
     function getUserOrgId() {
       return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
     }
 
-    // Perfiles de Usuario: El dueño tiene acceso total
     match /userProfiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // REGLA CRÍTICA PARA MARKETPLACE:
-    // Permite consultas de grupo (collectionGroup) para la colección 'listings'
-    // Esto resuelve el error "Missing or insufficient permissions" en el Marketplace global.
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // Organizaciones y sus subcolecciones
     match /organizations/{orgId} {
       allow create: if isSignedIn();
       allow read: if isSignedIn() && getUserOrgId() == orgId;
       
-      // Listados: La lectura global ya está permitida arriba.
-      // Aquí restringimos la escritura solo a miembros de la organización dueña.
       match /listings/{listingId} {
         allow write: if isSignedIn() && getUserOrgId() == orgId;
       }
       
-      // Deals: Acceso si eres el vendedor (orgId de la ruta) o el comprador (buyerOrgId en el documento)
       match /deals/{dealId} {
         allow read, write: if isSignedIn() && (
           getUserOrgId() == orgId || 
@@ -51,9 +42,20 @@ service cloud.firestore {
           allow read, write: if isSignedIn();
         }
       }
+
+      match /audits/{auditId} {
+        allow read, write: if isSignedIn() && getUserOrgId() == orgId;
+        
+        match /documents/{docId} {
+          allow read, write: if isSignedIn() && getUserOrgId() == orgId;
+        }
+        
+        match /events/{eventId} {
+          allow read, write: if isSignedIn() && getUserOrgId() == orgId;
+        }
+      }
     }
 
-    // Denegar acceso por defecto a cualquier otra ruta no especificada
     match /{document=**} {
       allow read, write: if false;
     }
