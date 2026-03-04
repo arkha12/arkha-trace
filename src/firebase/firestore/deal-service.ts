@@ -1,4 +1,3 @@
-
 'use client';
 
 import { 
@@ -25,7 +24,7 @@ export interface DealPayload {
 }
 
 /**
- * Crea una nueva operación comercial (Deal).
+ * Crea una nueva operación comercial (Deal) unificada.
  */
 export async function createDeal(db: Firestore, orgId: string, payload: DealPayload) {
   const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
@@ -46,7 +45,7 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
   // Registrar evento inicial V1
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Operación ${payload.transportMode} Iniciada automáticamente.`,
+    message: `Operación ${payload.transportMode} Iniciada desde Marketplace.`,
     meta: { type: 'DEAL_ROOM_OPENED', user: 'system' }
   });
 
@@ -54,7 +53,7 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
 }
 
 /**
- * Actualiza el estado de una operación y registra el evento.
+ * Actualiza el estado de una operación y registra el evento en el Ledger.
  */
 export function updateDealStatus(db: Firestore, orgId: string, dealId: string, status: string, userUid: string) {
   const dealRef = doc(db, 'organizations', orgId, 'deals', dealId);
@@ -69,9 +68,13 @@ export function updateDealStatus(db: Firestore, orgId: string, dealId: string, s
                     status === 'SETTLED' ? 'PAYMENT_RELEASED' : 
                     status === 'INSPECTION' ? 'INSPECTION_OK' : 'STATUS_CHANGED';
 
+  const message = status === 'FUNDED' ? 'Fondos en custodia verificados por ARKHA Escrow.' :
+                  status === 'SETTLED' ? 'Liquidación final autorizada y enviada al proveedor.' :
+                  `Estado de operación actualizado a: ${status}`;
+
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Estado de operación actualizado a: ${status}`,
+    message,
     meta: { type: eventType, status, user: userUid }
   });
 }
@@ -88,17 +91,20 @@ export function addDealEvent(db: Firestore, orgId: string, dealId: string, event
 }
 
 /**
- * Registra un documento en la biblioteca del trato.
+ * Registra y valida un documento mediante simulación de IA ARKHA.
  */
-export function registerDealDocument(db: Firestore, orgId: string, dealId: string, docData: { name: string, type: string, storageUrl?: string, userUid: string }) {
+export function registerDealDocument(db: Firestore, orgId: string, dealId: string, docData: { name: string, type: string, userUid: string }) {
   const docsRef = collection(db, 'organizations', orgId, 'deals', dealId, 'documents');
   const docId = `doc_${Math.random().toString(36).substring(2, 9)}`;
   const docRef = doc(docsRef, docId);
 
+  // Simulación de estatus IA basado en tipo
+  const status = docData.type === 'MTC' ? 'VALIDATED' : 'READY';
+
   const data = {
     id: docId,
     ...docData,
-    status: 'READY',
+    status,
     uploadedAt: new Date().toISOString()
   };
 
@@ -106,7 +112,7 @@ export function registerDealDocument(db: Firestore, orgId: string, dealId: strin
 
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Documento validado por inteligencia regional: ${docData.name}`,
+    message: `Documento ${docData.name} procesado y validado por ARKHA AI.`,
     meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
   });
 }
