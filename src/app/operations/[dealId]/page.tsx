@@ -37,7 +37,7 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
     amber: 'text-primary border-primary/20 bg-primary/5',
     blue: 'text-[#2D7DD2] border-[#2D7DD2]/20 bg-[#2D7DD2]/5',
     green: 'text-[#00D97E] border-[#00D97E]/20 bg-[#00D97E]/5',
-    gray: 'text-[#8A9099] border-border bg-secondary/10',
+    gray: 'text-[#8A9099] border-border bg-[#0D1117]',
   };
   return (
     <Card className="rounded-sm border-border shadow-industrial p-10 bg-[#161B26] border-t-2 border-t-transparent hover:border-t-primary transition-all group">
@@ -45,7 +45,7 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
         <Icon className="h-7 w-7" />
       </div>
       <p className="font-data text-3xl font-bold text-[#F5F5F0] tracking-tighter truncate mb-3">{value}</p>
-      <p className="text-[10px] font-black text-[#8A9099] uppercase tracking-[0.4em]">{title}</p>
+      <p className="font-ui text-[10px] font-black text-[#8A9099] uppercase tracking-[0.4em]">{title}</p>
     </Card>
   );
 });
@@ -53,28 +53,39 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
 const DocRowV1 = memo(function DocRowV1({ name, status, onScan }: any) {
   const styles: any = {
     READY: 'bg-[#00D97E]/10 text-[#00D97E] border-[#00D97E]/20',
-    VALIDATED: 'bg-[#2D7DD2]/10 text-[#2D7DD2] border-[#2D7DD2]/20',
-    PENDING: 'bg-secondary text-[#8A9099] border-border',
+    VALIDATED: 'bg-[#00D97E]/10 text-[#00D97E] border-[#00D97E]/20',
+    PENDING: 'bg-[#1E2530] text-[#8A9099] border-border',
     WARNING: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
     CRITICAL: 'bg-destructive/10 text-destructive border-destructive/20',
   };
+
+  const translatedName = {
+    'CONTRACT': 'Contrato',
+    'INVOICE': 'Factura Comercial',
+    'MTC': 'Cert. de Calidad (MTC)',
+    'BILL_OF_LADING': 'Bill of Lading'
+  }[name] || name;
+
   return (
-    <tr className="group hover:bg-secondary/20 transition-colors">
+    <tr className="group hover:bg-secondary/10 transition-colors">
       <td className="px-10 py-8">
         <div className="flex items-center gap-6">
-          <div className="h-14 w-14 bg-background border border-border rounded-sm flex items-center justify-center text-secondary group-hover:text-primary transition-colors shadow-inner">
+          <div className="h-14 w-14 bg-background border border-primary/20 rounded-sm flex items-center justify-center text-secondary group-hover:text-primary transition-colors shadow-inner">
             <FileText className="h-6 w-6" />
           </div>
-          <span className="text-[11px] font-black text-[#F5F5F0] uppercase tracking-[0.2em]">{name}</span>
+          <span className="font-ui text-[11px] font-black text-[#F5F5F0] uppercase tracking-[0.2em]">{translatedName}</span>
         </div>
       </td>
       <td className="px-10 py-8">
-        <Badge variant="outline" className={`text-[8px] h-7 px-5 font-black border uppercase tracking-[0.3em] ${styles[status]}`}>{status}</Badge>
+        <Badge variant="outline" className={`text-[8px] h-7 px-5 font-black border uppercase tracking-[0.3em] flex items-center gap-2 ${styles[status]}`}>
+          {status === 'VALIDATED' && <CheckCircle className="h-3 w-3" />}
+          {status === 'VALIDATED' ? 'VALIDADO' : status}
+        </Badge>
       </td>
       <td className="px-10 py-8 text-right">
         <div className="flex justify-end gap-4">
           {status === 'PENDING' && (
-            <Button variant="ghost" size="icon" onClick={onScan} className="h-12 w-12 text-primary hover:bg-primary/10 rounded-sm">
+            <Button variant="ghost" size="icon" onClick={onScan} className="h-12 w-12 text-primary hover:bg-primary/10 rounded-sm border border-primary/20">
               <Scan className="h-6 w-6" />
             </Button>
           )}
@@ -95,13 +106,13 @@ const EscrowStepV1 = memo(function EscrowStepV1({ label, step, activeStep, icon:
         "h-16 w-16 rounded-sm flex items-center justify-center transition-all duration-700 border",
         isDone 
           ? "bg-primary text-black border-primary shadow-glow-amber scale-110" 
-          : "bg-background border-border text-secondary"
+          : "bg-[#161B26] border-border text-secondary"
       )}>
         <Icon className="h-7 w-7" />
       </div>
       <span className={cn(
         "font-data text-[9px] font-black uppercase tracking-[0.3em] text-center leading-relaxed",
-        isDone ? "text-primary" : "text-secondary"
+        isDone ? "text-primary" : "text-secondary opacity-40"
       )}>{label}</span>
     </div>
   );
@@ -131,7 +142,7 @@ const HistoryEventV1 = memo(function HistoryEventV1({ event }: any) {
           <span className="text-[#8A9099] opacity-20">•</span>
           <span className="font-data text-[9px] text-[#8A9099] uppercase tracking-widest opacity-60">{new Date(event.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
         </div>
-        <p className="text-xs font-black text-[#F5F5F0] uppercase tracking-[0.2em] leading-none">{event.meta?.type || 'EVENT_LOG'}</p>
+        <p className="font-ui text-xs font-black text-[#F5F5F0] uppercase tracking-[0.2em] leading-none">{event.meta?.type || 'EVENT_LOG'}</p>
         <p className="text-xs text-[#8A9099] font-medium leading-relaxed italic opacity-80">{event.message}</p>
       </div>
     </div>
@@ -185,7 +196,7 @@ export default function DealRoomV1Page() {
     setIsProcessing(true);
     try {
       updateDealStatus(firestore, profile.orgId, dealId as string, newStage, user.uid);
-      toast({ title: "LEDGER UPDATED", description: `OPERATION MOVED TO: ${newStage}` });
+      toast({ title: "LEDGER ACTUALIZADO", description: `OPERACIÓN MOVIDA A: ${newStage}` });
     } finally {
       setIsProcessing(false);
     }
@@ -202,7 +213,7 @@ export default function DealRoomV1Page() {
         orgId: profile.orgId,
         createdByUid: user.uid
       });
-      toast({ title: "AUDIT INITIATED", description: "TECHNICAL COMPLIANCE DOSSIER GENERATED." });
+      toast({ title: "AUDITORÍA INICIADA", description: "EXPEDIENTE TÉCNICO GENERADO." });
       router.push(`/audit/${auditId}`);
     } catch (e: any) {
       toast({ variant: 'destructive', title: "ERROR", description: e.message });
@@ -218,14 +229,14 @@ export default function DealRoomV1Page() {
       type: docName === 'MTC' ? 'MTC' : 'DOCUMENT',
       userUid: user.uid
     });
-    toast({ title: "AI SCANNING", description: `ANALYZING INTEGRITY OF ${docName}...` });
+    toast({ title: "ESCANEANDO IA", description: `ANALIZANDO INTEGRIDAD DE ${docName}...` });
   };
 
   if (isUserLoading || (user && !profile && !isDealLoading)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A] gap-6">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="font-data text-[10px] font-black text-primary uppercase tracking-[0.5em]">SYNCHRONIZING TERMINAL</p>
+        <p className="font-data text-[10px] font-black text-primary uppercase tracking-[0.5em]">SYNCING_TERMINAL</p>
       </div>
     );
   }
@@ -247,7 +258,7 @@ export default function DealRoomV1Page() {
                 <ArrowLeft className="h-7 w-7 text-primary" />
               </Button>
               <div className="flex items-center gap-8">
-                <h1 className="text-4xl font-display font-extrabold tracking-tighter text-[#F5F5F0] uppercase leading-none">{deal.commodity?.name || deal.title}</h1>
+                <h1 className="text-4xl font-display font-extrabold tracking-tighter text-[#F5F5F0] uppercase leading-none italic">{deal.commodity?.name || deal.title}</h1>
                 <Badge className="bg-primary/10 text-primary border border-primary/20 font-data font-bold uppercase tracking-[0.3em] text-[9px] h-8 px-6">
                   DEAL_REF::{deal.id.substring(deal.id.length - 8).toUpperCase()}
                 </Badge>
@@ -257,8 +268,8 @@ export default function DealRoomV1Page() {
               </div>
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={handleCreateAudit} className="rounded-sm h-16 px-10 font-black border-border bg-background text-[#8A9099] hover:text-[#F5F5F0] uppercase tracking-widest text-[10px]">
-                <ShieldCheck className="h-4 w-4 mr-3" /> AI AUDIT
+              <Button variant="outline" onClick={handleCreateAudit} className="rounded-sm h-16 px-10 font-black border-border bg-[#0A0A0A] text-[#8A9099] hover:text-[#F5F5F0] uppercase tracking-widest text-[10px]">
+                <ShieldCheck className="h-4 w-4 mr-3" /> AUDITORÍA IA
               </Button>
               <Button className="rounded-sm h-16 px-10 font-black bg-primary hover:bg-primary/90 text-black uppercase tracking-widest text-[10px] shadow-glow-amber">
                 <MessageSquare className="h-4 w-4 mr-3" /> TERMINAL_CHAT
@@ -269,32 +280,32 @@ export default function DealRoomV1Page() {
           <DealActionBanner stage={stage} amount={formattedAmount} onAction={() => handleUpdateStatus('FUNDED')} />
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <KPIStat title="DEAL VALUE" value={formattedAmount} icon={Wallet} color="amber" />
-            <KPIStat title="LOGISTICS" value={deal.transportMode} icon={Zap} color="blue" />
-            <KPIStat title="DOCUMENTATION" value={(documents?.length || 0).toString()} icon={FileText} color="gray" />
-            <KPIStat title="AI VERIFICATION" value={`${deal.verificationPct || 85}%`} icon={ShieldCheck} color="green" />
+            <KPIStat title="VALOR OPERACIÓN" value={formattedAmount} icon={Wallet} color="amber" />
+            <KPIStat title="LOGÍSTICA" value={deal.transportMode} icon={Zap} color="blue" />
+            <KPIStat title="DOCUMENTOS" value={(documents?.length || 0).toString()} icon={FileText} color="gray" />
+            <KPIStat title="VERIFICACIÓN IA" value={`${deal.verificationPct || 85}%`} icon={ShieldCheck} color="green" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-8 space-y-10">
               
               <Card className="rounded-sm border-border shadow-industrial bg-[#161B26] overflow-hidden border-t-2 border-t-primary/20">
-                <div className="p-10 border-b border-border flex justify-between items-center bg-secondary/20">
+                <div className="p-10 border-b border-border flex justify-between items-center bg-[#0D1117]">
                   <div className="flex items-center gap-6 text-[#8A9099]">
                     <FileText className="h-6 w-6 text-primary" />
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.4em]">DOCUMENT REPOSITORY</h3>
+                    <h3 className="font-ui text-[10px] font-black uppercase tracking-[0.4em]">BIBLIOTECA DE DOCUMENTACIÓN</h3>
                   </div>
-                  <Button variant="ghost" className="text-primary font-black text-[10px] uppercase tracking-widest flex gap-3 hover:bg-primary/5 px-6">
-                    <Upload className="h-4 w-4" /> UPLOAD_FILE
+                  <Button variant="ghost" className="text-primary font-black text-[10px] uppercase tracking-widest flex gap-3 hover:bg-primary/5 px-6 border border-primary/20 rounded-sm">
+                    <Upload className="h-4 w-4" /> SUBIR_ARCHIVO
                   </Button>
                 </div>
                 <CardContent className="p-0">
                   <table className="w-full text-left">
-                    <thead className="bg-background border-b border-border">
+                    <thead className="bg-[#0A0A0A] border-b border-border">
                       <tr>
-                        <th className="px-10 py-6 font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-[0.4em]">IDENTIFIER</th>
-                        <th className="px-10 py-6 font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-[0.4em]">AI_STATUS</th>
-                        <th className="px-10 py-6 font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-[0.4em] text-right">ACTIONS</th>
+                        <th className="px-10 py-6 font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-[0.4em]">IDENTIFICADOR</th>
+                        <th className="px-10 py-6 font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-[0.4em]">ESTADO_IA</th>
+                        <th className="px-10 py-6 font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-[0.4em] text-right">ACCIONES</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -317,26 +328,26 @@ export default function DealRoomV1Page() {
               <Card className="rounded-sm border-border shadow-industrial bg-[#161B26] p-12">
                 <div className="flex items-center gap-6 text-[#8A9099] mb-16">
                   <ShieldCheck className="h-6 w-6 text-primary" />
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.4em]">FINANCIAL FLOW [ESCROW]</h3>
+                  <h3 className="font-ui text-[10px] font-black uppercase tracking-[0.4em]">FLUJO FINANCIERO [ESCROW]</h3>
                 </div>
                 <div className="relative flex justify-between px-10">
-                  <div className="absolute top-8 left-24 right-24 h-[1px] bg-border -z-0" />
+                  <div className="absolute top-8 left-24 right-24 h-[2px] bg-[#1E2530] -z-0" />
                   <EscrowStepV1 label="ESCROW_INIT" step={1} activeStep={getStepFromStage(stage)} icon={CheckCircle} />
-                  <EscrowStepV1 label="CAPITAL_DEPOSITED" step={2} activeStep={getStepFromStage(stage)} icon={Wallet} />
-                  <EscrowStepV1 label="TECHNICAL_OK" step={3} activeStep={getStepFromStage(stage)} icon={FileSearch} />
-                  <EscrowStepV1 label="SETTLEMENT" step={4} activeStep={getStepFromStage(stage)} icon={CheckCircle2} />
+                  <EscrowStepV1 label="FONDOS_DEPOSITADOS" step={2} activeStep={getStepFromStage(stage)} icon={Wallet} />
+                  <EscrowStepV1 label="DOCS_VALIDADOS" step={3} activeStep={getStepFromStage(stage)} icon={FileSearch} />
+                  <EscrowStepV1 label="PAGO_LIBERADO" step={4} activeStep={getStepFromStage(stage)} icon={CheckCircle2} />
                 </div>
                 {stage === 'FUNDED' && (
                   <div className="mt-16 flex justify-center">
                     <Button onClick={() => handleUpdateStatus('INSPECTION')} className="rounded-sm h-16 px-12 font-black uppercase tracking-[0.2em] text-[10px] bg-primary text-black shadow-glow-amber">
-                      INITIATE TECHNICAL INSPECTION
+                      INICIAR INSPECCIÓN TÉCNICA
                     </Button>
                   </div>
                 )}
                 {stage === 'INSPECTION' && (
                   <div className="mt-16 flex justify-center">
                     <Button onClick={() => handleUpdateStatus('SETTLED')} className="rounded-sm h-16 px-12 font-black uppercase tracking-[0.2em] text-[10px] bg-[#00D97E] text-black shadow-[0_0_20px_rgba(0,217,126,0.3)]">
-                      AUTHORIZE FINAL SETTLEMENT
+                      AUTORIZAR LIQUIDACIÓN FINAL
                     </Button>
                   </div>
                 )}
@@ -346,14 +357,14 @@ export default function DealRoomV1Page() {
 
             <div className="lg:col-span-4 h-full">
               <Card className="rounded-sm border-border shadow-industrial bg-[#161B26] flex flex-col h-full min-h-[700px] overflow-hidden border-l-2 border-l-primary/10">
-                <div className="p-10 border-b border-border bg-secondary/20 flex justify-between items-center">
+                <div className="p-10 border-b border-border bg-[#0D1117] flex justify-between items-center">
                   <div className="flex items-center gap-6 text-[#8A9099]">
                     <Clock className="h-6 w-6 text-primary" />
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.4em]">REAL-TIME LEDGER</h3>
+                    <h3 className="font-ui text-[10px] font-black uppercase tracking-[0.4em]">HISTORIAL VIVO [LEDGER]</h3>
                   </div>
                   <Badge className="bg-[#00D97E]/10 text-[#00D97E] border border-[#00D97E]/20 text-[8px] font-black uppercase tracking-[0.3em] px-4 h-7">SYNCED</Badge>
                 </div>
-                <CardContent className="p-10 flex-1 overflow-auto bg-background/20">
+                <CardContent className="p-10 flex-1 overflow-auto bg-[#0A0A0A]/40">
                   <div className="space-y-12">
                     {events && events.length > 0 ? (
                       events.sort((a,b) => b.ts.localeCompare(a.ts)).map((e, i) => (
@@ -385,32 +396,32 @@ function DealActionBanner({ stage, amount, onAction }: any) {
             <AlertTriangle className="h-10 w-10 text-black" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-3xl font-display font-black uppercase tracking-widest leading-none">ACTION REQUIRED: CAPITAL FUNDING</h3>
-            <p className="text-black/70 text-[10px] font-black uppercase tracking-[0.2em]">DEPOSIT {amount} INTO ARKHA ESCROW TO ACTIVATE LOGISTICS NODES.</p>
+            <h3 className="text-3xl font-display font-black uppercase tracking-widest leading-none italic">ACCIÓN REQUERIDA: FONDEAR OPERACIÓN</h3>
+            <p className="text-black/70 font-ui text-[10px] font-black uppercase tracking-[0.2em]">DEPOSITA {amount} EN EL ESCROW DE ARKHA PARA ACTIVAR LOS NODOS DE LOGÍSTICA.</p>
           </div>
         </div>
         <Button onClick={onAction} className="bg-black text-primary hover:bg-black/90 rounded-sm h-18 px-16 font-black text-xs uppercase tracking-[0.3em] shadow-2xl transition-all hover:scale-105 active:scale-95 py-6">
-          FUND {amount}
+          FONDEAR {amount}
         </Button>
       </div>
     );
   }
 
   const stages: any = {
-    FUNDED: { color: 'bg-[#2D7DD2]', text: 'CAPITAL SECURED: PENDING INSPECTION', icon: Wallet },
-    INSPECTION: { color: 'bg-primary', text: 'INSPECTION ACTIVE: VALIDATING MTC DATA', icon: Scan, textColor: 'text-black' },
-    SETTLED: { color: 'bg-[#00D97E]', text: 'DEAL SETTLED: OPERATION CONCLUDED', icon: CheckCircle2, textColor: 'text-black' },
+    FUNDED: { color: 'bg-[#161B26] border border-[#2D7DD2]/30', text: 'OPERACIÓN FONDEADA: ESPERANDO INSPECCIÓN', icon: Wallet, textColor: 'text-[#2D7DD2]' },
+    INSPECTION: { color: 'bg-primary', text: 'INSPECCIÓN EN CURSO: VALIDANDO DATOS MTC', icon: Scan, textColor: 'text-black' },
+    SETTLED: { color: 'bg-[#00D97E]', text: 'OPERACIÓN LIQUIDADA: FLUJO CONCLUIDO', icon: CheckCircle2, textColor: 'text-black' },
   };
 
   const current = stages[stage];
   if (!current) return null;
 
   return (
-    <div className={`${current.color} ${current.textColor || 'text-[#F5F5F0]'} p-12 rounded-sm shadow-industrial flex items-center gap-10 border-l-8 border-l-black/30 transition-all`}>
+    <div className={cn("p-12 rounded-sm shadow-industrial flex items-center gap-10 border-l-8 border-l-black/30 transition-all", current.color, current.textColor)}>
       <div className="h-16 w-16 bg-black/10 rounded-sm flex items-center justify-center">
         <current.icon className="h-9 w-9" />
       </div>
-      <h3 className="text-2xl font-display font-black uppercase tracking-[0.2em]">{current.text}</h3>
+      <h3 className="text-2xl font-display font-black uppercase tracking-[0.2em] italic">{current.text}</h3>
     </div>
   );
 }
