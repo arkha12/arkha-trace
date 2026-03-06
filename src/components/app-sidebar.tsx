@@ -64,35 +64,35 @@ export function AppSidebar() {
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-slate-800 bg-[#020617] text-white">
-      <SidebarHeader className="p-4 border-b border-slate-800">
+    <Sidebar collapsible="icon" className="border-r border-border bg-[#0D1117] text-[#8A9099]">
+      <SidebarHeader className="p-6 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-            <Zap className="h-5 w-5 text-white fill-white" />
+          <div className="h-9 w-9 bg-primary rounded-sm flex items-center justify-center shadow-glow-amber">
+            <Zap className="h-5 w-5 text-black fill-black" />
           </div>
-          <span className="text-xl font-black italic tracking-tighter group-data-[collapsible=icon]:hidden">
+          <span className="text-2xl font-display font-extrabold italic tracking-tighter text-[#F5F5F0] group-data-[collapsible=icon]:hidden">
             arkha.
           </span>
         </div>
       </SidebarHeader>
       
-      <SidebarContent className="py-6 px-3">
-        <SidebarMenu>
+      <SidebarContent className="py-8 px-4">
+        <SidebarMenu className="gap-2">
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton 
                 asChild 
                 isActive={pathname === item.href}
-                className={`w-full transition-all duration-200 h-11 rounded-xl px-3 group-data-[collapsible=icon]:justify-center ${
+                className={`w-full transition-all duration-300 h-12 rounded-sm px-4 group-data-[collapsible=icon]:justify-center ${
                   pathname === item.href 
-                    ? 'bg-primary text-white hover:bg-primary/90' 
-                    : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'
+                    ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                    : 'text-[#8A9099] hover:bg-secondary hover:text-[#F5F5F0]'
                 }`}
                 tooltip={item.label}
               >
                 <Link href={item.href}>
-                  <item.icon className={`h-5 w-5 ${pathname === item.href ? 'text-white' : 'text-slate-400'}`} />
-                  <span className="font-bold text-sm group-data-[collapsible=icon]:hidden">
+                  <item.icon className={`h-5 w-5 ${pathname === item.href ? 'text-primary' : 'text-[#8A9099]'}`} />
+                  <span className="font-bold text-xs uppercase tracking-widest group-data-[collapsible=icon]:hidden">
                     {item.label}
                   </span>
                 </Link>
@@ -101,59 +101,59 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
         
-        <SidebarSeparator className="my-6 bg-slate-800" />
+        <SidebarSeparator className="my-8 bg-border" />
         
-        <SidebarMenu>
+        <SidebarMenu className="gap-2">
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton 
-                  className="text-slate-400 hover:bg-slate-800/50 hover:text-white h-11 rounded-xl px-3"
+                  className="text-[#8A9099] hover:bg-secondary hover:text-[#F5F5F0] h-12 rounded-sm px-4"
                   tooltip={t.sidebar.language}
                 >
                   <Globe className="h-5 w-5" />
-                  <span className="font-bold text-sm group-data-[collapsible=icon]:hidden">
-                    {language === 'es' ? 'Español' : 'English'}
+                  <span className="font-bold text-xs uppercase tracking-widest group-data-[collapsible=icon]:hidden">
+                    {language === 'es' ? 'ESPAÑOL' : 'ENGLISH'}
                   </span>
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-xl border-slate-800 bg-[#020617] text-white">
-                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-bold focus:bg-primary focus:text-white cursor-pointer">Español</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-bold focus:bg-primary focus:text-white cursor-pointer">English</DropdownMenuItem>
+              <DropdownMenuContent align="end" className="rounded-sm border-border bg-[#0D1117] text-[#F5F5F0]">
+                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-bold focus:bg-primary focus:text-black cursor-pointer">ESPAÑOL</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-bold focus:bg-primary focus:text-black cursor-pointer">ENGLISH</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
           
           <SidebarMenuItem>
             <SidebarMenuButton 
-              className="text-slate-400 hover:bg-slate-800/50 hover:text-white h-11 rounded-xl px-3"
+              className="text-[#8A9099] hover:bg-secondary hover:text-[#F5F5F0] h-12 rounded-sm px-4"
               tooltip={t.sidebar.settings}
             >
               <Settings className="h-5 w-5" />
-              <span className="font-bold text-sm group-data-[collapsible=icon]:hidden">{t.sidebar.settings}</span>
+              <span className="font-bold text-xs uppercase tracking-widest group-data-[collapsible=icon]:hidden">{t.sidebar.settings}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-slate-800">
-        <div className="flex flex-col gap-4">
+      <SidebarFooter className="p-6 border-t border-border">
+        <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:hidden">
-            <div className="h-10 w-10 rounded-xl bg-slate-800 flex items-center justify-center font-bold text-slate-400 border border-slate-700">
+            <div className="h-10 w-10 rounded-sm bg-secondary flex items-center justify-center font-data font-bold text-primary border border-border">
               {profile?.orgId?.substring(0, 2).toUpperCase() || <User className="h-5 w-5" />}
             </div>
             <div className="overflow-hidden">
-              <p className="text-xs font-black truncate text-white">{profile?.email || 'Usuario Arkha'}</p>
-              <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">{profile?.role || 'Visitante'}</p>
+              <p className="text-[11px] font-bold truncate text-[#F5F5F0]">{profile?.email || 'USUARIO ARKHA'}</p>
+              <p className="text-[9px] text-primary font-bold uppercase tracking-widest">{profile?.role || 'OPERATOR'}</p>
             </div>
           </div>
           <Button 
             variant="ghost" 
             onClick={() => signOut(auth)} 
-            className="w-full justify-start text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded-xl px-3"
+            className="w-full justify-start text-[#8A9099] hover:text-destructive hover:bg-destructive/10 rounded-sm px-4 h-11"
           >
             <LogOut className="h-5 w-5 mr-3" />
-            <span className="font-bold group-data-[collapsible=icon]:hidden">{t.sidebar.logout}</span>
+            <span className="font-bold text-xs uppercase tracking-widest group-data-[collapsible=icon]:hidden">{t.sidebar.logout}</span>
           </Button>
         </div>
       </SidebarFooter>

@@ -4,67 +4,45 @@
 
 @layer base {
   :root {
-    /* Nowports Inspired Palette - Vibrant Indigo & Clean White */
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 241 62% 59%; /* Nowports Indigo */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 241 62% 95%;
-    --secondary-foreground: 241 62% 20%;
-    --muted: 210 20% 94%;
-    --muted-foreground: 215 16% 40%;
-    --accent: 241 62% 95%;
-    --accent-foreground: 241 62% 30%;
-    --destructive: 0 70% 45%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 241 62% 59%;
-    --radius: 0.5rem;
+    /* ARKHA INDUSTRIAL LUXURY PALETTE */
+    --background: 220 20% 4%;    /* #0A0A0A - Negro Carbón */
+    --foreground: 60 11% 96%;   /* #F5F5F0 - Blanco Hueso */
+    
+    --card: 221 27% 12%;        /* #161B26 - Superficie Elevada */
+    --card-foreground: 60 11% 96%;
+    
+    --popover: 221 27% 12%;
+    --popover-foreground: 60 11% 96%;
+    
+    --primary: 38 79% 56%;      /* #E8A838 - Ámbar Acero */
+    --primary-foreground: 220 20% 4%;
+    
+    --secondary: 217 23% 15%;   /* #1E2530 - Metálico Sutil */
+    --secondary-foreground: 60 11% 96%;
+    
+    --muted: 217 23% 15%;
+    --muted-foreground: 216 7% 60%; /* #8A9099 */
+    
+    --accent: 38 79% 56%;
+    --accent-foreground: 220 20% 4%;
+    
+    --destructive: 355 77% 56%; /* #E63946 */
+    --destructive-foreground: 60 11% 96%;
+    
+    --border: 217 23% 15%;
+    --input: 217 23% 15%;
+    --ring: 38 79% 56%;
+    
+    --radius: 0.25rem; /* Industrial, no redondeado */
 
-    --sidebar-background: 241 62% 59%; /* Vibrant Indigo */
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 0 0% 100%;
-    --sidebar-primary-foreground: 241 62% 59%;
-    --sidebar-accent: 241 62% 54%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 241 62% 64%;
-    --sidebar-ring: 241 62% 59%;
-  }
-
-  .dark {
-    --background: 222 47% 4%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 6%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 6%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 241 62% 65%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 222 47% 10%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 222 47% 10%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 241 62% 15%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 47% 12%;
-    --input: 222 47% 12%;
-    --ring: 241 62% 65%;
-
-    --sidebar-background: 241 62% 5%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 241 62% 59%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 241 62% 10%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 241 62% 15%;
-    --sidebar-ring: 241 62% 59%;
+    --sidebar-background: 220 30% 6%; /* #0D1117 */
+    --sidebar-foreground: 216 7% 60%;
+    --sidebar-primary: 38 79% 56%;
+    --sidebar-primary-foreground: 220 20% 4%;
+    --sidebar-accent: 217 23% 15%;
+    --sidebar-accent-foreground: 60 11% 96%;
+    --sidebar-border: 217 23% 15%;
+    --sidebar-ring: 38 79% 56%;
   }
 }
 
@@ -73,11 +51,25 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans tracking-tight;
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', sans-serif;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-bold tracking-tight;
-  }
+}
+
+/* Custom Typography Classes */
+.font-display { font-family: 'Syne', sans-serif; }
+.font-data { font-family: 'IBM Plex Mono', monospace; }
+.font-ui { font-family: 'DM Sans', sans-serif; }
+
+/* Pulse Animation for Live Status */
+@keyframes pulse-dot {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 217, 126, 0.4); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 217, 126, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 217, 126, 0); }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s infinite;
 }
 
 @keyframes scan-line {
@@ -87,18 +79,19 @@
 }
 
 .animate-scan-line {
-  animation: scan-line 2.5s ease-in-out infinite;
+  animation: scan-line 3s ease-in-out infinite;
 }
 
-@keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-.animate-pulse-soft {
-  animation: pulse-soft 2s infinite;
-}
-
+/* Industrial Scanner Overlay */
 .scanner-overlay {
-  background: linear-gradient(to bottom, transparent 40%, rgba(var(--primary), 0.1) 50%, transparent 60%);
+  background: linear-gradient(to bottom, transparent 40%, rgba(232, 168, 56, 0.1) 50%, transparent 60%);
+}
+
+/* Luxury Shadows */
+.shadow-industrial {
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.shadow-glow-amber {
+  box-shadow: 0 0 20px -5px rgba(232, 168, 56, 0.3);
 }

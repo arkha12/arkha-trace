@@ -8,7 +8,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 
 export const metadata: Metadata = {
   title: 'ARKHA | Autonomous Commerce Platform',
-  description: 'Automatización logística y control de calidad con IA para la industria del acero en la frontera de Tijuana.',
+  description: 'Infraestructura digital para el comercio global de commodities. Automatización logística y control de calidad con IA.',
 };
 
 export default function RootLayout({
@@ -21,9 +21,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased bg-background text-foreground transition-colors duration-300">
+      <body className="font-ui antialiased bg-background text-foreground selection:bg-primary/30">
         <ThemeProvider>
           <LanguageProvider>
             <FirebaseClientProvider>
