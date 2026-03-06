@@ -21,6 +21,9 @@ export interface DealPayload {
   currency: 'USD' | 'USDC';
   transportMode: 'MARITIME' | 'TERRESTRIAL' | 'AIR';
   createdByUid: string;
+  // Campos de trazabilidad solicitados
+  sourceMarketplace?: boolean;
+  commodityId?: string;
 }
 
 /**
