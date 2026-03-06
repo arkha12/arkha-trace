@@ -7,14 +7,11 @@ import {
   Handshake, 
   Store, 
   ShieldCheck, 
-  History, 
-  Wallet, 
   Settings, 
   LogOut,
-  ChevronRight,
+  Globe,
   User,
-  FileSearch,
-  Globe
+  FileSearch
 } from 'lucide-react';
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -27,7 +24,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuAction,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
@@ -42,7 +38,7 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/components/language-context';
 
 export function AppSidebar() {
-  const { user } = userUser();
+  const { user } = useUser();
   const { auth, firestore } = useFirebase();
   const pathname = usePathname();
   const { language, setLanguage, t } = useLanguage();
@@ -60,39 +56,38 @@ export function AppSidebar() {
     { icon: Store, label: t.sidebar.marketplace, href: '/marketplace' },
     { icon: ShieldCheck, label: t.sidebar.agent, href: '/compliance' },
     { icon: FileSearch, label: t.sidebar.audit, href: '/audit' },
-    { icon: Wallet, label: t.sidebar.payments, href: '#' },
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border bg-[#111318] text-[#8A9099]">
-      <SidebarHeader className="p-8 border-b border-border">
+    <Sidebar collapsible="icon" className="border-r border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))]">
+      <SidebarHeader className="p-6">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-primary rounded-lg flex items-center justify-center shadow-lg">
-            <Zap className="h-6 w-6 text-black" />
+          <div className="h-8 w-8 bg-primary rounded-md flex items-center justify-center shadow-[0_0_15px_rgba(79,142,247,0.3)]">
+            <Zap className="h-5 w-5 text-white" />
           </div>
-          <span className="text-2xl font-extrabold italic tracking-tighter text-[#F5F5F0] group-data-[collapsible=icon]:hidden">
+          <span className="text-xl font-extrabold tracking-tighter text-[hsl(var(--foreground))] group-data-[collapsible=icon]:hidden">
             arkha.
           </span>
         </div>
       </SidebarHeader>
       
-      <SidebarContent className="py-8 px-4">
-        <SidebarMenu className="gap-2">
+      <SidebarContent className="py-4 px-3">
+        <SidebarMenu className="gap-1">
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton 
                 asChild 
                 isActive={pathname === item.href}
-                className={`w-full transition-all duration-200 h-12 rounded-lg px-4 border-l-2 ${
+                className={`w-full transition-all duration-150 h-9 rounded-md px-3 ${
                   pathname === item.href 
-                    ? 'bg-[#E8A838]/12 text-primary border-primary' 
-                    : 'text-[#8A9099] hover:bg-white/5 hover:text-white border-transparent'
+                    ? 'bg-[rgba(79,142,247,0.12)] text-primary' 
+                    : 'hover:bg-white/[0.03] hover:text-[hsl(var(--foreground))]'
                 }`}
                 tooltip={item.label}
               >
                 <Link href={item.href}>
-                  <item.icon className={`h-5 w-5 ${pathname === item.href ? 'text-primary' : ''}`} />
-                  <span className="font-bold text-[12px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">
+                  <item.icon className={`h-4 w-4 ${pathname === item.href ? 'text-primary' : ''}`} />
+                  <span className="font-semibold text-[13px] group-data-[collapsible=icon]:hidden">
                     {item.label}
                   </span>
                 </Link>
@@ -101,57 +96,54 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
         
-        <SidebarSeparator className="my-8 bg-border/50" />
+        <div className="mt-8 px-3 group-data-[collapsible=icon]:hidden">
+          <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-muted))] mb-4">Sistema</p>
+        </div>
         
-        <SidebarMenu className="gap-2">
+        <SidebarMenu className="gap-1 px-3">
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="text-[#8A9099] hover:bg-white/5 h-12 rounded-lg px-4" tooltip={t.sidebar.language}>
-                  <Globe className="h-5 w-5" />
-                  <span className="font-bold text-[11px] uppercase tracking-[1px] group-data-[collapsible=icon]:hidden">
-                    {language === 'es' ? 'ESPAÑOL' : 'ENGLISH'}
+                <SidebarMenuButton className="hover:bg-white/[0.03] h-9 rounded-md px-3" tooltip={t.sidebar.language}>
+                  <Globe className="h-4 w-4" />
+                  <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">
+                    {language === 'es' ? 'Español' : 'English'}
                   </span>
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-xl border-border bg-[#161B26] text-[#F5F5F0] shadow-arkha-modal">
-                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-bold focus:bg-primary focus:text-black cursor-pointer uppercase">ESPAÑOL</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-bold focus:bg-primary focus:text-black cursor-pointer uppercase">ENGLISH</DropdownMenuItem>
+              <DropdownMenuContent align="end" className="rounded-xl border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] text-[hsl(var(--foreground))] shadow-modal">
+                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-semibold focus:bg-primary focus:text-white cursor-pointer">Español</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-semibold focus:bg-primary focus:text-white cursor-pointer">English</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
           
           <SidebarMenuItem>
-            <SidebarMenuButton className="text-[#8A9099] hover:bg-white/5 h-12 rounded-lg px-4" tooltip={t.sidebar.settings}>
-              <Settings className="h-5 w-5" />
-              <span className="font-bold text-[11px] uppercase tracking-[1px] group-data-[collapsible=icon]:hidden">{t.sidebar.settings}</span>
+            <SidebarMenuButton className="hover:bg-white/[0.03] h-9 rounded-md px-3" tooltip={t.sidebar.settings}>
+              <Settings className="h-4 w-4" />
+              <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">{t.sidebar.settings}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-8 border-t border-border">
-        <div className="flex flex-col gap-6">
+      <SidebarFooter className="p-4 border-t border-[hsl(var(--border-subtle))]">
+        <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:hidden">
-            <div className="h-10 w-10 rounded-lg bg-[#161B26] flex items-center justify-center font-data font-bold text-primary border border-border">
-              {profile?.orgId?.substring(0, 2).toUpperCase() || <User className="h-5 w-5" />}
+            <div className="h-9 w-9 rounded-md bg-[hsl(var(--bg-elevated))] flex items-center justify-center font-data font-bold text-primary border border-[hsl(var(--border-default))]">
+              {profile?.orgId?.substring(0, 2).toUpperCase() || <User className="h-4 w-4" />}
             </div>
             <div className="overflow-hidden">
-              <p className="text-[12px] font-bold truncate text-[#F5F5F0]">{profile?.email || 'ARKHA USER'}</p>
-              <p className="text-[10px] text-primary font-bold uppercase tracking-[2px]">{profile?.role || 'OPERATOR'}</p>
+              <p className="text-[12px] font-semibold truncate text-[hsl(var(--foreground))]">{profile?.email || 'ARKHA User'}</p>
+              <p className="text-[10px] text-[hsl(var(--text-secondary))] font-bold uppercase tracking-[1px]">{profile?.role || 'Operator'}</p>
             </div>
           </div>
-          <Button variant="ghost" onClick={() => signOut(auth)} className="w-full justify-start text-[#4A5260] hover:text-destructive hover:bg-destructive/10 rounded-lg h-11 px-4">
-            <LogOut className="h-5 w-5 mr-3" />
-            <span className="font-bold text-[11px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">{t.sidebar.logout}</span>
+          <Button variant="ghost" onClick={() => signOut(auth)} className="w-full justify-start text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--red))] hover:bg-[rgba(248,113,113,0.1)] rounded-md h-9 px-3">
+            <LogOut className="h-4 w-4 mr-3" />
+            <span className="font-semibold text-[13px] group-data-[collapsible=icon]:hidden">{t.sidebar.logout}</span>
           </Button>
         </div>
       </SidebarFooter>
     </Sidebar>
   );
-}
-
-function userUser() {
-  const { user } = useUser();
-  return { user };
 }

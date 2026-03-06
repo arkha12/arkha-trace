@@ -4,73 +4,62 @@
 
 @layer base {
   :root {
-    /* ARKHA v2.0 DESIGN SYSTEM TOKENS */
-    --background: 0 0% 4%;        /* #0A0A0A - Base Background */
-    --foreground: 60 11% 96%;     /* #F5F5F0 - Primary Text */
-    
-    --card: 221 27% 12%;          /* #161B26 - Elevated Surface */
-    --card-foreground: 60 11% 96%;
-    
-    --popover: 221 27% 12%;
-    --popover-foreground: 60 11% 96%;
-    
-    --primary: 38 79% 56%;        /* #E8A838 - Amber Acero */
-    --primary-foreground: 0 0% 4%;
-    
-    --secondary: 220 17% 8%;      /* #111318 - Surface Background */
-    --secondary-foreground: 60 11% 96%;
-    
-    --muted: 220 17% 8%;
-    --muted-foreground: 216 7% 60%; /* #8A9099 */
-    
-    --accent: 38 79% 56%;
-    --accent-foreground: 0 0% 4%;
-    
-    --destructive: 355 77% 56%;   /* #E63946 */
-    --destructive-foreground: 60 11% 96%;
-    
-    --border: 217 23% 15%;        /* #1E2530 */
-    --input: 222 28% 7%;          /* #0D1117 */
-    --ring: 38 79% 56%;
-    
-    --radius: 0.75rem; /* Estandarizado a 12px para cards */
+    /* FONDOS - Escala Linear */
+    --bg-canvas: 240 25% 2%;    /* #060608 */
+    --bg-base: 225 25% 7%;      /* #0C0E14 */
+    --bg-surface: 225 30% 10%;  /* #111520 */
+    --bg-elevated: 228 35% 14%; /* #161B2E */
+    --bg-overlay: 230 40% 18%;  /* #1C2340 */
+    --bg-input: 225 28% 8%;     /* #0E1119 */
 
-    --sidebar-background: 220 17% 8%; /* #111318 */
-    --sidebar-foreground: 216 7% 60%;
-    --sidebar-primary: 38 79% 56%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 217 23% 15%;
-    --sidebar-accent-foreground: 60 11% 96%;
-    --sidebar-border: 217 23% 15%;
-    --sidebar-ring: 38 79% 56%;
+    /* BORDES */
+    --border-subtle: 230 35% 15%;  /* #1A1F35 */
+    --border-default: 230 30% 20%; /* #222840 */
+    --border-strong: 230 35% 28%;  /* #2D3560 */
+
+    /* ACENTO PRIMARIO - Azul Eléctrico */
+    --primary: 217 91% 64%;        /* #4F8EF7 */
+    --primary-foreground: 0 0% 100%;
+    
+    /* ACENTOS ESTADO */
+    --green: 158 64% 52%;          /* #34D399 */
+    --amber: 38 92% 50%;           /* #F59E0B */
+    --red: 0 91% 71%;              /* #F87171 */
+
+    /* TEXTO */
+    --foreground: 225 20% 93%;     /* #E8EAF0 */
+    --text-secondary: 225 10% 68%; /* #6B7280 */
+    --text-muted: 225 15% 25%;     /* #374151 */
+
+    --radius: 0.5rem;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
   }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/30;
+    @apply bg-[hsl(var(--bg-base))] text-foreground antialiased selection:bg-primary/30;
   }
   
-  h1 { @apply text-[32px] font-extrabold tracking-[-0.02em] leading-tight; }
-  h2 { @apply text-[20px] font-bold tracking-[-0.01em]; }
-  h3 { @apply text-[16px] font-semibold tracking-[0]; }
+  h1 { @apply text-[32px] font-extrabold tracking-[-0.025em] leading-tight; }
+  h2 { @apply text-[20px] font-bold tracking-[-0.02em]; }
+  h3 { @apply text-[15px] font-semibold tracking-[-0.01em]; }
 }
 
 /* Tipografía de Datos y IDs */
 .font-data { font-family: 'JetBrains Mono', monospace; }
 
-/* Sistema de Espaciado y Sombras */
-.shadow-arkha {
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+/* Scrollbar Linear Style */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+  background: hsl(var(--border-strong)); 
+  border-radius: 10px; 
 }
-
-.shadow-arkha-modal {
-  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
-}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 
 /* Animaciones del Sistema */
 @keyframes scan-line {
@@ -78,19 +67,19 @@
   50% { opacity: 0.8; }
   100% { top: 100%; opacity: 0.1; }
 }
-
 .animate-scan { animation: scan-line 4s ease-in-out infinite; }
 
-@keyframes pulse-dot {
-  0% { transform: scale(0.9); opacity: 0.5; }
-  50% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(0.9); opacity: 0.5; }
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 0 0 rgba(79, 142, 247, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(79, 142, 247, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 142, 247, 0); }
+}
+.pulse-primary { animation: pulse-glow 2s infinite; }
+
+.shadow-linear {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.3);
 }
 
-.pulse-green { animation: pulse-dot 2s infinite; }
-
-/* Custom Scrollbar */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0A0A0A; }
-::-webkit-scrollbar-thumb { background: #1E2530; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #E8A838; }
+.shadow-modal {
+  box-shadow: 0 24px 64px rgba(0,0,0,0.7), 0 0 0 1px hsl(var(--border-subtle));
+}
