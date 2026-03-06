@@ -9,6 +9,7 @@ import { SidebarInset } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetTrigger } from '@/components/ui/sheet';
 import { 
   ArrowLeft, 
   MessageSquare, 
@@ -28,6 +29,7 @@ import {
 } from 'lucide-react';
 import { updateDealStatus, registerDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
+import { ChatRoom } from '@/components/chat-room';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -165,6 +167,7 @@ export default function DealRoomV1Page() {
   const { toast } = useToast();
   
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile } = useDoc(profileRef);
@@ -272,9 +275,23 @@ export default function DealRoomV1Page() {
               <Button variant="outline" onClick={handleCreateAudit} className="h-10 px-6 font-bold border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase text-[11px] tracking-wider">
                 <ShieldCheck className="h-4 w-4 mr-2" /> AUDITORÍA IA
               </Button>
-              <Button className="h-10 px-6 bg-primary hover:bg-[hsl(var(--primary))] text-white font-bold uppercase text-[11px] tracking-wider shadow-lg">
-                <MessageSquare className="h-4 w-4 mr-2" /> CHAT ROOM
-              </Button>
+              
+              <Sheet open={isChatOpen} onOpenChange={setIsChatOpen}>
+                <SheetTrigger asChild>
+                  <Button className="h-10 px-6 bg-primary hover:bg-[hsl(var(--primary))] text-white font-bold uppercase text-[11px] tracking-wider shadow-lg">
+                    <MessageSquare className="h-4 w-4 mr-2" /> CHAT ROOM
+                  </Button>
+                </SheetTrigger>
+                {deal && profile && (
+                  <ChatRoom 
+                    dealId={deal.id} 
+                    orgId={profile.orgId} 
+                    dealTitle={deal.title || deal.commodity?.name} 
+                    counterpartName={deal.counterpartName}
+                    buyerOrgId={deal.buyerOrgId}
+                  />
+                )}
+              </Sheet>
             </div>
           </header>
 
