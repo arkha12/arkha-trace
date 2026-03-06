@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, memo } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collectionGroup, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
@@ -44,6 +43,80 @@ const MARKET_INDICES = [
   { name: 'Crude Oil WTI', value: '$83.40', change: '+2.4%', up: true, unit: 'bbl' },
   { name: 'Copper LME', value: '$8,920.00', change: '+0.8%', up: true, unit: 'ton' },
 ];
+
+const DetailItem = memo(function DetailItem({ icon: Icon, label, value, highlight }: any) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1.5 text-slate-400">
+        <Icon className="h-3 w-3" />
+        <span className="text-[8px] font-black uppercase tracking-widest">{label}</span>
+      </div>
+      <p className={`text-xs font-bold truncate ${highlight ? 'text-primary' : 'text-slate-800'}`}>{value}</p>
+    </div>
+  );
+});
+
+const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQuote }: any) {
+  return (
+    <Card className="rounded-[40px] border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group overflow-hidden flex flex-col">
+      <div className="h-3 bg-primary/10 group-hover:bg-primary transition-colors duration-500" />
+      <CardContent className="p-7 space-y-6 flex-1">
+        <div className="flex justify-between items-start">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Badge className="bg-emerald-50 text-emerald-600 border-none text-[8px] font-black h-5 px-2">
+                {listing.verification || 'VERIFIED'}
+              </Badge>
+              {listing.signal && (
+                <span className="text-[9px] font-black text-primary animate-pulse tracking-tight">{listing.signal}</span>
+              )}
+            </div>
+            <h3 className="text-xl font-black text-slate-900 tracking-tighter leading-none pt-2 group-hover:text-primary transition-colors">
+              {listing.commodity}
+            </h3>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{listing.grade || 'Industrial Grade'}</p>
+          </div>
+          <div className="text-right">
+            <div className="text-2xl font-black text-primary tracking-tighter">${listing.price?.toLocaleString()}</div>
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">/ {listing.unit}</div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-slate-50">
+          <DetailItem icon={Anchor} label="Puerto Origen" value={listing.originPort} />
+          <DetailItem icon={Globe} label="País" value={listing.supplierCountry || 'Mexico'} />
+          <DetailItem icon={Briefcase} label="Incoterm" value={listing.incoterm || 'FOB'} />
+          <DetailItem icon={Scale} label="Pedido Mín." value={`${listing.moq} ${listing.unit}`} />
+          <DetailItem icon={Clock} label="Lead Time" value={listing.leadTime} />
+          <DetailItem icon={ShieldCheck} label="Trust Score" value={`${listing.trustScore}%`} highlight />
+        </div>
+
+        <div className="space-y-3 pt-4">
+          <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-100">
+            <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight">Documentación validada por IA</span>
+          </div>
+          
+          <div className="flex gap-2">
+            <Button 
+              variant="outline"
+              onClick={onRequestQuote}
+              className="flex-1 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-slate-50 hover:border-primary/20 transition-all"
+            >
+              Solicitar Cotización
+            </Button>
+            <Button 
+              onClick={onOpenDeal}
+              className="flex-1 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest group-hover:bg-primary transition-all flex items-center justify-center gap-2 shadow-lg group-hover:shadow-primary/20"
+            >
+              Abrir Deal Room <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+});
 
 export default function MarketplacePage() {
   const { user } = useUser();
@@ -228,80 +301,6 @@ export default function MarketplacePage() {
           </div>
         </div>
       </SidebarInset>
-    </div>
-  );
-}
-
-function ListingCard({ listing, onOpenDeal, onRequestQuote }: any) {
-  return (
-    <Card className="rounded-[40px] border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group overflow-hidden flex flex-col">
-      <div className="h-3 bg-primary/10 group-hover:bg-primary transition-colors duration-500" />
-      <CardContent className="p-7 space-y-6 flex-1">
-        <div className="flex justify-between items-start">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge className="bg-emerald-50 text-emerald-600 border-none text-[8px] font-black h-5 px-2">
-                {listing.verification || 'VERIFIED'}
-              </Badge>
-              {listing.signal && (
-                <span className="text-[9px] font-black text-primary animate-pulse tracking-tight">{listing.signal}</span>
-              )}
-            </div>
-            <h3 className="text-xl font-black text-slate-900 tracking-tighter leading-none pt-2 group-hover:text-primary transition-colors">
-              {listing.commodity}
-            </h3>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{listing.grade || 'Industrial Grade'}</p>
-          </div>
-          <div className="text-right">
-            <div className="text-2xl font-black text-primary tracking-tighter">${listing.price?.toLocaleString()}</div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">/ {listing.unit}</div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-slate-50">
-          <DetailItem icon={Anchor} label="Puerto Origen" value={listing.originPort} />
-          <DetailItem icon={Globe} label="País" value={listing.supplierCountry || 'Mexico'} />
-          <DetailItem icon={Briefcase} label="Incoterm" value={listing.incoterm || 'FOB'} />
-          <DetailItem icon={Scale} label="Pedido Mín." value={`${listing.moq} ${listing.unit}`} />
-          <DetailItem icon={Clock} label="Lead Time" value={listing.leadTime} />
-          <DetailItem icon={ShieldCheck} label="Trust Score" value={`${listing.trustScore}%`} highlight />
-        </div>
-
-        <div className="space-y-3 pt-4">
-          <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-100">
-            <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight">Documentación validada por IA</span>
-          </div>
-          
-          <div className="flex gap-2">
-            <Button 
-              variant="outline"
-              onClick={onRequestQuote}
-              className="flex-1 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-slate-50 hover:border-primary/20 transition-all"
-            >
-              Solicitar Cotización
-            </Button>
-            <Button 
-              onClick={onOpenDeal}
-              className="flex-1 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest group-hover:bg-primary transition-all flex items-center justify-center gap-2 shadow-lg group-hover:shadow-primary/20"
-            >
-              Abrir Deal Room <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function DetailItem({ icon: Icon, label, value, highlight }: any) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-1.5 text-slate-400">
-        <Icon className="h-3 w-3" />
-        <span className="text-[8px] font-black uppercase tracking-widest">{label}</span>
-      </div>
-      <p className={`text-xs font-bold truncate ${highlight ? 'text-primary' : 'text-slate-800'}`}>{value}</p>
     </div>
   );
 }

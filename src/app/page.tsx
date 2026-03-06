@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, memo } from 'react';
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { doc } from 'firebase/firestore';
@@ -16,6 +16,34 @@ import { useToast } from '@/hooks/use-toast';
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { useLanguage } from '@/components/language-context';
+
+const StatCard = memo(function StatCard({ title, value, desc, icon: Icon, color }: any) {
+  const colors: any = {
+    amber: 'text-primary border-primary/20 bg-primary/5',
+    blue: 'text-[#2D7DD2] border-[#2D7DD2]/20 bg-[#2D7DD2]/5',
+    green: 'text-[#00D97E] border-[#00D97E]/20 bg-[#00D97E]/5',
+    gray: 'text-[#8A9099] border-border bg-secondary/10',
+  };
+
+  return (
+    <Card className="rounded-sm border-border shadow-industrial p-8 bg-[#161B26] hover:border-primary/40 transition-all duration-500 group cursor-pointer relative overflow-hidden border-t-2 border-t-transparent hover:border-t-primary">
+      <div className="flex justify-between items-start mb-10">
+        <div className={`h-12 w-12 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-105 border ${colors[color]}`}>
+          <Icon className="h-6 w-6" />
+        </div>
+        <span className="font-data text-[7px] font-black text-[#8A9099] uppercase tracking-[0.3em] bg-background px-3 py-1.5 rounded-sm border border-border">SYSTEM_LIVE</span>
+      </div>
+      <div className="space-y-2">
+        <p className="font-data text-4xl font-bold text-[#F5F5F0] tracking-tighter group-hover:text-primary transition-colors">{value}</p>
+        <p className="text-[9px] font-black text-[#8A9099] uppercase tracking-[0.3em]">{title}</p>
+        <div className="pt-6 flex items-center gap-3">
+          <div className="h-1 w-1 rounded-full bg-primary/40" />
+          <p className="font-data text-[8px] text-[#8A9099] font-medium uppercase tracking-[0.1em] opacity-50">{desc}</p>
+        </div>
+      </div>
+    </Card>
+  );
+});
 
 export default function ArkhaDashboard() {
   const { user, isUserLoading } = useUser();
@@ -218,33 +246,5 @@ export default function ArkhaDashboard() {
         </div>
       </SidebarInset>
     </div>
-  );
-}
-
-function StatCard({ title, value, desc, icon: Icon, color }: any) {
-  const colors: any = {
-    amber: 'text-primary border-primary/20 bg-primary/5',
-    blue: 'text-[#2D7DD2] border-[#2D7DD2]/20 bg-[#2D7DD2]/5',
-    green: 'text-[#00D97E] border-[#00D97E]/20 bg-[#00D97E]/5',
-    gray: 'text-[#8A9099] border-border bg-secondary/10',
-  };
-
-  return (
-    <Card className="rounded-sm border-border shadow-industrial p-8 bg-[#161B26] hover:border-primary/40 transition-all duration-500 group cursor-pointer relative overflow-hidden border-t-2 border-t-transparent hover:border-t-primary">
-      <div className="flex justify-between items-start mb-10">
-        <div className={`h-12 w-12 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-105 border ${colors[color]}`}>
-          <Icon className="h-6 w-6" />
-        </div>
-        <span className="font-data text-[7px] font-black text-[#8A9099] uppercase tracking-[0.3em] bg-background px-3 py-1.5 rounded-sm border border-border">SYSTEM_LIVE</span>
-      </div>
-      <div className="space-y-2">
-        <p className="font-data text-4xl font-bold text-[#F5F5F0] tracking-tighter group-hover:text-primary transition-colors">{value}</p>
-        <p className="text-[9px] font-black text-[#8A9099] uppercase tracking-[0.3em]">{title}</p>
-        <div className="pt-6 flex items-center gap-3">
-          <div className="h-1 w-1 rounded-full bg-primary/40" />
-          <p className="font-data text-[8px] text-[#8A9099] font-medium uppercase tracking-[0.1em] opacity-50">{desc}</p>
-        </div>
-      </div>
-    </Card>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser, useFirebase, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
@@ -31,6 +31,123 @@ import { updateDealStatus, registerDealDocument } from '@/firebase/firestore/dea
 import { createAudit } from '@/firebase/firestore/audit-service';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+
+const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) {
+  const colors: any = {
+    amber: 'text-primary border-primary/20 bg-primary/5',
+    blue: 'text-[#2D7DD2] border-[#2D7DD2]/20 bg-[#2D7DD2]/5',
+    green: 'text-[#00D97E] border-[#00D97E]/20 bg-[#00D97E]/5',
+    gray: 'text-[#8A9099] border-border bg-secondary/10',
+  };
+  return (
+    <Card className="rounded-sm border-border shadow-industrial p-10 bg-[#161B26] border-t-2 border-t-transparent hover:border-t-primary transition-all group">
+      <div className={`h-14 w-14 rounded-sm flex items-center justify-center mb-10 border transition-transform group-hover:scale-110 ${colors[color]}`}>
+        <Icon className="h-7 w-7" />
+      </div>
+      <p className="font-data text-3xl font-bold text-[#F5F5F0] tracking-tighter truncate mb-3">{value}</p>
+      <p className="text-[10px] font-black text-[#8A9099] uppercase tracking-[0.4em]">{title}</p>
+    </Card>
+  );
+});
+
+const DocRowV1 = memo(function DocRowV1({ name, status, onScan }: any) {
+  const styles: any = {
+    READY: 'bg-[#00D97E]/10 text-[#00D97E] border-[#00D97E]/20',
+    VALIDATED: 'bg-[#2D7DD2]/10 text-[#2D7DD2] border-[#2D7DD2]/20',
+    PENDING: 'bg-secondary text-[#8A9099] border-border',
+    WARNING: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
+    CRITICAL: 'bg-destructive/10 text-destructive border-destructive/20',
+  };
+  return (
+    <tr className="group hover:bg-secondary/20 transition-colors">
+      <td className="px-10 py-8">
+        <div className="flex items-center gap-6">
+          <div className="h-14 w-14 bg-background border border-border rounded-sm flex items-center justify-center text-secondary group-hover:text-primary transition-colors shadow-inner">
+            <FileText className="h-6 w-6" />
+          </div>
+          <span className="text-[11px] font-black text-[#F5F5F0] uppercase tracking-[0.2em]">{name}</span>
+        </div>
+      </td>
+      <td className="px-10 py-8">
+        <Badge variant="outline" className={`text-[8px] h-7 px-5 font-black border uppercase tracking-[0.3em] ${styles[status]}`}>{status}</Badge>
+      </td>
+      <td className="px-10 py-8 text-right">
+        <div className="flex justify-end gap-4">
+          {status === 'PENDING' && (
+            <Button variant="ghost" size="icon" onClick={onScan} className="h-12 w-12 text-primary hover:bg-primary/10 rounded-sm">
+              <Scan className="h-6 w-6" />
+            </Button>
+          )}
+          <Button variant="ghost" size="icon" className="h-12 w-12 text-secondary hover:text-[#F5F5F0] rounded-sm">
+            <MoreVertical className="h-6 w-6" />
+          </Button>
+        </div>
+      </td>
+    </tr>
+  );
+});
+
+const EscrowStepV1 = memo(function EscrowStepV1({ label, step, activeStep, icon: Icon }: any) {
+  const isDone = activeStep >= step;
+  return (
+    <div className="flex flex-col items-center gap-7 z-10 w-44">
+      <div className={cn(
+        "h-16 w-16 rounded-sm flex items-center justify-center transition-all duration-700 border",
+        isDone 
+          ? "bg-primary text-black border-primary shadow-glow-amber scale-110" 
+          : "bg-background border-border text-secondary"
+      )}>
+        <Icon className="h-7 w-7" />
+      </div>
+      <span className={cn(
+        "font-data text-[9px] font-black uppercase tracking-[0.3em] text-center leading-relaxed",
+        isDone ? "text-primary" : "text-secondary"
+      )}>{label}</span>
+    </div>
+  );
+});
+
+const HistoryEventV1 = memo(function HistoryEventV1({ event }: any) {
+  const icons: any = {
+    DOC_VALIDATED: <ShieldCheck className="h-4 w-4 text-[#00D97E]" />,
+    DOC_UPLOADED: <Upload className="h-4 w-4 text-[#2D7DD2]" />,
+    FUNDS_DEPOSITED: <Wallet className="h-4 w-4 text-primary" />,
+    STATUS_CHANGED: <Zap className="h-4 w-4 text-primary" />,
+    DEAL_ROOM_OPENED: <Zap className="h-4 w-4 text-primary" />,
+    INSPECTION_OK: <CheckCircle className="h-4 w-4 text-[#00D97E]" />,
+    PAYMENT_RELEASED: <CheckCircle2 className="h-4 w-4 text-[#00D97E]" />,
+  };
+
+  return (
+    <div className="flex gap-8 relative group">
+      <div className="h-14 w-14 rounded-sm bg-background border border-border flex items-center justify-center text-secondary shrink-0 group-hover:border-primary/40 transition-colors shadow-inner">
+        {icons[event.meta?.type] || <Clock className="h-6 w-6 text-secondary opacity-30" />}
+      </div>
+      <div className="space-y-3">
+        <div className="flex items-center gap-4">
+          <span className="font-data text-[9px] font-black uppercase tracking-[0.3em] text-primary">
+            {event.meta?.user === 'system' ? 'SYSTEM_NODE' : 'ARKHA_ENGINE'}
+          </span>
+          <span className="text-[#8A9099] opacity-20">•</span>
+          <span className="font-data text-[9px] text-[#8A9099] uppercase tracking-widest opacity-60">{new Date(event.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+        </div>
+        <p className="text-xs font-black text-[#F5F5F0] uppercase tracking-[0.2em] leading-none">{event.meta?.type || 'EVENT_LOG'}</p>
+        <p className="text-xs text-[#8A9099] font-medium leading-relaxed italic opacity-80">{event.message}</p>
+      </div>
+    </div>
+  );
+});
+
+function getStepFromStage(stage: string): number {
+  switch(stage) {
+    case 'CREATED': return 1;
+    case 'NEGOTIATION': return 1;
+    case 'FUNDED': return 2;
+    case 'INSPECTION': return 3;
+    case 'SETTLED': return 4;
+    default: return 1;
+  }
+}
 
 export default function DealRoomV1Page() {
   const { dealId } = useParams();
@@ -296,121 +413,4 @@ function DealActionBanner({ stage, amount, onAction }: any) {
       <h3 className="text-2xl font-display font-black uppercase tracking-[0.2em]">{current.text}</h3>
     </div>
   );
-}
-
-function KPIStat({ title, value, icon: Icon, color }: any) {
-  const colors: any = {
-    amber: 'text-primary border-primary/20 bg-primary/5',
-    blue: 'text-[#2D7DD2] border-[#2D7DD2]/20 bg-[#2D7DD2]/5',
-    green: 'text-[#00D97E] border-[#00D97E]/20 bg-[#00D97E]/5',
-    gray: 'text-[#8A9099] border-border bg-secondary/10',
-  };
-  return (
-    <Card className="rounded-sm border-border shadow-industrial p-10 bg-[#161B26] border-t-2 border-t-transparent hover:border-t-primary transition-all group">
-      <div className={`h-14 w-14 rounded-sm flex items-center justify-center mb-10 border transition-transform group-hover:scale-110 ${colors[color]}`}>
-        <Icon className="h-7 w-7" />
-      </div>
-      <p className="font-data text-3xl font-bold text-[#F5F5F0] tracking-tighter truncate mb-3">{value}</p>
-      <p className="text-[10px] font-black text-[#8A9099] uppercase tracking-[0.4em]">{title}</p>
-    </Card>
-  );
-}
-
-function DocRowV1({ name, status, onScan }: any) {
-  const styles: any = {
-    READY: 'bg-[#00D97E]/10 text-[#00D97E] border-[#00D97E]/20',
-    VALIDATED: 'bg-[#2D7DD2]/10 text-[#2D7DD2] border-[#2D7DD2]/20',
-    PENDING: 'bg-secondary text-[#8A9099] border-border',
-    WARNING: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-    CRITICAL: 'bg-destructive/10 text-destructive border-destructive/20',
-  };
-  return (
-    <tr className="group hover:bg-secondary/20 transition-colors">
-      <td className="px-10 py-8">
-        <div className="flex items-center gap-6">
-          <div className="h-14 w-14 bg-background border border-border rounded-sm flex items-center justify-center text-secondary group-hover:text-primary transition-colors shadow-inner">
-            <FileText className="h-6 w-6" />
-          </div>
-          <span className="text-[11px] font-black text-[#F5F5F0] uppercase tracking-[0.2em]">{name}</span>
-        </div>
-      </td>
-      <td className="px-10 py-8">
-        <Badge variant="outline" className={`text-[8px] h-7 px-5 font-black border uppercase tracking-[0.3em] ${styles[status]}`}>{status}</Badge>
-      </td>
-      <td className="px-10 py-8 text-right">
-        <div className="flex justify-end gap-4">
-          {status === 'PENDING' && (
-            <Button variant="ghost" size="icon" onClick={onScan} className="h-12 w-12 text-primary hover:bg-primary/10 rounded-sm">
-              <Scan className="h-6 w-6" />
-            </Button>
-          )}
-          <Button variant="ghost" size="icon" className="h-12 w-12 text-secondary hover:text-[#F5F5F0] rounded-sm">
-            <MoreVertical className="h-6 w-6" />
-          </Button>
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-function EscrowStepV1({ label, step, activeStep, icon: Icon }: any) {
-  const isDone = activeStep >= step;
-  return (
-    <div className="flex flex-col items-center gap-7 z-10 w-44">
-      <div className={cn(
-        "h-16 w-16 rounded-sm flex items-center justify-center transition-all duration-700 border",
-        isDone 
-          ? "bg-primary text-black border-primary shadow-glow-amber scale-110" 
-          : "bg-background border-border text-secondary"
-      )}>
-        <Icon className="h-7 w-7" />
-      </div>
-      <span className={cn(
-        "font-data text-[9px] font-black uppercase tracking-[0.3em] text-center leading-relaxed",
-        isDone ? "text-primary" : "text-secondary"
-      )}>{label}</span>
-    </div>
-  );
-}
-
-function HistoryEventV1({ event }: any) {
-  const icons: any = {
-    DOC_VALIDATED: <ShieldCheck className="h-4 w-4 text-[#00D97E]" />,
-    DOC_UPLOADED: <Upload className="h-4 w-4 text-[#2D7DD2]" />,
-    FUNDS_DEPOSITED: <Wallet className="h-4 w-4 text-primary" />,
-    STATUS_CHANGED: <Zap className="h-4 w-4 text-primary" />,
-    DEAL_ROOM_OPENED: <Zap className="h-4 w-4 text-primary" />,
-    INSPECTION_OK: <CheckCircle className="h-4 w-4 text-[#00D97E]" />,
-    PAYMENT_RELEASED: <CheckCircle2 className="h-4 w-4 text-[#00D97E]" />,
-  };
-
-  return (
-    <div className="flex gap-8 relative group">
-      <div className="h-14 w-14 rounded-sm bg-background border border-border flex items-center justify-center text-secondary shrink-0 group-hover:border-primary/40 transition-colors shadow-inner">
-        {icons[event.meta?.type] || <Clock className="h-6 w-6 text-secondary opacity-30" />}
-      </div>
-      <div className="space-y-3">
-        <div className="flex items-center gap-4">
-          <span className="font-data text-[9px] font-black uppercase tracking-[0.3em] text-primary">
-            {event.meta?.user === 'system' ? 'SYSTEM_NODE' : 'ARKHA_ENGINE'}
-          </span>
-          <span className="text-[#8A9099] opacity-20">•</span>
-          <span className="font-data text-[9px] text-[#8A9099] uppercase tracking-widest opacity-60">{new Date(event.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
-        </div>
-        <p className="text-xs font-black text-[#F5F5F0] uppercase tracking-[0.2em] leading-none">{event.meta?.type || 'EVENT_LOG'}</p>
-        <p className="text-xs text-[#8A9099] font-medium leading-relaxed italic opacity-80">{event.message}</p>
-      </div>
-    </div>
-  );
-}
-
-function getStepFromStage(stage: string): number {
-  switch(stage) {
-    case 'CREATED': return 1;
-    case 'NEGOTIATION': return 1;
-    case 'FUNDED': return 2;
-    case 'INSPECTION': return 3;
-    case 'SETTLED': return 4;
-    default: return 1;
-  }
 }

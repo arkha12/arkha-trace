@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { useUser, useFirebase, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
@@ -43,6 +42,62 @@ import { createDeal } from '@/firebase/firestore/deal-service';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
+const DealRowV1 = memo(function DealRowV1({ deal }: any) {
+  const amountUsd = Number(deal.amountUsd || deal.amount || 0);
+  const formattedAmount = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(amountUsd);
+
+  const getStatusColor = (status: string) => {
+    switch(status) {
+      case 'SETTLED': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+      case 'FUNDED': return 'bg-blue-50 text-blue-600 border-blue-100';
+      case 'IN_TRANSIT': return 'bg-amber-50 text-amber-600 border-amber-100';
+      default: return 'bg-slate-50 text-slate-600 border-slate-100';
+    }
+  };
+
+  return (
+    <Link href={`/operations/${deal.id}`}>
+      <Card className="rounded-[35px] border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden border-l-4 border-l-transparent hover:border-l-primary">
+        <div className="flex items-center p-8 gap-8">
+          <div className="h-20 w-20 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white border border-slate-100 shrink-0">
+            <Package className="h-10 w-10" />
+          </div>
+          
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">
+                {deal.commodity?.name || 'Commodity'}
+              </span>
+              <Badge variant="outline" className={`text-[8px] h-5 font-black uppercase border-none ${getStatusColor(deal.status || deal.stage)}`}>
+                {deal.status || deal.stage || 'NEGOTIATION'}
+              </Badge>
+            </div>
+            <h3 className="text-xl font-black text-slate-900 group-hover:text-primary transition-colors leading-none tracking-tight truncate">
+              {deal.title || 'Sin Título'}
+            </h3>
+            <div className="flex items-center gap-2 mt-3">
+              <TrendingUp className="h-3 w-3 text-emerald-500" />
+              <p className="text-xs text-slate-400 font-medium italic truncate">Contraparte: {deal.counterpartName || 'No definida'}</p>
+            </div>
+          </div>
+          
+          <div className="text-right hidden sm:block">
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Valor de Operación</p>
+            <span className="text-2xl font-black text-slate-900 tracking-tighter">{formattedAmount}</span>
+          </div>
+          
+          <div className="h-12 w-12 rounded-full flex items-center justify-center bg-slate-50 group-hover:bg-primary/10 transition-colors shrink-0">
+            <ChevronRight className="h-6 w-6 text-slate-300 group-hover:text-primary transition-colors" />
+          </div>
+        </div>
+      </Card>
+    </Link>
+  );
+});
+
 export default function OperationsPage() {
   const { user, isUserLoading } = useUser();
   const { firestore } = useFirebase();
@@ -82,14 +137,16 @@ export default function OperationsPage() {
 
   const { data: deals, isLoading: isDealsLoading } = useCollection(dealsRef);
 
-  const filteredDeals = (deals || []).filter(deal => {
+  const filteredDeals = React.useMemo(() => {
     const query = searchQuery.toLowerCase();
-    return (
-      (deal.title || '').toLowerCase().includes(query) ||
-      (deal.counterpartName || '').toLowerCase().includes(query) ||
-      (deal.commodity?.name || '').toLowerCase().includes(query)
-    );
-  });
+    return (deals || []).filter(deal => {
+      return (
+        (deal.title || '').toLowerCase().includes(query) ||
+        (deal.counterpartName || '').toLowerCase().includes(query) ||
+        (deal.commodity?.name || '').toLowerCase().includes(query)
+      );
+    });
+  }, [deals, searchQuery]);
 
   if (isUserLoading || isProfileLoading || (user && !profile)) {
     return (
@@ -277,61 +334,5 @@ export default function OperationsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function DealRowV1({ deal }: any) {
-  const amountUsd = Number(deal.amountUsd || deal.amount || 0);
-  const formattedAmount = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amountUsd);
-
-  const getStatusColor = (status: string) => {
-    switch(status) {
-      case 'SETTLED': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
-      case 'FUNDED': return 'bg-blue-50 text-blue-600 border-blue-100';
-      case 'IN_TRANSIT': return 'bg-amber-50 text-amber-600 border-amber-100';
-      default: return 'bg-slate-50 text-slate-600 border-slate-100';
-    }
-  };
-
-  return (
-    <Link href={`/operations/${deal.id}`}>
-      <Card className="rounded-[35px] border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden border-l-4 border-l-transparent hover:border-l-primary">
-        <div className="flex items-center p-8 gap-8">
-          <div className="h-20 w-20 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all text-slate-400 group-hover:text-white border border-slate-100 shrink-0">
-            <Package className="h-10 w-10" />
-          </div>
-          
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">
-                {deal.commodity?.name || 'Commodity'}
-              </span>
-              <Badge variant="outline" className={`text-[8px] h-5 font-black uppercase border-none ${getStatusColor(deal.status || deal.stage)}`}>
-                {deal.status || deal.stage || 'NEGOTIATION'}
-              </Badge>
-            </div>
-            <h3 className="text-xl font-black text-slate-900 group-hover:text-primary transition-colors leading-none tracking-tight truncate">
-              {deal.title || 'Sin Título'}
-            </h3>
-            <div className="flex items-center gap-2 mt-3">
-              <TrendingUp className="h-3 w-3 text-emerald-500" />
-              <p className="text-xs text-slate-400 font-medium italic truncate">Contraparte: {deal.counterpartName || 'No definida'}</p>
-            </div>
-          </div>
-          
-          <div className="text-right hidden sm:block">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Valor de Operación</p>
-            <span className="text-2xl font-black text-slate-900 tracking-tighter">{formattedAmount}</span>
-          </div>
-          
-          <div className="h-12 w-12 rounded-full flex items-center justify-center bg-slate-50 group-hover:bg-primary/10 transition-colors shrink-0">
-            <ChevronRight className="h-6 w-6 text-slate-300 group-hover:text-primary transition-colors" />
-          </div>
-        </div>
-      </Card>
-    </Link>
   );
 }
