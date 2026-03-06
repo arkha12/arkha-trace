@@ -39,6 +39,10 @@ service cloud.firestore {
         match /events/{eventId} {
           allow read, write: if isSignedIn();
         }
+
+        match /messages/{messageId} {
+          allow read, write: if isSignedIn();
+        }
       }
 
       match /audits/{auditId} {
