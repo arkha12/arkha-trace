@@ -202,7 +202,7 @@ export default function OperationsPage() {
             </div>
             <Button variant="outline" className="h-11 px-6 border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase text-[11px] tracking-widest font-bold">
               <Filter className="h-4 w-4" />
-            </Filter>
+            </Button>
           </div>
 
           <div className="pb-24">
