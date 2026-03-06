@@ -121,7 +121,7 @@ export default function ArkhaDashboard() {
               <p className="text-[hsl(var(--text-secondary))] font-bold uppercase tracking-[3px] text-[11px]">{t.common.accessTerminal}</p>
             </div>
             <Button 
-              className="w-full h-11 bg-primary hover:bg-[hsl(var(--primary))] text-white font-bold rounded-lg uppercase tracking-wider text-sm shadow-lg transition-all"
+              className="w-full h-11 bg-primary hover:bg-[hsl(var(--primary))] text-black font-bold rounded-lg uppercase tracking-wider text-sm shadow-lg transition-all"
               onClick={handleLogin}
             >
               {t.common.accessTerminal}
@@ -160,7 +160,7 @@ export default function ArkhaDashboard() {
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" disabled={isProcessing} className="w-full h-11 bg-primary hover:bg-[hsl(var(--primary))] text-white font-bold rounded-lg uppercase tracking-wider shadow-lg">
+            <Button type="submit" disabled={isProcessing} className="w-full h-11 bg-primary hover:bg-[hsl(var(--primary))] text-black font-bold rounded-lg uppercase tracking-wider shadow-lg">
               {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : t.common.activateNode}
             </Button>
           </form>
@@ -192,7 +192,7 @@ export default function ArkhaDashboard() {
               <Button variant="outline" className="flex-1 lg:flex-none h-11 px-6 font-bold border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase text-[11px] tracking-wider">
                 {t.dashboard.config}
               </Button>
-              <Button className="flex-1 lg:flex-none h-11 px-6 bg-primary hover:bg-[hsl(var(--primary))] text-white font-bold uppercase text-[11px] tracking-wider shadow-lg">
+              <Button className="flex-1 lg:flex-none h-11 px-6 bg-primary hover:bg-[hsl(var(--primary))] text-black font-bold uppercase text-[11px] tracking-wider shadow-lg">
                 {t.dashboard.newOp}
               </Button>
             </div>

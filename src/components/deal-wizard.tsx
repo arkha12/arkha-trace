@@ -192,7 +192,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           <Button 
             onClick={step === 1 ? () => setStep(2) : handleCreateDeal} 
             disabled={isCreating}
-            className="h-11 flex-1 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-white font-bold uppercase tracking-wider text-[11px] shadow-lg transition-all active:scale-95"
+            className="h-11 flex-1 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase tracking-wider text-[11px] shadow-lg transition-all active:scale-95"
           >
             {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? "SIGUIENTE" : "CREAR DEAL ROOM")}
           </Button>

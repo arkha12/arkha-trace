@@ -127,7 +127,7 @@ export default function OperationsPage() {
                 <p className="text-[hsl(var(--text-secondary))] font-medium text-sm opacity-60 uppercase tracking-[1.5px]">Gestión centralizada de operaciones para {profile?.orgId}</p>
               </div>
             </div>
-            <Button onClick={() => setIsWizardOpen(true)} className="h-11 px-8 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-white font-bold uppercase tracking-wider text-[12px] shadow-lg">
+            <Button onClick={() => setIsWizardOpen(true)} className="h-11 px-8 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase tracking-wider text-[12px] shadow-lg">
               <Plus className="h-4 w-4 mr-2" /> INICIAR TRATO
             </Button>
           </header>

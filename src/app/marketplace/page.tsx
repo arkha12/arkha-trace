@@ -79,7 +79,7 @@ const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQu
             <Button variant="outline" onClick={() => onRequestQuote(listing)} className="flex-1 h-11 rounded-lg font-bold border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] uppercase text-[10px] tracking-wider">
               RFQ
             </Button>
-            <Button onClick={() => onOpenDeal(listing)} className="flex-1 h-11 rounded-lg bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-white font-bold uppercase text-[10px] tracking-wider shadow-lg">
+            <Button onClick={() => onOpenDeal(listing)} className="flex-1 h-11 rounded-lg bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase text-[10px] tracking-wider shadow-lg">
               OPEN DEAL <ChevronRight className="h-4 w-4 ml-2" />
             </Button>
           </div>
@@ -178,7 +178,7 @@ export default function MarketplacePage() {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[hsl(var(--text-muted))]" />
                 <Input className="h-12 pl-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))] font-medium" placeholder="SEARCH COMMODITIES..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
               </div>
-              <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-white font-bold uppercase tracking-wider text-[11px] shadow-lg">
+              <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase tracking-wider text-[11px] shadow-lg">
                 <Plus className="h-4 w-4 mr-2" /> SOLICITAR RFQ
               </Button>
             </div>
