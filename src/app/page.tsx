@@ -156,28 +156,32 @@ export default function ArkhaDashboard() {
     <div className="flex h-screen w-full bg-[#0A0A0A] overflow-hidden">
       <AppSidebar />
       <SidebarInset className="flex-1 overflow-auto">
-        <div className="p-8 md:p-14 max-w-7xl mx-auto w-full space-y-14">
-          <header className="flex justify-between items-end">
-            <div className="flex items-center gap-10">
-              <SidebarTrigger className="h-14 w-14 text-[#8A9099] hover:text-primary transition-colors" />
-              <div>
-                <div className="flex items-center gap-6">
-                  <h1 className="text-6xl font-display font-extrabold tracking-tighter text-[#F5F5F0] leading-none uppercase">{t.dashboard.title}</h1>
-                  <div className="flex items-center gap-3 px-5 py-2.5 bg-primary/5 border border-primary/20 rounded-sm">
+        <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
+          <header className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8">
+            <div className="flex items-start gap-6">
+              <SidebarTrigger className="h-12 w-12 text-[#8A9099] hover:text-primary transition-colors mt-2" />
+              <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
+                  <h1 className="text-5xl md:text-6xl font-display font-extrabold tracking-tighter text-[#F5F5F0] leading-none uppercase">{t.dashboard.title}</h1>
+                  <div className="flex items-center gap-3 px-4 py-2 bg-[#161B26] border border-primary/20 rounded-sm self-start md:self-auto">
                     <div className="h-2 w-2 bg-[#00D97E] rounded-full animate-pulse-dot" />
                     <span className="text-[9px] font-black text-primary uppercase tracking-[0.3em]">{t.dashboard.systemActive}</span>
                   </div>
                 </div>
-                <p className="text-[#8A9099] font-medium mt-6 italic text-sm">{t.dashboard.subtitle} {profile?.orgId}.</p>
+                <p className="text-[#8A9099] font-medium italic text-sm opacity-80">{t.dashboard.subtitle} {profile?.orgId}.</p>
               </div>
             </div>
-            <div className="flex gap-4">
-              <Button variant="outline" className="rounded-sm font-black h-16 px-10 border-border bg-background text-[#8A9099] hover:text-[#F5F5F0] uppercase tracking-widest text-[10px]">{t.dashboard.config}</Button>
-              <Button className="rounded-sm font-black h-16 px-10 bg-primary hover:bg-primary/90 text-black shadow-glow-amber uppercase tracking-widest text-[10px]">{t.dashboard.newOp}</Button>
+            <div className="flex gap-3 w-full lg:w-auto">
+              <Button variant="outline" className="flex-1 lg:flex-none rounded-sm font-black h-14 px-8 border-border bg-background text-[#8A9099] hover:text-[#F5F5F0] uppercase tracking-widest text-[10px]">
+                {t.dashboard.config}
+              </Button>
+              <Button className="flex-1 lg:flex-none rounded-sm font-black h-14 px-8 bg-primary hover:bg-primary/90 text-black shadow-glow-amber uppercase tracking-widest text-[10px]">
+                {t.dashboard.newOp}
+              </Button>
             </div>
           </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <StatCard title={t.sidebar.marketplace} value={t.dashboard.explore} desc={t.dashboard.verified} icon={Store} color="amber" />
             <StatCard title={t.dashboard.integrity} value="100%" desc={t.dashboard.integrity} icon={ShieldCheck} color="green" />
             <StatCard title={t.dashboard.escrow} value="$0.00" desc={t.dashboard.escrow} icon={Wallet} color="gray" />
@@ -185,28 +189,28 @@ export default function ArkhaDashboard() {
           </div>
 
           <Card className="rounded-sm border-border shadow-industrial overflow-hidden bg-[#161B26]">
-            <CardHeader className="p-12 border-b border-border bg-secondary/30">
+            <CardHeader className="p-8 border-b border-border bg-secondary/10">
               <div className="flex justify-between items-center">
                 <div>
-                  <CardTitle className="text-2xl font-display font-extrabold tracking-tight uppercase">{t.dashboard.liveHistory}</CardTitle>
-                  <CardDescription className="font-medium text-[#8A9099] text-[10px] uppercase tracking-[0.3em] mt-3">{t.dashboard.liveHistoryDesc}</CardDescription>
+                  <CardTitle className="text-xl font-display font-extrabold tracking-tight uppercase">{t.dashboard.liveHistory}</CardTitle>
+                  <CardDescription className="font-medium text-[#8A9099] text-[9px] uppercase tracking-[0.2em] mt-2">{t.dashboard.liveHistoryDesc}</CardDescription>
                 </div>
-                <Badge className="bg-background border border-border rounded-sm px-6 py-2.5">
-                  <div className="flex items-center gap-3">
-                    <div className="h-2 w-2 bg-[#00D97E] rounded-full animate-pulse-dot" />
-                    <span className="font-data text-[9px] font-black text-[#8A9099] uppercase tracking-widest">{t.dashboard.synced}</span>
+                <Badge className="bg-background border border-border rounded-sm px-4 py-1.5 h-8">
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 bg-[#00D97E] rounded-full animate-pulse-dot" />
+                    <span className="font-data text-[8px] font-black text-[#8A9099] uppercase tracking-widest">{t.dashboard.synced}</span>
                   </div>
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent className="p-32 text-center">
-              <div className="max-w-md mx-auto space-y-10">
-                <div className="h-24 w-24 bg-background rounded-sm border border-border flex items-center justify-center mx-auto shadow-inner">
-                  <History className="h-12 w-12 text-secondary opacity-20" />
+            <CardContent className="p-24 text-center">
+              <div className="max-w-xs mx-auto space-y-8">
+                <div className="h-16 w-16 bg-background rounded-sm border border-border flex items-center justify-center mx-auto shadow-inner opacity-50">
+                  <History className="h-8 w-8 text-secondary" />
                 </div>
-                <div className="space-y-4">
-                  <p className="text-[#F5F5F0] font-black text-xl uppercase tracking-[0.3em]">{t.dashboard.noEvents}</p>
-                  <p className="text-[#8A9099] font-data text-xs italic opacity-50">{t.dashboard.syncing}</p>
+                <div className="space-y-2">
+                  <p className="text-[#F5F5F0] font-black text-sm uppercase tracking-[0.2em]">{t.dashboard.noEvents}</p>
+                  <p className="text-[#8A9099] font-data text-[10px] italic opacity-40">{t.dashboard.syncing}</p>
                 </div>
               </div>
             </CardContent>
@@ -226,19 +230,19 @@ function StatCard({ title, value, desc, icon: Icon, color }: any) {
   };
 
   return (
-    <Card className="rounded-sm border-border shadow-industrial p-12 bg-[#161B26] hover:border-primary/40 transition-all duration-700 group cursor-pointer relative overflow-hidden border-t-2 border-t-transparent hover:border-t-primary">
-      <div className="flex justify-between items-start mb-12">
-        <div className={`h-16 w-16 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-110 border ${colors[color]}`}>
-          <Icon className="h-8 w-8" />
+    <Card className="rounded-sm border-border shadow-industrial p-8 bg-[#161B26] hover:border-primary/40 transition-all duration-500 group cursor-pointer relative overflow-hidden border-t-2 border-t-transparent hover:border-t-primary">
+      <div className="flex justify-between items-start mb-10">
+        <div className={`h-12 w-12 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-105 border ${colors[color]}`}>
+          <Icon className="h-6 w-6" />
         </div>
-        <span className="font-data text-[8px] font-black text-[#8A9099] uppercase tracking-[0.4em] bg-background px-5 py-2 rounded-sm border border-border">SYSTEM_LIVE</span>
+        <span className="font-data text-[7px] font-black text-[#8A9099] uppercase tracking-[0.3em] bg-background px-3 py-1.5 rounded-sm border border-border">SYSTEM_LIVE</span>
       </div>
-      <div className="space-y-3">
-        <p className="font-data text-5xl font-bold text-[#F5F5F0] tracking-tighter group-hover:text-primary transition-colors">{value}</p>
-        <p className="text-[10px] font-black text-[#8A9099] uppercase tracking-[0.4em]">{title}</p>
-        <div className="pt-8 flex items-center gap-4">
-          <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-          <p className="font-data text-[9px] text-[#8A9099] font-medium uppercase tracking-[0.2em] opacity-60">{desc}</p>
+      <div className="space-y-2">
+        <p className="font-data text-4xl font-bold text-[#F5F5F0] tracking-tighter group-hover:text-primary transition-colors">{value}</p>
+        <p className="text-[9px] font-black text-[#8A9099] uppercase tracking-[0.3em]">{title}</p>
+        <div className="pt-6 flex items-center gap-3">
+          <div className="h-1 w-1 rounded-full bg-primary/40" />
+          <p className="font-data text-[8px] text-[#8A9099] font-medium uppercase tracking-[0.1em] opacity-50">{desc}</p>
         </div>
       </div>
     </Card>
