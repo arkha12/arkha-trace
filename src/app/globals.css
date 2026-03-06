@@ -4,7 +4,34 @@
 
 @layer base {
   :root {
-    /* FONDOS - Escala Linear */
+    /* MODO CLARO - Estética "Luxury Banking" */
+    --bg-canvas: 210 20% 98%;    /* #F8F9FB */
+    --bg-base: 0 0% 100%;        /* #FFFFFF */
+    --bg-surface: 210 20% 96%;   /* #F3F4F6 */
+    --bg-elevated: 0 0% 100%;    /* #FFFFFF */
+    --bg-overlay: 0 0% 100%;     /* #FFFFFF */
+    --bg-input: 210 20% 99%;     /* #F9FAFB */
+
+    --border-subtle: 210 20% 92%;  /* #E5E7EB */
+    --border-default: 210 20% 88%; /* #D1D5DB */
+    --border-strong: 210 10% 75%;  /* #9CA3AF */
+
+    --primary: 221 83% 53%;        /* Azul Eléctrico Stripe */
+    --primary-foreground: 0 0% 100%;
+    
+    --green: 158 64% 45%;          
+    --amber: 38 92% 50%;           
+    --red: 0 91% 60%;              
+
+    --foreground: 222 47% 11%;     /* Slate 900 */
+    --text-secondary: 215 16% 47%; /* Slate 500 */
+    --text-muted: 215 13% 75%;     
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* MODO OSCURO - Estética "Industrial Linear" */
     --bg-canvas: 240 25% 2%;    /* #060608 */
     --bg-base: 225 25% 7%;      /* #0C0E14 */
     --bg-surface: 225 30% 10%;  /* #111520 */
@@ -12,26 +39,20 @@
     --bg-overlay: 230 40% 18%;  /* #1C2340 */
     --bg-input: 225 28% 8%;     /* #0E1119 */
 
-    /* BORDES */
-    --border-subtle: 230 35% 15%;  /* #1A1F35 */
-    --border-default: 230 30% 20%; /* #222840 */
-    --border-strong: 230 35% 28%;  /* #2D3560 */
+    --border-subtle: 230 35% 15%;  
+    --border-default: 230 30% 20%; 
+    --border-strong: 230 35% 28%;  
 
-    /* ACENTO PRIMARIO - Azul Eléctrico */
-    --primary: 217 91% 64%;        /* #4F8EF7 */
+    --primary: 217 91% 64%;        /* Azul Eléctrico Futurista */
     --primary-foreground: 0 0% 100%;
     
-    /* ACENTOS ESTADO */
-    --green: 158 64% 52%;          /* #34D399 */
-    --amber: 38 92% 50%;           /* #F59E0B */
-    --red: 0 91% 71%;              /* #F87171 */
+    --green: 158 64% 52%;          
+    --amber: 38 92% 50%;           
+    --red: 0 91% 71%;              
 
-    /* TEXTO */
-    --foreground: 225 20% 93%;     /* #E8EAF0 */
-    --text-secondary: 225 10% 68%; /* #6B7280 */
-    --text-muted: 225 15% 25%;     /* #374151 */
-
-    --radius: 0.5rem;
+    --foreground: 225 20% 93%;     
+    --text-secondary: 225 10% 68%; 
+    --text-muted: 225 15% 25%;     
   }
 }
 
@@ -49,10 +70,8 @@
   h3 { @apply text-[15px] font-semibold tracking-[-0.01em]; }
 }
 
-/* Tipografía de Datos y IDs */
 .font-data { font-family: 'JetBrains Mono', monospace; }
 
-/* Scrollbar Linear Style */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { 
@@ -61,7 +80,6 @@
 }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 
-/* Animaciones del Sistema */
 @keyframes scan-line {
   0% { top: 0%; opacity: 0.1; }
   50% { opacity: 0.8; }
@@ -69,17 +87,18 @@
 }
 .animate-scan { animation: scan-line 4s ease-in-out infinite; }
 
-@keyframes pulse-glow {
-  0% { box-shadow: 0 0 0 0 rgba(79, 142, 247, 0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(79, 142, 247, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(79, 142, 247, 0); }
-}
-.pulse-primary { animation: pulse-glow 2s infinite; }
-
 .shadow-linear {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.dark .shadow-linear {
   box-shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.3);
 }
 
 .shadow-modal {
+  box-shadow: 0 24px 64px rgba(0,0,0,0.15), 0 0 0 1px hsl(var(--border-subtle));
+}
+
+.dark .shadow-modal {
   box-shadow: 0 24px 64px rgba(0,0,0,0.7), 0 0 0 1px hsl(var(--border-subtle));
 }

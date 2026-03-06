@@ -11,7 +11,9 @@ import {
   LogOut,
   Globe,
   User,
-  FileSearch
+  FileSearch,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -36,12 +38,14 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/components/language-context';
+import { useTheme } from '@/components/theme-context';
 
 export function AppSidebar() {
   const { user } = useUser();
   const { auth, firestore } = useFirebase();
   const pathname = usePathname();
   const { language, setLanguage, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
 
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
@@ -80,8 +84,8 @@ export function AppSidebar() {
                 isActive={pathname === item.href}
                 className={`w-full transition-all duration-150 h-9 rounded-md px-3 ${
                   pathname === item.href 
-                    ? 'bg-[rgba(79,142,247,0.12)] text-primary' 
-                    : 'hover:bg-white/[0.03] hover:text-[hsl(var(--foreground))]'
+                    ? 'bg-primary/10 text-primary' 
+                    : 'hover:bg-foreground/[0.03] hover:text-[hsl(var(--foreground))]'
                 }`}
                 tooltip={item.label}
               >
@@ -102,9 +106,22 @@ export function AppSidebar() {
         
         <SidebarMenu className="gap-1 px-3">
           <SidebarMenuItem>
+            <SidebarMenuButton 
+              onClick={toggleTheme} 
+              className="hover:bg-foreground/[0.03] h-9 rounded-md px-3" 
+              tooltip={theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro'}
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">
+                {theme === 'dark' ? 'Modo Solar' : 'Modo Lunar'}
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+
+          <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="hover:bg-white/[0.03] h-9 rounded-md px-3" tooltip={t.sidebar.language}>
+                <SidebarMenuButton className="hover:bg-foreground/[0.03] h-9 rounded-md px-3" tooltip={t.sidebar.language}>
                   <Globe className="h-4 w-4" />
                   <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">
                     {language === 'es' ? 'Español' : 'English'}
@@ -119,7 +136,7 @@ export function AppSidebar() {
           </SidebarMenuItem>
           
           <SidebarMenuItem>
-            <SidebarMenuButton className="hover:bg-white/[0.03] h-9 rounded-md px-3" tooltip={t.sidebar.settings}>
+            <SidebarMenuButton className="hover:bg-foreground/[0.03] h-9 rounded-md px-3" tooltip={t.sidebar.settings}>
               <Settings className="h-4 w-4" />
               <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">{t.sidebar.settings}</span>
             </SidebarMenuButton>
@@ -138,7 +155,7 @@ export function AppSidebar() {
               <p className="text-[10px] text-[hsl(var(--text-secondary))] font-bold uppercase tracking-[1px]">{profile?.role || 'Operator'}</p>
             </div>
           </div>
-          <Button variant="ghost" onClick={() => signOut(auth)} className="w-full justify-start text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--red))] hover:bg-[rgba(248,113,113,0.1)] rounded-md h-9 px-3">
+          <Button variant="ghost" onClick={() => signOut(auth)} className="w-full justify-start text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--red))] hover:bg-red-500/10 rounded-md h-9 px-3">
             <LogOut className="h-4 w-4 mr-3" />
             <span className="font-semibold text-[13px] group-data-[collapsible=icon]:hidden">{t.sidebar.logout}</span>
           </Button>
