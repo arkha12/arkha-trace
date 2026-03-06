@@ -7,8 +7,8 @@ import { ThemeProvider } from '@/components/theme-context';
 import { SidebarProvider } from '@/components/ui/sidebar';
 
 export const metadata: Metadata = {
-  title: 'ARKHA | Autonomous Commerce Platform',
-  description: 'Infraestructura digital para el comercio global de commodities. Automatización logística y control de calidad con IA.',
+  title: 'ARKHA | Institutional Commerce Platform',
+  description: 'Infraestructura digital para el comercio global de commodities. Automatización logística y control de calidad institucional.',
 };
 
 export default function RootLayout({

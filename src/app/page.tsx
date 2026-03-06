@@ -63,7 +63,7 @@ export default function ArkhaDashboard() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
-      toast({ title: t.auth.login, description: "ACCESO CONCEDIDO" });
+      toast({ title: t.auth.login, description: "ACCESS GRANTED" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "ERROR", description: error.message });
     } finally {
@@ -75,13 +75,10 @@ export default function ArkhaDashboard() {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A] text-white">
         <div className="relative flex flex-col items-center gap-6">
-          <div className="relative">
-            <Loader2 className="h-16 w-16 animate-spin text-primary" />
-            <div className="absolute inset-0 h-16 w-16 animate-pulse bg-primary/20 blur-2xl rounded-full" />
-          </div>
+          <Loader2 className="h-16 w-16 animate-spin text-primary" />
           <div className="space-y-2 text-center">
             <p className="font-data text-[10px] font-bold uppercase tracking-[0.5em] text-primary">ARKHA NUCLEUS</p>
-            <p className="font-data text-xs text-[#8A9099]">{t.common.syncing}</p>
+            <p className="font-data text-xs text-[#8A9099] uppercase tracking-widest">{t.common.syncing}</p>
           </div>
         </div>
       </div>
@@ -91,25 +88,24 @@ export default function ArkhaDashboard() {
   if (isAuthRequired) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A] p-6 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(232,168,56,0.05),transparent_70%)]" />
-        
-        <Card className="max-w-md w-full border-border bg-[#161B26] rounded-sm p-12 shadow-industrial relative z-10 border-t-2 border-t-primary/50">
-          <div className="text-center space-y-10">
-            <div className="h-24 w-24 bg-primary rounded-sm flex items-center justify-center mx-auto shadow-glow-amber">
-              <Zap className="h-12 w-12 text-black fill-black" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(232,168,56,0.08),transparent_70%)]" />
+        <Card className="max-w-md w-full border-border bg-[#161B26] rounded-sm p-12 shadow-industrial relative z-10 border-t-2 border-t-primary">
+          <div className="text-center space-y-12">
+            <div className="h-20 w-20 bg-primary rounded-sm flex items-center justify-center mx-auto shadow-glow-amber">
+              <Zap className="h-10 w-10 text-black fill-black" />
             </div>
             <div className="space-y-4">
-              <h1 className="text-7xl font-display font-extrabold text-[#F5F5F0] italic tracking-tighter">arkha.</h1>
-              <p className="text-[#8A9099] font-bold uppercase tracking-[0.4em] text-[10px]">{t.common.accessTerminal}</p>
+              <h1 className="text-8xl font-display font-extrabold text-[#F5F5F0] italic tracking-tighter">arkha.</h1>
+              <p className="text-[#8A9099] font-bold uppercase tracking-[0.5em] text-[9px]">{t.common.accessTerminal}</p>
             </div>
-            <div className="pt-6">
+            <div className="pt-8">
               <Button 
-                className="w-full h-16 bg-primary hover:bg-primary/90 text-black text-lg font-bold rounded-sm transition-all shadow-glow-amber"
+                className="w-full h-16 bg-primary hover:bg-primary/90 text-black text-xs font-black rounded-sm transition-all shadow-glow-amber uppercase tracking-widest"
                 onClick={handleLogin}
               >
                 {t.common.accessTerminal}
               </Button>
-              <p className="mt-8 font-data text-[9px] text-[#8A9099] font-bold uppercase tracking-widest">GLOBAL INDUSTRIAL NODE V2.5.0</p>
+              <p className="mt-10 font-data text-[8px] text-[#8A9099] font-bold uppercase tracking-[0.3em]">GLOBAL INSTITUTIONAL TERMINAL V2.5.0</p>
             </div>
           </div>
         </Card>
@@ -120,25 +116,25 @@ export default function ArkhaDashboard() {
   if (isOnboardingRequired) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A] p-6">
-        <Card className="max-w-lg w-full rounded-sm border-border shadow-industrial p-12 space-y-10 bg-[#161B26] border-t-2 border-t-primary">
+        <Card className="max-w-lg w-full rounded-sm border-border shadow-industrial p-12 space-y-12 bg-[#161B26] border-t-2 border-t-primary">
           <div className="space-y-4">
-            <div className="h-16 w-16 bg-primary/10 text-primary rounded-sm border border-primary/20 flex items-center justify-center">
-              <Package className="h-10 w-10" />
+            <div className="h-14 w-14 bg-primary/10 text-primary rounded-sm border border-primary/20 flex items-center justify-center">
+              <Package className="h-8 w-8" />
             </div>
-            <h1 className="text-4xl font-display font-extrabold tracking-tighter text-[#F5F5F0] leading-none uppercase">{t.common.onboarding}</h1>
+            <h1 className="text-5xl font-display font-extrabold tracking-tighter text-[#F5F5F0] leading-none uppercase">{t.common.onboarding}</h1>
             <p className="text-[#8A9099] font-medium text-sm italic">{t.common.onboardingDesc}</p>
           </div>
           
-          <form onSubmit={handleOnboarding} className="space-y-8">
+          <form onSubmit={handleOnboarding} className="space-y-10">
             <div className="space-y-3">
-              <Label className="text-[10px] font-bold uppercase text-[#8A9099] tracking-widest ml-1">{t.common.orgName}</Label>
+              <Label className="text-[9px] font-black uppercase text-[#8A9099] tracking-[0.3em] ml-1">{t.common.orgName}</Label>
               <Input name="orgName" required className="h-14 rounded-sm bg-background border-border text-[#F5F5F0] font-data font-bold px-6 focus:ring-primary" placeholder={t.common.orgPlaceholder} />
             </div>
             <div className="space-y-3">
-              <Label className="text-[10px] font-bold uppercase text-[#8A9099] tracking-widest ml-1">{t.common.orgType}</Label>
+              <Label className="text-[9px] font-black uppercase text-[#8A9099] tracking-[0.3em] ml-1">{t.common.orgType}</Label>
               <Select name="orgType" defaultValue="BUYER">
                 <SelectTrigger className="h-14 rounded-sm bg-background border-border text-[#F5F5F0] font-data font-bold px-6">
-                  <SelectValue placeholder="PROFILE SELECTION" />
+                  <SelectValue placeholder="SELECT PROFILE" />
                 </SelectTrigger>
                 <SelectContent className="rounded-sm border-border bg-[#161B26] text-[#F5F5F0]">
                   <SelectItem value="BUYER" className="font-bold py-3 uppercase">{t.common.buyer}</SelectItem>
@@ -147,7 +143,7 @@ export default function ArkhaDashboard() {
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" disabled={isProcessing} className="w-full h-16 rounded-sm bg-primary hover:bg-primary/90 text-black text-xl font-bold shadow-glow-amber transition-all">
+            <Button type="submit" disabled={isProcessing} className="w-full h-16 rounded-sm bg-primary hover:bg-primary/90 text-black text-xs font-black shadow-glow-amber transition-all uppercase tracking-widest">
               {isProcessing ? <Loader2 className="h-6 w-6 animate-spin" /> : t.common.activateNode}
             </Button>
           </form>
@@ -160,24 +156,24 @@ export default function ArkhaDashboard() {
     <div className="flex h-screen w-full bg-[#0A0A0A] overflow-hidden">
       <AppSidebar />
       <SidebarInset className="flex-1 overflow-auto">
-        <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
+        <div className="p-8 md:p-14 max-w-7xl mx-auto w-full space-y-14">
           <header className="flex justify-between items-end">
-            <div className="flex items-center gap-8">
-              <SidebarTrigger className="h-12 w-12 text-[#8A9099] hover:text-primary transition-colors" />
+            <div className="flex items-center gap-10">
+              <SidebarTrigger className="h-14 w-14 text-[#8A9099] hover:text-primary transition-colors" />
               <div>
-                <div className="flex items-center gap-4">
-                  <h1 className="text-5xl font-display font-extrabold tracking-tighter text-[#F5F5F0] leading-none uppercase">{t.dashboard.title}</h1>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 border border-primary/20 rounded-sm">
+                <div className="flex items-center gap-6">
+                  <h1 className="text-6xl font-display font-extrabold tracking-tighter text-[#F5F5F0] leading-none uppercase">{t.dashboard.title}</h1>
+                  <div className="flex items-center gap-3 px-5 py-2.5 bg-primary/5 border border-primary/20 rounded-sm">
                     <div className="h-2 w-2 bg-[#00D97E] rounded-full animate-pulse-dot" />
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{t.dashboard.systemActive}</span>
+                    <span className="text-[9px] font-black text-primary uppercase tracking-[0.3em]">{t.dashboard.systemActive}</span>
                   </div>
                 </div>
-                <p className="text-[#8A9099] font-medium mt-4 italic text-sm">{t.dashboard.subtitle} {profile?.orgId}.</p>
+                <p className="text-[#8A9099] font-medium mt-6 italic text-sm">{t.dashboard.subtitle} {profile?.orgId}.</p>
               </div>
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" className="rounded-sm font-bold h-14 px-8 border-border bg-background text-[#8A9099] hover:text-[#F5F5F0] uppercase tracking-widest text-xs">{t.dashboard.config}</Button>
-              <Button className="rounded-sm font-bold h-14 px-8 bg-primary hover:bg-primary/90 text-black shadow-glow-amber uppercase tracking-widest text-xs">{t.dashboard.newOp}</Button>
+              <Button variant="outline" className="rounded-sm font-black h-16 px-10 border-border bg-background text-[#8A9099] hover:text-[#F5F5F0] uppercase tracking-widest text-[10px]">{t.dashboard.config}</Button>
+              <Button className="rounded-sm font-black h-16 px-10 bg-primary hover:bg-primary/90 text-black shadow-glow-amber uppercase tracking-widest text-[10px]">{t.dashboard.newOp}</Button>
             </div>
           </header>
 
@@ -189,26 +185,28 @@ export default function ArkhaDashboard() {
           </div>
 
           <Card className="rounded-sm border-border shadow-industrial overflow-hidden bg-[#161B26]">
-            <CardHeader className="p-10 border-b border-border bg-secondary/30">
+            <CardHeader className="p-12 border-b border-border bg-secondary/30">
               <div className="flex justify-between items-center">
                 <div>
-                  <CardTitle className="text-xl font-display font-extrabold tracking-tight uppercase">{t.dashboard.liveHistory}</CardTitle>
-                  <CardDescription className="font-medium text-[#8A9099] text-sm uppercase tracking-widest mt-2">{t.dashboard.liveHistoryDesc}</CardDescription>
+                  <CardTitle className="text-2xl font-display font-extrabold tracking-tight uppercase">{t.dashboard.liveHistory}</CardTitle>
+                  <CardDescription className="font-medium text-[#8A9099] text-[10px] uppercase tracking-[0.3em] mt-3">{t.dashboard.liveHistoryDesc}</CardDescription>
                 </div>
-                <div className="flex items-center gap-3 px-5 py-2.5 bg-background border border-border rounded-sm">
-                  <div className="h-2 w-2 bg-[#00D97E] rounded-full animate-pulse-dot" />
-                  <span className="font-data text-[10px] font-bold text-[#8A9099] uppercase tracking-widest">{t.dashboard.synced}</span>
-                </div>
+                <Badge className="bg-background border border-border rounded-sm px-6 py-2.5">
+                  <div className="flex items-center gap-3">
+                    <div className="h-2 w-2 bg-[#00D97E] rounded-full animate-pulse-dot" />
+                    <span className="font-data text-[9px] font-black text-[#8A9099] uppercase tracking-widest">{t.dashboard.synced}</span>
+                  </div>
+                </Badge>
               </div>
             </CardHeader>
-            <CardContent className="p-24 text-center">
-              <div className="max-w-sm mx-auto space-y-8">
+            <CardContent className="p-32 text-center">
+              <div className="max-w-md mx-auto space-y-10">
                 <div className="h-24 w-24 bg-background rounded-sm border border-border flex items-center justify-center mx-auto shadow-inner">
-                  <History className="h-12 w-12 text-secondary" />
+                  <History className="h-12 w-12 text-secondary opacity-20" />
                 </div>
                 <div className="space-y-4">
-                  <p className="text-[#F5F5F0] font-bold text-lg uppercase tracking-widest">{t.dashboard.noEvents}</p>
-                  <p className="text-[#8A9099] font-data text-xs italic">{t.dashboard.syncing}</p>
+                  <p className="text-[#F5F5F0] font-black text-xl uppercase tracking-[0.3em]">{t.dashboard.noEvents}</p>
+                  <p className="text-[#8A9099] font-data text-xs italic opacity-50">{t.dashboard.syncing}</p>
                 </div>
               </div>
             </CardContent>
@@ -228,19 +226,19 @@ function StatCard({ title, value, desc, icon: Icon, color }: any) {
   };
 
   return (
-    <Card className="rounded-sm border-border shadow-industrial p-10 bg-[#161B26] hover:border-primary/50 transition-all duration-500 group cursor-pointer relative overflow-hidden">
-      <div className="flex justify-between items-start mb-10">
-        <div className={`h-14 w-14 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-110 border ${colors[color]}`}>
-          <Icon className="h-7 w-7" />
+    <Card className="rounded-sm border-border shadow-industrial p-12 bg-[#161B26] hover:border-primary/40 transition-all duration-700 group cursor-pointer relative overflow-hidden border-t-2 border-t-transparent hover:border-t-primary">
+      <div className="flex justify-between items-start mb-12">
+        <div className={`h-16 w-16 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-110 border ${colors[color]}`}>
+          <Icon className="h-8 w-8" />
         </div>
-        <span className="font-data text-[9px] font-bold text-[#8A9099] uppercase tracking-widest bg-background px-4 py-1.5 rounded-sm border border-border">SYSTEM_LIVE</span>
+        <span className="font-data text-[8px] font-black text-[#8A9099] uppercase tracking-[0.4em] bg-background px-5 py-2 rounded-sm border border-border">SYSTEM_LIVE</span>
       </div>
-      <div className="space-y-2">
-        <p className="font-data text-4xl font-bold text-[#F5F5F0] tracking-tighter group-hover:text-primary transition-colors">{value}</p>
-        <p className="text-[10px] font-bold text-[#8A9099] uppercase tracking-[0.3em]">{title}</p>
-        <div className="pt-6 flex items-center gap-3">
-          <div className="h-1 w-1 rounded-full bg-primary" />
-          <p className="font-data text-[10px] text-[#8A9099] font-medium uppercase tracking-widest">{desc}</p>
+      <div className="space-y-3">
+        <p className="font-data text-5xl font-bold text-[#F5F5F0] tracking-tighter group-hover:text-primary transition-colors">{value}</p>
+        <p className="text-[10px] font-black text-[#8A9099] uppercase tracking-[0.4em]">{title}</p>
+        <div className="pt-8 flex items-center gap-4">
+          <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+          <p className="font-data text-[9px] text-[#8A9099] font-medium uppercase tracking-[0.2em] opacity-60">{desc}</p>
         </div>
       </div>
     </Card>

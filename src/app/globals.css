@@ -4,41 +4,41 @@
 
 @layer base {
   :root {
-    /* ARKHA INDUSTRIAL LUXURY PALETTE */
-    --background: 220 20% 4%;    /* #0A0A0A - Negro Carbón */
-    --foreground: 60 11% 96%;   /* #F5F5F0 - Blanco Hueso */
+    /* ARKHA INDUSTRIAL LUXURY PALETTE (Institutional Carbon & Molten Amber) */
+    --background: 0 0% 4%;        /* #0A0A0A */
+    --foreground: 60 11% 96%;     /* #F5F5F0 - Bone White */
     
-    --card: 221 27% 12%;        /* #161B26 - Superficie Elevada */
+    --card: 221 27% 12%;          /* #161B26 - Elevated Surface */
     --card-foreground: 60 11% 96%;
     
     --popover: 221 27% 12%;
     --popover-foreground: 60 11% 96%;
     
-    --primary: 38 79% 56%;      /* #E8A838 - Ámbar Acero */
-    --primary-foreground: 220 20% 4%;
+    --primary: 38 79% 56%;        /* #E8A838 - Steel Amber */
+    --primary-foreground: 0 0% 4%;
     
-    --secondary: 217 23% 15%;   /* #1E2530 - Metálico Sutil */
+    --secondary: 217 23% 15%;     /* #1E2530 - Metallic Edge */
     --secondary-foreground: 60 11% 96%;
     
     --muted: 217 23% 15%;
     --muted-foreground: 216 7% 60%; /* #8A9099 */
     
     --accent: 38 79% 56%;
-    --accent-foreground: 220 20% 4%;
+    --accent-foreground: 0 0% 4%;
     
-    --destructive: 355 77% 56%; /* #E63946 */
+    --destructive: 355 77% 56%;   /* #E63946 */
     --destructive-foreground: 60 11% 96%;
     
     --border: 217 23% 15%;
     --input: 217 23% 15%;
     --ring: 38 79% 56%;
     
-    --radius: 0.25rem; /* Industrial, no redondeado */
+    --radius: 0.25rem; /* Sharp Industrial Radius */
 
     --sidebar-background: 220 30% 6%; /* #0D1117 */
     --sidebar-foreground: 216 7% 60%;
     --sidebar-primary: 38 79% 56%;
-    --sidebar-primary-foreground: 220 20% 4%;
+    --sidebar-primary-foreground: 0 0% 4%;
     --sidebar-accent: 217 23% 15%;
     --sidebar-accent-foreground: 60 11% 96%;
     --sidebar-border: 217 23% 15%;
@@ -51,7 +51,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     font-family: 'DM Sans', sans-serif;
   }
 }
@@ -61,37 +61,48 @@
 .font-data { font-family: 'IBM Plex Mono', monospace; }
 .font-ui { font-family: 'DM Sans', sans-serif; }
 
-/* Pulse Animation for Live Status */
+/* Pulse Animation for Institutional Live Status */
 @keyframes pulse-dot {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 217, 126, 0.4); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 217, 126, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 217, 126, 0); }
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(0, 217, 126, 0.4); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(0, 217, 126, 0); }
+  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(0, 217, 126, 0); }
 }
 
 .animate-pulse-dot {
-  animation: pulse-dot 2s infinite;
+  animation: pulse-dot 2.5s infinite;
 }
 
 @keyframes scan-line {
   0% { top: 0%; opacity: 0.1; }
-  50% { opacity: 1; }
+  50% { opacity: 0.8; }
   100% { top: 100%; opacity: 0.1; }
 }
 
 .animate-scan-line {
-  animation: scan-line 3s ease-in-out infinite;
+  animation: scan-line 4s ease-in-out infinite;
 }
 
-/* Industrial Scanner Overlay */
-.scanner-overlay {
-  background: linear-gradient(to bottom, transparent 40%, rgba(232, 168, 56, 0.1) 50%, transparent 60%);
-}
-
-/* Luxury Shadows */
+/* Industrial Terminal Shadows */
 .shadow-industrial {
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.7);
 }
 
 .shadow-glow-amber {
-  box-shadow: 0 0 20px -5px rgba(232, 168, 56, 0.3);
+  box-shadow: 0 0 25px -5px rgba(232, 168, 56, 0.4);
+}
+
+/* Custom Scrollbar for Bloomberg Terminal feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E2530;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E8A838;
 }
