@@ -46,70 +46,52 @@ const MARKET_INDICES = [
 
 const DetailItem = memo(function DetailItem({ icon: Icon, label, value, highlight }: any) {
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-1.5 text-slate-400">
-        <Icon className="h-3 w-3" />
-        <span className="text-[8px] font-black uppercase tracking-widest">{label}</span>
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2 text-[#8A9099]">
+        <Icon className="h-3.5 w-3.5" />
+        <span className="text-[10px] font-bold uppercase tracking-[1.5px]">{label}</span>
       </div>
-      <p className={`text-xs font-bold truncate ${highlight ? 'text-primary' : 'text-slate-800'}`}>{value}</p>
+      <p className={`text-[13px] font-bold truncate ${highlight ? 'text-primary' : 'text-[#F5F5F0]'}`}>{value}</p>
     </div>
   );
 });
 
 const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQuote }: any) {
   return (
-    <Card className="rounded-[40px] border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group overflow-hidden flex flex-col">
-      <div className="h-3 bg-primary/10 group-hover:bg-primary transition-colors duration-500" />
-      <CardContent className="p-7 space-y-6 flex-1">
+    <Card className="rounded-xl border-border shadow-arkha bg-[#161B26] hover:border-primary/40 transition-all duration-300 group overflow-hidden flex flex-col">
+      <div className="h-1 bg-primary/10 group-hover:bg-primary transition-colors" />
+      <CardContent className="p-8 space-y-8 flex-1">
         <div className="flex justify-between items-start">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge className="bg-emerald-50 text-emerald-600 border-none text-[8px] font-black h-5 px-2">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <Badge className="bg-[#00D97E]/12 text-[#00D97E] border-none text-[10px] font-bold h-5 px-3 uppercase tracking-wider">
                 {listing.verification || 'VERIFIED'}
               </Badge>
-              {listing.signal && (
-                <span className="text-[9px] font-black text-primary animate-pulse tracking-tight">{listing.signal}</span>
-              )}
+              {listing.signal && <span className="text-[11px] font-bold text-primary uppercase tracking-tight animate-pulse">{listing.signal}</span>}
             </div>
-            <h3 className="text-xl font-black text-slate-900 tracking-tighter leading-none pt-2 group-hover:text-primary transition-colors">
-              {listing.commodity}
-            </h3>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{listing.grade || 'Industrial Grade'}</p>
+            <h3 className="text-[24px] font-extrabold text-[#F5F5F0] tracking-tighter leading-none pt-2">{listing.commodity}</h3>
+            <p className="text-[11px] font-semibold text-[#8A9099] uppercase tracking-[2px]">{listing.grade || 'Industrial Grade'}</p>
           </div>
           <div className="text-right">
-            <div className="text-2xl font-black text-primary tracking-tighter">${listing.price?.toLocaleString()}</div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">/ {listing.unit}</div>
+            <div className="font-data text-[24px] font-bold text-primary tracking-tight">${listing.price?.toLocaleString()}</div>
+            <div className="text-[11px] font-bold text-[#8A9099] uppercase tracking-widest">/ {listing.unit}</div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-slate-50">
-          <DetailItem icon={Anchor} label="Puerto Origen" value={listing.originPort} />
-          <DetailItem icon={Globe} label="País" value={listing.supplierCountry || 'Mexico'} />
-          <DetailItem icon={Briefcase} label="Incoterm" value={listing.incoterm || 'FOB'} />
-          <DetailItem icon={Scale} label="Pedido Mín." value={`${listing.moq} ${listing.unit}`} />
-          <DetailItem icon={Clock} label="Lead Time" value={listing.leadTime} />
-          <DetailItem icon={ShieldCheck} label="Trust Score" value={`${listing.trustScore}%`} highlight />
+        <div className="grid grid-cols-2 gap-y-6 pt-6 border-t border-border/50">
+          <DetailItem icon={Anchor} label="PUERTO" value={listing.originPort} />
+          <DetailItem icon={Briefcase} label="INCOTERM" value={listing.incoterm || 'FOB'} />
+          <DetailItem icon={Scale} label="MIN. ORDER" value={`${listing.moq} ${listing.unit}`} />
+          <DetailItem icon={Clock} label="LEAD TIME" value={listing.leadTime} />
         </div>
 
-        <div className="space-y-3 pt-4">
-          <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-100">
-            <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight">Documentación validada por IA</span>
-          </div>
-          
-          <div className="flex gap-2">
-            <Button 
-              variant="outline"
-              onClick={onRequestQuote}
-              className="flex-1 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-slate-50 hover:border-primary/20 transition-all"
-            >
-              Solicitar Cotización
+        <div className="space-y-4 pt-4">
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={onRequestQuote} className="flex-1 h-11 rounded-lg font-bold border-border bg-[#111318] text-[#8A9099] hover:text-white uppercase text-[10px] tracking-wider">
+              RFQ
             </Button>
-            <Button 
-              onClick={onOpenDeal}
-              className="flex-1 h-12 rounded-2xl font-black text-[10px] uppercase tracking-widest group-hover:bg-primary transition-all flex items-center justify-center gap-2 shadow-lg group-hover:shadow-primary/20"
-            >
-              Abrir Deal Room <ChevronRight className="h-4 w-4" />
+            <Button onClick={onOpenDeal} className="flex-1 h-11 rounded-lg bg-primary hover:bg-primary/90 text-black font-bold uppercase text-[10px] tracking-wider shadow-lg">
+              OPEN DEAL <ChevronRight className="h-4 w-4 ml-2" />
             </Button>
           </div>
         </div>
@@ -146,156 +128,78 @@ export default function MarketplacePage() {
   const displayListings = useMemo(() => {
     if (listings && listings.length > 0) return listings;
     return [
-      { 
-        id: '1', 
-        commodity: 'Steel Plate', 
-        grade: 'ASTM A36', 
-        price: 850, 
-        unit: 'MT', 
-        moq: 25, 
-        originPort: 'Manzanillo', 
-        supplierCountry: 'Mexico',
-        incoterm: 'FOB',
-        leadTime: '15d', 
-        trustScore: 98,
-        verification: 'Validated',
-        signal: 'HOT LISTING 🔥'
-      },
-      { 
-        id: '2', 
-        commodity: 'Hot Rolled Coil', 
-        grade: 'HRC SAE1006', 
-        price: 780, 
-        unit: 'MT', 
-        moq: 50, 
-        originPort: 'Altamira', 
-        supplierCountry: 'Mexico',
-        incoterm: 'CIF',
-        leadTime: '12d', 
-        trustScore: 95,
-        verification: 'Compliance Checked',
-        signal: 'PRICE DROP'
-      }
+      { id: '1', commodity: 'Steel Plate', grade: 'ASTM A36', price: 850, unit: 'MT', moq: 25, originPort: 'Manzanillo', incoterm: 'FOB', leadTime: '15d', trustScore: 98, verification: 'Validated', signal: 'HOT' },
+      { id: '2', commodity: 'Hot Rolled Coil', grade: 'HRC SAE1006', price: 780, unit: 'MT', moq: 50, originPort: 'Altamira', incoterm: 'CIF', leadTime: '12d', trustScore: 95, verification: 'Compliance Checked' }
     ];
   }, [listings]);
 
   const filteredListings = useMemo(() => {
     return displayListings.filter(l => {
-      const matchesSearch = l.commodity.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                           (l.grade?.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesSearch = l.commodity.toLowerCase().includes(searchQuery.toLowerCase()) || (l.grade?.toLowerCase().includes(searchQuery.toLowerCase()));
       const matchesCommodity = commodityFilter === 'ALL' || l.commodity.toUpperCase().includes(commodityFilter);
       return matchesSearch && matchesCommodity;
     });
   }, [displayListings, searchQuery, commodityFilter]);
 
-  const handleRequestQuote = (listing: any) => {
-    toast({
-      title: "Solicitud Enviada",
-      description: `Se ha enviado una solicitud de cotización para ${listing.commodity} (${listing.grade}).`,
-    });
-  };
-
-  const handleOpenDeal = (listing: any) => {
-    toast({
-      title: "Iniciando Deal",
-      description: `Conectando con el proveedor de ${listing.commodity}...`,
-    });
-    router.push('/operations');
-  };
-
   if (!user || isProfileLoading || (user && !profile)) {
     return (
-      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-50 gap-6">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] animate-pulse">Sincronizando Terminal...</p>
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A]">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        <p className="font-data text-[11px] font-bold text-primary uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+    <div className="flex h-screen w-full bg-[#0A0A0A] overflow-hidden">
       <AppSidebar />
       <SidebarInset className="flex-1 overflow-auto">
-        <div className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-8">
+        <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
           
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-            <div className="flex items-center gap-4">
-              <SidebarTrigger className="h-10 w-10 text-slate-400" />
-              <div className="space-y-1">
-                <h1 className="text-4xl font-black tracking-tighter text-slate-900 leading-none">Commodity Terminal</h1>
-                <p className="text-slate-500 font-medium">Global B2B Trading Hub</p>
+          <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
+            <div className="flex items-start gap-6">
+              <SidebarTrigger className="h-12 w-12 text-[#8A9099] hover:text-primary mt-1" />
+              <div className="space-y-4">
+                <h1 className="text-[32px] font-extrabold tracking-tighter text-[#F5F5F0] uppercase">Commodity Terminal</h1>
+                <p className="text-[#8A9099] font-medium text-sm italic opacity-60 uppercase tracking-[2px]">Global B2B Trading Hub</p>
               </div>
             </div>
             
-            <div className="flex-1 max-w-2xl w-full flex gap-3">
+            <div className="flex-1 max-w-2xl w-full flex gap-4">
               <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                <Input 
-                  className="h-12 pl-12 rounded-2xl bg-white border-none shadow-sm font-medium focus:ring-2 focus:ring-primary/10 transition-all" 
-                  placeholder="Buscar por commodity, grado o proveedor..." 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#8A9099]" />
+                <Input className="h-12 pl-12 bg-[#0D1117] border-border text-[#F5F5F0] focus:ring-primary" placeholder="SEARCH COMMODITIES..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="h-12 px-6 rounded-2xl font-black border-none bg-white shadow-sm flex gap-2 text-xs uppercase tracking-widest">
-                  <FileText className="h-4 w-4" /> SOLICITAR RFQ
-                </Button>
-                <Button className="h-12 px-6 rounded-2xl font-black shadow-lg bg-primary hover:bg-primary/90 text-xs uppercase tracking-widest">
-                  <Plus className="h-4 w-4" /> POST LISTING
-                </Button>
-              </div>
+              <Button className="h-12 px-8 bg-primary hover:bg-primary/90 text-black font-bold uppercase tracking-wider text-[11px] shadow-lg">
+                <Plus className="h-4 w-4 mr-2" /> POST
+              </Button>
             </div>
           </header>
 
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {MARKET_INDICES.map((index) => (
-              <Card key={index.name} className="rounded-3xl border-none shadow-sm bg-white p-5 space-y-2 hover:shadow-md transition-shadow">
+              <Card key={index.name} className="rounded-xl border-border bg-[#161B26] p-6 space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{index.name}</span>
-                  {index.up ? <TrendingUp className="h-4 w-4 text-emerald-500" /> : <TrendingDown className="h-4 w-4 text-rose-500" />}
+                  <span className="text-[11px] font-bold text-[#8A9099] uppercase tracking-[2px]">{index.name}</span>
+                  {index.up ? <TrendingUp className="h-4 w-4 text-[#00D97E]" /> : <TrendingDown className="h-4 w-4 text-[#E63946]" />}
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-xl font-black text-slate-900 tracking-tighter">{index.value}</span>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase">/ {index.unit}</span>
+                  <span className="font-data text-[20px] font-bold text-[#F5F5F0] tracking-tight">{index.value}</span>
+                  <span className="text-[10px] font-bold text-[#4A5260] uppercase">/ {index.unit}</span>
                 </div>
               </Card>
             ))}
-          </section>
-
-          <section className="bg-white p-4 rounded-[32px] shadow-sm flex flex-wrap gap-4 items-center">
-            <div className="flex items-center gap-2 text-slate-400 px-2 border-r border-slate-100 pr-6 mr-2">
-              <Filter className="h-4 w-4" />
-              <span className="text-xs font-black uppercase tracking-widest">Filtros</span>
-            </div>
-            
-            <Select value={commodityFilter} onValueChange={setCommodityFilter}>
-              <SelectTrigger className="w-[200px] h-11 rounded-xl border-none bg-slate-50 text-xs font-bold shadow-none">
-                <SelectValue placeholder="Commodity Type" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl border-none shadow-2xl">
-                <SelectItem value="ALL" className="font-bold">Todos los Commodities</SelectItem>
-                <SelectItem value="STEEL" className="font-bold">Acero y Metales</SelectItem>
-                <SelectItem value="OIL" className="font-bold">Petróleo y Gas</SelectItem>
-                <SelectItem value="ALUMINUM" className="font-bold">Aluminio</SelectItem>
-              </SelectContent>
-            </Select>
           </section>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-24">
             {isListingsLoading ? (
               <div className="col-span-full py-24 flex flex-col items-center gap-4">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">Sincronizando Mercado...</p>
+                <p className="font-data text-[11px] font-bold text-[#8A9099] uppercase tracking-[3px]">SYNCING MARKET</p>
               </div>
             ) : (
               filteredListings.map((listing) => (
-                <ListingCard 
-                  key={listing.id} 
-                  listing={listing} 
-                  onOpenDeal={() => handleOpenDeal(listing)} 
-                  onRequestQuote={() => handleRequestQuote(listing)}
-                />
+                <ListingCard key={listing.id} listing={listing} onOpenDeal={() => router.push('/operations')} onRequestQuote={() => toast({ title: "RFQ Sent", description: "Inquiry registered." })} />
               ))
             )}
           </div>
