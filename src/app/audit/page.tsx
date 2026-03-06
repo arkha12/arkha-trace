@@ -69,32 +69,32 @@ export default function AuditListPage() {
 
   if (!user || isProfileLoading) {
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[hsl(var(--bg-base))] gap-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sincronizando Terminal...</p>
+        <p className="font-data text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-widest">Sincronizando Terminal...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+    <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
       <AppSidebar />
       <SidebarInset className="flex-1 overflow-auto">
         <div className="p-6 md:p-10 max-w-7xl mx-auto w-full space-y-10">
           
           <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="h-10 w-10 text-slate-400" />
+              <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))]" />
               <div className="space-y-1">
-                <h1 className="text-4xl font-black tracking-tighter text-slate-900 leading-none">Auditoría Universal</h1>
-                <p className="text-slate-500 font-medium">Gestión de expedientes y cumplimiento institucional.</p>
+                <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--text-primary))] leading-none uppercase">Auditoría Universal</h1>
+                <p className="text-[hsl(var(--text-secondary))] font-medium text-sm">Gestión de expedientes y cumplimiento institucional.</p>
               </div>
             </div>
             
             <Button 
               onClick={handleStartAudit} 
               disabled={isCreating}
-              className="rounded-2xl h-14 px-8 font-black shadow-lg flex gap-3"
+              className="rounded-lg h-12 px-8 font-bold shadow-lg flex gap-3 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-white uppercase tracking-wider text-xs"
             >
               {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />}
               NUEVA AUDITORÍA
@@ -103,11 +103,11 @@ export default function AuditListPage() {
 
           <div className="flex gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-              <Input className="h-14 pl-12 rounded-2xl bg-white border-none shadow-sm font-medium" placeholder="Buscar por referencia, proveedor o riesgo..." />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[hsl(var(--text-muted))]" />
+              <Input className="h-12 pl-12 rounded-lg bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] font-medium" placeholder="Buscar por referencia, proveedor o riesgo..." />
             </div>
-            <Button variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white">
-              <Filter className="h-5 w-5 text-slate-400" />
+            <Button variant="outline" className="h-12 w-12 rounded-lg border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))]">
+              <Filter className="h-5 w-5 text-[hsl(var(--text-secondary))]" />
             </Button>
           </div>
 
@@ -115,19 +115,19 @@ export default function AuditListPage() {
             {isAuditsLoading ? (
               <div className="py-20 flex flex-col items-center">
                 <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-                <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Cargando Expedientes...</p>
+                <p className="font-data text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">Cargando Expedientes...</p>
               </div>
             ) : audits && audits.length > 0 ? (
               audits.map((audit) => (
                 <AuditCard key={audit.id} audit={audit} />
               ))
             ) : (
-              <Card className="rounded-[40px] border-dashed border-2 border-slate-200 bg-transparent p-20 text-center">
-                <div className="h-20 w-20 bg-slate-100 rounded-[30px] flex items-center justify-center mx-auto mb-6">
-                  <FileSearch className="h-10 w-10 text-slate-300" />
+              <Card className="rounded-xl border-dashed border-2 border-[hsl(var(--border-default))] bg-transparent p-20 text-center">
+                <div className="h-20 w-20 bg-[hsl(var(--bg-surface))] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <FileSearch className="h-10 w-10 text-[hsl(var(--text-muted))]" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900">Sin Auditorías Activas</h3>
-                <p className="text-slate-400 font-medium mt-2 max-w-xs mx-auto">Comienza una nueva auditoría técnica para validar el cumplimiento de tus operaciones.</p>
+                <h3 className="text-xl font-bold text-[hsl(var(--text-primary))] uppercase tracking-tight">Sin Auditorías Activas</h3>
+                <p className="text-[hsl(var(--text-muted))] text-sm mt-2 max-w-xs mx-auto uppercase tracking-wide">Comienza una nueva auditoría técnica para validar el cumplimiento de tus operaciones.</p>
               </Card>
             )}
           </div>
@@ -139,35 +139,35 @@ export default function AuditListPage() {
 
 function AuditCard({ audit }: any) {
   const riskStyles: any = {
-    LOW: 'bg-emerald-50 text-emerald-600',
-    MED: 'bg-amber-50 text-amber-600',
-    HIGH: 'bg-rose-50 text-rose-600',
-    CRITICAL: 'bg-rose-500 text-white animate-pulse',
+    LOW: 'bg-[hsl(var(--green-dim))] text-[hsl(var(--green))]',
+    MED: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))]',
+    HIGH: 'bg-[hsl(var(--red-dim))] text-[hsl(var(--red))]',
+    CRITICAL: 'bg-[hsl(var(--red))] text-white animate-pulse',
   };
 
   return (
     <Link href={`/audit/${audit.id}`}>
-      <Card className="rounded-3xl border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer overflow-hidden">
+      <Card className="rounded-xl border border-[hsl(var(--border-default))] shadow-linear hover:border-[hsl(var(--blue-bright))]/40 transition-all duration-300 bg-[hsl(var(--bg-elevated))] group cursor-pointer overflow-hidden">
         <div className="flex items-center p-6 gap-6">
-          <div className={`h-16 w-16 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-all ${audit.status === 'RUNNING' ? 'bg-primary/10 text-primary' : 'bg-slate-50 text-slate-400 group-hover:text-white'}`}>
+          <div className={`h-16 w-16 rounded-lg flex items-center justify-center group-hover:bg-[hsl(var(--blue-bright))]/10 transition-all ${audit.status === 'RUNNING' ? 'bg-[hsl(var(--blue-dim))] text-[hsl(var(--blue-bright))]' : 'bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-muted))] group-hover:text-[hsl(var(--blue-bright))]'}`}>
             {audit.status === 'RUNNING' ? <Loader2 className="h-8 w-8 animate-spin" /> : <ShieldCheck className="h-8 w-8" />}
           </div>
           
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-1">
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{audit.type} AUDIT</span>
-              <Badge variant="outline" className={`text-[8px] h-4 font-black ${riskStyles[audit.riskLevel]}`}>{audit.riskLevel}</Badge>
+              <span className="font-data text-[10px] font-bold uppercase text-[hsl(var(--text-muted))] tracking-widest">{audit.type} AUDIT</span>
+              <Badge variant="outline" className={`text-[8px] h-4 font-bold border-none ${riskStyles[audit.riskLevel]}`}>{audit.riskLevel}</Badge>
             </div>
-            <h3 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-none">{audit.title}</h3>
-            <p className="text-xs text-slate-400 font-medium mt-2 italic">Actualizado: {new Date(audit.updatedAt).toLocaleDateString()}</p>
+            <h3 className="text-lg font-bold text-[hsl(var(--text-primary))] group-hover:text-[hsl(var(--blue-bright))] transition-colors leading-none uppercase">{audit.title}</h3>
+            <p className="font-data text-[10px] text-[hsl(var(--text-muted))] mt-2 uppercase tracking-tighter">ACTUALIZADO: {new Date(audit.updatedAt).toLocaleDateString()}</p>
           </div>
 
           <div className="text-right">
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Status</p>
-            <span className="text-sm font-black text-slate-900">{audit.status}</span>
+            <p className="font-data text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest mb-1">Status</p>
+            <span className="text-sm font-bold text-[hsl(var(--text-primary))] uppercase">{audit.status}</span>
           </div>
 
-          <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-primary transition-colors" />
+          <ChevronRight className="h-6 w-6 text-[hsl(var(--text-muted))] group-hover:text-[hsl(var(--blue-bright))] transition-colors" />
         </div>
       </Card>
     </Link>

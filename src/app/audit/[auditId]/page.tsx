@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -30,9 +29,8 @@ export default function AuditDetailPage() {
   const { firestore } = useFirebase();
   const router = useRouter();
 
-  // Gate Pattern
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
-  const { data: profile } = useDoc(profileRef);
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   const auditRef = useMemoFirebase(() => {
     if (!profile?.orgId || !auditId) return null;
@@ -48,66 +46,79 @@ export default function AuditDetailPage() {
 
   const { data: events } = useCollection(eventsRef);
 
-  if (isAuditLoading) {
+  const isLoading = isAuditLoading || isProfileLoading;
+
+  if (isLoading) {
     return (
-      <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+      <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
         <AppSidebar />
-        <SidebarInset className="flex-1 p-10 space-y-8 animate-pulse">
-          <Skeleton className="h-12 w-64 rounded-xl" />
-          <div className="grid grid-cols-4 gap-6">
-            <Skeleton className="h-32 rounded-[35px]" />
-            <Skeleton className="h-32 rounded-[35px]" />
-            <Skeleton className="h-32 rounded-[35px]" />
-            <Skeleton className="h-32 rounded-[35px]" />
+        <SidebarInset className="flex-1 p-10 space-y-8 animate-pulse bg-[hsl(var(--bg-base))]">
+          <Skeleton className="h-12 w-64 rounded-xl bg-[hsl(var(--bg-elevated))]" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <Skeleton className="h-32 rounded-xl bg-[hsl(var(--bg-elevated))]" />
+            <Skeleton className="h-32 rounded-xl bg-[hsl(var(--bg-elevated))]" />
+            <Skeleton className="h-32 rounded-xl bg-[hsl(var(--bg-elevated))]" />
+            <Skeleton className="h-32 rounded-xl bg-[hsl(var(--bg-elevated))]" />
           </div>
-          <Skeleton className="h-96 rounded-[40px]" />
+          <Skeleton className="h-96 rounded-xl bg-[hsl(var(--bg-elevated))]" />
         </SidebarInset>
       </div>
     );
   }
 
-  if (!audit) return null;
+  if (!audit) {
+    return (
+      <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="flex-1 flex flex-col items-center justify-center gap-6 bg-[hsl(var(--bg-base))]">
+          <h1 className="text-2xl font-extrabold text-[hsl(var(--text-primary))] uppercase tracking-tighter">AUDITORÍA NO ENCONTRADA</h1>
+          <Button onClick={() => router.push('/audit')} className="bg-[hsl(var(--blue-bright))] text-white font-bold h-11 px-10 rounded-lg uppercase tracking-wider text-xs">VOLVER AL LISTADO</Button>
+        </SidebarInset>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+    <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
       <AppSidebar />
-      <SidebarInset className="flex-1 overflow-auto">
+      <SidebarInset className="flex-1 overflow-auto bg-[hsl(var(--bg-base))]">
         <div className="p-6 md:p-10 max-w-7xl mx-auto w-full space-y-10">
           
-          <header className="flex justify-between items-center">
+          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div className="flex items-center gap-6">
-              <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-2xl h-12 w-12 border-none shadow-sm bg-white">
-                <ArrowLeft className="h-5 w-5" />
+              <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-lg h-10 w-10 hover:bg-[hsl(var(--bg-surface))] text-[hsl(var(--blue-bright))]">
+                <ArrowLeft className="h-6 w-6" />
               </Button>
               <div className="space-y-1">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-3xl font-black tracking-tighter text-slate-900">{audit.title}</h1>
-                  <Badge className={`rounded-xl px-4 h-7 font-black tracking-widest uppercase ${audit.riskLevel === 'CRITICAL' ? 'bg-rose-500' : 'bg-emerald-500'}`}>
+                <div className="flex items-center gap-4">
+                  <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--text-primary))] uppercase leading-none">{audit.title}</h1>
+                  <Badge className={`rounded-lg px-4 h-6 font-bold uppercase tracking-widest text-[10px] ${audit.riskLevel === 'CRITICAL' ? 'bg-[hsl(var(--red))] text-white' : 'bg-[hsl(var(--green-dim))] text-[hsl(var(--green))]'}`}>
                     {audit.riskLevel}
                   </Badge>
                 </div>
-                <p className="text-slate-500 font-medium italic">ID del Expediente: {audit.id}</p>
+                <p className="font-data text-[10px] text-[hsl(var(--text-muted))] uppercase tracking-widest">ID: {audit.id.toUpperCase()}</p>
               </div>
             </div>
-            <Button className="rounded-2xl h-14 px-8 font-black shadow-lg bg-slate-900 text-white">RE-EJECUTAR AUDITORÍA</Button>
+            <Button className="rounded-lg h-12 px-8 font-bold shadow-lg bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-white uppercase tracking-wider text-xs">
+              RE-EJECUTAR AUDITORÍA
+            </Button>
           </header>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <KPIStat title="Documentos" value="4" icon={FileText} color="blue" />
             <KPIStat title="Discrepancias" value="2" icon={AlertTriangle} color="amber" />
-            <KPIStat title="Riesgo Score" value={`${audit.riskScore}%`} icon={ShieldCheck} color="emerald" />
+            <KPIStat title="Riesgo Score" value={`${audit.riskScore}%`} icon={ShieldCheck} color="green" />
             <KPIStat title="Estado" value={audit.status} icon={Clock} color="indigo" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-8">
-              {/* Main Compliance Findings */}
-              <Card className="rounded-[40px] border-none shadow-xl bg-white overflow-hidden">
-                <CardHeader className="p-8 border-b border-slate-50 bg-slate-50/30">
-                  <CardTitle className="text-xl font-black">Hallazgos Críticos</CardTitle>
-                  <CardDescription>Análisis automatizado del motor ARKHA Compliance.</CardDescription>
+              <Card className="rounded-xl border border-[hsl(var(--border-default))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
+                <CardHeader className="p-8 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))]">
+                  <CardTitle className="text-lg font-bold uppercase tracking-tight">Hallazgos Críticos</CardTitle>
+                  <CardDescription className="font-data text-[10px] text-[hsl(var(--text-muted))] uppercase tracking-widest">Análisis automatizado del motor ARKHA Compliance.</CardDescription>
                 </CardHeader>
-                <CardContent className="p-8 space-y-6">
+                <CardContent className="p-8 space-y-4">
                   <FindingItem 
                     title="Diferencia en Composición Química" 
                     desc="El contenido de Carbono reportado (0.28%) excede el límite ASTM A36 (0.26%)." 
@@ -121,22 +132,21 @@ export default function AuditDetailPage() {
                 </CardContent>
               </Card>
 
-              {/* Document Repository */}
-              <Card className="rounded-[40px] border-none shadow-sm bg-white overflow-hidden">
-                <div className="p-8 border-b border-slate-50 flex justify-between items-center">
-                  <h3 className="text-xl font-black">Repositorio de Auditoría</h3>
-                  <Button variant="ghost" className="text-primary font-black text-xs uppercase tracking-widest">Añadir Documento</Button>
+              <Card className="rounded-xl border border-[hsl(var(--border-default))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
+                <div className="p-8 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex justify-between items-center">
+                  <h3 className="text-lg font-bold uppercase tracking-tight">Repositorio de Auditoría</h3>
+                  <Button variant="ghost" className="text-[hsl(var(--blue-bright))] font-bold text-[10px] uppercase tracking-widest">Añadir Documento</Button>
                 </div>
                 <CardContent className="p-0">
                   <table className="w-full text-left">
-                    <thead className="bg-slate-50 border-b border-slate-100">
+                    <thead className="bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
                       <tr>
-                        <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Documento</th>
-                        <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status IA</th>
-                        <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Acciones</th>
+                        <th className="px-8 py-3 text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">Documento</th>
+                        <th className="px-8 py-3 text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">Status IA</th>
+                        <th className="px-8 py-3 text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest text-right">Acciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
                       <DocRow name="Mill Test Certificate (MTC)" status="WARNING" />
                       <DocRow name="Comercial Invoice #9982" status="READY" />
                       <DocRow name="Bill of Lading - MSK" status="READY" />
@@ -146,12 +156,11 @@ export default function AuditDetailPage() {
               </Card>
             </div>
 
-            <div className="lg:col-span-4 space-y-8">
-              {/* Timeline / Live History */}
-              <Card className="rounded-[40px] border-none shadow-sm bg-white overflow-hidden flex flex-col h-full">
-                <div className="p-8 border-b border-slate-50 bg-slate-900 text-white flex items-center gap-3">
-                  <History className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-black uppercase tracking-widest">Historial Vivo</h3>
+            <div className="lg:col-span-4">
+              <Card className="rounded-xl border border-[hsl(var(--border-default))] shadow-linear bg-[hsl(var(--bg-elevated))] flex flex-col h-full overflow-hidden">
+                <div className="p-8 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex items-center gap-3">
+                  <History className="h-5 w-5 text-[hsl(var(--blue-bright))]" />
+                  <h3 className="text-md font-bold uppercase tracking-widest">Historial Vivo</h3>
                 </div>
                 <CardContent className="p-8 flex-1">
                   <div className="space-y-8">
@@ -160,8 +169,8 @@ export default function AuditDetailPage() {
                         <TimelineEvent key={i} event={e} isLast={i === events.length - 1} />
                       ))
                     ) : (
-                      <div className="text-center py-10">
-                        <Loader2 className="h-8 w-8 animate-spin text-slate-200 mx-auto" />
+                      <div className="text-center py-20 opacity-20">
+                        <Loader2 className="h-8 w-8 animate-spin text-[hsl(var(--text-muted))] mx-auto" />
                       </div>
                     )}
                   </div>
@@ -177,37 +186,37 @@ export default function AuditDetailPage() {
 
 function KPIStat({ title, value, icon: Icon, color }: any) {
   const colors: any = {
-    blue: 'bg-blue-50 text-blue-500',
-    amber: 'bg-amber-50 text-amber-500',
-    emerald: 'bg-emerald-50 text-emerald-500',
-    indigo: 'bg-indigo-50 text-indigo-500',
+    blue: 'bg-[hsl(var(--blue-dim))] text-[hsl(var(--blue-bright))]',
+    amber: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))]',
+    green: 'bg-[hsl(var(--green-dim))] text-[hsl(var(--green))]',
+    indigo: 'bg-[hsl(var(--blue-dim))] text-[hsl(var(--blue-bright))]',
   };
   return (
-    <Card className="rounded-[35px] border-none shadow-sm p-6 bg-white">
+    <Card className="rounded-xl border border-[hsl(var(--border-default))] shadow-linear p-6 bg-[hsl(var(--bg-elevated))]">
       <div className="flex justify-between items-start mb-4">
-        <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${colors[color]}`}>
+        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${colors[color]}`}>
           <Icon className="h-5 w-5" />
         </div>
-        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live</span>
+        <Badge variant="outline" className="font-data text-[8px] text-[hsl(var(--text-muted))] border-[hsl(var(--border-default))] uppercase tracking-[1px]">LIVE</Badge>
       </div>
-      <p className="text-2xl font-black text-slate-900 tracking-tighter">{value}</p>
-      <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">{title}</p>
+      <p className="font-data text-2xl font-bold text-[hsl(var(--text-primary))] tracking-tight leading-none mb-1">{value}</p>
+      <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">{title}</p>
     </Card>
   );
 }
 
 function FindingItem({ title, desc, severity }: any) {
   const icons: any = {
-    ERROR: <XCircle className="h-5 w-5 text-rose-500 mt-1" />,
-    WARNING: <AlertTriangle className="h-5 w-5 text-amber-500 mt-1" />,
-    INFO: <ShieldCheck className="h-5 w-5 text-blue-500 mt-1" />,
+    ERROR: <XCircle className="h-5 w-5 text-[hsl(var(--red))] mt-1" />,
+    WARNING: <AlertTriangle className="h-5 w-5 text-[hsl(var(--amber))] mt-1" />,
+    INFO: <ShieldCheck className="h-5 w-5 text-[hsl(var(--blue-bright))] mt-1" />,
   };
   return (
-    <div className="flex gap-4 p-5 rounded-3xl bg-slate-50 border border-slate-100">
+    <div className="flex gap-4 p-5 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))]">
       {icons[severity]}
       <div>
-        <p className="text-sm font-black text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">{desc}</p>
+        <p className="text-sm font-bold text-[hsl(var(--text-primary))] uppercase">{title}</p>
+        <p className="text-xs text-[hsl(var(--text-secondary))] font-medium mt-1 leading-relaxed">{desc}</p>
       </div>
     </div>
   );
@@ -215,25 +224,25 @@ function FindingItem({ title, desc, severity }: any) {
 
 function DocRow({ name, status }: any) {
   const styles: any = {
-    READY: 'bg-emerald-50 text-emerald-600',
-    WARNING: 'bg-amber-50 text-amber-600',
-    ERROR: 'bg-rose-50 text-rose-600',
+    READY: 'bg-[hsl(var(--green-dim))] text-[hsl(var(--green))]',
+    WARNING: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))]',
+    ERROR: 'bg-[hsl(var(--red-dim))] text-[hsl(var(--red))]',
   };
   return (
-    <tr className="group hover:bg-slate-50/50 transition-colors">
-      <td className="px-8 py-5">
+    <tr className="group hover:bg-[hsl(var(--bg-surface))] transition-colors">
+      <td className="px-8 py-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400">
-            <FileText className="h-5 w-5" />
+          <div className="h-9 w-9 bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] rounded-lg flex items-center justify-center text-[hsl(var(--text-muted))] group-hover:text-[hsl(var(--blue-bright))] transition-colors">
+            <FileText className="h-4 w-4" />
           </div>
-          <span className="text-sm font-bold text-slate-900">{name}</span>
+          <span className="text-sm font-bold text-[hsl(var(--text-primary))]">{name}</span>
         </div>
       </td>
-      <td className="px-8 py-5">
-        <Badge variant="outline" className={`text-[8px] h-5 font-black border-none ${styles[status]}`}>{status}</Badge>
+      <td className="px-8 py-4">
+        <Badge variant="outline" className={`text-[8px] h-5 font-bold border-none uppercase ${styles[status]}`}>{status}</Badge>
       </td>
-      <td className="px-8 py-5 text-right">
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-slate-400 hover:text-primary">
+      <td className="px-8 py-4 text-right">
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(var(--text-muted))] hover:text-[hsl(var(--blue-bright))]">
           <ExternalLink className="h-4 w-4" />
         </Button>
       </td>
@@ -244,13 +253,13 @@ function DocRow({ name, status }: any) {
 function TimelineEvent({ event, isLast }: any) {
   return (
     <div className="flex gap-4 relative">
-      {!isLast && <div className="absolute left-[11px] top-6 bottom-[-24px] w-[2px] bg-slate-100" />}
-      <div className={`h-6 w-6 rounded-full flex items-center justify-center z-10 ${event.level === 'ERROR' ? 'bg-rose-100' : 'bg-slate-100'}`}>
-        <div className={`h-2 w-2 rounded-full ${event.level === 'ERROR' ? 'bg-rose-500' : 'bg-slate-400'}`} />
+      {!isLast && <div className="absolute left-[11px] top-6 bottom-[-24px] w-[2px] bg-[hsl(var(--border-subtle))]" />}
+      <div className={`h-6 w-6 rounded-full flex items-center justify-center z-10 ${event.level === 'ERROR' ? 'bg-[hsl(var(--red-dim))]' : 'bg-[hsl(var(--bg-surface))]'} border border-[hsl(var(--border-default))]`}>
+        <div className={`h-2 w-2 rounded-full ${event.level === 'ERROR' ? 'bg-[hsl(var(--red))]' : 'bg-[hsl(var(--blue-bright))]'}`} />
       </div>
-      <div className="space-y-1 pb-8">
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(event.ts).toLocaleTimeString()}</p>
-        <p className="text-xs font-bold text-slate-900">{event.message}</p>
+      <div className="space-y-1.5 pb-8">
+        <p className="font-data text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">{new Date(event.ts).toLocaleTimeString()}</p>
+        <p className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase leading-tight">{event.message}</p>
       </div>
     </div>
   );
