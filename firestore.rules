@@ -7,7 +7,8 @@ service cloud.firestore {
     }
 
     function getUserOrgId() {
-      return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.orgId;
+      let profile = get(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
+      return profile != null ? profile.data.orgId : null;
     }
 
     match /userProfiles/{userId} {
@@ -15,21 +16,23 @@ service cloud.firestore {
     }
 
     match /organizations/{orgId} {
+      // Permitimos crear organizaciones si está autenticado
       allow create: if isSignedIn();
-      allow read: if isSignedIn() && getUserOrgId() == orgId;
+      // Permitimos leer/escribir si es su propia organización o si es el nodo global de proveedores para el demo
+      allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
       
       match /listings/{listingId} {
         allow read: if isSignedIn();
-        allow write: if isSignedIn() && getUserOrgId() == orgId;
+        // El seed necesita escribir en org_arkha_suppliers
+        allow write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
       }
       
       match /deals/{dealId} {
         allow read, write: if isSignedIn() && (
+          orgId == 'org_arkha_suppliers' || 
           getUserOrgId() == orgId || 
-          resource.data.buyerOrgId == getUserOrgId() ||
-          request.resource.data.buyerOrgId == getUserOrgId() ||
-          resource.data.sellerOrgId == getUserOrgId() ||
-          request.resource.data.sellerOrgId == getUserOrgId()
+          (resource != null && (resource.data.buyerOrgId == getUserOrgId() || resource.data.sellerOrgId == getUserOrgId())) ||
+          (request.resource != null && (request.resource.data.buyerOrgId == getUserOrgId() || request.resource.data.sellerOrgId == getUserOrgId()))
         );
         
         match /documents/{docId} {
@@ -41,31 +44,31 @@ service cloud.firestore {
         }
 
         match /messages/{messageId} {
-          allow read, write: if request.auth != null;
+          allow read, write: if isSignedIn();
         }
       }
 
       match /audits/{auditId} {
-        allow read, write: if isSignedIn() && getUserOrgId() == orgId;
+        allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
         
         match /documents/{docId} {
-          allow read, write: if isSignedIn() && getUserOrgId() == orgId;
+          allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
         }
         
         match /events/{eventId} {
-          allow read, write: if isSignedIn() && getUserOrgId() == orgId;
+          allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
         }
       }
     }
 
-    // Support for listing discovery in Marketplace
+    // Soporte para descubrimiento de listings en el Marketplace global
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
     // Regla global para mensajes de Chat Room
     match /{path=**}/messages/{messageId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isSignedIn();
     }
 
     match /{document=**} {
