@@ -5,7 +5,9 @@ import {
   doc, 
   Firestore, 
 } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL, FirebaseStorage } from 'firebase/storage';
 import { setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { runComplianceAudit } from '@/ai/flows/compliance-agent-flow';
 
 export interface DealPayload {
   title: string;
@@ -21,7 +23,6 @@ export interface DealPayload {
   currency: 'USD' | 'USDC';
   transportMode: 'MARITIME' | 'TERRESTRIAL' | 'AIR';
   createdByUid: string;
-  // Campos de trazabilidad solicitados
   sourceMarketplace?: boolean;
   commodityId?: string;
 }
@@ -94,14 +95,89 @@ export function addDealEvent(db: Firestore, orgId: string, dealId: string, event
 }
 
 /**
- * Registra y valida un documento mediante simulación de IA ARKHA.
+ * Sube un documento a Firebase Storage y actualiza Firestore.
+ * Si es MTC, ejecuta el flujo de Compliance AI.
+ */
+export async function uploadDealDocument(
+  db: Firestore,
+  storage: FirebaseStorage,
+  orgId: string,
+  dealId: string,
+  file: File,
+  docType: string,
+  userUid: string
+) {
+  const storageRef = ref(storage, `deals/${dealId}/documents/${docType}/${file.name}`);
+  const docsRef = collection(db, 'organizations', orgId, 'deals', dealId, 'documents');
+  const docId = docType.toLowerCase();
+  const docRef = doc(docsRef, docId);
+
+  // 1. Marcar como UPLOADING
+  updateDocumentNonBlocking(docRef, { status: 'UPLOADING' });
+
+  try {
+    // 2. Cargar a Storage
+    const snapshot = await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(snapshot.ref);
+
+    // 3. Preparar datos base
+    const data: any = {
+      id: docId,
+      name: docType,
+      fileName: file.name,
+      storageUrl: downloadURL,
+      status: 'READY',
+      uploadedAt: new Date().toISOString(),
+      uploadedBy: userUid
+    };
+
+    // 4. Si es MTC, disparar IA
+    if (docType === 'MTC') {
+      updateDocumentNonBlocking(docRef, { status: 'VALIDATING' });
+      
+      const reader = new FileReader();
+      const base64Promise = new Promise<string>((resolve) => {
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsDataURL(file);
+      });
+      
+      const dataUri = await base64Promise;
+      const aiResult = await runComplianceAudit({ documentDataUri: dataUri });
+      
+      data.status = aiResult.status === 'validated' ? 'VALIDATED' : 'WARNING';
+      data.aiAnalysis = aiResult;
+
+      addDealEvent(db, orgId, dealId, {
+        level: data.status === 'VALIDATED' ? 'INFO' : 'WARNING',
+        message: `MTC analizado por IA. Resultado: ${data.status}. ${aiResult.strategic_recommendation}`,
+        meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
+      });
+    } else {
+      addDealEvent(db, orgId, dealId, {
+        level: 'INFO',
+        message: `Documento ${docType} cargado exitosamente.`,
+        meta: { type: 'DOC_UPLOADED', docId, user: userUid }
+      });
+    }
+
+    setDocumentNonBlocking(docRef, data, { merge: true });
+    return docId;
+
+  } catch (error) {
+    console.error("Upload error:", error);
+    updateDocumentNonBlocking(docRef, { status: 'ERROR' });
+    throw error;
+  }
+}
+
+/**
+ * Registra y valida un documento mediante simulación de IA ARKHA (Legacy).
  */
 export function registerDealDocument(db: Firestore, orgId: string, dealId: string, docData: { name: string, type: string, userUid: string }) {
   const docsRef = collection(db, 'organizations', orgId, 'deals', dealId, 'documents');
   const docId = `doc_${Math.random().toString(36).substring(2, 9)}`;
   const docRef = doc(docsRef, docId);
 
-  // Simulación de estatus IA basado en tipo
   const status = docData.type === 'MTC' ? 'VALIDATED' : 'READY';
 
   const data = {

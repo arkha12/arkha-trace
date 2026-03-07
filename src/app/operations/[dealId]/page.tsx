@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, memo } from 'react';
+import React, { useState, memo, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser, useFirebase, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
@@ -10,6 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetTrigger } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { 
   ArrowLeft, 
   MessageSquare, 
@@ -25,9 +31,10 @@ import {
   Wallet,
   FileSearch,
   CheckCircle,
-  Scan
+  Scan,
+  ExternalLink
 } from 'lucide-react';
-import { updateDealStatus, registerDealDocument } from '@/firebase/firestore/deal-service';
+import { updateDealStatus, uploadDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
 import { ChatRoom } from '@/components/chat-room';
 import { useToast } from '@/hooks/use-toast';
@@ -50,11 +57,15 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
   );
 });
 
-const DocRowV1 = memo(function DocRowV1({ name, status, onScan }: any) {
+const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const styles: any = {
     READY: 'bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] border-[hsl(var(--border-default))]',
     VALIDATED: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
     PENDING: 'bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] border-[hsl(var(--border-default))]',
+    UPLOADING: 'bg-primary/10 text-primary border-primary/20 animate-pulse',
+    VALIDATING: 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse',
     WARNING: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
     CRITICAL: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
   };
@@ -65,6 +76,11 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onScan }: any) {
     'MTC': 'Cert. de Calidad (MTC)',
     'BILL_OF_LADING': 'Bill of Lading'
   }[name] || name;
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) onUpload(file);
+  };
 
   return (
     <tr className="group hover:bg-white/[0.02] transition-colors">
@@ -79,16 +95,28 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onScan }: any) {
       <td className="px-6 py-4">
         <Badge variant="outline" className={cn("text-[10px] h-6 px-3 font-bold border uppercase tracking-wider", styles[status])}>
           {status === 'VALIDATED' && <CheckCircle className="h-3 w-3 mr-1.5" />}
+          {(status === 'UPLOADING' || status === 'VALIDATING') && <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />}
           {status === 'VALIDATED' ? 'VALIDADO' : status}
         </Badge>
       </td>
       <td className="px-6 py-4 text-right">
         <div className="flex justify-end gap-2">
-          {status === 'PENDING' && (
-            <Button variant="ghost" size="icon" onClick={onScan} className="h-8 w-8 text-primary hover:bg-primary/10 border border-primary/20">
-              <Scan className="h-4 w-4" />
-            </Button>
-          )}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            onChange={handleFileChange}
+            accept=".pdf,image/*"
+          />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => fileInputRef.current?.click()} 
+            disabled={status === 'UPLOADING' || status === 'VALIDATING'}
+            className="h-8 w-8 text-primary hover:bg-primary/10 border border-primary/20"
+          >
+            <Upload className="h-4 w-4" />
+          </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(var(--text-muted))] hover:text-[hsl(var(--foreground))]">
             <MoreVertical className="h-4 w-4" />
           </Button>
@@ -137,7 +165,7 @@ const HistoryEventV1 = memo(function HistoryEventV1({ event }: any) {
       <div className="space-y-1.5 flex-1">
         <div className="flex items-center justify-between">
           <span className="font-data text-[10px] font-bold uppercase tracking-widest text-primary">
-            {event.meta?.user === 'system' ? 'SYSTEM' : 'ARKHA_AI'}
+            {event.meta?.user === 'system' ? 'SYSTEM' : (event.meta?.user === 'arkha.ai' ? 'ARKHA_AI' : 'OPERATOR')}
           </span>
           <span className="font-data text-[10px] text-[hsl(var(--text-muted))]">{new Date(event.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
@@ -162,12 +190,13 @@ function getStepFromStage(stage: string): number {
 export default function DealRoomV1Page() {
   const { dealId } = useParams();
   const { user, isUserLoading } = useUser();
-  const { firestore } = useFirebase();
+  const { firestore, storage } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const headerFileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile } = useDoc(profileRef);
@@ -185,11 +214,10 @@ export default function DealRoomV1Page() {
   const eventsRef = useMemoFirebase(() => dealRef ? collection(dealRef, 'events') : null, [dealRef]);
   const { data: events } = useCollection(eventsRef);
 
-  const amountUsd = Number(deal?.amountUsd || 0);
   const formattedAmount = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-  }).format(amountUsd);
+  }).format(Number(deal?.amountUsd || 0));
 
   const handleUpdateStatus = async (newStage: string) => {
     if (!profile?.orgId || !dealId || !user) return;
@@ -222,14 +250,15 @@ export default function DealRoomV1Page() {
     }
   };
 
-  const handleSimulateScan = (docName: string) => {
+  const handleUpload = async (file: File, type: string) => {
     if (!profile?.orgId || !dealId || !user) return;
-    registerDealDocument(firestore, profile.orgId, dealId as string, {
-      name: docName,
-      type: docName === 'MTC' ? 'MTC' : 'DOCUMENT',
-      userUid: user.uid
-    });
-    toast({ title: "ESCANEANDO IA", description: `ANALIZANDO INTEGRIDAD DE ${docName}...` });
+    try {
+      toast({ title: "CARGANDO DOCUMENTO", description: `SUBIENDO ${type}...` });
+      await uploadDealDocument(firestore, storage, profile.orgId, dealId as string, file, type, user.uid);
+      toast({ title: "CARGA EXITOSA", description: "DOCUMENTO REGISTRADO EN EL LEDGER." });
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: "ERROR DE CARGA", description: e.message });
+    }
   };
 
   if (isUserLoading || (user && !profile && !isDealLoading)) {
@@ -313,9 +342,34 @@ export default function DealRoomV1Page() {
                     <FileText className="h-5 w-5 text-primary" />
                     <h2 className="text-[15px] font-bold uppercase tracking-tight">BIBLIOTECA DE DOCUMENTOS</h2>
                   </div>
-                  <Button variant="outline" className="h-9 px-4 font-bold border-[hsl(var(--border-default))] bg-transparent text-primary hover:bg-primary/5 uppercase text-[10px] tracking-widest">
-                    <Upload className="h-3 w-3 mr-2" /> SUBIR_DOC
-                  </Button>
+                  
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="h-9 px-4 font-bold border-[hsl(var(--border-default))] bg-transparent text-primary hover:bg-primary/5 uppercase text-[10px] tracking-widest">
+                        <Upload className="h-3 w-3 mr-2" /> SUBIR_DOC
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))]">
+                      {['CONTRACT', 'INVOICE', 'MTC', 'BILL_OF_LADING'].map((type) => (
+                        <DropdownMenuItem 
+                          key={type} 
+                          onClick={() => {
+                            const input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = '.pdf,image/*';
+                            input.onchange = (e: any) => {
+                              const file = e.target.files[0];
+                              if (file) handleUpload(file, type);
+                            };
+                            input.click();
+                          }}
+                          className="font-bold text-[10px] uppercase tracking-widest cursor-pointer hover:bg-primary/10"
+                        >
+                          {type}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
                 <CardContent className="p-0">
                   <table className="w-full text-left">
@@ -334,7 +388,7 @@ export default function DealRoomV1Page() {
                             key={docName} 
                             name={docName} 
                             status={existing?.status || 'PENDING'} 
-                            onScan={() => handleSimulateScan(docName)}
+                            onUpload={(file: File) => handleUpload(file, docName)}
                           />
                         );
                       })}
