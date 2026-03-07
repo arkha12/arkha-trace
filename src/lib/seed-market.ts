@@ -1,6 +1,5 @@
-
 import { Firestore, doc, collection } from 'firebase/firestore';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export const COMMODITIES_SEED = [
   {
@@ -84,7 +83,6 @@ export const COMMODITIES_SEED = [
 export async function seedMarketplace(db: Firestore) {
   const orgId = 'org_arkha_suppliers';
   
-  // Aseguramos que la organización proveedora exista
   const orgRef = doc(db, 'organizations', orgId);
   setDocumentNonBlocking(orgRef, {
     id: orgId,
@@ -93,11 +91,84 @@ export async function seedMarketplace(db: Firestore) {
     createdAt: new Date().toISOString()
   }, { merge: true });
 
-  // Cargamos los listings
   for (const item of COMMODITIES_SEED) {
     const listingRef = doc(db, 'organizations', orgId, 'listings', item.id);
     setDocumentNonBlocking(listingRef, item, { merge: true });
   }
 
   return true;
+}
+
+/**
+ * Inyecta un Deal Room de demostración profesional.
+ */
+export async function seedDemoDeal(db: Firestore, orgId: string, userUid: string) {
+  const dealId = 'deal_demo_ternium_2026';
+  const dealRef = doc(db, 'organizations', orgId, 'deals', dealId);
+
+  // 1. Crear el Deal principal
+  const dealData = {
+    id: dealId,
+    orgId,
+    buyerOrgId: orgId,
+    sellerOrgId: 'org_arkha_suppliers',
+    title: "Suministro Acero Estructural Q2 2026",
+    commodity: {
+      name: "Steel Plate ASTM A36",
+      category: "INDUSTRIAL"
+    },
+    counterpartName: "Ternium Global",
+    amountUsd: 212500,
+    currency: 'USD',
+    transportMode: 'MARITIME',
+    status: 'FUNDED',
+    stage: 'FUNDED',
+    verificationPct: 85,
+    sourceMarketplace: true,
+    createdAt: new Date(Date.now() - 48 * 3600000).toISOString(),
+    updatedAt: new Date().toISOString(),
+    createdByUid: userUid
+  };
+
+  setDocumentNonBlocking(dealRef, dealData, { merge: true });
+
+  // 2. Inyectar Documentos
+  const docsRef = collection(dealRef, 'documents');
+  const documents = [
+    { id: 'doc_1', name: 'CONTRACT', fileName: 'Contrato_Ternium_Q2_2026.pdf', status: 'VALIDATED', type: 'CONTRACT', uploadedAt: new Date(Date.now() - 36 * 3600000).toISOString() },
+    { id: 'doc_2', name: 'INVOICE', fileName: 'Invoice_PSS-2026-212500.pdf', status: 'VALIDATED', type: 'INVOICE', uploadedAt: new Date(Date.now() - 35 * 3600000).toISOString() },
+    { id: 'doc_3', name: 'MTC', fileName: 'MTR_Heat265589A_ASTM_A36.pdf', status: 'VALIDATED', type: 'MTC', uploadedAt: new Date(Date.now() - 24 * 3600000).toISOString(), resultIA: 'APROBADO' },
+    { id: 'doc_4', name: 'BILL_OF_LADING', fileName: 'BL_MANZ_2026_Q2.pdf', status: 'PENDING', type: 'BILL_OF_LADING', uploadedAt: null }
+  ];
+
+  for (const d of documents) {
+    setDocumentNonBlocking(doc(docsRef, d.id), d, { merge: true });
+  }
+
+  // 3. Inyectar Eventos (Ledger)
+  const eventsRef = collection(dealRef, 'events');
+  const events = [
+    { ts: new Date(Date.now() - 48 * 3600000).toISOString(), level: 'INFO', message: "Operación iniciada: Suministro Acero Estructural Q2 2026", meta: { type: 'DEAL_ROOM_OPENED', user: 'system' } },
+    { ts: new Date(Date.now() - 36 * 3600000).toISOString(), level: 'INFO', message: "Contrato firmado subido por comprador", meta: { type: 'DOC_UPLOADED', user: userUid } },
+    { ts: new Date(Date.now() - 24 * 3600000).toISOString(), level: 'INFO', message: "MTR Heat #265589-A validado por IA. Resultado: APROBADO. Norma ASTM A36 cumplida.", meta: { type: 'DOC_VALIDATED', user: 'arkha.ai' } },
+    { ts: new Date(Date.now() - 12 * 3600000).toISOString(), level: 'INFO', message: "Escrow fondeado: $212,500 USD depositados en custodia ARKHA", meta: { type: 'FUNDS_DEPOSITED', user: 'system' } },
+    { ts: new Date(Date.now() - 2 * 3600000).toISOString(), level: 'WARNING', message: "Bill of Lading pendiente. Operación en espera de documento para liberar fondos.", meta: { type: 'SYSTEM_ALERT', user: 'system' } }
+  ];
+
+  for (const e of events) {
+    addDocumentNonBlocking(eventsRef, e);
+  }
+
+  // 4. Inyectar Mensaje Inicial Chat
+  const messagesRef = collection(dealRef, 'messages');
+  setDocumentNonBlocking(doc(messagesRef, 'initial_msg'), {
+    text: "Deal Room activado. Operación: Suministro Acero Estructural Q2 2026. Contraparte: Ternium Global. Escrow: $212,500 USD en custodia. Todos los mensajes quedan registrados permanentemente en ARKHA.",
+    authorId: "system",
+    authorName: "ARKHA ENGINE",
+    authorRole: "SYSTEM",
+    timestamp: new Date(Date.now() - 48 * 3600000),
+    dealRef: dealId
+  }, { merge: true });
+
+  return dealId;
 }
