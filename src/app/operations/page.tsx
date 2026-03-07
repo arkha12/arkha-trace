@@ -82,7 +82,10 @@ export default function OperationsPage() {
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   useEffect(() => {
-    if (!isUserLoading && !isProfileLoading && user && !profile) {
+    if (!isUserLoading && !user) {
+      router.push('/');
+    }
+    if (user && !isProfileLoading && !profile && !isUserLoading) {
       router.push('/');
     }
   }, [user, isUserLoading, isProfileLoading, profile, router]);
@@ -105,14 +108,16 @@ export default function OperationsPage() {
     });
   }, [deals, searchQuery]);
 
-  if (isUserLoading || isProfileLoading || (user && !profile)) {
+  if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
-        <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--blue-bright))]" />
-        <p className="font-data text-[11px] font-bold text-[hsl(var(--blue-bright))] uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
+        <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--primary))]" />
+        <p className="font-data text-[11px] font-bold text-[hsl(var(--primary))] uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
       </div>
     );
   }
+
+  if (!user || !profile) return null;
 
   return (
     <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
@@ -150,7 +155,7 @@ export default function OperationsPage() {
           <div className="pb-24">
             {isDealsLoading ? (
               <div className="flex flex-col items-center py-24 gap-4">
-                <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--blue-bright))]" />
+                <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--blue-bright))] mb-4" />
                 <p className="font-data text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">SYNCING LEDGER</p>
               </div>
             ) : filteredDeals && filteredDeals.length > 0 ? (

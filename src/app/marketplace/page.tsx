@@ -112,7 +112,7 @@ const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQu
 });
 
 export default function MarketplacePage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const { firestore } = useFirebase();
   const { toast } = useToast();
   const router = useRouter();
@@ -124,6 +124,15 @@ export default function MarketplacePage() {
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/');
+    }
+    if (user && !isProfileLoading && !profile && !isUserLoading) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, profile, isProfileLoading, router]);
 
   const listingsRef = useMemoFirebase(() => {
     if (!user || isProfileLoading || !profile) return null;
@@ -171,14 +180,16 @@ export default function MarketplacePage() {
     toast({ title: "RFQ Sent", description: `Solicitud de cotización para ${listing.commodity} registrada.` });
   };
 
-  if (!user || isProfileLoading) {
+  if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
-        <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
-        <p className="font-data text-[11px] font-bold text-[#4F8EF7] uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
+        <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--primary))]" />
+        <p className="font-data text-[11px] font-bold text-[hsl(var(--primary))] uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
       </div>
     );
   }
+
+  if (!user || !profile) return null;
 
   return (
     <div className="flex h-screen w-full bg-[#F4F6FA] dark:bg-[#0C0E14] overflow-hidden transition-colors duration-300">
