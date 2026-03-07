@@ -5,7 +5,6 @@ import {
   doc, 
   Firestore, 
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, FirebaseStorage } from 'firebase/storage';
 import { setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { runComplianceAudit } from '@/ai/flows/compliance-agent-flow';
 
@@ -46,7 +45,7 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
 
   setDocumentNonBlocking(dealRef, dealData, { merge: true });
 
-  // Registrar evento inicial V1
+  // Registrar evento inicial
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
     message: `Operación ${payload.transportMode} Iniciada desde Marketplace.`,
@@ -95,67 +94,68 @@ export function addDealEvent(db: Firestore, orgId: string, dealId: string, event
 }
 
 /**
- * Sube un documento a Firebase Storage y actualiza Firestore.
+ * Sube un documento convirtiéndolo a Base64 y guardándolo en Firestore.
  * Si es MTC, ejecuta el flujo de Compliance AI.
  */
 export async function uploadDealDocument(
   db: Firestore,
-  storage: FirebaseStorage,
   orgId: string,
   dealId: string,
   file: File,
   docType: string,
   userUid: string
 ) {
-  const storageRef = ref(storage, `deals/${dealId}/documents/${docType}/${file.name}`);
+  // 1. Validar tamaño (Firestore limit is 1MB total per doc, we cap at 900KB for safety)
+  if (file.size > 900000) {
+    throw new Error("Archivo demasiado grande. Máximo 900KB permitido para almacenamiento en Ledger.");
+  }
+
   const docsRef = collection(db, 'organizations', orgId, 'deals', dealId, 'documents');
   const docId = docType.toLowerCase();
   const docRef = doc(docsRef, docId);
 
-  // 1. Marcar como UPLOADING
+  // 2. Marcar como UPLOADING
   updateDocumentNonBlocking(docRef, { status: 'UPLOADING' });
 
   try {
-    // 2. Cargar a Storage
-    const snapshot = await uploadBytes(storageRef, file);
-    const downloadURL = await getDownloadURL(snapshot.ref);
+    // 3. Convertir a Base64
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+    });
 
-    // 3. Preparar datos base
+    // 4. Preparar datos base
     const data: any = {
       id: docId,
       name: docType,
       fileName: file.name,
-      storageUrl: downloadURL,
+      base64: base64, // Almacenado directamente en Firestore
       status: 'READY',
       uploadedAt: new Date().toISOString(),
-      uploadedBy: userUid
+      uploadedBy: userUid,
+      mimeType: file.type
     };
 
-    // 4. Si es MTC, disparar IA
+    // 5. Si es MTC, disparar IA
     if (docType === 'MTC') {
-      updateDocumentNonBlocking(docRef, { status: 'VALIDATING' });
+      updateDocumentNonBlocking(docRef, { status: 'ANALIZANDO' });
       
-      const reader = new FileReader();
-      const base64Promise = new Promise<string>((resolve) => {
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
-      });
-      
-      const dataUri = await base64Promise;
-      const aiResult = await runComplianceAudit({ documentDataUri: dataUri });
+      const aiResult = await runComplianceAudit({ documentDataUri: base64 });
       
       data.status = aiResult.status === 'validated' ? 'VALIDATED' : 'WARNING';
       data.aiAnalysis = aiResult;
 
       addDealEvent(db, orgId, dealId, {
         level: data.status === 'VALIDATED' ? 'INFO' : 'WARNING',
-        message: `MTC analizado por IA. Resultado: ${data.status}. ${aiResult.strategic_recommendation}`,
+        message: `MTC analizado por ARKHA AI. Resultado: ${data.status.toUpperCase()}. ${aiResult.strategic_recommendation}`,
         meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
       });
     } else {
       addDealEvent(db, orgId, dealId, {
         level: 'INFO',
-        message: `Documento ${docType} cargado exitosamente.`,
+        message: `Documento ${docType} cargado exitosamente al Ledger.`,
         meta: { type: 'DOC_UPLOADED', docId, user: userUid }
       });
     }
@@ -168,30 +168,4 @@ export async function uploadDealDocument(
     updateDocumentNonBlocking(docRef, { status: 'ERROR' });
     throw error;
   }
-}
-
-/**
- * Registra y valida un documento mediante simulación de IA ARKHA (Legacy).
- */
-export function registerDealDocument(db: Firestore, orgId: string, dealId: string, docData: { name: string, type: string, userUid: string }) {
-  const docsRef = collection(db, 'organizations', orgId, 'deals', dealId, 'documents');
-  const docId = `doc_${Math.random().toString(36).substring(2, 9)}`;
-  const docRef = doc(docsRef, docId);
-
-  const status = docData.type === 'MTC' ? 'VALIDATED' : 'READY';
-
-  const data = {
-    id: docId,
-    ...docData,
-    status,
-    uploadedAt: new Date().toISOString()
-  };
-
-  setDocumentNonBlocking(docRef, data, { merge: true });
-
-  addDealEvent(db, orgId, dealId, {
-    level: 'INFO',
-    message: `Documento ${docData.name} procesado y validado por ARKHA AI.`,
-    meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
-  });
 }

@@ -61,13 +61,13 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const styles: any = {
-    READY: 'bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] border-[hsl(var(--border-default))]',
-    VALIDATED: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
     PENDING: 'bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] border-[hsl(var(--border-default))]',
-    UPLOADING: 'bg-primary/10 text-primary border-primary/20 animate-pulse',
-    VALIDATING: 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse',
-    WARNING: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
-    CRITICAL: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
+    UPLOADING: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))] border-[hsl(var(--amber-dim))]',
+    READY: 'bg-primary/10 text-primary border-primary/20',
+    ANALIZANDO: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))] border-[hsl(var(--amber))] animate-pulse',
+    VALIDATED: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
+    WARNING: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
+    ERROR: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
   };
 
   const translatedName = {
@@ -94,15 +94,16 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
       </td>
       <td className="px-6 py-4">
         <Badge variant="outline" className={cn("text-[10px] h-6 px-3 font-bold border uppercase tracking-wider", styles[status])}>
+          {(status === 'UPLOADING' || status === 'ANALIZANDO') && <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />}
           {status === 'VALIDATED' && <CheckCircle className="h-3 w-3 mr-1.5" />}
-          {(status === 'UPLOADING' || status === 'VALIDATING') && <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />}
-          {status === 'VALIDATED' ? 'VALIDADO' : status}
+          {status === 'VALIDATED' ? 'APROBADO' : status === 'WARNING' ? 'RECHAZADO' : status}
         </Badge>
       </td>
       <td className="px-6 py-4 text-right">
         <div className="flex justify-end gap-2">
           <input 
             type="file" 
+            id={`upload-${name}`}
             ref={fileInputRef} 
             className="hidden" 
             onChange={handleFileChange}
@@ -112,7 +113,7 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
             variant="ghost" 
             size="icon" 
             onClick={() => fileInputRef.current?.click()} 
-            disabled={status === 'UPLOADING' || status === 'VALIDATING'}
+            disabled={status === 'UPLOADING' || status === 'ANALIZANDO'}
             className="h-8 w-8 text-primary hover:bg-primary/10 border border-primary/20"
           >
             <Upload className="h-4 w-4" />
@@ -190,13 +191,12 @@ function getStepFromStage(stage: string): number {
 export default function DealRoomV1Page() {
   const { dealId } = useParams();
   const { user, isUserLoading } = useUser();
-  const { firestore, storage } = useFirebase();
+  const { firestore } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const headerFileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile } = useDoc(profileRef);
@@ -253,12 +253,17 @@ export default function DealRoomV1Page() {
   const handleUpload = async (file: File, type: string) => {
     if (!profile?.orgId || !dealId || !user) return;
     try {
-      toast({ title: "CARGANDO DOCUMENTO", description: `SUBIENDO ${type}...` });
-      await uploadDealDocument(firestore, storage, profile.orgId, dealId as string, file, type, user.uid);
-      toast({ title: "CARGA EXITOSA", description: "DOCUMENTO REGISTRADO EN EL LEDGER." });
+      toast({ title: "PROCESANDO DOCUMENTO", description: `REGISTRANDO ${type} EN EL LEDGER...` });
+      await uploadDealDocument(firestore, profile.orgId, dealId as string, file, type, user.uid);
+      toast({ title: "CARGA EXITOSA", description: "DOCUMENTO REGISTRADO POR BASE64." });
     } catch (e: any) {
       toast({ variant: 'destructive', title: "ERROR DE CARGA", description: e.message });
     }
+  };
+
+  const triggerUpload = (type: string) => {
+    const input = document.getElementById(`upload-${type}`) as HTMLInputElement;
+    if (input) input.click();
   };
 
   if (isUserLoading || (user && !profile && !isDealLoading)) {
@@ -350,22 +355,18 @@ export default function DealRoomV1Page() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))]">
-                      {['CONTRACT', 'INVOICE', 'MTC', 'BILL_OF_LADING'].map((type) => (
+                      {[
+                        { id: 'CONTRACT', label: '📄 Contrato' },
+                        { id: 'INVOICE', label: '🧾 Factura Comercial' },
+                        { id: 'MTC', label: '🔬 Cert. de Calidad (MTC)' },
+                        { id: 'BILL_OF_LADING', label: '🚢 Bill of Lading' }
+                      ].map((item) => (
                         <DropdownMenuItem 
-                          key={type} 
-                          onClick={() => {
-                            const input = document.createElement('input');
-                            input.type = 'file';
-                            input.accept = '.pdf,image/*';
-                            input.onchange = (e: any) => {
-                              const file = e.target.files[0];
-                              if (file) handleUpload(file, type);
-                            };
-                            input.click();
-                          }}
+                          key={item.id} 
+                          onClick={() => triggerUpload(item.id)}
                           className="font-bold text-[10px] uppercase tracking-widest cursor-pointer hover:bg-primary/10"
                         >
-                          {type}
+                          {item.label}
                         </DropdownMenuItem>
                       ))}
                     </DropdownMenuContent>
