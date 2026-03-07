@@ -87,8 +87,14 @@
 }
 .animate-scan { animation: scan-line 4s ease-in-out infinite; }
 
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.9); }
+}
+.pulse-dot { animation: pulse 2s infinite; }
+
 .shadow-linear {
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.02);
 }
 
 .dark .shadow-linear {
@@ -96,7 +102,7 @@
 }
 
 .shadow-modal {
-  box-shadow: 0 24px 64px rgba(0,0,0,0.15), 0 0 0 1px hsl(var(--border-subtle));
+  box-shadow: 0 24px 64px rgba(0,0,0,0.1), 0 0 0 1px hsl(var(--border-subtle));
 }
 
 .dark .shadow-modal {
