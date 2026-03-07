@@ -7,7 +7,6 @@ import {
   Handshake, 
   Store, 
   ShieldCheck, 
-  Settings, 
   LogOut,
   Globe,
   User,
@@ -27,7 +26,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import {
@@ -102,7 +100,7 @@ export function AppSidebar() {
         </SidebarMenu>
         
         <div className="mt-8 px-3 group-data-[collapsible=icon]:hidden">
-          <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-muted))] mb-4">Administración</p>
+          <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-muted))] mb-4">{t.sidebar.admin}</p>
         </div>
         
         <SidebarMenu className="gap-1 px-3">
@@ -110,11 +108,11 @@ export function AppSidebar() {
             <SidebarMenuButton 
               asChild
               className="hover:bg-foreground/[0.03] h-9 rounded-md px-3" 
-              tooltip="Inyectar Datos ARKHA"
+              tooltip={t.sidebar.sync}
             >
               <Link href="/admin/seed">
                 <Database className="h-4 w-4" />
-                <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">Sincronizar Datos</span>
+                <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">{t.sidebar.sync}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -123,11 +121,11 @@ export function AppSidebar() {
             <SidebarMenuButton 
               onClick={toggleTheme} 
               className="hover:bg-foreground/[0.03] h-9 rounded-md px-3" 
-              tooltip={theme === 'dark' ? 'Modo Solar' : 'Modo Lunar'}
+              tooltip={theme === 'dark' ? t.sidebar.solar : t.sidebar.lunar}
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               <span className="font-medium text-[13px] group-data-[collapsible=icon]:hidden">
-                {theme === 'dark' ? 'Modo Solar' : 'Modo Lunar'}
+                {theme === 'dark' ? t.sidebar.solar : t.sidebar.lunar}
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>

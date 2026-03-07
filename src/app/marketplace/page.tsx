@@ -6,7 +6,6 @@ import { collectionGroup, doc } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
-  ShieldCheck, 
   Clock, 
   Scale, 
   Search, 
@@ -28,6 +27,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { DealWizard } from '@/components/deal-wizard';
 import { seedMarketplace } from '@/lib/seed-market';
+import { useLanguage } from '@/components/language-context';
 
 const MARKET_INDICES = [
   { name: 'Steel Index', value: '$812.50', change: '+1.2%', up: true, unit: 'MT' },
@@ -48,7 +48,7 @@ const DetailItem = memo(function DetailItem({ icon: Icon, label, value }: any) {
   );
 });
 
-const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQuote }: any) {
+const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQuote, labels }: any) {
   const getBadgeStyle = (type: string) => {
     switch(type) {
       case 'VALIDATED':
@@ -83,10 +83,10 @@ const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQu
         </div>
 
         <div className="grid grid-cols-2 gap-y-6 pt-6 border-t border-[#F3F4F6] dark:border-[#1A1F35]">
-          <DetailItem icon={Anchor} label="PUERTO" value={listing.originPort} />
-          <DetailItem icon={Briefcase} label="INCOTERM" value={listing.incoterm || 'FOB'} />
-          <DetailItem icon={Scale} label="MIN. ORDER" value={`${listing.moq} ${listing.unit}`} />
-          <DetailItem icon={Clock} label="LEAD TIME" value={listing.leadTime} />
+          <DetailItem icon={Anchor} label={labels.port} value={listing.originPort} />
+          <DetailItem icon={Briefcase} label={labels.incoterm} value={listing.incoterm || 'FOB'} />
+          <DetailItem icon={Scale} label={labels.moq} value={`${listing.moq} ${listing.unit}`} />
+          <DetailItem icon={Clock} label={labels.leadTime} value={listing.leadTime} />
         </div>
 
         <div className="space-y-4 pt-4 border-t border-[#F3F4F6] dark:border-[#1A1F35]">
@@ -102,7 +102,7 @@ const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQu
               onClick={() => onOpenDeal(listing)} 
               className="flex-1 h-11 rounded-lg bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold uppercase text-[13px] tracking-wider shadow-lg transition-all hover:-translate-y-0.5"
             >
-              OPEN DEAL <ChevronRight className="h-4 w-4 ml-2" />
+              {labels.openDeal} <ChevronRight className="h-4 w-4 ml-2" />
             </Button>
           </div>
         </div>
@@ -116,6 +116,7 @@ export default function MarketplacePage() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
   const router = useRouter();
+  const { t } = useLanguage();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [isWizardOpen, setIsWizardOpen] = useState(false);
@@ -145,9 +146,9 @@ export default function MarketplacePage() {
     setIsSeeding(true);
     try {
       await seedMarketplace(firestore);
-      toast({ title: "MERCADO SINCRONIZADO", description: "Inyectando commodities reales en la red ARKHA." });
+      toast({ title: t.sidebar.sync, description: "Inyectando commodities reales en la red ARKHA." });
     } catch (e: any) {
-      toast({ variant: 'destructive', title: "Error de Sincronización", description: e.message });
+      toast({ variant: 'destructive', title: "Error", description: e.message });
     } finally {
       setTimeout(() => setIsSeeding(false), 2000);
     }
@@ -184,7 +185,7 @@ export default function MarketplacePage() {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
         <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--primary))]" />
-        <p className="font-data text-[11px] font-bold text-[hsl(var(--primary))] uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
+        <p className="font-data text-[11px] font-bold text-[hsl(var(--primary))] uppercase tracking-[3px] mt-6">{t.common.syncing}</p>
       </div>
     );
   }
@@ -201,8 +202,8 @@ export default function MarketplacePage() {
             <div className="flex items-start gap-6">
               <SidebarTrigger className="h-12 w-12 text-[#6B7280] hover:text-[#4F8EF7] mt-1" />
               <div className="space-y-4">
-                <h1 className="text-[32px] font-extrabold tracking-tighter text-[#0C0E14] dark:text-[#E8EAF0] uppercase">Commodity Terminal</h1>
-                <p className="text-[#9CA3AF] font-medium text-sm italic opacity-80 uppercase tracking-[2px]">Global B2B Trading Hub</p>
+                <h1 className="text-[32px] font-extrabold tracking-tighter text-[#0C0E14] dark:text-[#E8EAF0] uppercase">{t.marketplace.title}</h1>
+                <p className="text-[#9CA3AF] font-medium text-sm italic opacity-80 uppercase tracking-[2px]">{t.marketplace.subtitle}</p>
               </div>
             </div>
             
@@ -211,13 +212,13 @@ export default function MarketplacePage() {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF]" />
                 <Input 
                   className="h-12 pl-12 bg-white dark:bg-[#0E1119] border-[#E5E7EB] dark:border-[#222840] text-[#0C0E14] dark:text-[#E8EAF0] focus:ring-[#4F8EF7] font-medium" 
-                  placeholder="BUSCAR COMMODITIES, GRADOS O PROVEEDORES..." 
+                  placeholder={t.marketplace.search} 
                   value={searchQuery} 
                   onChange={(e) => setSearchQuery(e.target.value)} 
                 />
               </div>
               <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-transparent border-[#E5E7EB] dark:border-[#222840] text-[#374151] dark:text-[#E8EAF0] hover:border-[#4F8EF7] font-bold uppercase tracking-wider text-[11px]">
-                <Plus className="h-4 w-4 mr-2" /> SOLICITAR RFQ
+                <Plus className="h-4 w-4 mr-2" /> {t.marketplace.rfq}
               </Button>
             </div>
           </header>
@@ -241,7 +242,7 @@ export default function MarketplacePage() {
             {isListingsLoading ? (
               <div className="col-span-full py-24 flex flex-col items-center gap-4">
                 <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
-                <p className="font-data text-[11px] font-bold text-[#6B7280] uppercase tracking-[3px]">SYNCING MARKET</p>
+                <p className="font-data text-[11px] font-bold text-[#6B7280] uppercase tracking-[3px]">{t.common.syncing}</p>
               </div>
             ) : filteredListings.length > 0 ? (
               filteredListings.map((listing) => (
@@ -250,6 +251,13 @@ export default function MarketplacePage() {
                   listing={listing} 
                   onOpenDeal={handleOpenDeal} 
                   onRequestQuote={handleRequestQuote} 
+                  labels={{
+                    port: t.marketplace.details.port,
+                    incoterm: t.marketplace.details.incoterm,
+                    moq: t.marketplace.details.moq,
+                    leadTime: t.marketplace.details.leadTime,
+                    openDeal: t.marketplace.openDeal
+                  }}
                 />
               ))
             ) : (
@@ -258,8 +266,8 @@ export default function MarketplacePage() {
                   <Database className="h-12 w-12 text-[#9CA3AF]" />
                 </div>
                 <div className="space-y-3 max-w-sm">
-                  <h3 className="text-2xl font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] uppercase tracking-tighter">MERCADO NO SINCRONIZADO</h3>
-                  <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">No se han detectado nodos de commodities activos en tu red local.</p>
+                  <h3 className="text-2xl font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
+                  <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">{t.marketplace.noMarketDesc}</p>
                 </div>
                 <Button 
                   onClick={handleSyncMarket} 
@@ -271,7 +279,7 @@ export default function MarketplacePage() {
                   ) : (
                     <RefreshCw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
                   )}
-                  SINCRONIZAR CON ARKHA NUCLEUS
+                  {t.marketplace.syncMarket}
                 </Button>
               </div>
             )}

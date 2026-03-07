@@ -23,7 +23,6 @@ import {
   FileText, 
   CheckCircle2, 
   Clock, 
-  AlertTriangle, 
   MoreVertical,
   Loader2,
   ShieldCheck,
@@ -31,14 +30,14 @@ import {
   Wallet,
   FileSearch,
   CheckCircle,
-  Scan,
-  ExternalLink
+  Scan
 } from 'lucide-react';
 import { updateDealStatus, uploadDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
 import { ChatRoom } from '@/components/chat-room';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/components/language-context';
 
 const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) {
   const colors: any = {
@@ -57,7 +56,7 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
   );
 });
 
-const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
+const DocRowV1 = memo(function DocRowV1({ name, status, onUpload, labels }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const styles: any = {
@@ -70,12 +69,7 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
     ERROR: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
   };
 
-  const translatedName = {
-    'CONTRACT': 'Contrato',
-    'INVOICE': 'Factura Comercial',
-    'MTC': 'Cert. de Calidad (MTC)',
-    'BILL_OF_LADING': 'Bill of Lading'
-  }[name] || name;
+  const translatedName = labels[name.toLowerCase()] || name;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -96,7 +90,7 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload }: any) {
         <Badge variant="outline" className={cn("text-[10px] h-6 px-3 font-bold border uppercase tracking-wider", styles[status])}>
           {(status === 'UPLOADING' || status === 'ANALIZANDO') && <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />}
           {status === 'VALIDATED' && <CheckCircle className="h-3 w-3 mr-1.5" />}
-          {status === 'VALIDATED' ? 'APROBADO' : status === 'WARNING' ? 'RECHAZADO' : status}
+          {status}
         </Badge>
       </td>
       <td className="px-6 py-4 text-right">
@@ -194,6 +188,7 @@ export default function DealRoomV1Page() {
   const { firestore } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
+  const { t, language } = useLanguage();
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -224,7 +219,7 @@ export default function DealRoomV1Page() {
     setIsProcessing(true);
     try {
       updateDealStatus(firestore, profile.orgId, dealId as string, newStage, user.uid);
-      toast({ title: "LEDGER ACTUALIZADO", description: `OPERACIÓN MOVIDA A: ${newStage}` });
+      toast({ title: t.dashboard.synced, description: `${t.dealRoom.id}: ${newStage}` });
     } finally {
       setIsProcessing(false);
     }
@@ -241,7 +236,7 @@ export default function DealRoomV1Page() {
         orgId: profile.orgId,
         createdByUid: user.uid
       });
-      toast({ title: "AUDITORÍA INICIADA", description: "EXPEDIENTE TÉCNICO GENERADO." });
+      toast({ title: t.dealRoom.auditIA, description: "EXPEDIENTE TÉCNICO GENERADO." });
       router.push(`/audit/${auditId}`);
     } catch (e: any) {
       toast({ variant: 'destructive', title: "ERROR", description: e.message });
@@ -253,11 +248,11 @@ export default function DealRoomV1Page() {
   const handleUpload = async (file: File, type: string) => {
     if (!profile?.orgId || !dealId || !user) return;
     try {
-      toast({ title: "PROCESANDO DOCUMENTO", description: `REGISTRANDO ${type} EN EL LEDGER...` });
-      await uploadDealDocument(firestore, profile.orgId, dealId as string, file, type, user.uid);
-      toast({ title: "CARGA EXITOSA", description: "DOCUMENTO REGISTRADO POR BASE64." });
+      toast({ title: "UPLOADING...", description: `REGISTRANDO ${type}...` });
+      await uploadDealDocument(firestore, profile.orgId, dealId as string, file, type, user.uid, language);
+      toast({ title: t.dashboard.synced, description: "DOCUMENTO REGISTRADO." });
     } catch (e: any) {
-      toast({ variant: 'destructive', title: "ERROR DE CARGA", description: e.message });
+      toast({ variant: 'destructive', title: "ERROR", description: e.message });
     }
   };
 
@@ -270,13 +265,13 @@ export default function DealRoomV1Page() {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="font-data text-[11px] font-bold text-primary uppercase tracking-[3px] mt-6">SYNCING TERMINAL</p>
+        <p className="font-data text-[11px] font-bold text-primary uppercase tracking-[3px] mt-6">{t.common.syncing}</p>
       </div>
     );
   }
 
   if (isDealLoading) return <div className="flex h-screen w-full bg-[hsl(var(--bg-base))]"><AppSidebar /><div className="flex-1 flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div></div>;
-  if (!deal) return <div className="flex h-screen w-full bg-[hsl(var(--bg-base))]"><AppSidebar /><div className="flex-1 flex flex-col items-center justify-center gap-6"><h1 className="text-3xl font-extrabold text-[hsl(var(--foreground))] uppercase">DEAL NOT FOUND</h1><Button onClick={() => router.push('/operations')} className="bg-primary text-white font-bold h-11 px-10 rounded-lg uppercase tracking-wider text-xs">BACK TO LIST</Button></div></div>;
+  if (!deal) return <div className="flex h-screen w-full bg-[hsl(var(--bg-base))]"><AppSidebar /><div className="flex-1 flex flex-col items-center justify-center gap-6"><h1 className="text-3xl font-extrabold text-[hsl(var(--foreground))] uppercase">NOT FOUND</h1></div></div>;
 
   const stage = deal.status || deal.stage || 'CREATED';
 
@@ -295,25 +290,25 @@ export default function DealRoomV1Page() {
                 <div className="flex items-center gap-4">
                   <h1 className="text-2xl font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase leading-none">{deal.commodity?.name || deal.title}</h1>
                   <Badge className="bg-[rgba(79,142,247,0.12)] text-primary border border-primary/20 font-data font-bold uppercase tracking-widest text-[10px] px-3 h-6">
-                    ID:{deal.id.substring(deal.id.length - 6).toUpperCase()}
+                    {t.dealRoom.id}:{deal.id.substring(deal.id.length - 6).toUpperCase()}
                   </Badge>
                 </div>
                 <div className="flex items-center gap-4 text-[hsl(var(--text-secondary))]">
                   <span className="text-[11px] font-bold uppercase tracking-[1.5px]"><Zap className="h-3 w-3 inline mr-1" /> {deal.transportMode}</span>
                   <span className="text-[hsl(var(--border-strong))]">•</span>
-                  <span className="text-[11px] font-bold uppercase tracking-[1.5px]">COUNTERPART: {deal.counterpartName}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-[1.5px]">{t.dealRoom.counterpart}: {deal.counterpartName}</span>
                 </div>
               </div>
             </div>
             <div className="flex gap-3 mt-6 lg:mt-0">
               <Button variant="outline" onClick={handleCreateAudit} className="h-10 px-6 font-bold border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase text-[11px] tracking-wider">
-                <ShieldCheck className="h-4 w-4 mr-2" /> AUDITORÍA IA
+                <ShieldCheck className="h-4 w-4 mr-2" /> {t.dealRoom.auditIA}
               </Button>
               
               <Sheet open={isChatOpen} onOpenChange={setIsChatOpen}>
                 <SheetTrigger asChild>
                   <Button className="h-10 px-6 bg-primary hover:bg-[hsl(var(--primary))] text-white font-bold uppercase text-[11px] tracking-wider shadow-lg">
-                    <MessageSquare className="h-4 w-4 mr-2" /> CHAT ROOM
+                    <MessageSquare className="h-4 w-4 mr-2" /> {t.dealRoom.chat}
                   </Button>
                 </SheetTrigger>
                 {deal && profile && (
@@ -329,13 +324,25 @@ export default function DealRoomV1Page() {
             </div>
           </header>
 
-          <DealActionBanner stage={stage} amount={formattedAmount} onAction={() => handleUpdateStatus('FUNDED')} />
+          <DealActionBanner 
+            stage={stage} 
+            amount={formattedAmount} 
+            onAction={() => handleUpdateStatus('FUNDED')} 
+            labels={{
+              action: t.dealRoom.actionRequired,
+              desc: t.dealRoom.actionDesc,
+              fund: t.dealRoom.fundBtn,
+              funded: t.dealRoom.status.funded,
+              inspection: t.dealRoom.status.inspection,
+              settled: t.dealRoom.status.settled
+            }}
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <KPIStat title="VALOR OPERACIÓN" value={formattedAmount} icon={Wallet} color="blue" />
-            <KPIStat title="LOGÍSTICA" value={deal.transportMode} icon={Zap} color="blue" />
-            <KPIStat title="DOCUMENTOS" value={(documents?.length || 0).toString()} icon={FileText} color="gray" />
-            <KPIStat title="VERIFICACIÓN IA" value={`${deal.verificationPct || 85}%`} icon={ShieldCheck} color="green" />
+            <KPIStat title={t.dealRoom.kpis.value} value={formattedAmount} icon={Wallet} color="blue" />
+            <KPIStat title={t.dealRoom.kpis.logistics} value={deal.transportMode} icon={Zap} color="blue" />
+            <KPIStat title={t.dealRoom.kpis.docs} value={(documents?.length || 0).toString()} icon={FileText} color="gray" />
+            <KPIStat title={t.dealRoom.kpis.verification} value={`${deal.verificationPct || 85}%`} icon={ShieldCheck} color="green" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-20">
@@ -345,21 +352,21 @@ export default function DealRoomV1Page() {
                 <div className="p-6 border-b border-[hsl(var(--border-subtle))] flex justify-between items-center bg-[hsl(var(--bg-surface))]">
                   <div className="flex items-center gap-4">
                     <FileText className="h-5 w-5 text-primary" />
-                    <h2 className="text-[15px] font-bold uppercase tracking-tight">BIBLIOTECA DE DOCUMENTOS</h2>
+                    <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.library.title}</h2>
                   </div>
                   
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" className="h-9 px-4 font-bold border-[hsl(var(--border-default))] bg-transparent text-primary hover:bg-primary/5 uppercase text-[10px] tracking-widest">
-                        <Upload className="h-3 w-3 mr-2" /> SUBIR_DOC
+                        <Upload className="h-3 w-3 mr-2" /> {t.dealRoom.library.upload}
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))]">
+                    <DropdownMenuContent className="bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-strong))]">
                       {[
-                        { id: 'CONTRACT', label: '📄 Contrato' },
-                        { id: 'INVOICE', label: '🧾 Factura Comercial' },
-                        { id: 'MTC', label: '🔬 Cert. de Calidad (MTC)' },
-                        { id: 'BILL_OF_LADING', label: '🚢 Bill of Lading' }
+                        { id: 'CONTRACT', label: `📄 ${t.dealRoom.library.types.contract}` },
+                        { id: 'INVOICE', label: `🧾 ${t.dealRoom.library.types.invoice}` },
+                        { id: 'MTC', label: `🔬 ${t.dealRoom.library.types.mtc}` },
+                        { id: 'BILL_OF_LADING', label: `🚢 ${t.dealRoom.library.types.bol}` }
                       ].map((item) => (
                         <DropdownMenuItem 
                           key={item.id} 
@@ -376,9 +383,9 @@ export default function DealRoomV1Page() {
                   <table className="w-full text-left">
                     <thead className="bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
                       <tr>
-                        <th className="px-6 py-3 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">DOCUMENTO</th>
-                        <th className="px-6 py-3 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">ESTADO IA</th>
-                        <th className="px-6 py-3 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px] text-right">ACCIONES</th>
+                        <th className="px-6 py-3 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">{t.dealRoom.library.colDoc}</th>
+                        <th className="px-6 py-3 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">{t.dealRoom.library.colStatus}</th>
+                        <th className="px-6 py-3 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px] text-right">{t.dealRoom.library.colActions}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
@@ -390,6 +397,7 @@ export default function DealRoomV1Page() {
                             name={docName} 
                             status={existing?.status || 'PENDING'} 
                             onUpload={(file: File) => handleUpload(file, docName)}
+                            labels={t.dealRoom.library.types}
                           />
                         );
                       })}
@@ -401,26 +409,26 @@ export default function DealRoomV1Page() {
               <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8">
                 <div className="flex items-center gap-4 mb-10">
                   <Wallet className="h-5 w-5 text-primary" />
-                  <h2 className="text-[15px] font-bold uppercase tracking-tight">FLUJO FINANCIERO [ESCROW]</h2>
+                  <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.escrow.title}</h2>
                 </div>
                 <div className="relative flex justify-between px-6 mb-4">
                   <div className="absolute top-6 left-12 right-12 h-[2px] bg-[hsl(var(--border-subtle))] -z-0" />
-                  <EscrowStepV1 label="ESCROW_INIT" step={1} activeStep={getStepFromStage(stage)} icon={CheckCircle} />
-                  <EscrowStepV1 label="FONDOS_DEPOSITADOS" step={2} activeStep={getStepFromStage(stage)} icon={Wallet} />
-                  <EscrowStepV1 label="DOCS_VALIDADOS" step={3} activeStep={getStepFromStage(stage)} icon={FileSearch} />
-                  <EscrowStepV1 label="PAGO_LIBERADO" step={4} activeStep={getStepFromStage(stage)} icon={CheckCircle2} />
+                  <EscrowStepV1 label={t.dealRoom.escrow.step1} step={1} activeStep={getStepFromStage(stage)} icon={CheckCircle} />
+                  <EscrowStepV1 label={t.dealRoom.escrow.step2} step={2} activeStep={getStepFromStage(stage)} icon={Wallet} />
+                  <EscrowStepV1 label={t.dealRoom.escrow.step3} step={3} activeStep={getStepFromStage(stage)} icon={FileSearch} />
+                  <EscrowStepV1 label={t.dealRoom.escrow.step4} step={4} activeStep={getStepFromStage(stage)} icon={CheckCircle2} />
                 </div>
                 {stage === 'FUNDED' && (
                   <div className="mt-12 flex justify-center">
                     <Button onClick={() => handleUpdateStatus('INSPECTION')} className="h-11 px-10 font-bold uppercase tracking-widest text-[11px] bg-primary text-white shadow-[0_4px_12px_rgba(79,142,247,0.4)] transition-all active:scale-95">
-                      INICIAR INSPECCIÓN TÉCNICA
+                      {t.dealRoom.escrow.inspectBtn}
                     </Button>
                   </div>
                 )}
                 {stage === 'INSPECTION' && (
                   <div className="mt-12 flex justify-center">
                     <Button onClick={() => handleUpdateStatus('SETTLED')} className="h-11 px-10 font-bold uppercase tracking-widest text-[11px] bg-[hsl(var(--green))] text-white shadow-lg transition-all active:scale-95">
-                      AUTORIZAR LIQUIDACIÓN FINAL
+                      {t.dealRoom.escrow.settleBtn}
                     </Button>
                   </div>
                 )}
@@ -433,9 +441,9 @@ export default function DealRoomV1Page() {
                 <div className="p-6 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex justify-between items-center">
                   <div className="flex items-center gap-4">
                     <Clock className="h-5 w-5 text-primary" />
-                    <h2 className="text-[15px] font-bold uppercase tracking-tight">HISTORIAL [LEDGER]</h2>
+                    <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.ledger.title}</h2>
                   </div>
-                  <Badge className="bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border border-[rgba(52,211,153,0.2)] text-[10px] font-bold uppercase tracking-widest px-3 h-6">SYNCED</Badge>
+                  <Badge className="bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border border-[rgba(52,211,153,0.2)] text-[10px] font-bold uppercase tracking-widest px-3 h-6">{t.dealRoom.ledger.synced}</Badge>
                 </div>
                 <CardContent className="p-8 flex-1 overflow-auto bg-white/[0.01]">
                   <div className="space-y-10">
@@ -446,7 +454,7 @@ export default function DealRoomV1Page() {
                     ) : (
                       <div className="py-24 text-center space-y-4 opacity-20">
                         <Loader2 className="h-10 w-10 animate-spin mx-auto text-[hsl(var(--text-muted))]" />
-                        <p className="font-data text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">INITIALIZING LEDGER</p>
+                        <p className="font-data text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">{t.dealRoom.ledger.init}</p>
                       </div>
                     )}
                   </div>
@@ -460,7 +468,7 @@ export default function DealRoomV1Page() {
   );
 }
 
-function DealActionBanner({ stage, amount, onAction }: any) {
+function DealActionBanner({ stage, amount, onAction, labels }: any) {
   if (stage === 'CREATED' || stage === 'NEGOTIATION') {
     return (
       <div className="bg-[hsl(var(--bg-overlay))] p-10 rounded-xl shadow-modal border border-primary/20 flex flex-col md:flex-row justify-between items-center text-white gap-8 relative overflow-hidden">
@@ -470,21 +478,21 @@ function DealActionBanner({ stage, amount, onAction }: any) {
             <AlertTriangle className="h-8 w-8 text-primary" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-2xl font-extrabold uppercase tracking-tighter leading-none text-primary">ACCIÓN REQUERIDA: FONDEAR OPERACIÓN</h2>
-            <p className="text-[hsl(var(--text-secondary))] text-[12px] font-bold uppercase tracking-wider">DEPOSITA {amount} EN EL ESCROW DE ARKHA PARA ACTIVAR LOS NODOS DE LOGÍSTICA.</p>
+            <h2 className="text-2xl font-extrabold uppercase tracking-tighter leading-none text-primary">{labels.action}</h2>
+            <p className="text-[hsl(var(--text-secondary))] text-[12px] font-bold uppercase tracking-wider">{labels.desc.replace('{amount}', amount)}</p>
           </div>
         </div>
         <Button onClick={onAction} className="bg-primary text-white hover:bg-[hsl(var(--primary))] font-bold h-12 px-12 rounded-lg uppercase tracking-wider text-[12px] shadow-[0_4px_12px_rgba(79,142,247,0.4)] transition-all hover:scale-105 active:scale-95 relative z-10">
-          FONDEAR {amount}
+          {labels.fund} {amount}
         </Button>
       </div>
     );
   }
 
   const stages: any = {
-    FUNDED: { color: 'bg-[hsl(var(--bg-elevated))] border border-primary/20', text: 'OPERACIÓN FONDEADA • ESPERANDO INSPECCIÓN', icon: Wallet, textColor: 'text-primary' },
-    INSPECTION: { color: 'bg-primary', text: 'INSPECCIÓN EN CURSO • VALIDANDO DATOS MTC', icon: Scan, textColor: 'text-white' },
-    SETTLED: { color: 'bg-[hsl(var(--green))]', text: 'OPERACIÓN LIQUIDADA • FLUJO CONCLUIDO', icon: CheckCircle2, textColor: 'text-white' },
+    FUNDED: { color: 'bg-[hsl(var(--bg-elevated))] border border-primary/20', text: labels.funded, icon: Wallet, textColor: 'text-primary' },
+    INSPECTION: { color: 'bg-primary', text: labels.inspection, icon: Scan, textColor: 'text-white' },
+    SETTLED: { color: 'bg-[hsl(var(--green))]', text: labels.settled, icon: CheckCircle2, textColor: 'text-white' },
   };
 
   const current = stages[stage];

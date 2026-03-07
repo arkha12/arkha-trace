@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, memo, useMemo } from 'react';
+import React, { useState, memo } from 'react';
 import { useUser, useFirebase, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { doc, collection, collectionGroup } from 'firebase/firestore';
@@ -14,14 +14,11 @@ import {
   Handshake, 
   Store, 
   ShieldCheck, 
-  History, 
   Wallet, 
   Settings, 
   Plus,
   FileText,
-  AlertTriangle,
-  CheckCircle2,
-  Clock
+  AlertTriangle
 } from "lucide-react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -107,7 +104,6 @@ export default function ArkhaDashboard() {
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   const listingsRef = useMemoFirebase(() => {
-    // Solo suscribirse a listings si el usuario está autenticado para evitar errores de permisos
     if (!user) return null;
     return collectionGroup(firestore, 'listings');
   }, [firestore, user]);
@@ -199,16 +195,16 @@ export default function ArkhaDashboard() {
           <h1 className="text-[28px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase mb-8">{t.common.onboarding}</h1>
           <form onSubmit={handleOnboarding} className="space-y-8">
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px]">{t.common.orgName}</Label>
+              <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.common.orgName}</Label>
               <Input name="orgName" required className="h-11 bg-[hsl(var(--bg-input))]" placeholder={t.common.orgPlaceholder} />
             </div>
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px]">{t.common.orgType}</Label>
+              <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.common.orgType}</Label>
               <Select name="orgType" defaultValue="BUYER">
                 <SelectTrigger className="h-11 bg-[hsl(var(--bg-input))]">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-[hsl(var(--bg-overlay))] border-[hsl(var(--border-strong))]">
                   <SelectItem value="BUYER">{t.common.buyer}</SelectItem>
                   <SelectItem value="SELLER">{t.common.seller}</SelectItem>
                   <SelectItem value="LOGISTICS">{t.common.logistics}</SelectItem>
@@ -235,54 +231,54 @@ export default function ArkhaDashboard() {
               <div className="space-y-2">
                 <div className="flex items-center gap-4">
                   <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--primary))]" />
-                  <h1 className="text-[28px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase leading-none">CENTRO DE CONTROL</h1>
+                  <h1 className="text-[28px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase leading-none">{t.dashboard.title}</h1>
                   <div className="flex items-center gap-2 px-3 py-1 bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.2)] rounded-full">
                     <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
-                    <span className="text-[9px] font-bold text-[hsl(var(--green))] uppercase tracking-widest">SISTEMA ACTIVO</span>
+                    <span className="text-[9px] font-bold text-[hsl(var(--green))] uppercase tracking-widest">{t.dashboard.systemActive}</span>
                   </div>
                 </div>
-                <p className="text-[hsl(var(--text-secondary))] font-medium text-sm">Bienvenido de vuelta. Tu red opera sin incidencias.</p>
+                <p className="text-[hsl(var(--text-secondary))] font-medium text-sm">{t.dashboard.welcome}</p>
               </div>
             </div>
 
             <div className="flex gap-4 pt-4 border-t border-[hsl(var(--border-subtle))]">
               <Button className="bg-[hsl(var(--primary))] hover:bg-[hsl(var(--primary))] text-white font-bold h-11 px-8 rounded-lg uppercase tracking-wider text-xs shadow-lg">
-                <Plus className="h-4 w-4 mr-2" /> NUEVA OPERACIÓN
+                <Plus className="h-4 w-4 mr-2" /> {t.dashboard.newOp}
               </Button>
               <Button variant="outline" className="border-[hsl(var(--border-default))] bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] h-11 px-8 rounded-lg uppercase tracking-wider text-xs">
-                <Settings className="h-4 w-4 mr-2" /> CONFIGURACIÓN
+                <Settings className="h-4 w-4 mr-2" /> {t.dashboard.config}
               </Button>
             </div>
           </header>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <StatCard 
-              title="COMMODITIES ACTIVOS" 
+              title={t.dashboard.stats.activeCommodities} 
               value={(listings?.length || 0).toString()} 
-              sublabel="En el mercado ahora" 
+              sublabel={t.dashboard.stats.marketNow} 
               icon={Store} 
               color="blue" 
               isPositive 
             />
             <StatCard 
-              title="INTEGRIDAD DE RED" 
+              title={t.dashboard.stats.integrity} 
               value="100%" 
-              sublabel="Latencia optimizada" 
+              sublabel={t.dashboard.stats.latency} 
               icon={ShieldCheck} 
               color="green" 
               isPositive 
             />
             <StatCard 
-              title="SALDO EN CUSTODIA" 
+              title={t.dashboard.stats.escrow} 
               value="$0.00" 
-              sublabel="Fondos garantizados" 
+              sublabel={t.dashboard.stats.guaranteed} 
               icon={Wallet} 
               color="gray" 
             />
             <StatCard 
-              title="OPERACIONES ACTIVAS" 
+              title={t.dashboard.stats.activeOps} 
               value={(deals?.length || 0).toString()} 
-              sublabel="En negociación" 
+              sublabel={t.dashboard.stats.negotiation} 
               icon={Handshake} 
               color="blue" 
             />
@@ -292,13 +288,13 @@ export default function ArkhaDashboard() {
             <CardHeader className="p-8 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))]">
               <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                  <h2 className="text-[18px] font-bold uppercase tracking-tight">Historial Vivo</h2>
-                  <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[1.5px]">Eventos críticos detectados en la red global</p>
+                  <h2 className="text-[18px] font-bold uppercase tracking-tight">{t.dashboard.liveHistory}</h2>
+                  <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[1.5px]">{t.dashboard.liveHistoryDesc}</p>
                 </div>
                 <Badge variant="outline" className="rounded-lg px-4 h-8 bg-white dark:bg-black/20 border-[hsl(var(--border-default))]">
                   <div className="flex items-center gap-2">
                     <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
-                    <span className="font-data text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-widest">SINCRONIZADO</span>
+                    <span className="font-data text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-widest">{t.dashboard.synced}</span>
                   </div>
                 </Badge>
               </div>

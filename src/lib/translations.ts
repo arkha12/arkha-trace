@@ -18,71 +18,184 @@ export const translations = {
       payments: "Liquidación",
       logout: "Cerrar Sesión",
       settings: "Configuración",
-      language: "Idioma"
+      language: "Idioma",
+      admin: "Administración",
+      sync: "Sincronizar Datos",
+      solar: "Modo Solar",
+      lunar: "Modo Lunar"
     },
-    deals: {
-      title: "ARKHA Trade Deals",
-      desc: "Gestión centralizada de operaciones de comercio internacional.",
-      activeDeals: "Operaciones Activas",
-      status: "Estado Operativo",
-      timeline: {
-        negotiation: "Negociación",
-        funded: "Liquidación en Custodia",
-        shipping: "En Tránsito",
-        delivered: "Entregado",
-        settled: "Operación Cerrada"
-      },
-      risk: "Análisis de Riesgo Predictivo",
-      disputeProb: "Exposición a Disputas",
-      escrow: "Capital en Custodia Digital",
-      docs: "Repositorio de Documentación",
-      aiAnalysis: "Verificación de Cumplimiento",
-      fundDeal: "Confirmar Fondeo",
-      releasePayment: "Autorizar Liquidación"
+    dashboard: { 
+      title: "CENTRO DE CONTROL",
+      welcome: "Bienvenido de vuelta. Tu red opera sin incidencias.",
+      systemActive: "SISTEMA ACTIVO",
+      synced: "SINCRONIZADO",
+      liveHistory: "Historial Vivo",
+      liveHistoryDesc: "Eventos críticos detectados en la red global",
+      newOp: "NUEVA OPERACIÓN",
+      config: "CONFIGURACIÓN",
+      stats: {
+        activeCommodities: "COMMODITIES ACTIVOS",
+        marketNow: "En el mercado ahora",
+        integrity: "INTEGRIDAD DE RED",
+        latency: "Latencia optimizada",
+        escrow: "SALDO EN CUSTODIA",
+        guaranteed: "Fondos garantizados",
+        activeOps: "OPERACIONES ACTIVAS",
+        negotiation: "En negociación"
+      }
     },
     marketplace: {
-      title: "Global Commodities Market",
-      desc: "Descubrimiento de activos industriales con verificación técnica institucional.",
-      requestQuote: "Solicitar Cotización",
-      instantSettle: "Liquidación Prioritaria",
-      moq: "Volumen Mínimo (MOQ)",
-      incoterm: "Incoterm",
-      origin: "Origen / Puerto",
-      leadTime: "Tiempo de Entrega",
-      trustScore: "Trust Rating",
-      verified: "Proveedor Validado",
-      createRfq: "Iniciar Solicitud RFQ"
+      title: "Commodity Terminal",
+      subtitle: "Global B2B Trading Hub",
+      search: "BUSCAR COMMODITIES, GRADOS O PROVEEDORES...",
+      rfq: "SOLICITAR RFQ",
+      syncMarket: "SINCRONIZAR CON ARKHA NUCLEUS",
+      noMarket: "MERCADO NO SINCRONIZADO",
+      noMarketDesc: "No se han detectado nodos de commodities activos en tu red local.",
+      openDeal: "OPEN DEAL",
+      details: {
+        port: "PUERTO",
+        incoterm: "INCOTERM",
+        moq: "MIN. ORDER",
+        leadTime: "LEAD TIME"
+      }
     },
-    auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." },
-    dashboard: { 
-      title: "Centro de Control",
-      subtitle: "Monitoreo de red y flujos comerciales activos.",
-      nucleus: "Núcleo de Operaciones", 
-      nucleusSpan: "Central", 
-      health: "Salud del Sistema", 
-      manual: "Eficiencia Operativa",
-      synced: "Sincronizado",
-      liveHistory: "Historial Vivo",
-      liveHistoryDesc: "Eventos críticos detectados en la red global.",
-      noEvents: "No hay eventos recientes",
-      syncing: "Sincronizando con el ledger de la red ARKHA...",
-      explore: "Explorar",
-      verified: "Activos Verificados",
-      negotiation: "En Negociación",
-      integrity: "Integridad de Red",
-      escrow: "Saldo en Custodia",
-      config: "CONFIGURACIÓN",
-      newOp: "NUEVA OPERACIÓN",
-      systemActive: "SISTEMA ACTIVO"
+    dealRoom: {
+      id: "ID",
+      counterpart: "CONTRAPARTE",
+      chat: "CHAT ROOM",
+      auditIA: "AUDITORÍA IA",
+      actionRequired: "ACCIÓN REQUERIDA: FONDEAR OPERACIÓN",
+      actionDesc: "DEPOSITA EN EL ESCROW DE ARKHA PARA ACTIVAR LOS NODOS DE LOGÍSTICA.",
+      fundBtn: "FONDEAR",
+      status: {
+        funded: "OPERACIÓN FONDEADA • ESPERANDO INSPECCIÓN",
+        inspection: "INSPECCIÓN EN CURSO • VALIDANDO DATOS MTC",
+        settled: "OPERACIÓN LIQUIDADA • FLUJO CONCLUIDO"
+      },
+      kpis: {
+        value: "VALOR OPERACIÓN",
+        logistics: "LOGÍSTICA",
+        docs: "DOCUMENTOS",
+        verification: "VERIFICACIÓN IA"
+      },
+      library: {
+        title: "BIBLIOTECA DE DOCUMENTOS",
+        upload: "SUBIR_DOC",
+        colDoc: "DOCUMENTO",
+        colStatus: "ESTADO IA",
+        colActions: "ACCIONES",
+        types: {
+          contract: "Contrato",
+          invoice: "Factura Comercial",
+          mtc: "Cert. de Calidad (MTC)",
+          bol: "Bill of Lading"
+        }
+      },
+      ledger: {
+        title: "HISTORIAL [LEDGER]",
+        synced: "SINCRONIZADO",
+        init: "INICIALIZANDO LEDGER"
+      },
+      escrow: {
+        title: "FLUJO FINANCIERO [ESCROW]",
+        step1: "ESCROW_INIT",
+        step2: "FONDOS_DEPOSITADOS",
+        step3: "DOCS_VALIDADOS",
+        step4: "PAGO_LIBERADO",
+        inspectBtn: "INICIAR INSPECCIÓN TÉCNICA",
+        settleBtn: "AUTORIZAR LIQUIDACIÓN FINAL"
+      }
     },
-    logistics: { title: "Monitor Logístico", vesselTracker: "Rastreo Satelital AIS" },
-    results: { intelligence: "Verificación del Sistema", risk: "ESTADO DE RIESGO" },
-    camera: { title: "Escáner ARKHA", capture: "CAPTURAR", close: "CERRAR" },
-    payments: { title: "Liquidación de Cuentas", balance: "Balance Disponible", history: "ID de Liquidación" },
-    branding: { title: "Personalización", save: "GUARDAR", upload: "SUBIR LOGOTIPO" },
+    compliance: {
+      title: "Compliance Agent",
+      subtitle: "Terminal de Auditoría ARKHA v2.5",
+      newAudit: "NUEVA AUDITORÍA",
+      tabs: {
+        file: "ARCHIVO",
+        camera: "CÁMARA"
+      },
+      upload: "SUBIR CERTIFICADO",
+      progress: "PROGRESS_LEDGER",
+      analyzing: "Analizando certificado...",
+      steps: {
+        entities: "Extrayendo entidades...",
+        analysis: "Analizando composición química...",
+        risk: "Generando reporte de riesgo..."
+      },
+      results: {
+        title: "Inteligencia Extraída",
+        subtitle: "Reporte Institucional ARKHA.",
+        entities: "ENTIDADES",
+        material: "MATERIAL",
+        technical: "ANÁLISIS TÉCNICO",
+        discrepancies: "Motor de Discrepancias",
+        obsDetected: "observaciones detectadas",
+        strategy: "Análisis de Riesgo y Estrategia",
+        recommendation: "RECOMENDACIÓN PROFESIONAL",
+        terminalReady: "Terminal Lista",
+        syncPrompt: "Sincronice un certificado industrial para validación."
+      },
+      labels: {
+        supplier: "PROVEEDOR",
+        standard: "NORMA TÉCNICA",
+        country: "PAÍS DE ORIGEN",
+        type: "TIPO MATERIAL",
+        grade: "GRADO ACERO",
+        heat: "HEAT NUMBER",
+        carbon: "CARBONO",
+        manganese: "MANGANESO",
+        phosphorus: "FÓSFORO",
+        sulfur: "AZUFRE",
+        silicon: "SILICIO",
+        api: "GRAVEDAD API",
+        viscosity: "VISCOSIDAD",
+        density: "DENSIDAD"
+      }
+    },
+    audit: {
+      title: "Auditoría Universal",
+      subtitle: "Gestión de expedientes y cumplimiento institucional.",
+      newBtn: "NUEVA AUDITORÍA",
+      search: "Buscar por referencia, proveedor o riesgo...",
+      noAudits: "Sin Auditorías Activas",
+      noAuditsDesc: "Comienza una nueva auditoría técnica para validar el cumplimiento de tus operaciones.",
+      card: {
+        updated: "ACTUALIZADO",
+        status: "Estado"
+      },
+      detail: {
+        notFound: "AUDITORÍA NO ENCONTRADA",
+        back: "VOLVER AL LISTADO",
+        reexecute: "RE-EJECUTAR AUDITORÍA",
+        findings: "Hallazgos Críticos",
+        findingsDesc: "Análisis automatizado del motor ARKHA Compliance.",
+        repo: "Repositorio de Auditoría",
+        addDoc: "Añadir Documento",
+        history: "Historial Vivo"
+      }
+    },
+    wizard: {
+      title: "NUEVA OPERACIÓN",
+      subtitle: "CONFIGURACIÓN DE DEAL ROOM • PASO {step} DE 2",
+      fields: {
+        title: "Título de la Operación",
+        titlePlaceholder: "EJ: SUMINISTRO ACERO Q2 - TERNIUM",
+        commodity: "Commodity",
+        commodityPlaceholder: "STEEL PLATES",
+        counterpart: "Contraparte",
+        counterpartPlaceholder: "ENTERPRISE NAME",
+        amount: "Monto de Operación (USD)",
+        transport: "Modo de Transporte"
+      },
+      btns: {
+        back: "ANTERIOR",
+        next: "SIGUIENTE",
+        create: "CREAR DEAL ROOM"
+      }
+    },
     common: {
       onboarding: "Registro Institucional",
-      onboardingDesc: "Configura tu identidad comercial para operar en el mercado global de commodities.",
       orgName: "Razón Social / Empresa",
       orgPlaceholder: "Ej: Aceros Industriales S.A.",
       orgType: "Perfil de Operación",
@@ -92,7 +205,8 @@ export const translations = {
       activateNode: "ACTIVAR NODO ARKHA",
       accessTerminal: "ACCEDER A LA TERMINAL",
       syncing: "Sincronizando Terminal..."
-    }
+    },
+    auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." }
   },
   en: {
     nav: {
@@ -113,71 +227,184 @@ export const translations = {
       payments: "Settlement",
       logout: "Logout",
       settings: "Settings",
-      language: "Language"
+      language: "Language",
+      admin: "Administration",
+      sync: "Sync Data",
+      solar: "Solar Mode",
+      lunar: "Lunar Mode"
     },
-    deals: {
-      title: "ARKHA Trade Deals",
-      desc: "Centralized management of international trade operations.",
-      activeDeals: "Active Operations",
-      status: "Operational Status",
-      timeline: {
-        negotiation: "Negotiation",
-        funded: "Capital in Custody",
-        shipping: "In Transit",
-        delivered: "Delivered",
-        settled: "Deal Settled"
-      },
-      risk: "Predictive Risk Engine",
-      disputeProb: "Dispute Exposure",
-      escrow: "Digital Escrow Capital",
-      docs: "Document Repository",
-      aiAnalysis: "Compliance Verification",
-      fundDeal: "Confirm Funding",
-      releasePayment: "Authorize Settlement"
+    dashboard: { 
+      title: "CONTROL CENTER",
+      welcome: "Welcome back. Your network is operating smoothly.",
+      systemActive: "SYSTEM ACTIVE",
+      synced: "SYNCED",
+      liveHistory: "Live History",
+      liveHistoryDesc: "Critical events detected in the global network",
+      newOp: "NEW OPERATION",
+      config: "SETTINGS",
+      stats: {
+        activeCommodities: "ACTIVE COMMODITIES",
+        marketNow: "In the market now",
+        integrity: "NETWORK INTEGRITY",
+        latency: "Optimized latency",
+        escrow: "ESCROW BALANCE",
+        guaranteed: "Guaranteed funds",
+        activeOps: "ACTIVE OPERATIONS",
+        negotiation: "In negotiation"
+      }
     },
     marketplace: {
-      title: "Global Commodities Market",
-      desc: "Industrial asset discovery with institutional technical verification.",
-      requestQuote: "Request Quote",
-      instantSettle: "Priority Settlement",
-      moq: "Minimum Volume (MOQ)",
-      incoterm: "Incoterm",
-      origin: "Origin / Port",
-      leadTime: "Lead Time",
-      trustScore: "Trust Rating",
-      verified: "Validated Supplier",
-      createRfq: "Initiate RFQ"
+      title: "Commodity Terminal",
+      subtitle: "Global B2B Trading Hub",
+      search: "SEARCH COMMODITIES, GRADES OR SUPPLIERS...",
+      rfq: "REQUEST RFQ",
+      syncMarket: "SYNC WITH ARKHA NUCLEUS",
+      noMarket: "MARKET NOT SYNCED",
+      noMarketDesc: "No active commodity nodes detected in your local network.",
+      openDeal: "OPEN DEAL",
+      details: {
+        port: "PORT",
+        incoterm: "INCOTERM",
+        moq: "MIN. ORDER",
+        leadTime: "LEAD TIME"
+      }
     },
-    auth: { login: "Operator Access", signup: "Corporate Registration", error: "Auth error." },
-    dashboard: { 
-      title: "Control Center",
-      subtitle: "Network monitoring and active commercial flows.",
-      nucleus: "Operational Nucleus", 
-      nucleusSpan: "Central", 
-      health: "System Health", 
-      manual: "Operational Efficiency",
-      synced: "Synced",
-      liveHistory: "Live History",
-      liveHistoryDesc: "Critical events detected in the global network.",
-      noEvents: "No recent events",
-      syncing: "Syncing with the ARKHA network ledger...",
-      explore: "Explore",
-      verified: "Verified Assets",
-      negotiation: "In Negotiation",
-      integrity: "Network Integrity",
-      escrow: "Escrow Balance",
-      config: "SETTINGS",
-      newOp: "NEW OPERATION",
-      systemActive: "SYSTEM ACTIVE"
+    dealRoom: {
+      id: "ID",
+      counterpart: "COUNTERPART",
+      chat: "CHAT ROOM",
+      auditIA: "AI AUDIT",
+      actionRequired: "ACTION REQUIRED: FUND OPERATION",
+      actionDesc: "DEPOSIT INTO ARKHA ESCROW TO ACTIVATE LOGISTICS NODES.",
+      fundBtn: "FUND",
+      status: {
+        funded: "OPERATION FUNDED • AWAITING INSPECTION",
+        inspection: "INSPECTION IN PROGRESS • VALIDATING MTC DATA",
+        settled: "OPERATION SETTLED • FLOW CONCLUDED"
+      },
+      kpis: {
+        value: "OPERATION VALUE",
+        logistics: "LOGISTICS",
+        docs: "DOCUMENTS",
+        verification: "AI VERIFICATION"
+      },
+      library: {
+        title: "DOCUMENT LIBRARY",
+        upload: "UPLOAD_DOC",
+        colDoc: "DOCUMENT",
+        colStatus: "AI STATUS",
+        colActions: "ACTIONS",
+        types: {
+          contract: "Contract",
+          invoice: "Commercial Invoice",
+          mtc: "Quality Cert (MTC)",
+          bol: "Bill of Lading"
+        }
+      },
+      ledger: {
+        title: "HISTORY [LEDGER]",
+        synced: "SYNCED",
+        init: "INITIALIZING LEDGER"
+      },
+      escrow: {
+        title: "FINANCIAL FLOW [ESCROW]",
+        step1: "ESCROW_INIT",
+        step2: "FUNDS_DEPOSITED",
+        step3: "DOCS_VALIDATED",
+        step4: "PAYMENT_RELEASED",
+        inspectBtn: "START TECHNICAL INSPECTION",
+        settleBtn: "AUTHORIZE FINAL SETTLEMENT"
+      }
     },
-    logistics: { title: "Logistics Monitor", vesselTracker: "Satellite AIS Tracker" },
-    results: { intelligence: "System Verification", risk: "RISK STATUS" },
-    camera: { title: "ARKHA Scanner", capture: "CAPTURE", close: "CLOSE" },
-    payments: { title: "Account Settlement", balance: "Available Balance", history: "Settlement ID" },
-    branding: { title: "Personalization", save: "SAVE", upload: "UPLOAD LOGO" },
+    compliance: {
+      title: "Compliance Agent",
+      subtitle: "ARKHA Audit Terminal v2.5",
+      newAudit: "NEW AUDIT",
+      tabs: {
+        file: "FILE",
+        camera: "CAMERA"
+      },
+      upload: "UPLOAD CERTIFICATE",
+      progress: "PROGRESS_LEDGER",
+      analyzing: "Analyzing certificate...",
+      steps: {
+        entities: "Extracting entities...",
+        analysis: "Analyzing chemical composition...",
+        risk: "Generating risk report..."
+      },
+      results: {
+        title: "Extracted Intelligence",
+        subtitle: "ARKHA Institutional Report.",
+        entities: "ENTITIES",
+        material: "MATERIAL",
+        technical: "TECHNICAL ANALYSIS",
+        discrepancies: "Discrepancy Engine",
+        obsDetected: "observations detected",
+        strategy: "Risk & Strategy Analysis",
+        recommendation: "PROFESSIONAL RECOMMENDATION",
+        terminalReady: "Terminal Ready",
+        syncPrompt: "Sync an industrial certificate for validation."
+      },
+      labels: {
+        supplier: "SUPPLIER",
+        standard: "TECHNICAL STANDARD",
+        country: "COUNTRY OF ORIGIN",
+        type: "MATERIAL TYPE",
+        grade: "STEEL GRADE",
+        heat: "HEAT NUMBER",
+        carbon: "CARBON",
+        manganese: "MANGANESE",
+        phosphorus: "PHOSPHORUS",
+        sulfur: "SULFUR",
+        silicon: "SILICON",
+        api: "API GRAVITY",
+        viscosity: "VISCOSITY",
+        density: "DENSITY"
+      }
+    },
+    audit: {
+      title: "Universal Audit",
+      subtitle: "Institutional records and compliance management.",
+      newBtn: "NEW AUDIT",
+      search: "Search by reference, supplier or risk...",
+      noAudits: "No Active Audits",
+      noAuditsDesc: "Start a new technical audit to validate your operations' compliance.",
+      card: {
+        updated: "UPDATED",
+        status: "Status"
+      },
+      detail: {
+        notFound: "AUDIT NOT FOUND",
+        back: "BACK TO LIST",
+        reexecute: "RE-RUN AUDIT",
+        findings: "Critical Findings",
+        findingsDesc: "Automated analysis from ARKHA Compliance engine.",
+        repo: "Audit Repository",
+        addDoc: "Add Document",
+        history: "Live History"
+      }
+    },
+    wizard: {
+      title: "NEW OPERATION",
+      subtitle: "DEAL ROOM SETUP • STEP {step} OF 2",
+      fields: {
+        title: "Operation Title",
+        titlePlaceholder: "EX: STEEL SUPPLY Q2 - TERNIUM",
+        commodity: "Commodity",
+        commodityPlaceholder: "STEEL PLATES",
+        counterpart: "Counterpart",
+        counterpartPlaceholder: "ENTERPRISE NAME",
+        amount: "Operation Amount (USD)",
+        transport: "Transport Mode"
+      },
+      btns: {
+        back: "PREVIOUS",
+        next: "NEXT",
+        create: "CREATE DEAL ROOM"
+      }
+    },
     common: {
       onboarding: "Institutional Registration",
-      onboardingDesc: "Set up your commercial identity to operate in the global commodities market.",
       orgName: "Corporate Name / Company",
       orgPlaceholder: "Ex: Industrial Steels Inc.",
       orgType: "Operation Profile",
@@ -187,6 +414,7 @@ export const translations = {
       activateNode: "ACTIVATE ARKHA NODE",
       accessTerminal: "ACCESS THE TERMINAL",
       syncing: "Syncing Terminal..."
-    }
+    },
+    auth: { login: "Operator Access", signup: "Corporate Registration", error: "Auth error." }
   }
 };

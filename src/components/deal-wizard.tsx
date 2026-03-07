@@ -24,6 +24,7 @@ import { createDeal } from '@/firebase/firestore/deal-service';
 import { useFirebase, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/components/language-context';
 
 export interface DealWizardProps {
   isOpen: boolean;
@@ -45,6 +46,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
   const { user } = useUser();
   const { toast } = useToast();
   const router = useRouter();
+  const { t } = useLanguage();
   
   const [step, setStep] = useState(1);
   const [isCreating, setIsCreating] = useState(false);
@@ -100,7 +102,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
         commodityId: initialData?.commodityId || undefined
       });
       
-      toast({ title: "OPERACIÓN INICIADA", description: "DEAL ROOM CONFIGURADO EXITOSAMENTE." });
+      toast({ title: t.dashboard.synced, description: "OK" });
       onClose();
       router.push(`/operations/${dealId}`);
     } catch (e: any) {
@@ -115,8 +117,8 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
       <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg">
         <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))] rounded-t-xl">
           <div className="space-y-2">
-            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-[hsl(var(--blue-bright))]">NUEVA OPERACIÓN</DialogTitle>
-            <DialogDescription className="text-[hsl(var(--text-secondary))] font-bold text-[11px] uppercase tracking-[2px]">CONFIGURACIÓN DE DEAL ROOM • PASO {step} DE 2</DialogDescription>
+            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-[hsl(var(--blue-bright))]">{t.wizard.title}</DialogTitle>
+            <DialogDescription className="text-[hsl(var(--text-secondary))] font-bold text-[11px] uppercase tracking-[2px]">{t.wizard.subtitle.replace('{step}', step.toString())}</DialogDescription>
           </div>
         </DialogHeader>
         
@@ -124,31 +126,31 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           {step === 1 ? (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">Título de la Operación</Label>
+                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.title}</Label>
                 <Input 
                   value={formData.title} 
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))]" 
-                  placeholder="EJ: SUMINISTRO ACERO Q2 - TERNIUM" 
+                  placeholder={t.wizard.fields.titlePlaceholder} 
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">Commodity</Label>
+                  <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.commodity}</Label>
                   <Input 
                     value={formData.commodityName} 
                     onChange={(e) => setFormData({...formData, commodityName: e.target.value})}
                     className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))]" 
-                    placeholder="STEEL PLATES" 
+                    placeholder={t.wizard.fields.commodityPlaceholder} 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">Contraparte</Label>
+                  <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.counterpart}</Label>
                   <Input 
                     value={formData.counterpart} 
                     onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
                     className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))]" 
-                    placeholder="ENTERPRISE NAME" 
+                    placeholder={t.wizard.fields.counterpartPlaceholder} 
                   />
                 </div>
               </div>
@@ -156,7 +158,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           ) : (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">Monto de Operación (USD)</Label>
+                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.amount}</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[hsl(var(--blue-bright))]" />
                   <Input 
@@ -169,15 +171,15 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">Modo de Transporte</Label>
+                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.transport}</Label>
                 <Select value={formData.transport} onValueChange={(v) => setFormData({...formData, transport: v})}>
                   <SelectTrigger className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-[hsl(var(--bg-overlay))] border-[hsl(var(--border-strong))] text-[hsl(var(--text-primary))]">
-                    <SelectItem value="MARITIME" className="font-bold py-3 uppercase">Marítimo</SelectItem>
-                    <SelectItem value="TERRESTRIAL" className="font-bold py-3 uppercase">Terrestre</SelectItem>
-                    <SelectItem value="AIR" className="font-bold py-3 uppercase">Aéreo</SelectItem>
+                    <SelectItem value="MARITIME" className="font-bold py-3 uppercase">Maritime</SelectItem>
+                    <SelectItem value="TERRESTRIAL" className="font-bold py-3 uppercase">Terrestrial</SelectItem>
+                    <SelectItem value="AIR" className="font-bold py-3 uppercase">Air</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -187,14 +189,14 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
 
         <DialogFooter className="p-8 border-t border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex gap-4">
           {step === 2 && (
-            <Button variant="outline" onClick={() => setStep(1)} className="h-11 flex-1 font-bold border-[hsl(var(--border-default))] bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] uppercase tracking-wider text-[11px]">ANTERIOR</Button>
+            <Button variant="outline" onClick={() => setStep(1)} className="h-11 flex-1 font-bold border-[hsl(var(--border-strong))] bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] uppercase tracking-wider text-[11px]">{t.wizard.btns.back}</Button>
           )}
           <Button 
             onClick={step === 1 ? () => setStep(2) : handleCreateDeal} 
             disabled={isCreating}
             className="h-11 flex-1 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase tracking-wider text-[11px] shadow-lg transition-all active:scale-95"
           >
-            {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? "SIGUIENTE" : "CREAR DEAL ROOM")}
+            {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? t.wizard.btns.next : t.wizard.btns.create)}
           </Button>
         </DialogFooter>
       </DialogContent>

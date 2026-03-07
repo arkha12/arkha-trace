@@ -14,6 +14,7 @@ const ComplianceInputSchema = z.object({
       "The document image or PDF as a data URI. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   context: z.string().optional().describe('Optional additional context for the audit.'),
+  language: z.string().optional().default('Spanish').describe('The language for the AI output.'),
 });
 export type ComplianceInput = z.infer<typeof ComplianceInputSchema>;
 
@@ -70,12 +71,15 @@ TASKS:
 3. Detect discrepancies or compliance risks (Illegible fields, missing identifiers, out-of-range values).
 4. Produce a strategic compliance recommendation.
 
+OUTPUT LANGUAGE: {{{language}}}
+
 RULES:
 - Never hallucinate values.
 - If data is unreadable or missing, mark as "NOT DETECTED" or "ILLEGIBLE".
 - For Steel MTCs, extract C, Mn, P, S, Si.
 - For Oil certificates, extract API Gravity, Sulfur, Viscosity, Density.
 - Tone: Professional, compliance-focused.
+- Respond in the specified output language.
 
 Document: {{media url=documentDataUri}}
 Context: {{{context}}}`,
