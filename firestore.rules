@@ -66,8 +66,16 @@ service cloud.firestore {
       allow read: if isSignedIn();
     }
 
-    // Regla global para mensajes de Chat Room
+    // Regla global para sub-colecciones operativas para evitar fallos de nesting
     match /{path=**}/messages/{messageId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /{path=**}/documents/{docId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /{path=**}/events/{eventId} {
       allow read, write: if isSignedIn();
     }
 

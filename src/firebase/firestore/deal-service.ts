@@ -114,8 +114,8 @@ export async function uploadDealDocument(
   const docId = docType.toLowerCase();
   const docRef = doc(docsRef, docId);
 
-  // 2. Marcar como UPLOADING
-  updateDocumentNonBlocking(docRef, { status: 'UPLOADING' });
+  // 2. Marcar como UPLOADING usando set con merge para asegurar que exista
+  setDocumentNonBlocking(docRef, { status: 'UPLOADING' }, { merge: true });
 
   try {
     // 3. Convertir a Base64
@@ -140,7 +140,7 @@ export async function uploadDealDocument(
 
     // 5. Si es MTC, disparar IA
     if (docType === 'MTC') {
-      updateDocumentNonBlocking(docRef, { status: 'ANALIZANDO' });
+      setDocumentNonBlocking(docRef, { status: 'ANALIZANDO' }, { merge: true });
       
       const aiResult = await runComplianceAudit({ documentDataUri: base64 });
       
@@ -165,7 +165,7 @@ export async function uploadDealDocument(
 
   } catch (error) {
     console.error("Upload error:", error);
-    updateDocumentNonBlocking(docRef, { status: 'ERROR' });
+    setDocumentNonBlocking(docRef, { status: 'ERROR' }, { merge: true });
     throw error;
   }
 }
