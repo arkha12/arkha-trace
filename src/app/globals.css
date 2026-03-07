@@ -4,27 +4,27 @@
 
 @layer base {
   :root {
-    /* MODO CLARO - Estética "Luxury Banking" */
-    --bg-canvas: 210 20% 98%;    /* #F8F9FB */
-    --bg-base: 0 0% 100%;        /* #FFFFFF */
-    --bg-surface: 210 20% 96%;   /* #F3F4F6 */
+    /* MODO CLARO - Estética "Linear / Stripe" Premium */
+    --bg-canvas: 220 33% 97%;    /* #F4F6FA */
+    --bg-base: 220 33% 97%;      /* #F4F6FA */
+    --bg-surface: 0 0% 100%;     /* #FFFFFF */
     --bg-elevated: 0 0% 100%;    /* #FFFFFF */
     --bg-overlay: 0 0% 100%;     /* #FFFFFF */
     --bg-input: 210 20% 99%;     /* #F9FAFB */
 
-    --border-subtle: 210 20% 92%;  /* #E5E7EB */
-    --border-default: 210 20% 88%; /* #D1D5DB */
-    --border-strong: 210 10% 75%;  /* #9CA3AF */
+    --border-subtle: 210 20% 95%;  /* #F3F4F6 */
+    --border-default: 210 20% 92%; /* #E5E7EB */
+    --border-strong: 210 10% 85%;  /* #D1D5DB */
 
-    --primary: 221 83% 53%;        /* Azul Eléctrico Stripe */
+    --primary: 217 91% 64%;        /* #4F8EF7 Azul Eléctrico */
     --primary-foreground: 0 0% 100%;
     
     --green: 158 64% 45%;          
     --amber: 38 92% 50%;           
     --red: 0 91% 60%;              
 
-    --foreground: 222 47% 11%;     /* Slate 900 */
-    --text-secondary: 215 16% 47%; /* Slate 500 */
+    --foreground: 222 47% 11%;     /* #0C0E14 */
+    --text-secondary: 215 16% 47%; /* #6B7280 */
     --text-muted: 215 13% 75%;     
 
     --radius: 0.5rem;
@@ -43,7 +43,7 @@
     --border-default: 230 30% 20%; 
     --border-strong: 230 35% 28%;  
 
-    --primary: 217 91% 64%;        /* Azul Eléctrico Futurista */
+    --primary: 217 91% 64%;        /* #4F8EF7 Azul Eléctrico */
     --primary-foreground: 0 0% 100%;
     
     --green: 158 64% 52%;          

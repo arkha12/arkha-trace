@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -68,7 +67,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))]">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-[hsl(var(--blue-bright))] rounded-md flex items-center justify-center shadow-[0_0_15px_rgba(79,142,247,0.3)]">
+          <div className="h-8 w-8 bg-[#4F8EF7] rounded-md flex items-center justify-center shadow-[0_0_15px_rgba(79,142,247,0.3)]">
             <Zap className="h-5 w-5 text-white" />
           </div>
           <span className="text-xl font-extrabold tracking-tighter text-[hsl(var(--foreground))] group-data-[collapsible=icon]:hidden uppercase">
@@ -86,14 +85,14 @@ export function AppSidebar() {
                 isActive={pathname === item.href}
                 className={`w-full transition-all duration-150 h-9 rounded-md px-3 ${
                   pathname === item.href 
-                    ? 'bg-[hsl(var(--blue-bright))]/10 text-[hsl(var(--blue-bright))]' 
+                    ? 'bg-[rgba(79,142,247,0.08)] text-[#4F8EF7] border-l-4 border-[#4F8EF7] font-semibold' 
                     : 'hover:bg-foreground/[0.03] hover:text-[hsl(var(--foreground))]'
                 }`}
                 tooltip={item.label}
               >
                 <Link href={item.href}>
-                  <item.icon className={`h-4 w-4 ${pathname === item.href ? 'text-[hsl(var(--blue-bright))]' : ''}`} />
-                  <span className="font-semibold text-[13px] group-data-[collapsible=icon]:hidden">
+                  <item.icon className={`h-4 w-4 ${pathname === item.href ? 'text-[#4F8EF7]' : ''}`} />
+                  <span className="text-[13px] group-data-[collapsible=icon]:hidden">
                     {item.label}
                   </span>
                 </Link>
@@ -144,8 +143,8 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="rounded-xl border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] text-[hsl(var(--foreground))] shadow-modal">
-                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-semibold focus:bg-[hsl(var(--blue-bright))] focus:text-white cursor-pointer">Español</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-semibold focus:bg-[hsl(var(--blue-bright))] focus:text-white cursor-pointer">English</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('es')} className="font-semibold focus:bg-[#4F8EF7] focus:text-white cursor-pointer">Español</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')} className="font-semibold focus:bg-[#4F8EF7] focus:text-white cursor-pointer">English</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
@@ -155,7 +154,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-4 border-t border-[hsl(var(--border-subtle))]">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:hidden">
-            <div className="h-9 w-9 rounded-md bg-[hsl(var(--bg-elevated))] flex items-center justify-center font-data font-bold text-[hsl(var(--blue-bright))] border border-[hsl(var(--border-default))]">
+            <div className="h-9 w-9 rounded-md bg-[hsl(var(--bg-elevated))] flex items-center justify-center font-data font-bold text-[#4F8EF7] border border-[hsl(var(--border-default))]">
               {profile?.orgId?.substring(0, 2).toUpperCase() || <User className="h-4 w-4" />}
             </div>
             <div className="overflow-hidden">
