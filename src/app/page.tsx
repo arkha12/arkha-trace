@@ -106,13 +106,17 @@ export default function ArkhaDashboard() {
   }, [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  const listingsRef = useMemoFirebase(() => collectionGroup(firestore, 'listings'), [firestore]);
+  const listingsRef = useMemoFirebase(() => {
+    // Solo suscribirse a listings si el usuario está autenticado para evitar errores de permisos
+    if (!user) return null;
+    return collectionGroup(firestore, 'listings');
+  }, [firestore, user]);
   const { data: listings } = useCollection(listingsRef);
 
   const dealsRef = useMemoFirebase(() => {
-    if (!profile?.orgId) return null;
+    if (!profile?.orgId || !user) return null;
     return collection(firestore, 'organizations', profile.orgId, 'deals');
-  }, [firestore, profile?.orgId]);
+  }, [firestore, profile?.orgId, user]);
   const { data: deals } = useCollection(dealsRef);
 
   const exampleEvents = [
