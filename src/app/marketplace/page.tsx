@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect, memo } from 'react';
@@ -16,7 +17,9 @@ import {
   Briefcase,
   ChevronRight,
   Loader2,
-  Plus
+  Plus,
+  Database,
+  RefreshCw
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
@@ -25,6 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { DealWizard } from '@/components/deal-wizard';
+import { seedMarketplace } from '@/lib/seed-market';
 
 const MARKET_INDICES = [
   { name: 'Steel Index', value: '$812.50', change: '+1.2%', up: true, unit: 'MT' },
@@ -96,18 +100,12 @@ export default function MarketplacePage() {
   const router = useRouter();
   
   const [searchQuery, setSearchQuery] = useState('');
-  const [commodityFilter, setCommodityFilter] = useState('ALL');
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [prefilledData, setPrefilledData] = useState<any>(null);
+  const [isSeeding, setIsSeeding] = useState(false);
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
-
-  useEffect(() => {
-    if (user && !isProfileLoading && !profile) {
-      router.push('/');
-    }
-  }, [user, isProfileLoading, profile, router]);
 
   const listingsRef = useMemoFirebase(() => {
     if (!user || isProfileLoading || !profile) return null;
@@ -116,28 +114,34 @@ export default function MarketplacePage() {
 
   const { data: listings, isLoading: isListingsLoading } = useCollection(listingsRef);
 
-  const displayListings = useMemo(() => {
-    if (listings && listings.length > 0) return listings;
-    return [
-      { id: 'LIST_01', commodity: 'Steel Plate', grade: 'ASTM A36', price: 850, unit: 'MT', moq: 25, originPort: 'Manzanillo', incoterm: 'FOB', leadTime: '15d', trustScore: 98, verification: 'Validated', signal: 'HOT', supplier: 'Ternium Global' },
-      { id: 'LIST_02', commodity: 'Hot Rolled Coil', grade: 'HRC SAE1006', price: 780, unit: 'MT', moq: 50, originPort: 'Altamira', incoterm: 'CIF', leadTime: '12d', trustScore: 95, verification: 'Compliance Checked', supplier: 'Aceros Arequipa' }
-    ];
-  }, [listings]);
+  const handleSyncMarket = async () => {
+    setIsSeeding(true);
+    try {
+      await seedMarketplace(firestore);
+      toast({ title: "MERCADO SINCRONIZADO", description: "Inyectando commodities reales en la red ARKHA." });
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: "Error de Sincronización", description: e.message });
+    } finally {
+      setTimeout(() => setIsSeeding(false), 2000);
+    }
+  };
 
   const filteredListings = useMemo(() => {
-    return displayListings.filter(l => {
-      const matchesSearch = l.commodity.toLowerCase().includes(searchQuery.toLowerCase()) || (l.grade?.toLowerCase().includes(searchQuery.toLowerCase()));
-      const matchesCommodity = commodityFilter === 'ALL' || l.commodity.toUpperCase().includes(commodityFilter);
-      return matchesSearch && matchesCommodity;
+    if (!listings) return [];
+    return listings.filter(l => {
+      const matchesSearch = l.commodity.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                           (l.grade?.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                           (l.supplier?.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesSearch;
     });
-  }, [displayListings, searchQuery, commodityFilter]);
+  }, [listings, searchQuery]);
 
   const handleOpenDeal = (listing: any) => {
     setPrefilledData({
       title: `${listing.commodity} — ${listing.supplier || "Global Provider"}`,
       commodityName: `${listing.commodity} ${listing.grade || ""}`,
       amount: (listing.price || 0) * (listing.moq || 0),
-      transport: listing.incoterm === "FOB" ? "MARITIME" : "MARITIME", // Mantenemos marítimo según lógica industrial
+      transport: listing.incoterm === "FOB" ? "MARITIME" : "MARITIME",
       counterpart: listing.supplier || "External Supplier",
       sourceMarketplace: true,
       commodityId: listing.id
@@ -149,7 +153,7 @@ export default function MarketplacePage() {
     toast({ title: "RFQ Sent", description: `Solicitud de cotización para ${listing.commodity} registrada.` });
   };
 
-  if (!user || isProfileLoading || (user && !profile)) {
+  if (!user || isProfileLoading) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
         <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--blue-bright))]" />
@@ -176,7 +180,12 @@ export default function MarketplacePage() {
             <div className="flex-1 max-w-2xl w-full flex gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[hsl(var(--text-muted))]" />
-                <Input className="h-12 pl-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))] font-medium" placeholder="SEARCH COMMODITIES..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                <Input 
+                  className="h-12 pl-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))] font-medium" 
+                  placeholder="BUSCAR COMMODITIES, GRADOS O PROVEEDORES..." 
+                  value={searchQuery} 
+                  onChange={(e) => setSearchQuery(e.target.value)} 
+                />
               </div>
               <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase tracking-wider text-[11px] shadow-lg">
                 <Plus className="h-4 w-4 mr-2" /> SOLICITAR RFQ
@@ -205,7 +214,7 @@ export default function MarketplacePage() {
                 <Loader2 className="h-10 w-10 animate-spin text-[hsl(var(--blue-bright))]" />
                 <p className="font-data text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[3px]">SYNCING MARKET</p>
               </div>
-            ) : (
+            ) : filteredListings.length > 0 ? (
               filteredListings.map((listing) => (
                 <ListingCard 
                   key={listing.id} 
@@ -214,6 +223,28 @@ export default function MarketplacePage() {
                   onRequestQuote={handleRequestQuote} 
                 />
               ))
+            ) : (
+              <div className="col-span-full py-32 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in">
+                <div className="h-24 w-24 bg-[hsl(var(--bg-elevated))] border border-[hsl(var(--border-strong))] rounded-3xl flex items-center justify-center shadow-2xl">
+                  <Database className="h-12 w-12 text-[hsl(var(--text-muted))]" />
+                </div>
+                <div className="space-y-3 max-w-sm">
+                  <h3 className="text-2xl font-extrabold text-[hsl(var(--text-primary))] uppercase tracking-tighter">MERCADO NO SINCRONIZADO</h3>
+                  <p className="text-[hsl(var(--text-secondary))] text-sm font-medium uppercase tracking-widest leading-relaxed">No se han detectado nodos de commodities activos en tu red local.</p>
+                </div>
+                <Button 
+                  onClick={handleSyncMarket} 
+                  disabled={isSeeding}
+                  className="h-14 px-12 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-extrabold uppercase tracking-[2px] shadow-[0_8px_32px_rgba(79,142,247,0.3)] group"
+                >
+                  {isSeeding ? (
+                    <RefreshCw className="h-5 w-5 animate-spin mr-3" />
+                  ) : (
+                    <RefreshCw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
+                  )}
+                  SINCRONIZAR CON ARKHA NUCLEUS
+                </Button>
+              </div>
             )}
           </div>
         </div>
