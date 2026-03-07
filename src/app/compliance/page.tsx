@@ -270,15 +270,32 @@ export default function CompliancePage() {
 
                       <div className="space-y-8 pt-8 border-t border-[hsl(var(--border-subtle))]">
                         <SectionTitle icon={Scale} title="ANÁLISIS TÉCNICO" />
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          {Object.entries(report.analysis).map(([key, value]) => (
-                            value && (
-                              <div key={key} className="p-6 bg-[hsl(var(--bg-input))] rounded-xl border border-[hsl(var(--border-default))] group hover:border-primary/40 transition-all">
-                                <p className="font-data text-[24px] font-semibold text-[hsl(var(--foreground))] mb-2 group-hover:text-primary">{value}</p>
-                                <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-widest">{key}</p>
+                        <div className="grid grid-cols-4 gap-2">
+                          {Object.entries(report.analysis).map(([key, value]) => {
+                            const labels: Record<string, string> = {
+                              carbon: 'CARBONO',
+                              manganese: 'MANGANESO',
+                              phosphorus: 'FÓSFORO',
+                              sulfur: 'AZUFRE',
+                              silicon: 'SILICIO',
+                              api_gravity: 'GRAVEDAD API',
+                              viscosity: 'VISCOSIDAD',
+                              density: 'DENSIDAD'
+                            };
+                            return (
+                              <div key={key} className="p-3 bg-[hsl(var(--bg-input))] rounded-xl border border-[hsl(var(--border-default))] group hover:border-primary/40 transition-all text-center min-w-0 overflow-hidden">
+                                <p className={cn(
+                                  "font-data font-bold text-[hsl(var(--foreground))] truncate group-hover:text-primary transition-colors",
+                                  value === 'NOT DETECTED' ? 'text-[11px] text-[hsl(var(--text-muted))]' : 'text-[20px]'
+                                )}>
+                                  {value || '---'}
+                                </p>
+                                <p className="text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[0.5px] truncate w-full block mt-1">
+                                  {labels[key] || key.toUpperCase()}
+                                </p>
                               </div>
-                            )
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     </CardContent>
@@ -316,7 +333,7 @@ export default function CompliancePage() {
                         <ShieldCheck className="h-6 w-6 text-primary" />
                         <h3 className="text-[20px] font-bold uppercase tracking-tight text-[hsl(var(--foreground))]">Análisis de Riesgo y Estrategia</h3>
                       </div>
-                      <Badge className={cn("rounded-md px-5 h-8 font-bold text-[12px] uppercase", report.status === 'validated' ? "bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))]" : "bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber)) ]")}>
+                      <Badge className={cn("rounded-md px-5 h-8 font-bold text-[12px] uppercase", report.status === 'validated' ? "bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))]" : "bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))]")}>
                         Riesgo: {report.status === 'validated' ? 'Bajo' : 'Moderado'}
                       </Badge>
                       <p className="text-[hsl(var(--text-secondary))] text-[15px] leading-relaxed font-medium">
@@ -380,7 +397,7 @@ function DataRow({ label, value, highlight }: any) {
   return (
     <div className="space-y-2">
       <p className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">{label}</p>
-      <p className={cn("text-[16px] font-bold", highlight ? 'text-primary' : 'text-[hsl(var(--foreground)) ]')}>{value || 'NOT DETECTED'}</p>
+      <p className={cn("text-[16px] font-bold", highlight ? 'text-primary' : 'text-[hsl(var(--foreground))]')}>{value || 'NOT DETECTED'}</p>
     </div>
   );
 }
