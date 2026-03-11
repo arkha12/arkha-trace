@@ -128,10 +128,10 @@ export default function MarketplacePage() {
 
   useEffect(() => {
     if (!isUserLoading && !user) {
-      router.push('/');
+      router.push('/dashboard');
     }
     if (user && !isProfileLoading && !profile && !isUserLoading) {
-      router.push('/');
+      router.push('/dashboard');
     }
   }, [user, isUserLoading, profile, isProfileLoading, router]);
 

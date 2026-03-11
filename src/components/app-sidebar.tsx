@@ -54,7 +54,7 @@ export function AppSidebar() {
   const { data: profile } = useDoc(profileRef);
 
   const menuItems = [
-    { icon: LayoutDashboard, label: t.sidebar.control, href: '/' },
+    { icon: LayoutDashboard, label: t.sidebar.control, href: '/dashboard' },
     { icon: Handshake, label: t.sidebar.deals, href: '/operations' },
     { icon: Store, label: t.sidebar.marketplace, href: '/marketplace' },
     { icon: ShieldCheck, label: t.sidebar.agent, href: '/compliance' },

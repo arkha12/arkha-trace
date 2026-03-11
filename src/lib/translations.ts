@@ -1,5 +1,27 @@
 export const translations = {
   es: {
+    landing: {
+      hero: {
+        tagline: "La infraestructura digital para el comercio internacional de commodities",
+        subtitle: "Centraliza tus operaciones. Valida certificados con IA. Protege tus pagos.",
+        demoBtn: "SOLICITAR DEMO",
+        accessBtn: "ACCEDER A LA PLATAFORMA"
+      },
+      problem: {
+        title: "El fin de la era del caos",
+        text: "Las empresas importadoras de México manejan operaciones de $500,000 USD con WhatsApp y Excel. Eso termina con ARKHA."
+      },
+      modules: {
+        deals: { title: "Deal Rooms", desc: "Negociaciones seguras con trazabilidad inmutable en el Ledger." },
+        compliance: { title: "Compliance AI", desc: "Auditoría automática de certificados MTC y análisis de riesgo químico." },
+        escrow: { title: "Escrow", desc: "Protección de pagos vinculada a hitos de inspección y entrega." },
+        market: { title: "Commodity Market", desc: "Acceso a listings verificados con índices de mercado en tiempo real." }
+      },
+      cta: {
+        title: "¿Importas commodities en México?",
+        btn: "AGENDAR DEMO GRATUITA"
+      }
+    },
     nav: {
       marketplace: "Terminal de Commodities",
       deals: "Deal Rooms",
@@ -203,7 +225,7 @@ export const translations = {
       seller: "Vendedor (Distribuidor/Molino)",
       logistics: "Operador Logístico",
       activateNode: "ACTIVAR NODO ARKHA",
-      accessTerminal: "ACCEDER A LA TERMINAL",
+      accessTerminal: "ACCEDER A LA PLATAFORMA",
       syncing: "Sincronizando Terminal..."
     },
     system: {
@@ -221,6 +243,28 @@ export const translations = {
     auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." }
   },
   en: {
+    landing: {
+      hero: {
+        tagline: "The digital infrastructure for international commodity trading",
+        subtitle: "Centralize your operations. Validate certificates with AI. Protect your payments.",
+        demoBtn: "REQUEST DEMO",
+        accessBtn: "ACCESS THE PLATFORM"
+      },
+      problem: {
+        title: "The End of Chaos",
+        text: "Commodity importers in Mexico manage $500,000 USD operations using WhatsApp and Excel. That ends with ARKHA."
+      },
+      modules: {
+        deals: { title: "Deal Rooms", desc: "Secure negotiations with immutable traceability on the Ledger." },
+        compliance: { title: "Compliance AI", desc: "Automated MTC certificate auditing and chemical risk analysis." },
+        escrow: { title: "Escrow", desc: "Payment protection linked to inspection and delivery milestones." },
+        market: { title: "Commodity Market", desc: "Access to verified listings with real-time market indices." }
+      },
+      cta: {
+        title: "Do you import commodities in Mexico?",
+        btn: "SCHEDULE FREE DEMO"
+      }
+    },
     nav: {
       marketplace: "Commodity Terminal",
       deals: "Trade Deal Rooms",
@@ -424,7 +468,7 @@ export const translations = {
       seller: "Seller (Distributor/Mill)",
       logistics: "Logistics Operator",
       activateNode: "ACTIVATE ARKHA NODE",
-      accessTerminal: "ACCESS THE TERMINAL",
+      accessTerminal: "ACCESS THE PLATFORM",
       syncing: "Syncing Terminal..."
     },
     system: {

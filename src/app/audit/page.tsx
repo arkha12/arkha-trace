@@ -37,7 +37,10 @@ export default function AuditListPage() {
 
   useEffect(() => {
     if (user && !isProfileLoading && !profile) {
-      router.push('/');
+      router.push('/dashboard');
+    }
+    if (!user && !isProfileLoading) {
+      router.push('/dashboard');
     }
   }, [user, isProfileLoading, profile, router]);
 
