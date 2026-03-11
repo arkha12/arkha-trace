@@ -2,23 +2,39 @@ export const translations = {
   es: {
     landing: {
       hero: {
+        badge: "ARKHA NUCLEUS V2.5 ●",
         tagline: "La infraestructura digital para el comercio internacional de commodities",
-        subtitle: "Centraliza tus operaciones. Valida certificados con IA. Protege tus pagos.",
-        demoBtn: "SOLICITAR DEMO",
-        accessBtn: "ACCEDER A LA PLATAFORMA"
+        subtitle: "Centraliza tus operaciones de importación. Valida certificados con IA antes de que zarpe el barco. Protege tu dinero con escrow.",
+        demoBtn: "SOLICITAR DEMO →",
+        accessBtn: "VER LA PLATAFORMA"
+      },
+      stats: {
+        vol: "$500B+",
+        volLabel: "Volumen de commodities en México",
+        time: "72hrs",
+        timeLabel: "Reducción en trámites",
+        acc: "99.8%",
+        accLabel: "Precisión Compliance AI"
       },
       problem: {
-        title: "El fin de la era del caos",
-        text: "Las empresas importadoras de México manejan operaciones de $500,000 USD con WhatsApp y Excel. Eso termina con ARKHA."
+        title: "El problema que nadie ha resuelto",
+        text: "Las empresas importadoras de México manejan operaciones de cientos de miles de dólares con WhatsApp y Excel. Documentos perdidos. Pagos sin garantía. Certificados falsos que pasan aduana. Eso termina con ARKHA."
       },
       modules: {
-        deals: { title: "Deal Rooms", desc: "Negociaciones seguras con trazabilidad inmutable en el Ledger." },
-        compliance: { title: "Compliance AI", desc: "Auditoría automática de certificados MTC y análisis de riesgo químico." },
-        escrow: { title: "Escrow", desc: "Protección de pagos vinculada a hitos de inspección y entrega." },
-        market: { title: "Commodity Market", desc: "Acceso a listings verificados con índices de mercado en tiempo real." }
+        deals: { title: "Deal Rooms", desc: "Gestiona cada operación en un espacio centralizado con trazabilidad completa en el Ledger." },
+        compliance: { title: "Compliance AI", desc: "Valida certificados MTC con IA en 10 segundos. Detecta fraudes antes de que zarpe el barco." },
+        escrow: { title: "Escrow", desc: "Tu dinero protegido hasta que el material llegue correcto a tu almacén." },
+        market: { title: "Commodity Market", desc: "Encuentra proveedores verificados con historial real de operaciones." }
+      },
+      forWhom: {
+        title: "¿Para quién es ARKHA?",
+        card1: "Constructoras que importan acero",
+        card2: "Maquiladoras que importan materiales",
+        card3: "Distribuidores de commodities"
       },
       cta: {
         title: "¿Importas commodities en México?",
+        subtitle: "Agenda una demo de 20 minutos y te mostramos la plataforma en vivo.",
         btn: "AGENDAR DEMO GRATUITA"
       }
     },
@@ -159,18 +175,12 @@ export const translations = {
         syncPrompt: "Sincronice un certificado industrial para validación."
       },
       labels: {
-        supplier: "PROVEEDOR",
-        standard: "NORMA TÉCNICA",
-        country: "PAÍS DE ORIGEN",
-        type: "TIPO MATERIAL",
-        grade: "GRADO ACERO",
-        heat: "HEAT NUMBER",
         carbon: "CARBONO",
         manganese: "MANGANESO",
         phosphorus: "FÓSFORO",
         sulfur: "AZUFRE",
         silicon: "SILICIO",
-        api: "GRAVEDAD API",
+        api_gravity: "GRAVEDAD API",
         viscosity: "VISCOSIDAD",
         density: "DENSIDAD"
       }
@@ -245,23 +255,39 @@ export const translations = {
   en: {
     landing: {
       hero: {
+        badge: "ARKHA NUCLEUS V2.5 ●",
         tagline: "The digital infrastructure for international commodity trading",
-        subtitle: "Centralize your operations. Validate certificates with AI. Protect your payments.",
-        demoBtn: "REQUEST DEMO",
-        accessBtn: "ACCESS THE PLATFORM"
+        subtitle: "Centralize your import operations. Validate certificates with AI before the ship sails. Protect your money with escrow.",
+        demoBtn: "REQUEST DEMO →",
+        accessBtn: "VIEW PLATFORM"
+      },
+      stats: {
+        vol: "$500B+",
+        volLabel: "Commodity volume in Mexico",
+        time: "72hrs",
+        timeLabel: "Reduction in paperwork",
+        acc: "99.8%",
+        accLabel: "Compliance AI Precision"
       },
       problem: {
-        title: "The End of Chaos",
-        text: "Commodity importers in Mexico manage $500,000 USD operations using WhatsApp and Excel. That ends with ARKHA."
+        title: "The problem no one has solved",
+        text: "Commodity importers in Mexico manage operations of hundreds of thousands of dollars with WhatsApp and Excel. Lost documents. No guaranteed payments. Fake certificates that pass customs. That ends with ARKHA."
       },
       modules: {
-        deals: { title: "Deal Rooms", desc: "Secure negotiations with immutable traceability on the Ledger." },
-        compliance: { title: "Compliance AI", desc: "Automated MTC certificate auditing and chemical risk analysis." },
-        escrow: { title: "Escrow", desc: "Payment protection linked to inspection and delivery milestones." },
-        market: { title: "Commodity Market", desc: "Access to verified listings with real-time market indices." }
+        deals: { title: "Deal Rooms", desc: "Manage every operation in a centralized space with complete traceability on the Ledger." },
+        compliance: { title: "Compliance AI", desc: "Validate MTC certificates with AI in 10 seconds. Detect fraud before the ship sails." },
+        escrow: { title: "Escrow", desc: "Your money protected until the material reaches your warehouse correctly." },
+        market: { title: "Commodity Market", desc: "Find verified suppliers with real trade history." }
+      },
+      forWhom: {
+        title: "Who is ARKHA for?",
+        card1: "Construction companies importing steel",
+        card2: "Manufacturers importing materials",
+        card3: "Commodity distributors"
       },
       cta: {
         title: "Do you import commodities in Mexico?",
+        subtitle: "Schedule a 20-minute demo and we'll show you the platform live.",
         btn: "SCHEDULE FREE DEMO"
       }
     },
@@ -402,18 +428,12 @@ export const translations = {
         syncPrompt: "Sync an industrial certificate for validation."
       },
       labels: {
-        supplier: "SUPPLIER",
-        standard: "TECHNICAL STANDARD",
-        country: "COUNTRY OF ORIGIN",
-        type: "MATERIAL TYPE",
-        grade: "STEEL GRADE",
-        heat: "HEAT NUMBER",
         carbon: "CARBON",
         manganese: "MANGANESE",
         phosphorus: "PHOSPHORUS",
         sulfur: "SULFUR",
         silicon: "SILICON",
-        api: "API GRAVITY",
+        api_gravity: "API GRAVITY",
         viscosity: "VISCOSITY",
         density: "DENSITY"
       }
