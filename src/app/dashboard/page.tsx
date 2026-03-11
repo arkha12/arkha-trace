@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
 import { useLanguage } from '@/components/language-context';
 import { DealWizard } from '@/components/deal-wizard';
 import { useRouter } from 'next/navigation';
@@ -226,109 +226,111 @@ export default function ArkhaDashboard() {
   }
 
   return (
-    <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="flex-1 overflow-auto bg-[hsl(var(--bg-base))]">
-        <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
-          
-          <header className="space-y-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-              <div className="space-y-4">
-                <div className="flex items-center gap-6">
-                  <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-primary mt-1" />
-                  <h1 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase leading-none">{t.dashboard.title}</h1>
-                  <div className="flex items-center gap-2 px-4 py-1.5 bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.2)] rounded-full">
-                    <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
-                    <span className="text-[10px] font-bold text-[hsl(var(--green))] uppercase tracking-widest">{t.dashboard.systemActive}</span>
+    <SidebarProvider>
+      <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="flex-1 overflow-auto bg-[hsl(var(--bg-base))]">
+          <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
+            
+            <header className="space-y-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-6">
+                    <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-primary mt-1" />
+                    <h1 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase leading-none">{t.dashboard.title}</h1>
+                    <div className="flex items-center gap-2 px-4 py-1.5 bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.2)] rounded-full">
+                      <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
+                      <span className="text-[10px] font-bold text-[hsl(var(--green))] uppercase tracking-widest">{t.dashboard.systemActive}</span>
+                    </div>
+                  </div>
+                  <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.dashboard.welcome}</p>
+                </div>
+                
+                <div className="flex items-center gap-4 px-6 py-3 bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] shadow-sm">
+                  <Activity className="h-4 w-4 text-primary animate-pulse" />
+                  <div>
+                    <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">NETWORK_HEALTH</p>
+                    <p className="text-[11px] font-bold text-[hsl(var(--foreground))] uppercase">SECURE_CONNECTED</p>
                   </div>
                 </div>
-                <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.dashboard.welcome}</p>
               </div>
-              
-              <div className="flex items-center gap-4 px-6 py-3 bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] shadow-sm">
-                <Activity className="h-4 w-4 text-primary animate-pulse" />
-                <div>
-                  <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">NETWORK_HEALTH</p>
-                  <p className="text-[11px] font-bold text-[hsl(var(--foreground))] uppercase">SECURE_CONNECTED</p>
+
+              <div className="flex gap-4 pt-6 border-t border-[hsl(var(--border-subtle))]">
+                <Button onClick={() => setIsWizardOpen(true)} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] shadow-lg active:scale-95 transition-all">
+                  <Plus className="h-4 w-4 mr-2" /> {t.dashboard.newOp}
+                </Button>
+                <Button variant="outline" className="border-[hsl(var(--border-strong))] bg-white dark:bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] active:scale-95 transition-all">
+                  <Settings className="h-4 w-4 mr-2" /> {t.dashboard.config}
+                </Button>
+              </div>
+            </header>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <StatCard 
+                title={t.dashboard.stats.activeCommodities} 
+                value={(listings?.length || 0).toString()} 
+                sublabel={t.dashboard.stats.marketNow} 
+                icon={Store} 
+                color="blue" 
+                isPositive 
+              />
+              <StatCard 
+                title={t.dashboard.stats.integrity} 
+                value="100%" 
+                sublabel={t.dashboard.stats.latency} 
+                icon={ShieldCheck} 
+                color="green" 
+                isPositive 
+              />
+              <StatCard 
+                title={t.dashboard.stats.escrow} 
+                value="$0.00" 
+                sublabel={t.dashboard.stats.guaranteed} 
+                icon={Wallet} 
+                color="gray" 
+              />
+              <StatCard 
+                title={t.dashboard.stats.activeOps} 
+                value={(deals?.length || 0).toString()} 
+                sublabel={t.dashboard.stats.negotiation} 
+                icon={Handshake} 
+                color="blue" 
+              />
+            </div>
+
+            <Card className="rounded-xl border border-[hsl(var(--border-strong))] shadow-linear overflow-hidden bg-[hsl(var(--bg-elevated))]">
+              <CardHeader className="p-10 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))]">
+                <div className="flex justify-between items-center">
+                  <div className="space-y-2">
+                    <h2 className="text-[20px] font-bold uppercase tracking-tight text-[hsl(var(--foreground))]">{t.dashboard.liveHistory}</h2>
+                    <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[2px]">{t.dashboard.liveHistoryDesc}</p>
+                  </div>
+                  <Badge variant="outline" className="rounded-lg px-5 h-10 bg-white dark:bg-black/20 border-[hsl(var(--border-strong))]">
+                    <div className="flex items-center gap-3">
+                      <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
+                      <span className="font-data text-[11px] font-bold text-primary uppercase tracking-widest">{t.dashboard.synced}</span>
+                    </div>
+                  </Badge>
                 </div>
-              </div>
-            </div>
-
-            <div className="flex gap-4 pt-6 border-t border-[hsl(var(--border-subtle))]">
-              <Button onClick={() => setIsWizardOpen(true)} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] shadow-lg active:scale-95 transition-all">
-                <Plus className="h-4 w-4 mr-2" /> {t.dashboard.newOp}
-              </Button>
-              <Button variant="outline" className="border-[hsl(var(--border-strong))] bg-white dark:bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] active:scale-95 transition-all">
-                <Settings className="h-4 w-4 mr-2" /> {t.dashboard.config}
-              </Button>
-            </div>
-          </header>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <StatCard 
-              title={t.dashboard.stats.activeCommodities} 
-              value={(listings?.length || 0).toString()} 
-              sublabel={t.dashboard.stats.marketNow} 
-              icon={Store} 
-              color="blue" 
-              isPositive 
-            />
-            <StatCard 
-              title={t.dashboard.stats.integrity} 
-              value="100%" 
-              sublabel={t.dashboard.stats.latency} 
-              icon={ShieldCheck} 
-              color="green" 
-              isPositive 
-            />
-            <StatCard 
-              title={t.dashboard.stats.escrow} 
-              value="$0.00" 
-              sublabel={t.dashboard.stats.guaranteed} 
-              icon={Wallet} 
-              color="gray" 
-            />
-            <StatCard 
-              title={t.dashboard.stats.activeOps} 
-              value={(deals?.length || 0).toString()} 
-              sublabel={t.dashboard.stats.negotiation} 
-              icon={Handshake} 
-              color="blue" 
-            />
+              </CardHeader>
+              <CardContent className="p-6 space-y-2">
+                {exampleEvents.map((event, i) => (
+                  <React.Fragment key={i}>
+                    <EventItem event={event} />
+                    {i < exampleEvents.length - 1 && <div className="mx-6 h-[1px] bg-[hsl(var(--border-subtle))] opacity-50" />}
+                  </React.Fragment>
+                ))}
+              </CardContent>
+            </Card>
           </div>
+        </SidebarInset>
 
-          <Card className="rounded-xl border border-[hsl(var(--border-strong))] shadow-linear overflow-hidden bg-[hsl(var(--bg-elevated))]">
-            <CardHeader className="p-10 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))]">
-              <div className="flex justify-between items-center">
-                <div className="space-y-2">
-                  <h2 className="text-[20px] font-bold uppercase tracking-tight text-[hsl(var(--foreground))]">{t.dashboard.liveHistory}</h2>
-                  <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[2px]">{t.dashboard.liveHistoryDesc}</p>
-                </div>
-                <Badge variant="outline" className="rounded-lg px-5 h-10 bg-white dark:bg-black/20 border-[hsl(var(--border-strong))]">
-                  <div className="flex items-center gap-3">
-                    <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
-                    <span className="font-data text-[11px] font-bold text-primary uppercase tracking-widest">{t.dashboard.synced}</span>
-                  </div>
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="p-6 space-y-2">
-              {exampleEvents.map((event, i) => (
-                <React.Fragment key={i}>
-                  <EventItem event={event} />
-                  {i < exampleEvents.length - 1 && <div className="mx-6 h-[1px] bg-[hsl(var(--border-subtle))] opacity-50" />}
-                </React.Fragment>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
-      </SidebarInset>
-
-      <DealWizard 
-        isOpen={isWizardOpen} 
-        onClose={() => setIsWizardOpen(false)} 
-        orgId={profile?.orgId || ''} 
-      />
-    </div>
+        <DealWizard 
+          isOpen={isWizardOpen} 
+          onClose={() => setIsWizardOpen(false)} 
+          orgId={profile?.orgId || ''} 
+        />
+      </div>
+    </SidebarProvider>
   );
 }

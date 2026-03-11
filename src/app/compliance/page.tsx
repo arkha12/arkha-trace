@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { runComplianceAudit, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -131,239 +131,241 @@ export default function CompliancePage() {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="flex-1 overflow-auto">
-        <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
-          
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-            <div className="flex items-start gap-6">
-              <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-primary mt-1" />
-              <div className="space-y-4">
-                <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.compliance.title}</h1>
-                <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.compliance.subtitle}</p>
+    <SidebarProvider>
+      <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="flex-1 overflow-auto">
+          <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
+            
+            <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+              <div className="flex items-start gap-6">
+                <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-primary mt-1" />
+                <div className="space-y-4">
+                  <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.compliance.title}</h1>
+                  <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.compliance.subtitle}</p>
+                </div>
               </div>
-            </div>
-            
-            {status !== 'IDLE' && (
-              <Button onClick={resetAudit} variant="outline" className="h-11 px-8 font-bold border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase tracking-wider text-[11px]">
-                {t.compliance.newAudit}
-              </Button>
-            )}
-          </header>
+              
+              {status !== 'IDLE' && (
+                <Button onClick={resetAudit} variant="outline" className="h-11 px-8 font-bold border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase tracking-wider text-[11px]">
+                  {t.compliance.newAudit}
+                </Button>
+              )}
+            </header>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            
-            <div className="lg:col-span-5 space-y-8">
-              <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden relative">
-                {status === 'IDLE' ? (
-                  <Tabs defaultValue="upload" className="w-full">
-                    <TabsList className="w-full h-12 bg-[hsl(var(--bg-surface))] rounded-none border-b border-[hsl(var(--border-subtle))] p-1">
-                      <TabsTrigger value="upload" className="flex-1 rounded-md font-bold text-[11px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-white">
-                        <Upload className="h-4 w-4 mr-3" /> {t.compliance.tabs.file}
-                      </TabsTrigger>
-                      <TabsTrigger value="camera" onClick={startCamera} className="flex-1 rounded-md font-bold text-[11px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-white">
-                        <Camera className="h-4 w-4 mr-3" /> {t.compliance.tabs.camera}
-                      </TabsTrigger>
-                    </TabsList>
-                    
-                    <TabsContent value="upload" className="p-10 m-0">
-                      <div className="flex flex-col items-center justify-center border-2 border-dashed border-[hsl(var(--border-strong))] rounded-xl p-12 group hover:border-primary/50 transition-colors cursor-pointer relative bg-[hsl(var(--bg-input))]">
-                        <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleFileUpload} accept="image/*,application/pdf" />
-                        <FileText className="h-10 w-10 text-primary opacity-40 mb-4" />
-                        <p className="text-[11px] font-bold text-[hsl(var(--foreground))] uppercase tracking-[3px]">{t.compliance.upload}</p>
-                      </div>
-                    </TabsContent>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              
+              <div className="lg:col-span-5 space-y-8">
+                <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden relative">
+                  {status === 'IDLE' ? (
+                    <Tabs defaultValue="upload" className="w-full">
+                      <TabsList className="w-full h-12 bg-[hsl(var(--bg-surface))] rounded-none border-b border-[hsl(var(--border-subtle))] p-1">
+                        <TabsTrigger value="upload" className="flex-1 rounded-md font-bold text-[11px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-white">
+                          <Upload className="h-4 w-4 mr-3" /> {t.compliance.tabs.file}
+                        </TabsTrigger>
+                        <TabsTrigger value="camera" onClick={startCamera} className="flex-1 rounded-md font-bold text-[11px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-white">
+                          <Camera className="h-4 w-4 mr-3" /> {t.compliance.tabs.camera}
+                        </TabsTrigger>
+                      </TabsList>
+                      
+                      <TabsContent value="upload" className="p-10 m-0">
+                        <div className="flex flex-col items-center justify-center border-2 border-dashed border-[hsl(var(--border-strong))] rounded-xl p-12 group hover:border-primary/50 transition-colors cursor-pointer relative bg-[hsl(var(--bg-input))]">
+                          <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleFileUpload} accept="image/*,application/pdf" />
+                          <FileText className="h-10 w-10 text-primary opacity-40 mb-4" />
+                          <p className="text-[11px] font-bold text-[hsl(var(--foreground))] uppercase tracking-[3px]">{t.compliance.upload}</p>
+                        </div>
+                      </TabsContent>
 
-                    <TabsContent value="camera" className="p-0 m-0 bg-black aspect-[3/4] relative">
-                      {isCameraActive ? (
-                        <>
-                          <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 border-2 border-primary/20 pointer-events-none overflow-hidden">
-                            <div className="absolute top-0 left-0 w-full h-[2px] bg-primary/40 shadow-linear animate-scan" />
+                      <TabsContent value="camera" className="p-0 m-0 bg-black aspect-[3/4] relative">
+                        {isCameraActive ? (
+                          <>
+                            <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 border-2 border-primary/20 pointer-events-none overflow-hidden">
+                              <div className="absolute top-0 left-0 w-full h-[2px] bg-primary/40 shadow-linear animate-scan" />
+                            </div>
+                            <div className="absolute bottom-8 left-0 w-full flex justify-center">
+                              <Button onClick={capturePhoto} className="h-14 w-14 rounded-full bg-white text-primary hover:bg-white/90 shadow-2xl p-0">
+                                <div className="h-10 w-10 rounded-full border-4 border-primary" />
+                              </Button>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="h-full w-full flex flex-col items-center justify-center space-y-4">
+                            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                            <p className="font-data text-[10px] font-bold uppercase tracking-[4px] text-[hsl(var(--text-muted))]">SENSOR_INIT</p>
                           </div>
-                          <div className="absolute bottom-8 left-0 w-full flex justify-center">
-                            <Button onClick={capturePhoto} className="h-14 w-14 rounded-full bg-white text-primary hover:bg-white/90 shadow-2xl p-0">
-                              <div className="h-10 w-10 rounded-full border-4 border-primary" />
-                            </Button>
-                          </div>
-                        </>
+                        )}
+                      </TabsContent>
+                    </Tabs>
+                  ) : (
+                    <div className="relative aspect-[3/4] bg-[hsl(var(--bg-input))] overflow-hidden">
+                      {fileType === 'pdf' ? (
+                        <iframe src={preview!} className="w-full h-full border-none opacity-60" />
                       ) : (
-                        <div className="h-full w-full flex flex-col items-center justify-center space-y-4">
-                          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                          <p className="font-data text-[10px] font-bold uppercase tracking-[4px] text-[hsl(var(--text-muted))]">SENSOR_INIT</p>
+                        <img src={preview!} alt="Preview" className="w-full h-full object-contain opacity-60" />
+                      )}
+                      {(status !== 'DONE' && status !== 'ERROR') && (
+                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]">
+                          <div className="absolute top-0 left-0 w-full h-[2px] bg-primary animate-scan" />
                         </div>
                       )}
-                    </TabsContent>
-                  </Tabs>
-                ) : (
-                  <div className="relative aspect-[3/4] bg-[hsl(var(--bg-input))] overflow-hidden">
-                    {fileType === 'pdf' ? (
-                      <iframe src={preview!} className="w-full h-full border-none opacity-60" />
-                    ) : (
-                      <img src={preview!} alt="Preview" className="w-full h-full object-contain opacity-60" />
-                    )}
-                    {(status !== 'DONE' && status !== 'ERROR') && (
-                      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]">
-                        <div className="absolute top-0 left-0 w-full h-[2px] bg-primary animate-scan" />
+                    </div>
+                  )}
+                </Card>
+
+                {status !== 'IDLE' && status !== 'DONE' && status !== 'ERROR' && (
+                  <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8">
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-center">
+                        <span className="font-data text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[2px]">{t.compliance.progress}</span>
+                        <span className="font-data text-[11px] font-bold text-primary uppercase tracking-widest">ARKHA_V2.5</span>
                       </div>
-                    )}
+                      <div className="grid grid-cols-4 gap-2">
+                        <div className={cn("h-1.5 rounded-full transition-all duration-500", ['UPLOADING', 'OCR', 'AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
+                        <div className={cn("h-1.5 rounded-full transition-all duration-500", ['OCR', 'AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
+                        <div className={cn("h-1.5 rounded-full transition-all duration-500", ['AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
+                        <div className={cn("h-1.5 rounded-full transition-all duration-500", ['VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
+                      </div>
+                    </div>
+                  </Card>
+                )}
+              </div>
+
+              <div className="lg:col-span-7">
+                {!report && status !== 'IDLE' ? (
+                  <div className="h-full flex flex-col items-center justify-center bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] p-16 space-y-10">
+                    <div className="space-y-4 text-center">
+                      <h2 className="text-[20px] font-bold text-[hsl(var(--foreground))] uppercase tracking-wider">{t.compliance.analyzing}</h2>
+                      <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
+                    </div>
+                    <div className="w-full max-w-sm space-y-4">
+                      <LoadingStep label={t.compliance.steps.entities} active={status === 'UPLOADING' || status === 'OCR'} done={['AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status)} />
+                      <LoadingStep label={t.compliance.steps.analysis} active={status === 'AI_EXTRACT'} done={['VALIDATE', 'DONE'].includes(status)} />
+                      <LoadingStep label={t.compliance.steps.risk} active={status === 'VALIDATE'} done={status === 'DONE'} />
+                    </div>
+                  </div>
+                ) : report ? (
+                  <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
+                      <CardHeader className="p-10 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex flex-row items-center justify-between">
+                        <div className="space-y-2">
+                          <CardTitle className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.compliance.results.title}</CardTitle>
+                          <CardDescription className="text-[hsl(var(--text-secondary))] font-bold text-[11px] uppercase tracking-[3px]">{t.compliance.results.subtitle}</CardDescription>
+                        </div>
+                        <StatusBadge status={report.status} />
+                      </CardHeader>
+                      <CardContent className="p-10 space-y-12 bg-[hsl(var(--bg-elevated))]">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                          <div className="space-y-6">
+                            <SectionTitle icon={Factory} title={t.compliance.results.entities} />
+                            <div className="space-y-6">
+                              <DataRow label={t.compliance.labels.supplier} value={report.entities.supplier} />
+                              <DataRow label={t.compliance.labels.standard} value={report.entities.standard} />
+                              <DataRow label={t.compliance.labels.country} value={report.entities.country} />
+                            </div>
+                          </div>
+                          <div className="space-y-6 border-l border-[hsl(var(--border-subtle))] pl-10">
+                            <SectionTitle icon={Database} title={t.compliance.results.material} />
+                            <div className="space-y-6">
+                              <DataRow label={t.compliance.labels.type} value={report.material.type} />
+                              <DataRow label={t.compliance.labels.grade} value={report.material.grade} />
+                              <DataRow label={t.compliance.labels.heat} value={report.material.heat_number} highlight />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-8 pt-8 border-t border-[hsl(var(--border-subtle))]">
+                          <SectionTitle icon={Scale} title={t.compliance.results.technical} />
+                          <div className="grid grid-cols-4 gap-2">
+                            {Object.entries(report.analysis).map(([key, value]) => {
+                              const labels: Record<string, string> = {
+                                carbon: t.compliance.labels.carbon,
+                                manganese: t.compliance.labels.manganese,
+                                phosphorus: t.compliance.labels.phosphorus,
+                                sulfur: t.compliance.labels.sulfur,
+                                silicon: t.compliance.labels.silicon,
+                                api_gravity: t.compliance.labels.api,
+                                viscosity: t.compliance.labels.viscosity,
+                                density: t.compliance.labels.density
+                              };
+                              return (
+                                <div key={key} className="p-3 bg-[hsl(var(--bg-input))] rounded-xl border border-[hsl(var(--border-strong))] group hover:border-primary/40 transition-all text-center min-w-0 overflow-hidden">
+                                  <p className={cn(
+                                    "font-data font-bold text-[hsl(var(--foreground))] truncate group-hover:text-primary transition-colors",
+                                    value === 'NOT DETECTED' ? 'text-[11px] text-[hsl(var(--text-muted))]' : 'text-[20px]'
+                                  )}>
+                                    {value || '---'}
+                                  </p>
+                                  <p className="text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[0.5px] truncate w-full block mt-1">
+                                    {labels[key] || key.toUpperCase()}
+                                  </p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
+                      <div className="bg-[rgba(79,142,247,0.04)] p-8 border-b border-[hsl(var(--border-subtle))] flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <AlertTriangle className="h-6 w-6 text-primary" />
+                          <div className="space-y-1">
+                            <h3 className="text-[20px] font-bold text-[hsl(var(--foreground))] uppercase tracking-tight">{t.compliance.results.discrepancies}</h3>
+                            <p className="text-[12px] font-bold text-primary uppercase tracking-widest">{report.discrepancies.length} {t.compliance.results.obsDetected}</p>
+                          </div>
+                        </div>
+                      </div>
+                      <CardContent className="p-8 space-y-4">
+                        {report.discrepancies.map((d, i) => (
+                          <div key={i} className="flex gap-6 p-6 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-strong))] border-l-[4px] border-l-primary group">
+                            <AlertTriangle className="h-5 w-5 text-primary shrink-0 mt-1" />
+                            <div className="space-y-3">
+                              <div className="flex items-center gap-3">
+                                <span className="text-[10px] font-bold uppercase text-[hsl(var(--text-muted))] tracking-[1.5px]">{d.section}</span>
+                                <Badge variant="outline" className="text-[9px] h-5 px-3 font-bold border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] uppercase">{d.severity}</Badge>
+                              </div>
+                              <p className="text-[14px] font-medium text-[hsl(var(--foreground))] leading-relaxed line-clamp-3">{d.message}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+
+                    <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-overlay))] p-10 space-y-8">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                          <ShieldCheck className="h-6 w-6 text-primary" />
+                          <h3 className="text-[20px] font-bold uppercase tracking-tight text-[hsl(var(--foreground))]">{t.compliance.results.strategy}</h3>
+                        </div>
+                        <Badge className={cn("rounded-md px-5 h-8 font-bold text-[12px] uppercase", report.status === 'validated' ? "bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))]" : "bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))]")}>
+                          {report.status === 'validated' ? 'VALIDADO' : report.status.toUpperCase()}
+                        </Badge>
+                        <p className="text-[hsl(var(--text-secondary))] text-[15px] leading-relaxed font-medium">
+                          {report.compliance_risk}
+                        </p>
+                      </div>
+
+                      <div className="p-8 rounded-xl bg-[hsl(var(--bg-input))] border-l-[4px] border-l-primary border border-[hsl(var(--border-strong))]">
+                        <p className="text-primary text-[11px] font-bold mb-3 uppercase tracking-[2px]">{t.compliance.results.recommendation}</p>
+                        <p className="text-[14px] font-semibold text-[hsl(var(--foreground))] italic leading-relaxed">"{report.strategic_recommendation}"</p>
+                      </div>
+                    </Card>
+                  </div>
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] p-24 text-center opacity-20">
+                    <Scan className="h-16 w-16 text-[hsl(var(--text-secondary))] mb-8" />
+                    <h2 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter">{t.compliance.results.terminalReady}</h2>
+                    <p className="text-[hsl(var(--text-secondary))] font-bold text-sm uppercase tracking-widest mt-4">{t.compliance.results.syncPrompt}</p>
                   </div>
                 )}
-              </Card>
-
-              {status !== 'IDLE' && status !== 'DONE' && status !== 'ERROR' && (
-                <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8">
-                  <div className="space-y-6">
-                    <div className="flex justify-between items-center">
-                      <span className="font-data text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[2px]">{t.compliance.progress}</span>
-                      <span className="font-data text-[11px] font-bold text-primary uppercase tracking-widest">ARKHA_V2.5</span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-2">
-                      <div className={cn("h-1.5 rounded-full transition-all duration-500", ['UPLOADING', 'OCR', 'AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
-                      <div className={cn("h-1.5 rounded-full transition-all duration-500", ['OCR', 'AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
-                      <div className={cn("h-1.5 rounded-full transition-all duration-500", ['AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
-                      <div className={cn("h-1.5 rounded-full transition-all duration-500", ['VALIDATE', 'DONE'].includes(status) ? 'bg-primary' : 'bg-[hsl(var(--bg-input))]')} />
-                    </div>
-                  </div>
-                </Card>
-              )}
-            </div>
-
-            <div className="lg:col-span-7">
-              {!report && status !== 'IDLE' ? (
-                <div className="h-full flex flex-col items-center justify-center bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] p-16 space-y-10">
-                  <div className="space-y-4 text-center">
-                    <h2 className="text-[20px] font-bold text-[hsl(var(--foreground))] uppercase tracking-wider">{t.compliance.analyzing}</h2>
-                    <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
-                  </div>
-                  <div className="w-full max-w-sm space-y-4">
-                    <LoadingStep label={t.compliance.steps.entities} active={status === 'UPLOADING' || status === 'OCR'} done={['AI_EXTRACT', 'VALIDATE', 'DONE'].includes(status)} />
-                    <LoadingStep label={t.compliance.steps.analysis} active={status === 'AI_EXTRACT'} done={['VALIDATE', 'DONE'].includes(status)} />
-                    <LoadingStep label={t.compliance.steps.risk} active={status === 'VALIDATE'} done={status === 'DONE'} />
-                  </div>
-                </div>
-              ) : report ? (
-                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
-                    <CardHeader className="p-10 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex flex-row items-center justify-between">
-                      <div className="space-y-2">
-                        <CardTitle className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.compliance.results.title}</CardTitle>
-                        <CardDescription className="text-[hsl(var(--text-secondary))] font-bold text-[11px] uppercase tracking-[3px]">{t.compliance.results.subtitle}</CardDescription>
-                      </div>
-                      <StatusBadge status={report.status} />
-                    </CardHeader>
-                    <CardContent className="p-10 space-y-12 bg-[hsl(var(--bg-elevated))]">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-6">
-                          <SectionTitle icon={Factory} title={t.compliance.results.entities} />
-                          <div className="space-y-6">
-                            <DataRow label={t.compliance.labels.supplier} value={report.entities.supplier} />
-                            <DataRow label={t.compliance.labels.standard} value={report.entities.standard} />
-                            <DataRow label={t.compliance.labels.country} value={report.entities.country} />
-                          </div>
-                        </div>
-                        <div className="space-y-6 border-l border-[hsl(var(--border-subtle))] pl-10">
-                          <SectionTitle icon={Database} title={t.compliance.results.material} />
-                          <div className="space-y-6">
-                            <DataRow label={t.compliance.labels.type} value={report.material.type} />
-                            <DataRow label={t.compliance.labels.grade} value={report.material.grade} />
-                            <DataRow label={t.compliance.labels.heat} value={report.material.heat_number} highlight />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-8 pt-8 border-t border-[hsl(var(--border-subtle))]">
-                        <SectionTitle icon={Scale} title={t.compliance.results.technical} />
-                        <div className="grid grid-cols-4 gap-2">
-                          {Object.entries(report.analysis).map(([key, value]) => {
-                            const labels: Record<string, string> = {
-                              carbon: t.compliance.labels.carbon,
-                              manganese: t.compliance.labels.manganese,
-                              phosphorus: t.compliance.labels.phosphorus,
-                              sulfur: t.compliance.labels.sulfur,
-                              silicon: t.compliance.labels.silicon,
-                              api_gravity: t.compliance.labels.api,
-                              viscosity: t.compliance.labels.viscosity,
-                              density: t.compliance.labels.density
-                            };
-                            return (
-                              <div key={key} className="p-3 bg-[hsl(var(--bg-input))] rounded-xl border border-[hsl(var(--border-strong))] group hover:border-primary/40 transition-all text-center min-w-0 overflow-hidden">
-                                <p className={cn(
-                                  "font-data font-bold text-[hsl(var(--foreground))] truncate group-hover:text-primary transition-colors",
-                                  value === 'NOT DETECTED' ? 'text-[11px] text-[hsl(var(--text-muted))]' : 'text-[20px]'
-                                )}>
-                                  {value || '---'}
-                                </p>
-                                <p className="text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[0.5px] truncate w-full block mt-1">
-                                  {labels[key] || key.toUpperCase()}
-                                </p>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
-                    <div className="bg-[rgba(79,142,247,0.04)] p-8 border-b border-[hsl(var(--border-subtle))] flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <AlertTriangle className="h-6 w-6 text-primary" />
-                        <div className="space-y-1">
-                          <h3 className="text-[20px] font-bold text-[hsl(var(--foreground))] uppercase tracking-tight">{t.compliance.results.discrepancies}</h3>
-                          <p className="text-[12px] font-bold text-primary uppercase tracking-widest">{report.discrepancies.length} {t.compliance.results.obsDetected}</p>
-                        </div>
-                      </div>
-                    </div>
-                    <CardContent className="p-8 space-y-4">
-                      {report.discrepancies.map((d, i) => (
-                        <div key={i} className="flex gap-6 p-6 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-strong))] border-l-[4px] border-l-primary group">
-                          <AlertTriangle className="h-5 w-5 text-primary shrink-0 mt-1" />
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-3">
-                              <span className="text-[10px] font-bold uppercase text-[hsl(var(--text-muted))] tracking-[1.5px]">{d.section}</span>
-                              <Badge variant="outline" className="text-[9px] h-5 px-3 font-bold border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] uppercase">{d.severity}</Badge>
-                            </div>
-                            <p className="text-[14px] font-medium text-[hsl(var(--foreground))] leading-relaxed line-clamp-3">{d.message}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-overlay))] p-10 space-y-8">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-4">
-                        <ShieldCheck className="h-6 w-6 text-primary" />
-                        <h3 className="text-[20px] font-bold uppercase tracking-tight text-[hsl(var(--foreground))]">{t.compliance.results.strategy}</h3>
-                      </div>
-                      <Badge className={cn("rounded-md px-5 h-8 font-bold text-[12px] uppercase", report.status === 'validated' ? "bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))]" : "bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))]")}>
-                        {report.status === 'validated' ? 'VALIDADO' : report.status.toUpperCase()}
-                      </Badge>
-                      <p className="text-[hsl(var(--text-secondary))] text-[15px] leading-relaxed font-medium">
-                        {report.compliance_risk}
-                      </p>
-                    </div>
-
-                    <div className="p-8 rounded-xl bg-[hsl(var(--bg-input))] border-l-[4px] border-l-primary border border-[hsl(var(--border-strong))]">
-                      <p className="text-primary text-[11px] font-bold mb-3 uppercase tracking-[2px]">{t.compliance.results.recommendation}</p>
-                      <p className="text-[14px] font-semibold text-[hsl(var(--foreground))] italic leading-relaxed">"{report.strategic_recommendation}"</p>
-                    </div>
-                  </Card>
-                </div>
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] p-24 text-center opacity-20">
-                  <Scan className="h-16 w-16 text-[hsl(var(--text-secondary))] mb-8" />
-                  <h2 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter">{t.compliance.results.terminalReady}</h2>
-                  <p className="text-[hsl(var(--text-secondary))] font-bold text-sm uppercase tracking-widest mt-4">{t.compliance.results.syncPrompt}</p>
-                </div>
-              )}
+              </div>
             </div>
           </div>
-        </div>
-      </SidebarInset>
-    </div>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
   );
 }
 

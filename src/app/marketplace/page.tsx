@@ -20,7 +20,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
@@ -193,106 +193,108 @@ export default function MarketplacePage() {
   if (!user || !profile) return null;
 
   return (
-    <div className="flex h-screen w-full bg-[#F4F6FA] dark:bg-[#0C0E14] overflow-hidden transition-colors duration-300">
-      <AppSidebar />
-      <SidebarInset className="flex-1 overflow-auto bg-transparent">
-        <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
-          
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
-            <div className="flex items-start gap-6">
-              <SidebarTrigger className="h-12 w-12 text-[#6B7280] hover:text-[#4F8EF7] mt-1" />
-              <div className="space-y-4">
-                <h1 className="text-[32px] font-extrabold tracking-tighter text-[#0C0E14] dark:text-[#E8EAF0] uppercase">{t.marketplace.title}</h1>
-                <p className="text-[#9CA3AF] font-medium text-sm italic opacity-80 uppercase tracking-[2px]">{t.marketplace.subtitle}</p>
-              </div>
-            </div>
+    <SidebarProvider>
+      <div className="flex h-screen w-full bg-[#F4F6FA] dark:bg-[#0C0E14] overflow-hidden transition-colors duration-300">
+        <AppSidebar />
+        <SidebarInset className="flex-1 overflow-auto bg-transparent">
+          <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
             
-            <div className="flex-1 max-w-2xl w-full flex gap-4">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF]" />
-                <Input 
-                  className="h-12 pl-12 bg-white dark:bg-[#0E1119] border-[#E5E7EB] dark:border-[#222840] text-[#0C0E14] dark:text-[#E8EAF0] focus:ring-[#4F8EF7] font-medium" 
-                  placeholder={t.marketplace.search} 
-                  value={searchQuery} 
-                  onChange={(e) => setSearchQuery(e.target.value)} 
-                />
+            <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
+              <div className="flex items-start gap-6">
+                <SidebarTrigger className="h-12 w-12 text-[#6B7280] hover:text-[#4F8EF7] mt-1" />
+                <div className="space-y-4">
+                  <h1 className="text-[32px] font-extrabold tracking-tighter text-[#0C0E14] dark:text-[#E8EAF0] uppercase">{t.marketplace.title}</h1>
+                  <p className="text-[#9CA3AF] font-medium text-sm italic opacity-80 uppercase tracking-[2px]">{t.marketplace.subtitle}</p>
+                </div>
               </div>
-              <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-transparent border-[#E5E7EB] dark:border-[#222840] text-[#374151] dark:text-[#E8EAF0] hover:border-[#4F8EF7] font-bold uppercase tracking-wider text-[11px]">
-                <Plus className="h-4 w-4 mr-2" /> {t.marketplace.rfq}
-              </Button>
-            </div>
-          </header>
-
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {MARKET_INDICES.map((index) => (
-              <Card key={index.name} className="rounded-xl border-[#E5E7EB] dark:border-[#222840] bg-white dark:bg-[#161B2E] p-6 space-y-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-                <div className="flex justify-between items-center">
-                  <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-[1.5px]">{index.name}</span>
-                  {index.up ? <TrendingUp className="h-4 w-4 text-[#34D399]" /> : <TrendingDown className="h-4 w-4 text-[#F87171]" />}
+              
+              <div className="flex-1 max-w-2xl w-full flex gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF]" />
+                  <Input 
+                    className="h-12 pl-12 bg-white dark:bg-[#0E1119] border-[#E5E7EB] dark:border-[#222840] text-[#0C0E14] dark:text-[#E8EAF0] focus:ring-[#4F8EF7] font-medium" 
+                    placeholder={t.marketplace.search} 
+                    value={searchQuery} 
+                    onChange={(e) => setSearchQuery(e.target.value)} 
+                  />
                 </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-data text-[22px] font-bold text-[#0C0E14] dark:text-[#E8EAF0] tracking-tight">{index.value}</span>
-                  <span className="text-[10px] font-bold text-[#9CA3AF] uppercase">/ {index.unit}</span>
-                </div>
-              </Card>
-            ))}
-          </section>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-24">
-            {isListingsLoading ? (
-              <div className="col-span-full py-24 flex flex-col items-center gap-4">
-                <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
-                <p className="font-data text-[11px] font-bold text-[#6B7280] uppercase tracking-[3px]">{t.common.syncing}</p>
-              </div>
-            ) : filteredListings.length > 0 ? (
-              filteredListings.map((listing) => (
-                <ListingCard 
-                  key={listing.id} 
-                  listing={listing} 
-                  onOpenDeal={handleOpenDeal} 
-                  onRequestQuote={handleRequestQuote} 
-                  labels={{
-                    port: t.marketplace.details.port,
-                    incoterm: t.marketplace.details.incoterm,
-                    moq: t.marketplace.details.moq,
-                    leadTime: t.marketplace.details.leadTime,
-                    openDeal: t.marketplace.openDeal
-                  }}
-                />
-              ))
-            ) : (
-              <div className="col-span-full py-32 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in">
-                <div className="h-24 w-24 bg-white dark:bg-[#161B2E] border border-[#E5E7EB] dark:border-[#222840] rounded-3xl flex items-center justify-center shadow-2xl">
-                  <Database className="h-12 w-12 text-[#9CA3AF]" />
-                </div>
-                <div className="space-y-3 max-w-sm">
-                  <h3 className="text-2xl font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
-                  <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">{t.marketplace.noMarketDesc}</p>
-                </div>
-                <Button 
-                  onClick={handleSyncMarket} 
-                  disabled={isSeeding}
-                  className="h-14 px-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] shadow-[0_8px_32px_rgba(79,142,247,0.3)] group transition-all hover:-translate-y-1"
-                >
-                  {isSeeding ? (
-                    <RefreshCw className="h-5 w-5 animate-spin mr-3" />
-                  ) : (
-                    <RefreshCw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
-                  )}
-                  {t.marketplace.syncMarket}
+                <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-transparent border-[#E5E7EB] dark:border-[#222840] text-[#374151] dark:text-[#E8EAF0] hover:border-[#4F8EF7] font-bold uppercase tracking-wider text-[11px]">
+                  <Plus className="h-4 w-4 mr-2" /> {t.marketplace.rfq}
                 </Button>
               </div>
-            )}
-          </div>
-        </div>
-      </SidebarInset>
+            </header>
 
-      <DealWizard 
-        isOpen={isWizardOpen} 
-        onClose={() => setIsWizardOpen(false)} 
-        orgId={profile?.orgId || ''} 
-        initialData={prefilledData}
-      />
-    </div>
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              {MARKET_INDICES.map((index) => (
+                <Card key={index.name} className="rounded-xl border-[#E5E7EB] dark:border-[#222840] bg-white dark:bg-[#161B2E] p-6 space-y-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-1.5px">{index.name}</span>
+                    {index.up ? <TrendingUp className="h-4 w-4 text-[#34D399]" /> : <TrendingDown className="h-4 w-4 text-[#F87171]" />}
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-data text-[22px] font-bold text-[#0C0E14] dark:text-[#E8EAF0] tracking-tight">{index.value}</span>
+                    <span className="text-[10px] font-bold text-[#9CA3AF] uppercase">/ {index.unit}</span>
+                  </div>
+                </Card>
+              ))}
+            </section>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-24">
+              {isListingsLoading ? (
+                <div className="col-span-full py-24 flex flex-col items-center gap-4">
+                  <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
+                  <p className="font-data text-[11px] font-bold text-[#6B7280] uppercase tracking-[3px]">{t.common.syncing}</p>
+                </div>
+              ) : filteredListings.length > 0 ? (
+                filteredListings.map((listing) => (
+                  <ListingCard 
+                    key={listing.id} 
+                    listing={listing} 
+                    onOpenDeal={handleOpenDeal} 
+                    onRequestQuote={handleRequestQuote} 
+                    labels={{
+                      port: t.marketplace.details.port,
+                      incoterm: t.marketplace.details.incoterm,
+                      moq: t.marketplace.details.moq,
+                      leadTime: t.marketplace.details.leadTime,
+                      openDeal: t.marketplace.openDeal
+                    }}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full py-32 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in">
+                  <div className="h-24 w-24 bg-white dark:bg-[#161B2E] border border-[#E5E7EB] dark:border-[#222840] rounded-3xl flex items-center justify-center shadow-2xl">
+                    <Database className="h-12 w-12 text-[#9CA3AF]" />
+                  </div>
+                  <div className="space-y-3 max-w-sm">
+                    <h3 className="text-2xl font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
+                    <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">{t.marketplace.noMarketDesc}</p>
+                  </div>
+                  <Button 
+                    onClick={handleSyncMarket} 
+                    disabled={isSeeding}
+                    className="h-14 px-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] shadow-[0_8px_32px_rgba(79,142,247,0.3)] group transition-all hover:-translate-y-1"
+                  >
+                    {isSeeding ? (
+                      <RefreshCw className="h-5 w-5 animate-spin mr-3" />
+                    ) : (
+                      <RefreshCw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
+                    )}
+                    {t.marketplace.syncMarket}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </SidebarInset>
+
+        <DealWizard 
+          isOpen={isWizardOpen} 
+          onClose={() => setIsWizardOpen(false)} 
+          orgId={profile?.orgId || ''} 
+          initialData={prefilledData}
+        />
+      </div>
+    </SidebarProvider>
   );
 }
