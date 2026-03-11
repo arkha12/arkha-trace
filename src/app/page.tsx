@@ -18,7 +18,8 @@ import {
   Settings, 
   Plus,
   FileText,
-  AlertTriangle
+  AlertTriangle,
+  Activity
 } from "lucide-react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,6 +28,8 @@ import { useToast } from '@/hooks/use-toast';
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { useLanguage } from '@/components/language-context';
+import { DealWizard } from '@/components/deal-wizard';
+import { useRouter } from 'next/navigation';
 
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive }: any) {
   return (
@@ -94,8 +97,10 @@ export default function ArkhaDashboard() {
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
   const { t, language } = useLanguage();
+  const router = useRouter();
   
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
 
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
@@ -118,7 +123,7 @@ export default function ArkhaDashboard() {
   const exampleEvents = useMemo(() => [
     { tipo: "DEAL_CREATED", mensaje: language === 'es' ? "Nueva operación iniciada: Steel Plate ASTM A36" : "New deal initiated: Steel Plate ASTM A36", contraparte: "Ternium Global", tiempo: language === 'es' ? "Hace 2 horas" : "2h ago" },
     { tipo: "COMPLIANCE_VALIDATED", mensaje: language === 'es' ? "MTR validado por IA: Certificado PSS-2026-02-MX" : "AI Validation: Certificate PSS-2026-02-MX", resultado: "APROBADO", tiempo: language === 'es' ? "Hace 3 horas" : "3h ago" },
-    { tipo: "DOCUMENT_UPLOADED", mensaje: language === 'es' ? "Bill of Lading subido a Deal Room D1F5V0" : "Bill of Lading uploaded to Deal Room D1F5V0", tiempo: language === 'es' ? "Hace 5 horas" : "5h ago" },
+    { tipo: "DOCUMENT_UPLOADED", mensaje: language === 'es' ? "Bill of Lading subido a Deal Room D1F5V0" : "Bill of Lading uploaded to Room D1F5V0", tiempo: language === 'es' ? "Hace 5 horas" : "5h ago" },
     { tipo: "SYSTEM_ALERT", mensaje: language === 'es' ? "Operación Limpieza: 350 importadoras suspendidas" : "System Alert: 350 importers suspended", tiempo: language === 'es' ? "Hace 8 horas" : "8h ago" }
   ], [language]);
 
@@ -239,10 +244,18 @@ export default function ArkhaDashboard() {
                 </div>
                 <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.dashboard.welcome}</p>
               </div>
+              
+              <div className="flex items-center gap-4 px-6 py-3 bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] shadow-sm">
+                <Activity className="h-4 w-4 text-primary animate-pulse" />
+                <div>
+                  <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">NETWORK_HEALTH</p>
+                  <p className="text-[11px] font-bold text-[hsl(var(--foreground))] uppercase">SECURE_CONNECTED</p>
+                </div>
+              </div>
             </div>
 
             <div className="flex gap-4 pt-6 border-t border-[hsl(var(--border-subtle))]">
-              <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] shadow-lg active:scale-95 transition-all">
+              <Button onClick={() => setIsWizardOpen(true)} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] shadow-lg active:scale-95 transition-all">
                 <Plus className="h-4 w-4 mr-2" /> {t.dashboard.newOp}
               </Button>
               <Button variant="outline" className="border-[hsl(var(--border-strong))] bg-white dark:bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] h-11 px-8 rounded-lg uppercase tracking-wider text-[11px] active:scale-95 transition-all">
@@ -310,6 +323,12 @@ export default function ArkhaDashboard() {
           </Card>
         </div>
       </SidebarInset>
+
+      <DealWizard 
+        isOpen={isWizardOpen} 
+        onClose={() => setIsWizardOpen(false)} 
+        orgId={profile?.orgId || ''} 
+      />
     </div>
   );
 }

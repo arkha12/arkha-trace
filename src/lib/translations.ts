@@ -309,9 +309,9 @@ export const translations = {
       escrow: {
         title: "FINANCIAL FLOW [ESCROW]",
         step1: "ESCROW_INIT",
-        step2: "FUNDS_DEPOSITED",
-        step3: "DOCS_VALIDATED",
-        step4: "PAYMENT_RELEASED",
+        step2: "FONDOS_DEPOSITADOS",
+        step3: "DOCS_VALIDADOS",
+        step4: "PAGO_LIBERADO",
         inspectBtn: "START TECHNICAL INSPECTION",
         settleBtn: "AUTHORIZE FINAL SETTLEMENT"
       }
