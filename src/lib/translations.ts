@@ -165,14 +165,14 @@ export const translations = {
         status: "Estado"
       },
       detail: {
-        notFound: "AUDITORÍA NO ENCONTRADA",
-        back: "VOLVER AL LISTADO",
-        reexecute: "RE-EJECUTAR AUDITORÍA",
-        findings: "Hallazgos Críticos",
-        findingsDesc: "Análisis automatizado del motor ARKHA Compliance.",
-        repo: "Repositorio de Auditoría",
-        addDoc: "Añadir Documento",
-        history: "Historial Vivo"
+        notFound: "AUDIT NOT FOUND",
+        back: "BACK TO LIST",
+        reexecute: "RE-RUN AUDIT",
+        findings: "Critical Findings",
+        findingsDesc: "Automated analysis from ARKHA Compliance engine.",
+        repo: "Audit Repository",
+        addDoc: "Add Document",
+        history: "Live History"
       }
     },
     wizard: {
@@ -205,6 +205,18 @@ export const translations = {
       activateNode: "ACTIVAR NODO ARKHA",
       accessTerminal: "ACCEDER A LA TERMINAL",
       syncing: "Sincronizando Terminal..."
+    },
+    system: {
+      error: {
+        title: "INCIDENCIA TÉCNICA DETECTADA",
+        desc: "Se ha interrumpido el flujo de datos. El sistema está intentando reconectar los nodos.",
+        btn: "REINTENTAR CONEXIÓN"
+      },
+      notFound: {
+        title: "RECURSO NO ENCONTRADO",
+        desc: "La dirección solicitada no corresponde a un nodo activo en la red ARKHA.",
+        btn: "VOLVER AL CENTRO DE CONTROL"
+      }
     },
     auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." }
   },
@@ -338,7 +350,7 @@ export const translations = {
         entities: "ENTITIES",
         material: "MATERIAL",
         technical: "TECHNICAL ANALYSIS",
-        discrepancies: "Discrepancy Engine",
+        discrepancy: "Discrepancy Engine",
         obsDetected: "observations detected",
         strategy: "Risk & Strategy Analysis",
         recommendation: "PROFESSIONAL RECOMMENDATION",
@@ -414,6 +426,18 @@ export const translations = {
       activateNode: "ACTIVATE ARKHA NODE",
       accessTerminal: "ACCESS THE TERMINAL",
       syncing: "Syncing Terminal..."
+    },
+    system: {
+      error: {
+        title: "TECHNICAL INCIDENT DETECTED",
+        desc: "Data flow interrupted. System is attempting to reconnect nodes.",
+        btn: "RETRY CONNECTION"
+      },
+      notFound: {
+        title: "RESOURCE NOT FOUND",
+        desc: "Requested address does not correspond to an active node in the ARKHA network.",
+        btn: "BACK TO CONTROL CENTER"
+      }
     },
     auth: { login: "Operator Access", signup: "Corporate Registration", error: "Auth error." }
   }
