@@ -46,17 +46,17 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[hsl(var(--bg-canvas))] text-[hsl(var(--foreground))] selection:bg-primary/30 font-sans overflow-x-hidden">
       {/* Background Hero Image with Overlay */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
+      <div className="absolute top-0 left-0 w-full h-[900px] z-0 pointer-events-none overflow-hidden bg-[#060608]">
         {heroImage && (
           <Image 
             src={heroImage.imageUrl} 
             alt={heroImage.description}
             fill
-            className="object-cover opacity-10 grayscale contrast-125"
+            className="object-cover opacity-15 grayscale contrast-125"
             data-ai-hint={heroImage.imageHint}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/95 via-[#060608]/40 to-[hsl(var(--bg-canvas))]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/95 via-[#060608]/80 to-[hsl(var(--bg-canvas))]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:64px_64px]" />
       </div>
 
@@ -78,24 +78,24 @@ export default function LandingPage() {
         {/* Center Links */}
         <div className="hidden md:flex items-center gap-8">
           <NavDropdown 
-            label="Soluciones" 
+            label={t.nav?.solutions || "Soluciones"} 
             items={[
-              { icon: Handshake, title: "Deal Rooms", desc: "Gestiona operaciones con trazabilidad completa" },
-              { icon: ShieldCheck, title: "Compliance AI", desc: "Valida certificados MTC con IA" },
-              { icon: Wallet, title: "Escrow", desc: "Protege tus pagos hasta la entrega" },
-              { icon: Store, title: "Commodity Market", desc: "Encuentra proveedores verificados" },
+              { icon: Handshake, title: t.landing?.modules?.deals?.title || "Deal Rooms", desc: t.landing?.modules?.deals?.desc || "Gestiona operaciones con trazabilidad completa" },
+              { icon: ShieldCheck, title: t.landing?.modules?.compliance?.title || "Compliance AI", desc: t.landing?.modules?.compliance?.desc || "Valida certificados MTC con IA" },
+              { icon: Wallet, title: t.landing?.modules?.escrow?.title || "Escrow", desc: t.landing?.modules?.escrow?.desc || "Protege tus pagos hasta la entrega" },
+              { icon: Store, title: t.landing?.modules?.market?.title || "Commodity Market", desc: t.landing?.modules?.market?.desc || "Encuentra proveedores verificados" },
             ]}
           />
           <NavDropdown 
-            label="Plataforma" 
+            label={t.nav?.platform || "Plataforma"} 
             items={[
-              { icon: LayoutDashboard, title: "Centro de Control", desc: "Dashboard en tiempo real" },
-              { icon: FileSearch, title: "Auditoría Universal", desc: "Historial completo de operaciones" },
-              { icon: Zap, title: "Agente de Cumplimiento", desc: "Análisis técnico automatizado" },
+              { icon: LayoutDashboard, title: t.sidebar?.control || "Centro de Control", desc: t.dashboard?.liveHistoryDesc || "Dashboard en tiempo real" },
+              { icon: FileSearch, title: t.sidebar?.audit || "Auditoría Universal", desc: t.audit?.subtitle || "Historial completo de operaciones" },
+              { icon: Zap, title: t.sidebar?.agent || "Agente de Cumplimiento", desc: t.compliance?.subtitle || "Análisis técnico automatizado" },
             ]}
           />
           <NavDropdown 
-            label="¿Por qué ARKHA?" 
+            label={t.nav?.why || "¿Por qué ARKHA?"} 
             items={[
               { icon: Building2, title: "Nuestra Historia", desc: "Construido en Tijuana para el corredor T-MEC" },
               { icon: Lock, title: "Seguridad", desc: "Infraestructura de grado enterprise" },
@@ -108,30 +108,30 @@ export default function LandingPage() {
         <div className="flex items-center gap-4">
           <Link href="mailto:hugo.ontiveros@arkha.lat" className="hidden sm:block">
             <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest text-[#E8EAF0] hover:bg-white/10 border border-white/20 px-6 h-10">
-              Solicitar Demo
+              {t.landing?.hero?.demoBtn?.split(' ')[0] || "Solicitar Demo"}
             </Button>
           </Link>
           <Link href="/dashboard">
             <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg">
-              Acceder
+              {t.nav?.login?.split(' ')[0] || "Acceder"}
             </Button>
           </Link>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-48 pb-20 px-8">
-        <div className="max-w-7xl mx-auto text-center space-y-12 relative z-10">
+      <section className="relative pt-48 pb-20 px-8 z-10">
+        <div className="max-w-7xl mx-auto text-center space-y-12">
           <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-primary text-white border border-primary/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="h-1.5 w-1.5 bg-white rounded-full animate-pulse" />
             <span className="text-[10px] font-bold uppercase tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
-          <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto text-[hsl(var(--foreground))] animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto text-white animate-in fade-in slide-in-from-bottom-6 duration-700">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[18px] md:text-[20px] text-[hsl(var(--text-secondary))] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <p className="text-[18px] md:text-[20px] text-[#9CA3AF] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
             {t.landing.hero.subtitle}
           </p>
 
@@ -142,7 +142,7 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="/dashboard">
-              <Button variant="outline" className="h-16 px-12 border-[hsl(var(--border-strong))] bg-white hover:bg-white/50 text-[hsl(var(--foreground))] font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all hover:border-primary/40">
+              <Button variant="outline" className="h-16 px-12 border-white/40 bg-transparent hover:bg-white/10 text-white font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all">
                 {t.landing.hero.accessBtn}
               </Button>
             </Link>
@@ -151,7 +151,7 @@ export default function LandingPage() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-24 px-8 border-y border-[hsl(var(--border-subtle))] bg-white/40">
+      <section className="relative py-24 px-8 border-y border-[hsl(var(--border-subtle))] bg-white/40 z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 md:gap-0">
           <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
           <div className="hidden md:block h-24 w-[1px] bg-[hsl(var(--border-default))]" />
