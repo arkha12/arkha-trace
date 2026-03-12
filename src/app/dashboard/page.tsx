@@ -1,8 +1,6 @@
-
 'use client';
 
-import React, { useState, memo, useMemo, useEffect } from 'react';
-import Image from 'next/image';
+import React, { useState, memo, useMemo } from 'react';
 import { useUser, useFirebase, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { doc, collection, collectionGroup } from 'firebase/firestore';
@@ -34,7 +32,6 @@ import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/s
 import { useLanguage } from '@/components/language-context';
 import { DealWizard } from '@/components/deal-wizard';
 import { useRouter } from 'next/navigation';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive }: any) {
   return (
@@ -97,6 +94,45 @@ const EventItem = memo(function EventItem({ event }: any) {
   );
 });
 
+const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: React.ReactNode, tagline: string }) {
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
+      <div className="hidden lg:flex w-1/2 bg-[#060608] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-[#222840]/30">
+        <div className="absolute inset-0 bg-grid-industrial opacity-20" />
+        <div className="relative z-10 text-center space-y-12 max-w-md">
+          <div className="space-y-6">
+            <div className="h-20 w-20 relative mx-auto drop-shadow-[0_0_20px_rgba(79,142,247,0.3)]">
+              <Zap className="h-full w-full text-primary fill-primary animate-pulse" />
+            </div>
+            <div className="space-y-4">
+              <h1 className="text-[72px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
+              <p className="text-slate-400 font-bold uppercase tracking-[4px] text-[11px] leading-relaxed max-w-[280px] mx-auto">
+                {tagline}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-12 left-12 right-12 flex justify-between items-center border-t border-white/5 pt-8">
+          <div className="space-y-1">
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[3px]">GLOBAL TERMINAL</p>
+            <p className="text-[11px] font-black text-primary uppercase tracking-widest">V2.5 NUCLEUS</p>
+          </div>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className={`h-1 w-4 rounded-full ${i <= 3 ? 'bg-primary' : 'bg-white/10'}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex-1 flex items-center justify-center p-8 md:p-16 overflow-y-auto bg-white">
+        <div className="max-w-md w-full space-y-10">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export default function ArkhaDashboard() {
   const { user, isUserLoading } = useUser();
   const { auth, firestore } = useFirebase();
@@ -107,8 +143,6 @@ export default function ArkhaDashboard() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
-
-  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
 
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
@@ -183,51 +217,9 @@ export default function ArkhaDashboard() {
     );
   }
 
-  const AuthLayout = ({ children, isRegister }: { children: React.ReactNode, isRegister?: boolean }) => (
-    <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
-      {/* Panel Izquierdo: Branding Core */}
-      <div className="hidden lg:flex w-1/2 bg-[#060608] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-[#222840]/30">
-        <div className="absolute inset-0 bg-grid-industrial opacity-20" />
-        
-        <div className="relative z-10 text-center space-y-12 max-w-md">
-          <div className="space-y-6">
-            <div className="h-20 w-20 relative mx-auto drop-shadow-[0_0_20px_rgba(79,142,247,0.3)]">
-              <Zap className="h-full w-full text-primary fill-primary animate-pulse" />
-            </div>
-            <div className="space-y-4">
-              <h1 className="text-[72px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
-              <p className="text-slate-400 font-bold uppercase tracking-[4px] text-[11px] leading-relaxed max-w-[280px] mx-auto">
-                {t.common.tagline}
-              </p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="absolute bottom-12 left-12 right-12 flex justify-between items-center border-t border-white/5 pt-8">
-          <div className="space-y-1">
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[3px]">GLOBAL TERMINAL</p>
-            <p className="text-[11px] font-black text-primary uppercase tracking-widest">V2.5 NUCLEUS</p>
-          </div>
-          <div className="flex gap-1">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className={`h-1 w-4 rounded-full ${i <= 3 ? 'bg-primary' : 'bg-white/10'}`} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Panel Derecho: Formularios */}
-      <div className="flex-1 flex items-center justify-center p-8 md:p-16 overflow-y-auto bg-white">
-        <div className="max-w-md w-full space-y-10">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-
   if (!user && !isUserLoading) {
     return (
-      <AuthLayout isRegister={authMode === 'REGISTER'}>
+      <AuthLayout tagline={t.common.tagline}>
         {authMode === 'LOGIN' ? (
           <>
             <div className="space-y-3">
@@ -335,7 +327,7 @@ export default function ArkhaDashboard() {
 
   if (user && !isProfileLoading && !profile) {
     return (
-      <AuthLayout isRegister>
+      <AuthLayout tagline={t.common.tagline}>
         <div className="space-y-3">
           <h2 className="text-[32px] font-extrabold text-[#0C0E14] tracking-tighter uppercase leading-none">{t.auth.register.title}</h2>
           <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">{t.auth.register.subtitle}</p>
