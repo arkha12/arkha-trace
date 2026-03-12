@@ -9,14 +9,10 @@ import {
   ShieldCheck, 
   Wallet, 
   Store, 
-  ArrowRight, 
   Mail,
   Building2,
   Factory,
   Truck,
-  Ship,
-  BarChart3,
-  Clock,
   Target
 } from "lucide-react";
 import Link from 'next/link';
@@ -62,29 +58,29 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-48 pb-32 px-8">
+      <section className="relative pt-48 pb-20 px-8">
         <div className="max-w-7xl mx-auto text-center space-y-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-primary/10 border border-primary/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
-            <span className="text-[10px] font-bold text-primary uppercase tracking-[3px]">{t.landing.hero.badge}</span>
+          <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-primary border border-primary/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="h-1.5 w-1.5 bg-white rounded-full animate-pulse" />
+            <span className="text-[10px] font-bold text-white uppercase tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
           <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-6 duration-700">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[18px] md:text-[20px] text-white/50 font-medium max-w-3xl mx-auto uppercase tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <p className="text-[18px] md:text-[20px] text-[#9CA3AF] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
             {t.landing.hero.subtitle}
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-6 justify-center pt-12 animate-in fade-in slide-in-from-bottom-10 duration-1000">
+          <div className="flex flex-col sm:flex-row gap-6 justify-center pt-8 animate-in fade-in slide-in-from-bottom-10 duration-1000">
             <Link href="mailto:hugo.ontiveros@arkha.lat">
               <Button className="h-16 px-12 bg-primary hover:bg-primary/90 text-white font-extrabold rounded-2xl uppercase tracking-[3px] text-sm shadow-[0_20px_50px_rgba(79,142,247,0.3)] w-full sm:w-auto transition-all hover:scale-105 active:scale-95">
                 {t.landing.hero.demoBtn}
               </Button>
             </Link>
             <Link href="/dashboard">
-              <Button variant="outline" className="h-16 px-12 border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all hover:border-primary/40">
+              <Button variant="outline" className="h-16 px-12 border-white bg-white/5 hover:bg-white/10 text-white font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all hover:border-primary/40">
                 {t.landing.hero.accessBtn}
               </Button>
             </Link>
@@ -93,10 +89,12 @@ export default function LandingPage() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-24 px-8 border-y border-white/5">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-16">
+      <section className="py-24 px-8 border-y border-white/5 bg-black/20">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 md:gap-0">
           <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
+          <div className="hidden md:block h-24 w-[1px] bg-white/10" />
           <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
+          <div className="hidden md:block h-24 w-[1px] bg-white/10" />
           <StatItem value={t.landing.stats.acc} label={t.landing.stats.accLabel} />
         </div>
       </section>
@@ -207,23 +205,23 @@ export default function LandingPage() {
 
 function StatItem({ value, label }: { value: string, label: string }) {
   return (
-    <div className="text-center space-y-4">
-      <p className="font-data text-[48px] md:text-[64px] font-bold text-white leading-none tracking-tighter">{value}</p>
-      <p className="text-[11px] md:text-[12px] font-bold text-white/40 uppercase tracking-[4px] px-8">{label}</p>
+    <div className="text-center space-y-4 flex-1">
+      <p className="font-data text-[48px] md:text-[64px] font-bold text-primary leading-none tracking-tighter">{value}</p>
+      <p className="text-[11px] md:text-[12px] font-bold text-white/40 uppercase tracking-[4px] px-4">{label}</p>
     </div>
   );
 }
 
 function ModuleCard({ icon: Icon, title, desc }: any) {
   return (
-    <div className="p-16 rounded-[40px] border border-white/5 bg-[#111520] hover:border-primary/30 transition-all group flex flex-col h-full hover:bg-[#151b2a] shadow-xl hover:shadow-primary/5">
+    <div className="p-8 md:p-12 rounded-[40px] border border-[#222840] bg-[#111520] hover:border-primary/30 transition-all group flex flex-col h-full hover:bg-[#151b2a] shadow-xl hover:shadow-primary/5">
       <div className="h-16 w-16 rounded-2xl bg-white/5 flex items-center justify-center mb-10 border border-white/10 group-hover:bg-primary group-hover:border-primary group-hover:shadow-[0_0_30px_rgba(79,142,247,0.4)] transition-all duration-500">
         <Icon className="h-8 w-8 text-white transition-colors" />
       </div>
       <h3 className="text-[28px] font-bold uppercase tracking-tight mb-6 group-hover:text-primary transition-colors">
         {title}
       </h3>
-      <p className="text-[17px] text-white/40 leading-relaxed font-medium group-hover:text-white/60 transition-colors">
+      <p className="text-[15px] md:text-[17px] text-white/40 leading-relaxed font-medium group-hover:text-white/60 transition-colors">
         {desc}
       </p>
     </div>
