@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import { 
@@ -13,15 +13,26 @@ import {
   Building2,
   Factory,
   Truck,
-  Target
+  Target,
+  ChevronDown
 } from "lucide-react";
 import Link from 'next/link';
 import { useLanguage } from '@/components/language-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
 
 export default function LandingPage() {
   const { t } = useLanguage();
+  const [isScrolled, setIsScrolled] = useState(false);
   const heroImage = PlaceHolderImages.find(img => img.id === 'landing-hero');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <div className="min-h-screen bg-[hsl(var(--bg-canvas))] text-[hsl(var(--foreground))] selection:bg-primary/30 font-sans overflow-x-hidden">
@@ -41,17 +52,37 @@ export default function LandingPage() {
       </div>
 
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-white/60 backdrop-blur-xl border-b border-[hsl(var(--border-subtle))]">
-        <div className="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 bg-primary rounded-lg flex items-center justify-center shadow-[0_4px_15px_rgba(79,142,247,0.3)]">
-              <Zap className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-2xl font-extrabold tracking-tighter uppercase text-[hsl(var(--foreground))]">arkha.</span>
+      <nav className={cn(
+        "fixed top-0 w-full z-50 h-16 px-12 flex items-center justify-between transition-all duration-300",
+        isScrolled 
+          ? "bg-[#060608]/80 backdrop-blur-xl border-b border-white/10" 
+          : "bg-transparent"
+      )}>
+        {/* Logo Section */}
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center shadow-[0_4px_15px_rgba(79,142,247,0.3)]">
+            <Zap className="h-5 w-5 text-white" />
           </div>
+          <span className="text-xl font-extrabold tracking-tighter uppercase text-white">arkha.</span>
+        </div>
+
+        {/* Center Links */}
+        <div className="hidden md:flex items-center gap-10">
+          <NavItem label="Soluciones" />
+          <NavItem label="Plataforma" />
+          <NavItem label="¿Por qué ARKHA?" />
+        </div>
+
+        {/* Right Buttons */}
+        <div className="flex items-center gap-4">
+          <Link href="mailto:hugo.ontiveros@arkha.lat">
+            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest text-white hover:bg-white/10 border border-white/20 px-6 h-10">
+              Solicitar Demo
+            </Button>
+          </Link>
           <Link href="/dashboard">
-            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest hover:bg-black/5 px-6">
-              {t.landing.hero.accessBtn}
+            <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg">
+              Acceder
             </Button>
           </Link>
         </div>
@@ -199,6 +230,17 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function NavItem({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-1.5 cursor-pointer group">
+      <span className="text-[13px] font-bold uppercase tracking-widest text-[#E8EAF0] group-hover:text-primary transition-colors">
+        {label}
+      </span>
+      <ChevronDown className="h-3.5 w-3.5 text-white/40 group-hover:text-primary transition-colors" />
     </div>
   );
 }
