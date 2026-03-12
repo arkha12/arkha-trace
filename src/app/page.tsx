@@ -47,7 +47,7 @@ export default function LandingPage() {
             data-ai-hint={heroImage.imageHint}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--bg-canvas))]/80 via-transparent to-[hsl(var(--bg-canvas))]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/90 via-transparent to-[hsl(var(--bg-canvas))]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:64px_64px]" />
       </div>
 
