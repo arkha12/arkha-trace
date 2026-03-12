@@ -19,11 +19,13 @@ import {
   Plus,
   FileText,
   AlertTriangle,
-  Activity
+  Activity,
+  CheckCircle
 } from "lucide-react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
@@ -101,6 +103,7 @@ export default function ArkhaDashboard() {
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
 
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
@@ -127,7 +130,11 @@ export default function ArkhaDashboard() {
     { tipo: "SYSTEM_ALERT", mensaje: language === 'es' ? "Operación Limpieza: 350 importadoras suspendidas" : "System Alert: 350 importers suspended", tiempo: language === 'es' ? "Hace 8 horas" : "8h ago" }
   ], [language]);
 
-  const handleLogin = () => initiateAnonymousSignIn(auth);
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    // For demo purposes, we still use anonymous sign in but UI looks like email
+    initiateAnonymousSignIn(auth);
+  };
 
   const handleOnboarding = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -155,7 +162,7 @@ export default function ArkhaDashboard() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
-      toast({ title: t.auth.login, description: "ACCESO CONCEDIDO" });
+      toast({ title: t.auth.login.title, description: "ACCESO CONCEDIDO" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "ERROR", description: error.message });
     } finally {
@@ -172,56 +179,187 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // Auth Layout Component (Split Screen)
+  const AuthLayout = ({ children, isRegister }: { children: React.ReactNode, isRegister?: boolean }) => (
+    <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
+      {/* Left Side: Branding */}
+      <div className="hidden lg:flex w-1/2 bg-[#0C0E14] relative flex-col items-center justify-center p-12 overflow-hidden">
+        <div className="absolute inset-0 bg-grid-industrial opacity-20" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent" />
+        
+        <div className="relative z-10 text-center space-y-10 max-w-md">
+          <div className="h-20 w-20 bg-primary rounded-2xl flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(79,142,247,0.3)] animate-pulse">
+            <Zap className="h-10 w-10 text-white" />
+          </div>
+          <div className="space-y-4">
+            <h1 className="text-[64px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
+            <p className="text-slate-400 font-bold uppercase tracking-[4px] text-[12px] leading-relaxed">
+              {t.common.tagline}
+            </p>
+          </div>
+        </div>
+        
+        <div className="absolute bottom-12 left-12 right-12 flex justify-between items-end border-t border-white/10 pt-8">
+          <div>
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Global Terminal</p>
+            <p className="text-[11px] font-bold text-white uppercase tracking-wider">v2.5 Nucleus</p>
+          </div>
+          <div className="h-1 w-32 bg-primary/20 rounded-full overflow-hidden">
+            <div className="h-full bg-primary w-2/3" />
+          </div>
+        </div>
+      </div>
+
+      {/* Right Side: Form */}
+      <div className="flex-1 flex items-center justify-center p-8 md:p-16 overflow-y-auto">
+        <div className="max-w-md w-full space-y-10">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+
   if (!user && !isUserLoading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[hsl(var(--bg-canvas))] p-6">
-        <Card className="max-w-md w-full border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] rounded-2xl p-10 shadow-modal relative z-10">
-          <div className="text-center space-y-10">
-            <div className="h-14 w-14 bg-primary rounded-xl flex items-center justify-center mx-auto shadow-lg">
-              <Zap className="h-8 w-8 text-white" />
+      <AuthLayout isRegister={authMode === 'REGISTER'}>
+        {authMode === 'LOGIN' ? (
+          <>
+            <div className="space-y-3">
+              <h2 className="text-[32px] font-extrabold text-[#0C0E14] tracking-tighter uppercase leading-none">{t.auth.login.title}</h2>
+              <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">{t.auth.login.subtitle}</p>
             </div>
-            <div className="space-y-4">
-              <h1 className="text-[40px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter leading-none uppercase">arkha.</h1>
-              <p className="text-[hsl(var(--text-secondary))] font-bold uppercase tracking-[3px] text-[11px]">{t.common.accessTerminal}</p>
+
+            <form onSubmit={handleLogin} className="space-y-6">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.login.email}</Label>
+                <Input type="email" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" placeholder="nombre@empresa.com" />
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between items-end px-1">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px]">{t.auth.login.password}</Label>
+                  <Button variant="link" className="h-auto p-0 text-[10px] font-bold uppercase text-primary tracking-wider">¿Olvidaste tu contraseña?</Button>
+                </div>
+                <Input type="password" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
+              </div>
+              
+              <div className="flex items-center space-x-2 px-1">
+                <Checkbox id="remember" className="border-slate-300 data-[state=checked]:bg-primary" />
+                <label htmlFor="remember" className="text-[11px] font-bold text-slate-500 uppercase tracking-wide cursor-pointer select-none">
+                  {t.auth.login.remember}
+                </label>
+              </div>
+
+              <Button type="submit" className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg active:scale-95 transition-all">
+                {t.auth.login.btn}
+              </Button>
+            </form>
+
+            <div className="text-center pt-4">
+              <button 
+                onClick={() => setAuthMode('REGISTER')}
+                className="text-[11px] font-bold text-slate-400 hover:text-primary uppercase tracking-widest transition-colors"
+              >
+                {t.auth.login.noAccount}
+              </button>
             </div>
-            <Button className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg uppercase tracking-wider text-sm" onClick={handleLogin}>
-              {t.common.accessTerminal}
-            </Button>
-          </div>
-        </Card>
-      </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-3">
+              <h2 className="text-[32px] font-extrabold text-[#0C0E14] tracking-tighter uppercase leading-none">{t.auth.register.title}</h2>
+              <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">{t.auth.register.subtitle}</p>
+            </div>
+
+            <form onSubmit={(e) => { e.preventDefault(); initiateAnonymousSignIn(auth); }} className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.orgName}</Label>
+                  <Input required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.rfc}</Label>
+                  <Input required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-data" placeholder="ABC123456XY1" />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.email}</Label>
+                <Input type="email" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.password}</Label>
+                <Input type="password" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.profile}</Label>
+                <Select name="orgType" defaultValue="BUYER">
+                  <SelectTrigger className="h-11 border-slate-200 focus:ring-primary rounded-lg font-bold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-slate-200">
+                    <SelectItem value="BUYER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.buyer}</SelectItem>
+                    <SelectItem value="IMPORTER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.importer}</SelectItem>
+                    <SelectItem value="SUPPLIER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.supplier}</SelectItem>
+                    <SelectItem value="BROKER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.broker}</SelectItem>
+                    <SelectItem value="DISTRIBUTOR" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.distributor}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Button type="submit" className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg mt-4 active:scale-95 transition-all">
+                {t.auth.register.btn}
+              </Button>
+            </form>
+
+            <div className="text-center pt-4">
+              <button 
+                onClick={() => setAuthMode('LOGIN')}
+                className="text-[11px] font-bold text-slate-400 hover:text-primary uppercase tracking-widest transition-colors"
+              >
+                {t.auth.register.hasAccount}
+              </button>
+            </div>
+          </>
+        )}
+      </AuthLayout>
     );
   }
 
   if (user && !isProfileLoading && !profile) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[hsl(var(--bg-canvas))] p-6">
-        <Card className="max-w-md w-full rounded-2xl border-[hsl(var(--border-strong))] shadow-modal p-10 bg-[hsl(var(--bg-overlay))]">
-          <h1 className="text-[28px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase mb-8">{t.common.onboarding}</h1>
-          <form onSubmit={handleOnboarding} className="space-y-8">
-            <div className="space-y-2">
-              <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.common.orgName}</Label>
-              <Input name="orgName" required className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-strong))]" placeholder={t.common.orgPlaceholder} />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.common.orgType}</Label>
-              <Select name="orgType" defaultValue="BUYER">
-                <SelectTrigger className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-strong))] text-[hsl(var(--foreground))] font-bold">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-[hsl(var(--bg-overlay))] border-[hsl(var(--border-strong))] text-[hsl(var(--foreground))]">
-                  <SelectItem value="BUYER">{t.common.buyer}</SelectItem>
-                  <SelectItem value="SELLER">{t.common.seller}</SelectItem>
-                  <SelectItem value="LOGISTICS">{t.common.logistics}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="submit" disabled={isProcessing} className="w-full h-11 bg-primary text-white font-bold uppercase tracking-wider shadow-lg active:scale-95 transition-all">
-              {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : t.common.activateNode}
-            </Button>
-          </form>
-        </Card>
-      </div>
+      <AuthLayout isRegister>
+        <div className="space-y-3">
+          <h2 className="text-[32px] font-extrabold text-[#0C0E14] tracking-tighter uppercase leading-none">{t.auth.register.title}</h2>
+          <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">{t.auth.register.subtitle}</p>
+        </div>
+
+        <form onSubmit={handleOnboarding} className="space-y-8">
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.orgName}</Label>
+            <Input name="orgName" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" placeholder={t.common.orgPlaceholder} />
+          </div>
+          
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.profile}</Label>
+            <Select name="orgType" defaultValue="BUYER">
+              <SelectTrigger className="h-12 border-slate-200 focus:ring-primary rounded-lg font-bold">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-white border-slate-200">
+                <SelectItem value="BUYER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.buyer}</SelectItem>
+                <SelectItem value="SELLER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.supplier}</SelectItem>
+                <SelectItem value="LOGISTICS" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.broker}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button type="submit" disabled={isProcessing} className="w-full h-14 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2.5px] rounded-xl shadow-xl active:scale-95 transition-all">
+            {isProcessing ? <Loader2 className="h-6 w-6 animate-spin mx-auto" /> : t.auth.register.btn}
+          </Button>
+        </form>
+      </AuthLayout>
     );
   }
 

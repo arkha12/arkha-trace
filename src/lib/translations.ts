@@ -226,6 +226,35 @@ export const translations = {
         create: "CREAR DEAL ROOM"
       }
     },
+    auth: {
+      login: {
+        title: "ACCESO ARKHA",
+        subtitle: "Bienvenido de vuelta",
+        email: "Email corporativo",
+        password: "Contraseña",
+        remember: "Recordar sesión",
+        btn: "ENTRAR A LA RED",
+        noAccount: "¿No tienes cuenta? Registrarse"
+      },
+      register: {
+        title: "REGISTRO INSTITUCIONAL",
+        subtitle: "Accede a la red ARKHA",
+        orgName: "Razón Social / Empresa",
+        rfc: "RFC (ID Fiscal)",
+        email: "Email corporativo",
+        password: "Contraseña",
+        profile: "Perfil de Operación",
+        btn: "ACTIVAR NODO ARKHA",
+        hasAccount: "¿Ya tienes cuenta? Iniciar sesión",
+        profiles: {
+          buyer: "Comprador Industrial",
+          importer: "Importador de Commodities",
+          supplier: "Proveedor / Exportador",
+          broker: "Agente Aduanal",
+          distributor: "Distribuidor"
+        }
+      }
+    },
     common: {
       onboarding: "Registro Institucional",
       orgName: "Razón Social / Empresa",
@@ -233,10 +262,11 @@ export const translations = {
       orgType: "Perfil de Operación",
       buyer: "Comprador (Industrial)",
       seller: "Vendedor (Distribuidor/Molino)",
-      logistics: "Operador Logístico",
+      logistics: "Logistics Operator",
       activateNode: "ACTIVAR NODO ARKHA",
       accessTerminal: "ACCEDER A LA PLATAFORMA",
-      syncing: "Sincronizando Terminal..."
+      syncing: "Sincronizando Terminal...",
+      tagline: "La infraestructura para el comercio internacional de commodities"
     },
     system: {
       error: {
@@ -249,8 +279,7 @@ export const translations = {
         desc: "La dirección solicitada no corresponde a un nodo activo en la red ARKHA.",
         btn: "VOLVER AL CENTRO DE CONTROL"
       }
-    },
-    auth: { login: "Acceso Operador", signup: "Registro Corporativo", error: "Error de autenticación." }
+    }
   },
   en: {
     landing: {
@@ -435,7 +464,7 @@ export const translations = {
         silicon: "SILICON",
         api_gravity: "API GRAVITY",
         viscosity: "VISCOSITY",
-        density: "DENSITY"
+        density: "DENSENSITY"
       }
     },
     audit: {
@@ -479,6 +508,35 @@ export const translations = {
         create: "CREATE DEAL ROOM"
       }
     },
+    auth: {
+      login: {
+        title: "ARKHA ACCESS",
+        subtitle: "Welcome back",
+        email: "Corporate email",
+        password: "Password",
+        remember: "Remember session",
+        btn: "ENTER THE NETWORK",
+        noAccount: "Don't have an account? Register"
+      },
+      register: {
+        title: "INSTITUTIONAL REGISTRATION",
+        subtitle: "Access the ARKHA network",
+        orgName: "Company Name",
+        rfc: "Tax ID (RFC)",
+        email: "Corporate email",
+        password: "Password",
+        profile: "Operation Profile",
+        btn: "ACTIVATE ARKHA NODE",
+        hasAccount: "Already have an account? Log in",
+        profiles: {
+          buyer: "Industrial Buyer",
+          importer: "Commodity Importer",
+          supplier: "Supplier / Exporter",
+          broker: "Customs Broker",
+          distributor: "Distributor"
+        }
+      }
+    },
     common: {
       onboarding: "Institutional Registration",
       orgName: "Corporate Name / Company",
@@ -489,7 +547,8 @@ export const translations = {
       logistics: "Logistics Operator",
       activateNode: "ACTIVATE ARKHA NODE",
       accessTerminal: "ACCESS THE PLATFORM",
-      syncing: "Syncing Terminal..."
+      syncing: "Syncing Terminal...",
+      tagline: "The infrastructure for international commodity trading"
     },
     system: {
       error: {
@@ -502,7 +561,6 @@ export const translations = {
         desc: "Requested address does not correspond to an active node in the ARKHA network.",
         btn: "BACK TO CONTROL CENTER"
       }
-    },
-    auth: { login: "Operator Access", signup: "Corporate Registration", error: "Auth error." }
+    }
   }
 };
