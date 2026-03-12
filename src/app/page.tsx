@@ -14,12 +14,21 @@ import {
   Factory,
   Truck,
   Target,
-  ChevronDown
+  ChevronDown,
+  LayoutDashboard,
+  FileSearch,
+  Lock
 } from "lucide-react";
 import Link from 'next/link';
 import { useLanguage } from '@/components/language-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function LandingPage() {
   const { t } = useLanguage();
@@ -47,13 +56,13 @@ export default function LandingPage() {
             data-ai-hint={heroImage.imageHint}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/90 via-transparent to-[hsl(var(--bg-canvas))]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/95 via-[#060608]/40 to-[hsl(var(--bg-canvas))]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:64px_64px]" />
       </div>
 
       {/* Navigation */}
       <nav className={cn(
-        "fixed top-0 w-full z-50 h-16 px-12 flex items-center justify-between transition-all duration-300",
+        "fixed top-0 w-full z-50 h-16 px-8 md:px-12 flex items-center justify-between transition-all duration-300",
         isScrolled 
           ? "bg-[#060608]/80 backdrop-blur-xl border-b border-white/10" 
           : "bg-transparent"
@@ -67,16 +76,38 @@ export default function LandingPage() {
         </div>
 
         {/* Center Links */}
-        <div className="hidden md:flex items-center gap-10">
-          <NavItem label="Soluciones" />
-          <NavItem label="Plataforma" />
-          <NavItem label="¿Por qué ARKHA?" />
+        <div className="hidden md:flex items-center gap-8">
+          <NavDropdown 
+            label="Soluciones" 
+            items={[
+              { icon: Handshake, title: "Deal Rooms", desc: "Gestiona operaciones con trazabilidad completa" },
+              { icon: ShieldCheck, title: "Compliance AI", desc: "Valida certificados MTC con IA" },
+              { icon: Wallet, title: "Escrow", desc: "Protege tus pagos hasta la entrega" },
+              { icon: Store, title: "Commodity Market", desc: "Encuentra proveedores verificados" },
+            ]}
+          />
+          <NavDropdown 
+            label="Plataforma" 
+            items={[
+              { icon: LayoutDashboard, title: "Centro de Control", desc: "Dashboard en tiempo real" },
+              { icon: FileSearch, title: "Auditoría Universal", desc: "Historial completo de operaciones" },
+              { icon: Zap, title: "Agente de Cumplimiento", desc: "Análisis técnico automatizado" },
+            ]}
+          />
+          <NavDropdown 
+            label="¿Por qué ARKHA?" 
+            items={[
+              { icon: Building2, title: "Nuestra Historia", desc: "Construido en Tijuana para el corredor T-MEC" },
+              { icon: Lock, title: "Seguridad", desc: "Infraestructura de grado enterprise" },
+              { icon: Mail, title: "Contacto", desc: "hugo.ontiveros@arkha.lat", href: "mailto:hugo.ontiveros@arkha.lat" },
+            ]}
+          />
         </div>
 
         {/* Right Buttons */}
         <div className="flex items-center gap-4">
-          <Link href="mailto:hugo.ontiveros@arkha.lat">
-            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest text-white hover:bg-white/10 border border-white/20 px-6 h-10">
+          <Link href="mailto:hugo.ontiveros@arkha.lat" className="hidden sm:block">
+            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest text-[#E8EAF0] hover:bg-white/10 border border-white/20 px-6 h-10">
               Solicitar Demo
             </Button>
           </Link>
@@ -234,14 +265,55 @@ export default function LandingPage() {
   );
 }
 
-function NavItem({ label }: { label: string }) {
+function NavDropdown({ label, items }: { label: string, items: any[] }) {
   return (
-    <div className="flex items-center gap-1.5 cursor-pointer group">
-      <span className="text-[13px] font-bold uppercase tracking-widest text-[#E8EAF0] group-hover:text-primary transition-colors">
-        {label}
-      </span>
-      <ChevronDown className="h-3.5 w-3.5 text-white/40 group-hover:text-primary transition-colors" />
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <div className="flex items-center gap-1.5 cursor-pointer group outline-none">
+          <span className="text-[13px] font-bold uppercase tracking-widest text-[#E8EAF0] group-hover:text-primary transition-colors">
+            {label}
+          </span>
+          <ChevronDown className="h-3.5 w-3.5 text-white/40 group-hover:text-primary transition-colors" />
+        </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent 
+        align="center" 
+        className="w-80 bg-[#111520] border-[#222840] p-2 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
+      >
+        {items.map((item, idx) => (
+          <DropdownMenuItem 
+            key={idx} 
+            asChild={!!item.href}
+            className="p-0 focus:bg-transparent focus:text-inherit"
+          >
+            {item.href ? (
+              <a 
+                href={item.href}
+                className="flex items-start gap-4 p-3 rounded-lg hover:bg-[#161B2E] transition-colors cursor-pointer group/item w-full"
+              >
+                <div className="h-10 w-10 rounded-lg bg-[#161B2E] border border-[#222840] flex items-center justify-center shrink-0 group-hover/item:border-primary/40 transition-all">
+                  <item.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[13px] font-bold text-white uppercase tracking-tight">{item.title}</p>
+                  <p className="text-[11px] text-[#9CA3AF] leading-tight font-medium">{item.desc}</p>
+                </div>
+              </a>
+            ) : (
+              <div className="flex items-start gap-4 p-3 rounded-lg hover:bg-[#161B2E] transition-colors cursor-default group/item w-full">
+                <div className="h-10 w-10 rounded-lg bg-[#161B2E] border border-[#222840] flex items-center justify-center shrink-0 group-hover/item:border-primary/40 transition-all">
+                  <item.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[13px] font-bold text-white uppercase tracking-tight">{item.title}</p>
+                  <p className="text-[11px] text-[#9CA3AF] leading-tight font-medium">{item.desc}</p>
+                </div>
+              </div>
+            )}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
