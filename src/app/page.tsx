@@ -19,7 +19,8 @@ import {
   FileSearch,
   Lock,
   Menu,
-  X
+  X,
+  Zap
 } from "lucide-react";
 import Link from 'next/link';
 import { useLanguage } from '@/components/language-context';
@@ -42,7 +43,6 @@ import {
 export default function LandingPage() {
   const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
-  const heroImage = PlaceHolderImages.find(img => img.id === 'landing-hero');
   const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
 
   useEffect(() => {
@@ -66,28 +66,25 @@ export default function LandingPage() {
     { icon: ShieldCheck, title: t.sidebar?.agent || "Agente de Cumplimiento", desc: t.compliance?.subtitle || "Análisis técnico automatizado" },
   ];
 
+  const whyItems = [
+    { icon: Building2, title: "Nuestra Historia", desc: "Construido en Tijuana para el corredor T-MEC" },
+    { icon: Lock, title: "Seguridad", desc: "Infraestructura de grado enterprise" },
+    { icon: Mail, title: "Contacto", desc: "hugo.ontiveros@arkha.lat", href: "mailto:hugo.ontiveros@arkha.lat" },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-white text-[#0F172A] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
       
       {/* Navigation */}
       <nav className={cn(
         "fixed top-0 w-full z-50 h-16 px-6 md:px-12 flex items-center justify-between transition-all duration-300",
         isScrolled 
-          ? "bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm" 
-          : "bg-transparent"
+          ? "bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm" 
+          : "bg-white border-b border-slate-100"
       )}>
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 relative">
-            {arkhaLogo && (
-              <Image 
-                src={arkhaLogo.imageUrl} 
-                alt="ARKHA Logo" 
-                width={36} 
-                height={36} 
-                className="object-contain"
-                data-ai-hint={arkhaLogo.imageHint}
-              />
-            )}
+          <div className="h-8 w-8 bg-[#4F8EF7] rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
+            <Zap className="h-5 w-5 text-white fill-white" />
           </div>
           <span className="text-xl font-extrabold tracking-tighter uppercase text-[#0F172A]">arkha.</span>
         </div>
@@ -96,20 +93,18 @@ export default function LandingPage() {
         <div className="hidden md:flex items-center gap-8">
           <NavDropdown label={t.nav?.solutions || "Soluciones"} items={solutionItems} />
           <NavDropdown label={t.nav?.platform || "Plataforma"} items={platformItems} />
-          <NavDropdown 
-            label={t.nav?.why || "¿Por qué ARKHA?"} 
-            items={[
-              { icon: Building2, title: "Nuestra Historia", desc: "Construido en Tijuana para el corredor T-MEC" },
-              { icon: Lock, title: "Seguridad", desc: "Infraestructura de grado enterprise" },
-              { icon: Mail, title: "Contacto", desc: "hugo.ontiveros@arkha.lat", href: "mailto:hugo.ontiveros@arkha.lat" },
-            ]}
-          />
+          <NavDropdown label={t.nav?.why || "¿Por qué ARKHA?"} items={whyItems} />
         </div>
 
-        <div className="flex items-center gap-2 md:gap-4">
-          <Link href="/dashboard" className="hidden xs:block">
-            <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-6 md:px-8 rounded-lg uppercase tracking-wider text-[11px] md:text-[12px] shadow-lg">
-              {t.nav?.login?.split(' ')[0] || "Acceder"}
+        <div className="flex items-center gap-4">
+          <Link href="mailto:hugo.ontiveros@arkha.lat" className="hidden sm:block">
+            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-wider text-slate-600 hover:text-primary">
+              Solicitar Demo
+            </Button>
+          </Link>
+          <Link href="/dashboard">
+            <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg shadow-primary/25">
+              Acceder
             </Button>
           </Link>
           
@@ -124,18 +119,7 @@ export default function LandingPage() {
               <SheetContent side="right" className="w-[300px] bg-white p-0">
                 <SheetHeader className="p-6 border-b border-slate-100">
                   <SheetTitle className="flex items-center gap-3">
-                    <div className="h-8 w-8 relative">
-                      {arkhaLogo && (
-                        <Image 
-                          src={arkhaLogo.imageUrl} 
-                          alt="ARKHA Logo" 
-                          width={32} 
-                          height={32} 
-                          className="object-contain"
-                          data-ai-hint={arkhaLogo.imageHint}
-                        />
-                      )}
-                    </div>
+                    <Zap className="h-6 w-6 text-[#4F8EF7]" />
                     <span className="text-xl font-extrabold tracking-tighter uppercase">arkha.</span>
                   </SheetTitle>
                 </SheetHeader>
@@ -146,9 +130,6 @@ export default function LandingPage() {
                     <Link href="/dashboard" className="block">
                       <Button className="w-full bg-[#4F8EF7] text-white font-bold h-12 uppercase tracking-widest text-xs">Acceder</Button>
                     </Link>
-                    <Link href="mailto:hugo.ontiveros@arkha.lat" className="block">
-                      <Button variant="outline" className="w-full border-slate-200 text-slate-600 font-bold h-12 uppercase tracking-widest text-xs">Solicitar Demo</Button>
-                    </Link>
                   </div>
                 </div>
               </SheetContent>
@@ -157,33 +138,21 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 px-6 md:px-8 overflow-hidden bg-[#0C0E14]">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          {heroImage && (
-            <Image 
-              src={heroImage.imageUrl} 
-              alt={heroImage.description}
-              fill
-              priority
-              className="object-cover opacity-[0.12]"
-              data-ai-hint={heroImage.imageHint}
-            />
-          )}
-          <div className="absolute inset-0 bg-grid-industrial opacity-20" />
-        </div>
-
+      {/* Hero Section (Tema Claro) */}
+      <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 px-6 md:px-8 overflow-hidden bg-[#F8FAFC]">
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.03] bg-grid-industrial-light" />
+        
         <div className="max-w-7xl mx-auto text-center space-y-8 md:space-y-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 md:px-6 py-1.5 rounded-full bg-[#4F8EF7] text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="h-1.5 w-1.5 bg-white rounded-full animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-4 md:px-6 py-1.5 rounded-full bg-[#4F8EF7]/10 text-[#4F8EF7] border border-[#4F8EF7]/20 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="h-1.5 w-1.5 bg-[#4F8EF7] rounded-full animate-pulse" />
             <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-[2px] md:tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
-          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-white animate-in fade-in slide-in-from-bottom-6 duration-700 uppercase">
+          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-[#0F172A] animate-in fade-in slide-in-from-bottom-6 duration-700 uppercase">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[16px] md:text-[20px] text-[#9CA3AF] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 px-4 md:px-0">
+          <p className="text-[16px] md:text-[20px] text-[#64748B] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 px-4 md:px-0">
             {t.landing.hero.subtitle}
           </p>
 
@@ -194,14 +163,14 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="/dashboard" className="w-full sm:w-auto">
-              <Button variant="outline" className="h-14 md:h-16 px-8 md:px-12 border-[#4F8EF7] bg-transparent hover:bg-[#4F8EF7]/5 text-[#4F8EF7] font-bold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm w-full transition-all">
+              <Button variant="outline" className="h-14 md:h-16 px-8 md:px-12 border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm w-full transition-all">
                 {t.landing.hero.accessBtn}
               </Button>
             </Link>
           </div>
 
           {/* Stats Sub-section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 pt-16 md:pt-24 max-w-5xl mx-auto divide-y md:divide-y-0 md:divide-x divide-[#222840]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 pt-16 md:pt-24 max-w-5xl mx-auto divide-y md:divide-y-0 md:divide-x divide-slate-200">
             <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
             <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
             <StatItem value={t.landing.stats.acc} label={t.landing.stats.accLabel} />
@@ -226,26 +195,14 @@ export default function LandingPage() {
       <section className="py-24 md:py-40 px-6 md:px-8 bg-[#F8FAFC]">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-            <ModuleCard 
-              icon={Handshake} 
-              title={t.landing.modules.deals.title} 
-              desc={t.landing.modules.deals.desc} 
-            />
-            <ModuleCard 
-              icon={ShieldCheck} 
-              title={t.landing.modules.compliance.title} 
-              desc={t.landing.modules.compliance.desc} 
-            />
-            <ModuleCard 
-              icon={Wallet} 
-              title={t.landing.modules.escrow.title} 
-              desc={t.landing.modules.escrow.desc} 
-            />
-            <ModuleCard 
-              icon={Store} 
-              title={t.landing.modules.market.title} 
-              desc={t.landing.modules.market.desc} 
-            />
+            {solutionItems.map((item, idx) => (
+              <ModuleCard 
+                key={idx}
+                icon={item.icon} 
+                title={item.title} 
+                desc={item.desc} 
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -291,18 +248,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="space-y-6 text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
-              <div className="h-10 w-10 relative">
-                {arkhaLogo && (
-                  <Image 
-                    src={arkhaLogo.imageUrl} 
-                    alt="ARKHA Logo" 
-                    width={40} 
-                    height={40} 
-                    className="object-contain"
-                    data-ai-hint={arkhaLogo.imageHint}
-                  />
-                )}
-              </div>
+              <Zap className="h-8 w-8 text-[#4F8EF7]" />
               <span className="text-2xl font-bold uppercase tracking-tighter">arkha.</span>
             </div>
             <div className="space-y-2">
@@ -403,7 +349,7 @@ function StatItem({ value, label }: { value: string, label: string }) {
   return (
     <div className="text-center py-8 md:py-0 md:px-8 space-y-3 md:space-y-4 flex-1">
       <p className="font-data text-[40px] md:text-[64px] font-bold text-[#4F8EF7] leading-none tracking-tighter">{value}</p>
-      <p className="text-[10px] md:text-[12px] font-bold text-[#9CA3AF] uppercase tracking-[3px] md:tracking-[4px] px-4 md:px-0">{label}</p>
+      <p className="text-[10px] md:text-[12px] font-bold text-[#64748B] uppercase tracking-[3px] md:tracking-[4px] px-4 md:px-0">{label}</p>
     </div>
   );
 }
