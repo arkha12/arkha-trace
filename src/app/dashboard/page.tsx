@@ -1,6 +1,8 @@
+
 'use client';
 
 import React, { useState, memo, useMemo, useEffect } from 'react';
+import Image from 'next/image';
 import { useUser, useFirebase, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { doc, collection, collectionGroup } from 'firebase/firestore';
@@ -32,6 +34,7 @@ import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/s
 import { useLanguage } from '@/components/language-context';
 import { DealWizard } from '@/components/deal-wizard';
 import { useRouter } from 'next/navigation';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive }: any) {
   return (
@@ -105,6 +108,8 @@ export default function ArkhaDashboard() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
 
+  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
+
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
@@ -132,7 +137,6 @@ export default function ArkhaDashboard() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // For demo purposes, we still use anonymous sign in but UI looks like email
     initiateAnonymousSignIn(auth);
   };
 
@@ -179,17 +183,23 @@ export default function ArkhaDashboard() {
     );
   }
 
-  // Auth Layout Component (Split Screen)
   const AuthLayout = ({ children, isRegister }: { children: React.ReactNode, isRegister?: boolean }) => (
     <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
-      {/* Left Side: Branding */}
       <div className="hidden lg:flex w-1/2 bg-[#0C0E14] relative flex-col items-center justify-center p-12 overflow-hidden">
         <div className="absolute inset-0 bg-grid-industrial opacity-20" />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent" />
         
         <div className="relative z-10 text-center space-y-10 max-w-md">
-          <div className="h-20 w-20 bg-primary rounded-2xl flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(79,142,247,0.3)] animate-pulse">
-            <Zap className="h-10 w-10 text-white" />
+          <div className="h-32 w-32 relative mx-auto drop-shadow-[0_0_25px_rgba(79,142,247,0.4)] animate-pulse">
+            {arkhaLogo && (
+              <Image 
+                src={arkhaLogo.imageUrl} 
+                alt="ARKHA Logo" 
+                fill
+                className="object-contain"
+                data-ai-hint={arkhaLogo.imageHint}
+              />
+            )}
           </div>
           <div className="space-y-4">
             <h1 className="text-[64px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
@@ -210,7 +220,6 @@ export default function ArkhaDashboard() {
         </div>
       </div>
 
-      {/* Right Side: Form */}
       <div className="flex-1 flex items-center justify-center p-8 md:p-16 overflow-y-auto">
         <div className="max-w-md w-full space-y-10">
           {children}

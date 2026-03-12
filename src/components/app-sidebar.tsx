@@ -1,8 +1,9 @@
+
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { 
-  Zap, 
   LayoutDashboard, 
   Handshake, 
   Store, 
@@ -38,6 +39,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/components/language-context';
 import { useTheme } from '@/components/theme-context';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function AppSidebar() {
   const { user } = useUser();
@@ -45,6 +47,8 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { language, setLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+
+  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
 
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
@@ -65,8 +69,17 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))]">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-[#4F8EF7] rounded-md flex items-center justify-center shadow-[0_0_15px_rgba(79,142,247,0.3)]">
-            <Zap className="h-5 w-5 text-white" />
+          <div className="h-8 w-8 relative flex items-center justify-center">
+            {arkhaLogo && (
+              <Image 
+                src={arkhaLogo.imageUrl} 
+                alt="ARKHA Logo" 
+                width={32} 
+                height={32} 
+                className="object-contain"
+                data-ai-hint={arkhaLogo.imageHint}
+              />
+            )}
           </div>
           <span className="text-xl font-extrabold tracking-tighter text-[hsl(var(--foreground))] group-data-[collapsible=icon]:hidden uppercase">
             arkha.

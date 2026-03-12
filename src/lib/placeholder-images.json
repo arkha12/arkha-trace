@@ -17,6 +17,12 @@
       "description": "Industrial container ship at sea",
       "imageUrl": "https://images.unsplash.com/photo-1542708993627-b6e5bbae43c4?q=80&w=1920&auto=format&fit=crop",
       "imageHint": "container ship"
+    },
+    {
+      "id": "arkha-logo",
+      "description": "ARKHA 3D Isometric Logo",
+      "imageUrl": "https://picsum.photos/seed/arkha-logo-3d/400/400",
+      "imageHint": "3d blue cube"
     }
   ]
 }

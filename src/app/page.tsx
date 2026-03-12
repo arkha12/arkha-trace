@@ -1,10 +1,10 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import { 
-  Zap, 
   Handshake, 
   ShieldCheck, 
   Wallet, 
@@ -43,6 +43,7 @@ export default function LandingPage() {
   const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const heroImage = PlaceHolderImages.find(img => img.id === 'landing-hero');
+  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,7 +63,7 @@ export default function LandingPage() {
   const platformItems = [
     { icon: LayoutDashboard, title: t.sidebar?.control || "Centro de Control", desc: t.dashboard?.liveHistoryDesc || "Dashboard en tiempo real" },
     { icon: FileSearch, title: t.sidebar?.audit || "Auditoría Universal", desc: t.audit?.subtitle || "Historial completo de operaciones" },
-    { icon: Zap, title: t.sidebar?.agent || "Agente de Cumplimiento", desc: t.compliance?.subtitle || "Análisis técnico automatizado" },
+    { icon: ShieldCheck, title: t.sidebar?.agent || "Agente de Cumplimiento", desc: t.compliance?.subtitle || "Análisis técnico automatizado" },
   ];
 
   return (
@@ -76,8 +77,17 @@ export default function LandingPage() {
           : "bg-transparent"
       )}>
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-[#4F8EF7] rounded-lg flex items-center justify-center shadow-[0_4px_15px_rgba(79,142,247,0.3)]">
-            <Zap className="h-5 w-5 text-white" />
+          <div className="h-9 w-9 relative">
+            {arkhaLogo && (
+              <Image 
+                src={arkhaLogo.imageUrl} 
+                alt="ARKHA Logo" 
+                width={36} 
+                height={36} 
+                className="object-contain"
+                data-ai-hint={arkhaLogo.imageHint}
+              />
+            )}
           </div>
           <span className="text-xl font-extrabold tracking-tighter uppercase text-[#0F172A]">arkha.</span>
         </div>
@@ -114,7 +124,18 @@ export default function LandingPage() {
               <SheetContent side="right" className="w-[300px] bg-white p-0">
                 <SheetHeader className="p-6 border-b border-slate-100">
                   <SheetTitle className="flex items-center gap-3">
-                    <Zap className="h-5 w-5 text-[#4F8EF7]" />
+                    <div className="h-8 w-8 relative">
+                      {arkhaLogo && (
+                        <Image 
+                          src={arkhaLogo.imageUrl} 
+                          alt="ARKHA Logo" 
+                          width={32} 
+                          height={32} 
+                          className="object-contain"
+                          data-ai-hint={arkhaLogo.imageHint}
+                        />
+                      )}
+                    </div>
                     <span className="text-xl font-extrabold tracking-tighter uppercase">arkha.</span>
                   </SheetTitle>
                 </SheetHeader>
@@ -137,7 +158,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 px-6 md:px-8 overflow-hidden">
+      <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 px-6 md:px-8 overflow-hidden bg-[#0C0E14]">
         <div className="absolute inset-0 z-0 pointer-events-none">
           {heroImage && (
             <Image 
@@ -145,12 +166,11 @@ export default function LandingPage() {
               alt={heroImage.description}
               fill
               priority
-              className="object-cover opacity-[0.08] grayscale"
+              className="object-cover opacity-[0.12]"
               data-ai-hint={heroImage.imageHint}
             />
           )}
-          <div className="absolute inset-0 bg-white/60" />
-          <div className="absolute inset-0 bg-grid-industrial-light opacity-40" />
+          <div className="absolute inset-0 bg-grid-industrial opacity-20" />
         </div>
 
         <div className="max-w-7xl mx-auto text-center space-y-8 md:space-y-12 relative z-10">
@@ -159,11 +179,11 @@ export default function LandingPage() {
             <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-[2px] md:tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
-          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-[#0F172A] animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-white animate-in fade-in slide-in-from-bottom-6 duration-700 uppercase">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[16px] md:text-[20px] text-[#64748B] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 px-4 md:px-0">
+          <p className="text-[16px] md:text-[20px] text-[#9CA3AF] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 px-4 md:px-0">
             {t.landing.hero.subtitle}
           </p>
 
@@ -181,7 +201,7 @@ export default function LandingPage() {
           </div>
 
           {/* Stats Sub-section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 pt-16 md:pt-24 max-w-5xl mx-auto divide-y md:divide-y-0 md:divide-x divide-slate-200">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 pt-16 md:pt-24 max-w-5xl mx-auto divide-y md:divide-y-0 md:divide-x divide-[#222840]">
             <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
             <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
             <StatItem value={t.landing.stats.acc} label={t.landing.stats.accLabel} />
@@ -271,7 +291,18 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="space-y-6 text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
-              <Zap className="h-6 w-6 text-[#4F8EF7]" />
+              <div className="h-10 w-10 relative">
+                {arkhaLogo && (
+                  <Image 
+                    src={arkhaLogo.imageUrl} 
+                    alt="ARKHA Logo" 
+                    width={40} 
+                    height={40} 
+                    className="object-contain"
+                    data-ai-hint={arkhaLogo.imageHint}
+                  />
+                )}
+              </div>
               <span className="text-2xl font-bold uppercase tracking-tighter">arkha.</span>
             </div>
             <div className="space-y-2">
@@ -372,7 +403,7 @@ function StatItem({ value, label }: { value: string, label: string }) {
   return (
     <div className="text-center py-8 md:py-0 md:px-8 space-y-3 md:space-y-4 flex-1">
       <p className="font-data text-[40px] md:text-[64px] font-bold text-[#4F8EF7] leading-none tracking-tighter">{value}</p>
-      <p className="text-[10px] md:text-[12px] font-bold text-[#64748B] uppercase tracking-[3px] md:tracking-[4px] px-4 md:px-0">{label}</p>
+      <p className="text-[10px] md:text-[12px] font-bold text-[#9CA3AF] uppercase tracking-[3px] md:tracking-[4px] px-4 md:px-0">{label}</p>
     </div>
   );
 }
