@@ -24,7 +24,7 @@ export default function LandingPage() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'landing-hero');
 
   return (
-    <div className="min-h-screen bg-[#060608] text-white selection:bg-primary/30 font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-[hsl(var(--bg-canvas))] text-[hsl(var(--foreground))] selection:bg-primary/30 font-sans overflow-x-hidden">
       {/* Background Hero Image with Overlay */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         {heroImage && (
@@ -32,25 +32,25 @@ export default function LandingPage() {
             src={heroImage.imageUrl} 
             alt={heroImage.description}
             fill
-            className="object-cover opacity-15 grayscale brightness-50"
+            className="object-cover opacity-10 grayscale contrast-125"
             data-ai-hint={heroImage.imageHint}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/90 via-[#060608]/40 to-[#060608]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--bg-canvas))]/80 via-transparent to-[hsl(var(--bg-canvas))]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:64px_64px]" />
       </div>
 
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-[#060608]/60 backdrop-blur-xl border-b border-white/5">
+      <nav className="fixed top-0 w-full z-50 bg-white/60 backdrop-blur-xl border-b border-[hsl(var(--border-subtle))]">
         <div className="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 bg-primary rounded-lg flex items-center justify-center shadow-[0_0_20px_rgba(79,142,247,0.4)]">
+            <div className="h-9 w-9 bg-primary rounded-lg flex items-center justify-center shadow-[0_4px_15px_rgba(79,142,247,0.3)]">
               <Zap className="h-6 w-6 text-white" />
             </div>
-            <span className="text-2xl font-extrabold tracking-tighter uppercase">arkha.</span>
+            <span className="text-2xl font-extrabold tracking-tighter uppercase text-[hsl(var(--foreground))]">arkha.</span>
           </div>
           <Link href="/dashboard">
-            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest hover:bg-white/5 px-6">
+            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest hover:bg-black/5 px-6">
               {t.landing.hero.accessBtn}
             </Button>
           </Link>
@@ -60,16 +60,16 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="relative pt-48 pb-20 px-8">
         <div className="max-w-7xl mx-auto text-center space-y-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-primary border border-primary/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-primary text-white border border-primary/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="h-1.5 w-1.5 bg-white rounded-full animate-pulse" />
-            <span className="text-[10px] font-bold text-white uppercase tracking-[3px]">{t.landing.hero.badge}</span>
+            <span className="text-[10px] font-bold uppercase tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
-          <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto text-[hsl(var(--foreground))] animate-in fade-in slide-in-from-bottom-6 duration-700">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[18px] md:text-[20px] text-[#9CA3AF] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <p className="text-[18px] md:text-[20px] text-[hsl(var(--text-secondary))] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
             {t.landing.hero.subtitle}
           </p>
 
@@ -80,7 +80,7 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="/dashboard">
-              <Button variant="outline" className="h-16 px-12 border-white bg-white/5 hover:bg-white/10 text-white font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all hover:border-primary/40">
+              <Button variant="outline" className="h-16 px-12 border-[hsl(var(--border-strong))] bg-white hover:bg-white/50 text-[hsl(var(--foreground))] font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all hover:border-primary/40">
                 {t.landing.hero.accessBtn}
               </Button>
             </Link>
@@ -89,23 +89,23 @@ export default function LandingPage() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-24 px-8 border-y border-white/5 bg-black/20">
+      <section className="py-24 px-8 border-y border-[hsl(var(--border-subtle))] bg-white/40">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 md:gap-0">
           <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
-          <div className="hidden md:block h-24 w-[1px] bg-white/10" />
+          <div className="hidden md:block h-24 w-[1px] bg-[hsl(var(--border-default))]" />
           <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
-          <div className="hidden md:block h-24 w-[1px] bg-white/10" />
+          <div className="hidden md:block h-24 w-[1px] bg-[hsl(var(--border-default))]" />
           <StatItem value={t.landing.stats.acc} label={t.landing.stats.accLabel} />
         </div>
       </section>
 
       {/* Problem Section */}
-      <section className="py-40 px-8 bg-[#0C0E14] relative">
+      <section className="py-40 px-8 bg-[#F9FAFB] relative">
         <div className="max-w-5xl mx-auto text-center space-y-12">
           <div className="inline-flex items-center gap-3 text-primary uppercase font-bold tracking-[4px] text-xs">
             <Target className="h-4 w-4" /> {t.landing.problem.title}
           </div>
-          <h2 className="text-[32px] md:text-[52px] font-extrabold text-white leading-tight tracking-tighter uppercase max-w-4xl mx-auto">
+          <h2 className="text-[32px] md:text-[52px] font-extrabold text-[hsl(var(--foreground))] leading-tight tracking-tighter uppercase max-w-4xl mx-auto">
             {t.landing.problem.text}
           </h2>
           <div className="h-1 w-24 bg-primary/40 mx-auto mt-12" />
@@ -141,10 +141,10 @@ export default function LandingPage() {
       </section>
 
       {/* For Whom Section */}
-      <section className="py-40 px-8 border-t border-white/5 bg-white/[0.01]">
+      <section className="py-40 px-8 border-t border-[hsl(var(--border-subtle))] bg-white">
         <div className="max-w-7xl mx-auto space-y-20">
           <div className="text-center">
-            <h2 className="text-[32px] font-extrabold uppercase tracking-tighter text-white">{t.landing.forWhom.title}</h2>
+            <h2 className="text-[32px] font-extrabold uppercase tracking-tighter text-[hsl(var(--foreground))]">{t.landing.forWhom.title}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             <PersonaCard icon={Building2} text={t.landing.forWhom.card1} />
@@ -175,7 +175,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-24 px-8 border-t border-white/5 bg-[#060608]">
+      <footer className="py-24 px-8 border-t border-[hsl(var(--border-subtle))] bg-[#F9FAFB]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="space-y-6 text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
@@ -183,17 +183,17 @@ export default function LandingPage() {
               <span className="text-2xl font-bold uppercase tracking-tighter">arkha.</span>
             </div>
             <div className="space-y-2">
-              <p className="text-[11px] font-bold text-white/40 uppercase tracking-[3px]">
+              <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[3px]">
                 ARKHA INDUSTRIAL TECHNOLOGIES © 2026
               </p>
-              <p className="text-[10px] font-medium text-white/20 uppercase tracking-[2px]">
+              <p className="text-[10px] font-medium text-[hsl(var(--text-muted))] uppercase tracking-[2px]">
                 Built in Tijuana, MX — Silicon Valley Level Infra
               </p>
             </div>
           </div>
           <div className="flex flex-col items-center md:items-end gap-6">
-            <p className="text-[13px] font-bold text-white/60 tracking-widest">arkha.lat</p>
-            <Link href="mailto:hugo.ontiveros@arkha.lat" className="text-[12px] font-bold text-white/40 hover:text-primary uppercase tracking-[2px] flex items-center gap-3 transition-colors">
+            <p className="text-[13px] font-bold text-[hsl(var(--text-secondary))] tracking-widest">arkha.lat</p>
+            <Link href="mailto:hugo.ontiveros@arkha.lat" className="text-[12px] font-bold text-[hsl(var(--text-secondary))] hover:text-primary uppercase tracking-[2px] flex items-center gap-3 transition-colors">
               <Mail className="h-4 w-4" /> hugo.ontiveros@arkha.lat
             </Link>
           </div>
@@ -207,21 +207,21 @@ function StatItem({ value, label }: { value: string, label: string }) {
   return (
     <div className="text-center space-y-4 flex-1">
       <p className="font-data text-[48px] md:text-[64px] font-bold text-primary leading-none tracking-tighter">{value}</p>
-      <p className="text-[11px] md:text-[12px] font-bold text-white/40 uppercase tracking-[4px] px-4">{label}</p>
+      <p className="text-[11px] md:text-[12px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[4px] px-4">{label}</p>
     </div>
   );
 }
 
 function ModuleCard({ icon: Icon, title, desc }: any) {
   return (
-    <div className="p-8 md:p-12 rounded-[40px] border border-[#222840] bg-[#111520] hover:border-primary/30 transition-all group flex flex-col h-full hover:bg-[#151b2a] shadow-xl hover:shadow-primary/5">
-      <div className="h-16 w-16 rounded-2xl bg-white/5 flex items-center justify-center mb-10 border border-white/10 group-hover:bg-primary group-hover:border-primary group-hover:shadow-[0_0_30px_rgba(79,142,247,0.4)] transition-all duration-500">
-        <Icon className="h-8 w-8 text-white transition-colors" />
+    <div className="p-8 md:p-12 rounded-[40px] border border-[hsl(var(--border-default))] bg-white shadow-linear hover:border-primary/30 transition-all group flex flex-col h-full hover:bg-[hsl(var(--bg-input))] hover:shadow-xl">
+      <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-10 border border-primary/20 group-hover:bg-primary group-hover:border-primary transition-all duration-500">
+        <Icon className="h-8 w-8 text-primary group-hover:text-white transition-colors" />
       </div>
-      <h3 className="text-[28px] font-bold uppercase tracking-tight mb-6 group-hover:text-primary transition-colors">
+      <h3 className="text-[28px] font-bold uppercase tracking-tight mb-6 group-hover:text-primary transition-colors text-[hsl(var(--foreground))]">
         {title}
       </h3>
-      <p className="text-[15px] md:text-[17px] text-white/40 leading-relaxed font-medium group-hover:text-white/60 transition-colors">
+      <p className="text-[15px] md:text-[17px] text-[hsl(var(--text-secondary))] leading-relaxed font-medium transition-colors">
         {desc}
       </p>
     </div>
@@ -230,9 +230,9 @@ function ModuleCard({ icon: Icon, title, desc }: any) {
 
 function PersonaCard({ icon: Icon, text }: { icon: any, text: string }) {
   return (
-    <div className="p-10 rounded-3xl bg-white/[0.03] border border-white/5 flex flex-col items-center text-center gap-6 group hover:bg-white/[0.05] transition-all">
+    <div className="p-10 rounded-3xl bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-subtle))] flex flex-col items-center text-center gap-6 group hover:bg-white hover:shadow-linear transition-all">
       <Icon className="h-10 w-10 text-primary opacity-60 group-hover:opacity-100 transition-all" />
-      <p className="text-[15px] font-bold uppercase tracking-widest text-white/70 group-hover:text-white">{text}</p>
+      <p className="text-[15px] font-bold uppercase tracking-widest text-[hsl(var(--text-secondary))] group-hover:text-[hsl(var(--foreground))]">{text}</p>
     </div>
   );
 }
