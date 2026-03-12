@@ -44,7 +44,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#060608] text-[#FFFFFF] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-[#0C0E14] text-[#FFFFFF] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
       
       {/* Hero Section */}
       <section className="relative min-h-[900px] flex flex-col items-center justify-center pt-24 px-8 overflow-hidden">
@@ -60,7 +60,7 @@ export default function LandingPage() {
               data-ai-hint={heroImage.imageHint}
             />
           )}
-          <div className="absolute inset-0 bg-[#060608]/80" />
+          <div className="absolute inset-0 bg-[#0C0E14]/80" />
           <div className="absolute inset-0 bg-grid-industrial opacity-30" />
         </div>
 
@@ -68,7 +68,7 @@ export default function LandingPage() {
         <nav className={cn(
           "fixed top-0 w-full z-50 h-16 px-8 md:px-12 flex items-center justify-between transition-all duration-300",
           isScrolled 
-            ? "bg-[#060608]/90 backdrop-blur-xl border-b border-[#222840]" 
+            ? "bg-[#0C0E14]/90 backdrop-blur-xl border-b border-[#222840]" 
             : "bg-transparent"
         )}>
           <div className="flex items-center gap-3">
@@ -173,7 +173,7 @@ export default function LandingPage() {
       </section>
 
       {/* Modules Grid */}
-      <section className="py-40 px-8 bg-[#060608]">
+      <section className="py-40 px-8 bg-[#0C0E14]">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             <ModuleCard 
@@ -235,7 +235,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-24 px-8 border-t border-[#222840] bg-[#060608]">
+      <footer className="py-24 px-8 border-t border-[#222840] bg-[#0C0E14]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="space-y-6 text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
