@@ -185,42 +185,39 @@ export default function ArkhaDashboard() {
 
   const AuthLayout = ({ children, isRegister }: { children: React.ReactNode, isRegister?: boolean }) => (
     <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
-      <div className="hidden lg:flex w-1/2 bg-[#0C0E14] relative flex-col items-center justify-center p-12 overflow-hidden">
+      {/* Panel Izquierdo: Branding Core */}
+      <div className="hidden lg:flex w-1/2 bg-[#060608] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-[#222840]/30">
         <div className="absolute inset-0 bg-grid-industrial opacity-20" />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent" />
         
-        <div className="relative z-10 text-center space-y-10 max-w-md">
-          <div className="h-32 w-32 relative mx-auto drop-shadow-[0_0_25px_rgba(79,142,247,0.4)] animate-pulse">
-            {arkhaLogo && (
-              <Image 
-                src={arkhaLogo.imageUrl} 
-                alt="ARKHA Logo" 
-                fill
-                className="object-contain"
-                data-ai-hint={arkhaLogo.imageHint}
-              />
-            )}
-          </div>
-          <div className="space-y-4">
-            <h1 className="text-[64px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
-            <p className="text-slate-400 font-bold uppercase tracking-[4px] text-[12px] leading-relaxed">
-              {t.common.tagline}
-            </p>
+        <div className="relative z-10 text-center space-y-12 max-w-md">
+          <div className="space-y-6">
+            <div className="h-20 w-20 relative mx-auto drop-shadow-[0_0_20px_rgba(79,142,247,0.3)]">
+              <Zap className="h-full w-full text-primary fill-primary animate-pulse" />
+            </div>
+            <div className="space-y-4">
+              <h1 className="text-[72px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
+              <p className="text-slate-400 font-bold uppercase tracking-[4px] text-[11px] leading-relaxed max-w-[280px] mx-auto">
+                {t.common.tagline}
+              </p>
+            </div>
           </div>
         </div>
         
-        <div className="absolute bottom-12 left-12 right-12 flex justify-between items-end border-t border-white/10 pt-8">
-          <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Global Terminal</p>
-            <p className="text-[11px] font-bold text-white uppercase tracking-wider">v2.5 Nucleus</p>
+        <div className="absolute bottom-12 left-12 right-12 flex justify-between items-center border-t border-white/5 pt-8">
+          <div className="space-y-1">
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[3px]">GLOBAL TERMINAL</p>
+            <p className="text-[11px] font-black text-primary uppercase tracking-widest">V2.5 NUCLEUS</p>
           </div>
-          <div className="h-1 w-32 bg-primary/20 rounded-full overflow-hidden">
-            <div className="h-full bg-primary w-2/3" />
+          <div className="flex gap-1">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className={`h-1 w-4 rounded-full ${i <= 3 ? 'bg-primary' : 'bg-white/10'}`} />
+            ))}
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-8 md:p-16 overflow-y-auto">
+      {/* Panel Derecho: Formularios */}
+      <div className="flex-1 flex items-center justify-center p-8 md:p-16 overflow-y-auto bg-white">
         <div className="max-w-md w-full space-y-10">
           {children}
         </div>
@@ -266,7 +263,7 @@ export default function ArkhaDashboard() {
             <div className="text-center pt-4">
               <button 
                 onClick={() => setAuthMode('REGISTER')}
-                className="text-[11px] font-bold text-slate-400 hover:text-primary uppercase tracking-widest transition-colors"
+                className="text-[11px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
               >
                 {t.auth.login.noAccount}
               </button>
@@ -325,7 +322,7 @@ export default function ArkhaDashboard() {
             <div className="text-center pt-4">
               <button 
                 onClick={() => setAuthMode('LOGIN')}
-                className="text-[11px] font-bold text-slate-400 hover:text-primary uppercase tracking-widest transition-colors"
+                className="text-[11px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
               >
                 {t.auth.register.hasAccount}
               </button>
