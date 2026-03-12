@@ -7,8 +7,8 @@ service cloud.firestore {
     }
 
     function getUserOrgId() {
-      let profile = get(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
-      return profile != null ? profile.data.orgId : null;
+      let profilePath = /databases/$(database)/documents/userProfiles/$(request.auth.uid);
+      return exists(profilePath) ? get(profilePath).data.orgId : null;
     }
 
     match /userProfiles/{userId} {
@@ -20,12 +20,6 @@ service cloud.firestore {
       allow create: if isSignedIn();
       // Permitimos leer/escribir si es su propia organización o si es el nodo global de proveedores para el demo
       allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
-      
-      match /listings/{listingId} {
-        allow read: if isSignedIn();
-        // El seed necesita escribir en org_arkha_suppliers
-        allow write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
-      }
       
       match /deals/{dealId} {
         allow read, write: if isSignedIn() && (
