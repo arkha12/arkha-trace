@@ -78,6 +78,12 @@
   background-size: 64px 64px;
 }
 
+.bg-grid-industrial-light {
+  background-image: linear-gradient(to right, #E2E8F0 1px, transparent 1px),
+                    linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { 

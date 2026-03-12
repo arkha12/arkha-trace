@@ -44,7 +44,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0C0E14] text-[#FFFFFF] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
       
       {/* Hero Section */}
       <section className="relative min-h-[900px] flex flex-col items-center justify-center pt-24 px-8 overflow-hidden">
@@ -56,26 +56,26 @@ export default function LandingPage() {
               src={heroImage.imageUrl} 
               alt={heroImage.description}
               fill
-              className="object-cover opacity-[0.12] grayscale contrast-125"
+              className="object-cover opacity-[0.08] grayscale"
               data-ai-hint={heroImage.imageHint}
             />
           )}
-          <div className="absolute inset-0 bg-[#0C0E14]/80" />
-          <div className="absolute inset-0 bg-grid-industrial opacity-30" />
+          <div className="absolute inset-0 bg-white/60" />
+          <div className="absolute inset-0 bg-grid-industrial-light opacity-40" />
         </div>
 
         {/* Navigation */}
         <nav className={cn(
           "fixed top-0 w-full z-50 h-16 px-8 md:px-12 flex items-center justify-between transition-all duration-300",
           isScrolled 
-            ? "bg-[#0C0E14]/90 backdrop-blur-xl border-b border-[#222840]" 
+            ? "bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm" 
             : "bg-transparent"
         )}>
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 bg-[#4F8EF7] rounded-lg flex items-center justify-center shadow-[0_4px_15px_rgba(79,142,247,0.3)]">
               <Zap className="h-5 w-5 text-white" />
             </div>
-            <span className="text-xl font-extrabold tracking-tighter uppercase text-white">arkha.</span>
+            <span className="text-xl font-extrabold tracking-tighter uppercase text-[#0F172A]">arkha.</span>
           </div>
 
           <div className="hidden md:flex items-center gap-8">
@@ -108,12 +108,12 @@ export default function LandingPage() {
 
           <div className="flex items-center gap-4">
             <Link href="mailto:hugo.ontiveros@arkha.lat" className="hidden sm:block">
-              <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest text-[#E8EAF0] hover:bg-white/10 border border-white/20 px-6 h-10">
+              <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-widest text-[#64748B] hover:bg-slate-100 border border-slate-200 px-6 h-10">
                 {t.landing?.hero?.demoBtn?.split(' ')[0] || "Solicitar Demo"}
               </Button>
             </Link>
             <Link href="/dashboard">
-              <Button className="bg-[#4F8EF7] hover:bg-[#4F8EF7]/90 text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg">
+              <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg">
                 {t.nav?.login?.split(' ')[0] || "Acceder"}
               </Button>
             </Link>
@@ -122,27 +122,27 @@ export default function LandingPage() {
 
         {/* Hero Content */}
         <div className="max-w-7xl mx-auto text-center space-y-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-[#4F8EF7] text-white border border-[#4F8EF7]/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-[#4F8EF7] text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="h-1.5 w-1.5 bg-white rounded-full animate-pulse" />
             <span className="text-[10px] font-bold uppercase tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
-          <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto text-white animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <h1 className="text-[52px] md:text-[84px] font-extrabold tracking-tighter leading-[0.95] max-w-5xl mx-auto text-[#0F172A] animate-in fade-in slide-in-from-bottom-6 duration-700">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[18px] md:text-[20px] text-[#9CA3AF] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <p className="text-[18px] md:text-[20px] text-[#64748B] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000">
             {t.landing.hero.subtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-6 justify-center pt-8 animate-in fade-in slide-in-from-bottom-10 duration-1000">
             <Link href="mailto:hugo.ontiveros@arkha.lat">
-              <Button className="h-16 px-12 bg-[#4F8EF7] hover:bg-[#4F8EF7]/90 text-white font-extrabold rounded-2xl uppercase tracking-[3px] text-sm shadow-[0_20px_50px_rgba(79,142,247,0.3)] w-full sm:w-auto transition-all hover:scale-105 active:scale-95">
+              <Button className="h-16 px-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-extrabold rounded-2xl uppercase tracking-[3px] text-sm shadow-[0_20px_50px_rgba(79,142,247,0.25)] w-full sm:w-auto transition-all hover:scale-105 active:scale-95">
                 {t.landing.hero.demoBtn}
               </Button>
             </Link>
             <Link href="/dashboard">
-              <Button variant="outline" className="h-16 px-12 border-[#4F8EF7] bg-transparent hover:bg-[#4F8EF7]/10 text-[#4F8EF7] font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all">
+              <Button variant="outline" className="h-16 px-12 border-[#4F8EF7] bg-transparent hover:bg-[#4F8EF7]/5 text-[#4F8EF7] font-bold rounded-2xl uppercase tracking-[3px] text-sm w-full sm:w-auto transition-all">
                 {t.landing.hero.accessBtn}
               </Button>
             </Link>
@@ -151,29 +151,29 @@ export default function LandingPage() {
           {/* Stats Sub-section */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-24 max-w-5xl mx-auto">
             <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
-            <div className="hidden md:block h-24 w-[1px] bg-[#222840] place-self-center" />
+            <div className="hidden md:block h-24 w-[1px] bg-slate-200 place-self-center" />
             <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
-            <div className="hidden md:block h-24 w-[1px] bg-[#222840] place-self-center" />
+            <div className="hidden md:block h-24 w-[1px] bg-slate-200 place-self-center" />
             <StatItem value={t.landing.stats.acc} label={t.landing.stats.accLabel} />
           </div>
         </div>
       </section>
 
       {/* Problem Section */}
-      <section className="py-40 px-8 bg-[#0C0E14] relative border-y border-[#222840]">
+      <section className="py-40 px-8 bg-white relative border-y border-slate-100">
         <div className="max-w-5xl mx-auto text-center space-y-12">
           <div className="inline-flex items-center gap-3 text-[#4F8EF7] uppercase font-bold tracking-[4px] text-xs">
             <Target className="h-4 w-4" /> {t.landing.problem.title}
           </div>
-          <h2 className="text-[32px] md:text-[52px] font-extrabold text-white leading-tight tracking-tighter uppercase max-w-4xl mx-auto">
+          <h2 className="text-[32px] md:text-[52px] font-extrabold text-[#0F172A] leading-tight tracking-tighter uppercase max-w-4xl mx-auto">
             {t.landing.problem.text}
           </h2>
-          <div className="h-1 w-24 bg-[#4F8EF7]/40 mx-auto mt-12" />
+          <div className="h-1 w-24 bg-[#4F8EF7]/20 mx-auto mt-12" />
         </div>
       </section>
 
       {/* Modules Grid */}
-      <section className="py-40 px-8 bg-[#0C0E14]">
+      <section className="py-40 px-8 bg-[#F8FAFC]">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             <ModuleCard 
@@ -201,10 +201,10 @@ export default function LandingPage() {
       </section>
 
       {/* For Whom Section */}
-      <section className="py-40 px-8 border-t border-[#222840] bg-[#0C0E14]">
+      <section className="py-40 px-8 border-t border-slate-100 bg-white">
         <div className="max-w-7xl mx-auto space-y-20">
           <div className="text-center">
-            <h2 className="text-[32px] font-extrabold uppercase tracking-tighter text-white">{t.landing.forWhom.title}</h2>
+            <h2 className="text-[32px] font-extrabold uppercase tracking-tighter text-[#0F172A]">{t.landing.forWhom.title}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             <PersonaCard icon={Building2} text={t.landing.forWhom.card1} />
@@ -235,25 +235,25 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-24 px-8 border-t border-[#222840] bg-[#0C0E14]">
+      <footer className="py-24 px-8 bg-[#0F172A] text-white">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="space-y-6 text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
               <Zap className="h-6 w-6 text-[#4F8EF7]" />
-              <span className="text-2xl font-bold uppercase tracking-tighter text-white">arkha.</span>
+              <span className="text-2xl font-bold uppercase tracking-tighter">arkha.</span>
             </div>
             <div className="space-y-2">
-              <p className="text-[11px] font-bold text-[#9CA3AF] uppercase tracking-[3px]">
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[3px]">
                 ARKHA INDUSTRIAL TECHNOLOGIES © 2026
               </p>
-              <p className="text-[10px] font-medium text-[#9CA3AF]/60 uppercase tracking-[2px]">
+              <p className="text-[10px] font-medium text-slate-500 uppercase tracking-[2px]">
                 Built in Tijuana, MX — Silicon Valley Level Infra
               </p>
             </div>
           </div>
           <div className="flex flex-col items-center md:items-end gap-6">
-            <p className="text-[13px] font-bold text-[#9CA3AF] tracking-widest">arkha.lat</p>
-            <Link href="mailto:hugo.ontiveros@arkha.lat" className="text-[12px] font-bold text-[#9CA3AF] hover:text-[#4F8EF7] uppercase tracking-[2px] flex items-center gap-3 transition-colors">
+            <p className="text-[13px] font-bold text-slate-300 tracking-widest">arkha.lat</p>
+            <Link href="mailto:hugo.ontiveros@arkha.lat" className="text-[12px] font-bold text-slate-400 hover:text-[#4F8EF7] uppercase tracking-[2px] flex items-center gap-3 transition-colors">
               <Mail className="h-4 w-4" /> hugo.ontiveros@arkha.lat
             </Link>
           </div>
@@ -268,15 +268,15 @@ function NavDropdown({ label, items }: { label: string, items: any[] }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <div className="flex items-center gap-1.5 cursor-pointer group outline-none">
-          <span className="text-[13px] font-bold uppercase tracking-widest text-[#E8EAF0] group-hover:text-[#4F8EF7] transition-colors">
+          <span className="text-[13px] font-bold uppercase tracking-widest text-[#0F172A] group-hover:text-[#4F8EF7] transition-colors">
             {label}
           </span>
-          <ChevronDown className="h-3.5 w-3.5 text-white/40 group-hover:text-[#4F8EF7] transition-colors" />
+          <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-[#4F8EF7] transition-colors" />
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent 
         align="center" 
-        className="w-80 bg-[#111520] border-[#222840] p-2 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
+        className="w-80 bg-white border-slate-200 p-2 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
       >
         {items.map((item, idx) => (
           <DropdownMenuItem 
@@ -287,24 +287,24 @@ function NavDropdown({ label, items }: { label: string, items: any[] }) {
             {item.href ? (
               <a 
                 href={item.href}
-                className="flex items-start gap-4 p-3 rounded-lg hover:bg-[#161B2E] transition-colors cursor-pointer group/item w-full"
+                className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer group/item w-full"
               >
-                <div className="h-10 w-10 rounded-lg bg-[#161B2E] border border-[#222840] flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
+                <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
                   <item.icon className="h-5 w-5 text-[#4F8EF7]" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[13px] font-bold text-white uppercase tracking-tight">{item.title}</p>
-                  <p className="text-[11px] text-[#9CA3AF] leading-tight font-medium">{item.desc}</p>
+                  <p className="text-[13px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
+                  <p className="text-[11px] text-[#64748B] leading-tight font-medium">{item.desc}</p>
                 </div>
               </a>
             ) : (
-              <div className="flex items-start gap-4 p-3 rounded-lg hover:bg-[#161B2E] transition-colors cursor-default group/item w-full">
-                <div className="h-10 w-10 rounded-lg bg-[#161B2E] border border-[#222840] flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
+              <div className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-default group/item w-full">
+                <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
                   <item.icon className="h-5 w-5 text-[#4F8EF7]" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[13px] font-bold text-white uppercase tracking-tight">{item.title}</p>
-                  <p className="text-[11px] text-[#9CA3AF] leading-tight font-medium">{item.desc}</p>
+                  <p className="text-[13px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
+                  <p className="text-[11px] text-[#64748B] leading-tight font-medium">{item.desc}</p>
                 </div>
               </div>
             )}
@@ -319,21 +319,21 @@ function StatItem({ value, label }: { value: string, label: string }) {
   return (
     <div className="text-center space-y-4 flex-1">
       <p className="font-data text-[48px] md:text-[64px] font-bold text-[#4F8EF7] leading-none tracking-tighter">{value}</p>
-      <p className="text-[11px] md:text-[12px] font-bold text-[#9CA3AF] uppercase tracking-[4px] px-4">{label}</p>
+      <p className="text-[11px] md:text-[12px] font-bold text-[#64748B] uppercase tracking-[4px] px-4">{label}</p>
     </div>
   );
 }
 
 function ModuleCard({ icon: Icon, title, desc }: any) {
   return (
-    <div className="p-10 rounded-3xl border border-[#222840] bg-[#111520] shadow-linear hover:border-[#4F8EF7] transition-all duration-500 group flex flex-col h-full hover:shadow-[0_0_20px_rgba(79,142,247,0.15)]">
+    <div className="p-10 rounded-3xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-xl transition-all duration-500 group flex flex-col h-full">
       <div className="h-16 w-16 rounded-2xl bg-[#4F8EF7]/10 flex items-center justify-center mb-10 border border-[#4F8EF7]/20 group-hover:bg-[#4F8EF7] group-hover:border-[#4F8EF7] transition-all duration-500">
         <Icon className="h-8 w-8 text-[#4F8EF7] group-hover:text-white transition-colors" />
       </div>
-      <h3 className="text-[28px] font-bold uppercase tracking-tight mb-6 group-hover:text-[#4F8EF7] transition-colors text-white">
+      <h3 className="text-[28px] font-bold uppercase tracking-tight mb-6 group-hover:text-[#4F8EF7] transition-colors text-[#0F172A]">
         {title}
       </h3>
-      <p className="text-[15px] md:text-[17px] text-[#9CA3AF] leading-relaxed font-medium transition-colors">
+      <p className="text-[15px] md:text-[17px] text-[#64748B] leading-relaxed font-medium transition-colors">
         {desc}
       </p>
     </div>
@@ -342,9 +342,9 @@ function ModuleCard({ icon: Icon, title, desc }: any) {
 
 function PersonaCard({ icon: Icon, text }: { icon: any, text: string }) {
   return (
-    <div className="p-10 rounded-3xl bg-[#111520] border border-[#222840] flex flex-col items-center text-center gap-6 group hover:bg-[#161B2E] hover:border-[#4F8EF7]/40 transition-all">
+    <div className="p-10 rounded-3xl bg-white border border-[#E2E8F0] flex flex-col items-center text-center gap-6 group hover:border-[#4F8EF7]/40 transition-all shadow-sm">
       <Icon className="h-10 w-10 text-[#4F8EF7] opacity-60 group-hover:opacity-100 transition-all" />
-      <p className="text-[15px] font-bold uppercase tracking-widest text-[#9CA3AF] group-hover:text-white">{text}</p>
+      <p className="text-[15px] font-bold uppercase tracking-widest text-[#64748B] group-hover:text-[#0F172A]">{text}</p>
     </div>
   );
 }
