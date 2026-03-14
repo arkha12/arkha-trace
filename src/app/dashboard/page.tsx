@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, memo, useMemo } from 'react';
+import React, { useState, memo, useMemo, useEffect } from 'react';
 import { useUser, useFirebase, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { doc, collection, collectionGroup } from 'firebase/firestore';
@@ -19,8 +19,7 @@ import {
   Plus,
   FileText,
   AlertTriangle,
-  Activity,
-  CheckCircle
+  Activity
 } from "lucide-react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,11 +27,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { useLanguage } from '@/components/language-context';
 import { DealWizard } from '@/components/deal-wizard';
-import { useRouter } from 'next/navigation';
 
+// Componentes estáticos extraídos para evitar re-renderizados innecesarios
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive }: any) {
   return (
     <Card className="rounded-xl border border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] hover:border-primary transition-all duration-300 group p-6">
@@ -138,18 +137,19 @@ export default function ArkhaDashboard() {
   const { auth, firestore } = useFirebase();
   const { toast } = useToast();
   const { t, language } = useLanguage();
-  const router = useRouter();
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
 
+  // Perfil del usuario
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
   }, [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
+  // Datos para el dashboard (solo si hay perfil)
   const listingsRef = useMemoFirebase(() => {
     if (!user || !profile) return null;
     return collectionGroup(firestore, 'listings');
@@ -180,11 +180,12 @@ export default function ArkhaDashboard() {
     setIsProcessing(true);
 
     const formData = new FormData(e.currentTarget);
-    const orgName = formData.get('orgName') as string;
-    const orgType = formData.get('orgType') as string;
+    const orgName = formData.get('orgName') as string || 'New Organization';
+    const orgType = formData.get('orgType') as string || 'BUYER';
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
 
     try {
+      // 1. Crear Organización
       setDocumentNonBlocking(doc(firestore, 'organizations', orgId), {
         id: orgId,
         name: orgName,
@@ -192,6 +193,7 @@ export default function ArkhaDashboard() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
+      // 2. Crear Perfil de Usuario
       setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'anonymous@arkha.ai',
@@ -202,12 +204,14 @@ export default function ArkhaDashboard() {
 
       toast({ title: t.auth.login.title, description: "ACCESO CONCEDIDO" });
     } catch (error: any) {
+      console.error("Onboarding error:", error);
       toast({ variant: "destructive", title: "ERROR", description: error.message });
     } finally {
       setIsProcessing(false);
     }
   };
 
+  // 1. Pantalla de Carga
   if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
@@ -217,6 +221,7 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // 2. Flujo de Autenticación (Login / Registro inicial)
   if (!user && !isUserLoading) {
     return (
       <AuthLayout tagline={t.common.tagline}>
@@ -235,7 +240,7 @@ export default function ArkhaDashboard() {
               <div className="space-y-2">
                 <div className="flex justify-between items-end px-1">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px]">{t.auth.login.password}</Label>
-                  <Button variant="link" className="h-auto p-0 text-[10px] font-bold uppercase text-primary tracking-wider">¿Olvidaste tu contraseña?</Button>
+                  <Button type="button" variant="link" className="h-auto p-0 text-[10px] font-bold uppercase text-primary tracking-wider">¿Olvidaste tu contraseña?</Button>
                 </div>
                 <Input type="password" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
               </div>
@@ -254,6 +259,7 @@ export default function ArkhaDashboard() {
 
             <div className="text-center pt-4">
               <button 
+                type="button"
                 onClick={() => setAuthMode('REGISTER')}
                 className="text-[11px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
               >
@@ -290,22 +296,6 @@ export default function ArkhaDashboard() {
                 <Input type="password" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.profile}</Label>
-                <Select name="orgType" defaultValue="BUYER">
-                  <SelectTrigger className="h-11 border-slate-200 focus:ring-primary rounded-lg font-bold">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-slate-200">
-                    <SelectItem value="BUYER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.buyer}</SelectItem>
-                    <SelectItem value="IMPORTER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.importer}</SelectItem>
-                    <SelectItem value="SUPPLIER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.supplier}</SelectItem>
-                    <SelectItem value="BROKER" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.broker}</SelectItem>
-                    <SelectItem value="DISTRIBUTOR" className="font-bold uppercase text-xs py-3">{t.auth.register.profiles.distributor}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
               <Button type="submit" className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg mt-4 active:scale-95 transition-all">
                 {t.auth.register.btn}
               </Button>
@@ -313,6 +303,7 @@ export default function ArkhaDashboard() {
 
             <div className="text-center pt-4">
               <button 
+                type="button"
                 onClick={() => setAuthMode('LOGIN')}
                 className="text-[11px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
               >
@@ -325,12 +316,13 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // 3. Flujo de Onboarding (Si el usuario existe pero no tiene perfil ARKHA)
   if (user && !isProfileLoading && !profile) {
     return (
       <AuthLayout tagline={t.common.tagline}>
         <div className="space-y-3">
           <h2 className="text-[32px] font-extrabold text-[#0C0E14] tracking-tighter uppercase leading-none">{t.auth.register.title}</h2>
-          <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">{t.auth.register.subtitle}</p>
+          <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">PASO FINAL: CONFIGURACIÓN DE NODO</p>
         </div>
 
         <form onSubmit={handleOnboarding} className="space-y-8">
@@ -361,6 +353,7 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // 4. Dashboard Principal
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
@@ -372,7 +365,6 @@ export default function ArkhaDashboard() {
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
                 <div className="space-y-4">
                   <div className="flex items-center gap-6">
-                    <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-primary mt-1" />
                     <h1 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] tracking-tighter uppercase leading-none">{t.dashboard.title}</h1>
                     <div className="flex items-center gap-2 px-4 py-1.5 bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.2)] rounded-full">
                       <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />

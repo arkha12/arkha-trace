@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { runComplianceAudit, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +26,47 @@ import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/language-context';
 
 type AuditStatus = 'IDLE' | 'UPLOADING' | 'OCR' | 'AI_EXTRACT' | 'VALIDATE' | 'DONE' | 'ERROR';
+
+// Componentes estáticos de apoyo
+const SectionTitle = memo(function SectionTitle({ icon: Icon, title }: any) {
+  return (
+    <div className="flex items-center gap-4 mb-6">
+      <div className="h-9 w-9 rounded-md bg-primary/10 flex items-center justify-center border border-primary/20">
+        <Icon className="h-5 w-5 text-primary" />
+      </div>
+      <h3 className="text-[11px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-muted))]">{title}</h3>
+    </div>
+  );
+});
+
+const DataRow = memo(function DataRow({ label, value, highlight }: any) {
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">{label}</p>
+      <p className={cn("text-[16px] font-bold", highlight ? 'text-primary' : 'text-[hsl(var(--foreground))]')}>{value || 'NOT DETECTED'}</p>
+    </div>
+  );
+});
+
+const LoadingStep = memo(function LoadingStep({ label, active, done }: any) {
+  return (
+    <div className="flex items-center justify-between py-4 border-b border-[hsl(var(--border-subtle))] last:border-none">
+      <div className="flex items-center gap-4">
+        {done ? <CheckCircle className="h-5 w-5 text-[hsl(var(--green))]" /> : active ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : <div className="h-5 w-5 rounded-full border border-[hsl(var(--border-strong))]" />}
+        <span className={cn("text-[11px] font-bold uppercase tracking-widest", done ? "text-[hsl(var(--green))]" : active ? "text-primary animate-pulse" : "text-[hsl(var(--text-muted))]")}>{label}</span>
+      </div>
+    </div>
+  );
+});
+
+const StatusBadge = memo(function StatusBadge({ status }: { status: string }) {
+  const styles: any = {
+    validated: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
+    warning: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
+    error: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
+  };
+  return <Badge className={cn("rounded-md px-6 h-10 font-bold uppercase tracking-[1.5px] text-[11px] border", styles[status])}>{status.toUpperCase()}</Badge>;
+});
 
 export default function CompliancePage() {
   const { toast } = useToast();
@@ -101,6 +142,7 @@ export default function CompliancePage() {
     setReport(null);
     
     try {
+      // Simulaciones de progreso visual
       setTimeout(() => setStatus('OCR'), 1000);
       setTimeout(() => setStatus('AI_EXTRACT'), 2500);
       
@@ -139,7 +181,6 @@ export default function CompliancePage() {
             
             <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
               <div className="flex items-start gap-6">
-                <SidebarTrigger className="h-10 w-10 text-[hsl(var(--text-secondary))] hover:text-primary mt-1" />
                 <div className="space-y-4">
                   <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.compliance.title}</h1>
                   <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.compliance.subtitle}</p>
@@ -366,45 +407,5 @@ export default function CompliancePage() {
         </SidebarInset>
       </div>
     </SidebarProvider>
-  );
-}
-
-function LoadingStep({ label, active, done }: any) {
-  return (
-    <div className="flex items-center justify-between py-4 border-b border-[hsl(var(--border-subtle))] last:border-none">
-      <div className="flex items-center gap-4">
-        {done ? <CheckCircle className="h-5 w-5 text-[hsl(var(--green))]" /> : active ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : <div className="h-5 w-5 rounded-full border border-[hsl(var(--border-strong))]" />}
-        <span className={cn("text-[11px] font-bold uppercase tracking-widest", done ? "text-[hsl(var(--green))]" : active ? "text-primary animate-pulse" : "text-[hsl(var(--text-muted))]")}>{label}</span>
-      </div>
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const styles: any = {
-    validated: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
-    warning: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
-    error: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
-  };
-  return <Badge className={cn("rounded-md px-6 h-10 font-bold uppercase tracking-[1.5px] text-[11px] border", styles[status])}>{status.toUpperCase()}</Badge>;
-}
-
-function SectionTitle({ icon: Icon, title }: any) {
-  return (
-    <div className="flex items-center gap-4 mb-6">
-      <div className="h-9 w-9 rounded-md bg-primary/10 flex items-center justify-center border border-primary/20">
-        <Icon className="h-5 w-5 text-primary" />
-      </div>
-      <h3 className="text-[11px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-muted))]">{title}</h3>
-    </div>
-  );
-}
-
-function DataRow({ label, value, highlight }: any) {
-  return (
-    <div className="space-y-2">
-      <p className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">{label}</p>
-      <p className={cn("text-[16px] font-bold", highlight ? 'text-primary' : 'text-[hsl(var(--foreground))]')}>{value || 'NOT DETECTED'}</p>
-    </div>
   );
 }

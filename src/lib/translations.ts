@@ -39,6 +39,9 @@ export const translations = {
       }
     },
     nav: {
+      solutions: "Soluciones",
+      platform: "Plataforma",
+      why: "¿Por qué ARKHA?",
       marketplace: "Terminal de Commodities",
       deals: "Deal Rooms",
       logistics: "Monitor Logístico",
@@ -321,6 +324,9 @@ export const translations = {
       }
     },
     nav: {
+      solutions: "Solutions",
+      platform: "Platform",
+      why: "Why ARKHA?",
       marketplace: "Commodity Terminal",
       deals: "Trade Deal Rooms",
       logistics: "Logistics Monitor",
@@ -420,9 +426,9 @@ export const translations = {
       escrow: {
         title: "FINANCIAL FLOW [ESCROW]",
         step1: "ESCROW_INIT",
-        step2: "FONDOS_DEPOSITADOS",
-        step3: "DOCS_VALIDADOS",
-        step4: "PAGO_LIBERADO",
+        step2: "FUNDS_DEPOSITED",
+        step3: "DOCS_VALIDATED",
+        step4: "PAYMENT_RELEASED",
         inspectBtn: "START TECHNICAL INSPECTION",
         settleBtn: "AUTHORIZE FINAL SETTLEMENT"
       }
@@ -449,7 +455,7 @@ export const translations = {
         entities: "ENTITIES",
         material: "MATERIAL",
         technical: "TECHNICAL ANALYSIS",
-        discrepancy: "Discrepancy Engine",
+        discrepancies: "Discrepancy Engine",
         obsDetected: "observations detected",
         strategy: "Risk & Strategy Analysis",
         recommendation: "PROFESSIONAL RECOMMENDATION",
