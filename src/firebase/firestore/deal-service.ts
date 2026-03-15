@@ -27,21 +27,20 @@ export interface DealPayload {
 }
 
 /**
- * Limpia un objeto de valores 'undefined' para evitar errores en Firestore.
+ * Limpia un objeto de valores 'undefined' recursivamente para evitar errores en Firestore.
  */
-function cleanFirestoreData(data: any) {
+function cleanFirestoreData(data: any): any {
+  if (data === undefined) return null;
+  if (data === null || typeof data !== 'object') return data;
+  
+  if (Array.isArray(data)) {
+    return data.map(item => cleanFirestoreData(item));
+  }
+
   const cleaned: any = {};
   Object.keys(data).forEach(key => {
     const value = data[key];
-    if (value !== undefined) {
-      if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-        cleaned[key] = cleanFirestoreData(value);
-      } else {
-        cleaned[key] = value;
-      }
-    } else {
-      cleaned[key] = null; // Convertir undefined a null para Firestore
-    }
+    cleaned[key] = cleanFirestoreData(value);
   });
   return cleaned;
 }
@@ -61,6 +60,8 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
     stage: 'CREATED',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    // Asegurar que commodityId nunca sea undefined
+    commodityId: payload.commodityId || null
   };
 
   const dealData = cleanFirestoreData(rawData);
@@ -117,7 +118,7 @@ export function addDealEvent(db: Firestore, orgId: string, dealId: string, event
 
 /**
  * Sube un documento convirtiéndolo a Base64 y guardándolo en Firestore.
- * Si es MTC, ejecuta el flujo de Compliance AI.
+ * Si es MTC, ejecuta el flujo de Compliance IA.
  */
 export async function uploadDealDocument(
   db: Firestore,

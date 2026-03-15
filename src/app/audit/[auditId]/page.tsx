@@ -51,31 +51,35 @@ export default function AuditDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
-        <AppSidebar />
-        <SidebarInset className="flex-1 p-10 space-y-8 animate-pulse">
-          <Skeleton className="h-12 w-64 rounded-xl" />
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-            <Skeleton className="h-32 rounded-xl" />
-          </div>
-          <Skeleton className="h-96 rounded-xl" />
-        </SidebarInset>
-      </div>
+      <SidebarProvider>
+        <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+          <AppSidebar />
+          <SidebarInset className="flex-1 p-10 space-y-8 animate-pulse">
+            <Skeleton className="h-12 w-64 rounded-xl" />
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <Skeleton className="h-32 rounded-xl" />
+              <Skeleton className="h-32 rounded-xl" />
+              <Skeleton className="h-32 rounded-xl" />
+              <Skeleton className="h-32 rounded-xl" />
+            </div>
+            <Skeleton className="h-96 rounded-xl" />
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
     );
   }
 
   if (!audit) {
     return (
-      <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
-        <AppSidebar />
-        <SidebarInset className="flex-1 flex flex-col items-center justify-center gap-6">
-          <h1 className="text-2xl font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter">{t.audit.detail.notFound}</h1>
-          <Button onClick={() => router.push('/audit')} className="bg-primary text-white font-bold h-11 px-10 rounded-lg uppercase tracking-wider text-xs">{t.audit.detail.back}</Button>
-        </SidebarInset>
-      </div>
+      <SidebarProvider>
+        <div className="flex min-h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+          <AppSidebar />
+          <SidebarInset className="flex-1 flex flex-col items-center justify-center gap-6">
+            <h1 className="text-2xl font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter">{t.audit.detail.notFound}</h1>
+            <Button onClick={() => router.push('/audit')} className="bg-primary text-white font-bold h-11 px-10 rounded-lg uppercase tracking-wider text-xs">{t.audit.detail.back}</Button>
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
     );
   }
 

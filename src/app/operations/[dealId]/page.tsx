@@ -262,17 +262,34 @@ export default function DealRoomV1Page() {
     if (input) input.click();
   };
 
-  if (isUserLoading || (user && !profile && !isDealLoading)) {
+  // UI States inside SidebarProvider to avoid context error
+  if (isUserLoading || isDealLoading) {
     return (
-      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="font-data text-[11px] font-bold text-primary uppercase tracking-[3px] mt-6">{t.common.syncing}</p>
-      </div>
+      <SidebarProvider>
+        <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+          <AppSidebar />
+          <SidebarInset className="flex-1 flex flex-col items-center justify-center">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <p className="font-data text-[11px] font-bold text-primary uppercase tracking-[3px] mt-6">{t.common.syncing}</p>
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
     );
   }
 
-  if (isDealLoading) return <div className="flex h-screen w-full bg-[hsl(var(--bg-base))]"><AppSidebar /><div className="flex-1 flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div></div>;
-  if (!deal) return <div className="flex h-screen w-full bg-[hsl(var(--bg-base))]"><AppSidebar /><div className="flex-1 flex flex-col items-center justify-center gap-6"><h1 className="text-3xl font-extrabold text-[hsl(var(--foreground))] uppercase">NOT FOUND</h1></div></div>;
+  if (!deal) {
+    return (
+      <SidebarProvider>
+        <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
+          <AppSidebar />
+          <SidebarInset className="flex-1 flex flex-col items-center justify-center gap-6">
+            <h1 className="text-3xl font-extrabold text-[hsl(var(--foreground))] uppercase">NOT FOUND</h1>
+            <Button onClick={() => router.push('/operations')} variant="outline">BACK TO LIST</Button>
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
+    );
+  }
 
   const stage = deal.status || deal.stage || 'CREATED';
 
@@ -474,7 +491,7 @@ export default function DealRoomV1Page() {
 function DealActionBanner({ stage, amount, onAction, labels }: any) {
   if (stage === 'CREATED' || stage === 'NEGOTIATION') {
     return (
-      <div className="bg-[hsl(var(--bg-overlay))] p-10 rounded-xl shadow-modal border border-primary/20 flex flex-col md:flex-row justify-between items-center text-white gap-8 relative overflow-hidden">
+      <div className="bg-[hsl(var(--bg-overlay))] p-10 rounded-xl shadow-modal border border-primary/20 flex flex-col md:row justify-between items-center text-white gap-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
         <div className="flex items-center gap-8 relative z-10">
           <div className="h-14 w-14 bg-primary/10 rounded-lg flex items-center justify-center border border-primary/20">
