@@ -194,7 +194,8 @@ export default function DealRoomV1Page() {
   const isAsiaOrigin = useMemo(() => {
     const countries = ['china', 'vietnam', 'taiwan', 'thailand', 'malaysia', 'indonesia'];
     const origin = mtcDoc?.aiAnalysis?.entities?.country?.toLowerCase() || '';
-    return countries.some(c => origin.includes(k));
+    if (!origin) return false;
+    return countries.some(c => origin.includes(c));
   }, [mtcDoc]);
 
   const handleUpdateStatus = async (newStage: string) => {

@@ -151,6 +151,47 @@ export const translations = {
         asiaDesc: "Posible sanción antidumping. Revisar certificados de molino originales."
       }
     },
+    audit: { 
+      title: "Compliance Agent",
+      subtitle: "Terminal de Auditoría ARKHA v2.5",
+      newAudit: "NUEVA AUDITORÍA",
+      newBtn: "NUEVA AUDITORÍA",
+      noAudits: "SIN AUDITORÍAS ACTIVAS",
+      noAuditsDesc: "Inicia un nuevo expediente técnico para validación industrial.",
+      card: {
+        status: "ESTADO",
+        updated: "ACTUALIZADO"
+      },
+      detail: {
+        notFound: "AUDITORÍA NO ENCONTRADA",
+        back: "VOLVER",
+        reexecute: "RE-EJECUTAR IA",
+        findings: "HALLAZGOS DE AUDITORÍA",
+        findingsDesc: "Discrepancias críticas detectadas por el motor ARKHA.",
+        repo: "REPOSITORIO DE EVIDENCIAS",
+        addDoc: "AÑADIR_DOC",
+        history: "HISTORIAL VIVO"
+      }
+    },
+    wizard: {
+      title: "NUEVA OPERACIÓN",
+      subtitle: "PASO {step} DE 2: CONFIGURACIÓN DE NODO",
+      fields: {
+        title: "TÍTULO DEL TRATO",
+        titlePlaceholder: "Ej: Suministro Acero Q2",
+        commodity: "COMMODITY",
+        commodityPlaceholder: "Ej: Placa A36",
+        counterpart: "CONTRAPARTE",
+        counterpartPlaceholder: "Nombre de la empresa",
+        amount: "VALOR ESTIMADO (USD)",
+        transport: "MODO DE TRANSPORTE"
+      },
+      btns: {
+        back: "VOLVER",
+        next: "SIGUIENTE",
+        create: "ACTIVAR DEAL ROOM"
+      }
+    },
     compliance: {
       title: "Compliance Agent",
       subtitle: "Terminal de Auditoría ARKHA v2.5",
@@ -392,6 +433,47 @@ export const translations = {
         seal: "Seal/Digital Signature",
         asiaAlert: "ASIAN ORIGIN DETECTED: TRIANGULATION RISK",
         asiaDesc: "Possible antidumping sanction. Review original mill test certificates."
+      }
+    },
+    audit: { 
+      title: "Compliance Agent",
+      subtitle: "ARKHA Audit Terminal v2.5",
+      newAudit: "NEW AUDIT",
+      newBtn: "NEW AUDIT",
+      noAudits: "NO ACTIVE AUDITS",
+      noAuditsDesc: "Start a new technical file for industrial validation.",
+      card: {
+        status: "STATUS",
+        updated: "UPDATED"
+      },
+      detail: {
+        notFound: "AUDIT NOT FOUND",
+        back: "BACK",
+        reexecute: "RE-EXECUTE AI",
+        findings: "AUDIT FINDINGS",
+        findingsDesc: "Critical discrepancies detected by the ARKHA engine.",
+        repo: "EVIDENCE REPOSITORY",
+        addDoc: "ADD_DOC",
+        history: "LIVE HISTORY"
+      }
+    },
+    wizard: {
+      title: "NEW OPERATION",
+      subtitle: "STEP {step} OF 2: NODE CONFIGURATION",
+      fields: {
+        title: "DEAL TITLE",
+        titlePlaceholder: "Ex: Q2 Steel Supply",
+        commodity: "COMMODITY",
+        commodityPlaceholder: "Ex: A36 Plate",
+        counterpart: "COUNTERPART",
+        counterpartPlaceholder: "Company name",
+        amount: "ESTIMATED VALUE (USD)",
+        transport: "TRANSPORT MODE"
+      },
+      btns: {
+        back: "BACK",
+        next: "NEXT",
+        create: "ACTIVATE DEAL ROOM"
       }
     },
     compliance: {
