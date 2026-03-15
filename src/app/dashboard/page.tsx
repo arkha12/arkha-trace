@@ -100,7 +100,7 @@ const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: R
   
   return (
     <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
-      <div className="hidden lg:flex w-1/2 bg-[#0C0E14] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-primary/10">
+      <div className="hidden lg:flex w-1/2 bg-[#0C0E14] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-white/5">
         <div className="absolute inset-0 bg-grid-industrial opacity-20" />
         <div className="relative z-10 text-center space-y-12 max-w-md">
           <div className="space-y-6">
