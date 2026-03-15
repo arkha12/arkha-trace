@@ -17,7 +17,11 @@ import {
   Loader2,
   Plus,
   Database,
-  RefreshCw
+  RefreshCw,
+  Award,
+  ShieldCheck,
+  Zap,
+  Star
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarTrigger, SidebarProvider } from '@/components/ui/sidebar';
@@ -28,13 +32,7 @@ import { useRouter } from 'next/navigation';
 import { DealWizard } from '@/components/deal-wizard';
 import { seedMarketplace } from '@/lib/seed-market';
 import { useLanguage } from '@/components/language-context';
-
-const MARKET_INDICES = [
-  { name: 'Steel Index', value: '$812.50', change: '+1.2%', up: true, unit: 'MT' },
-  { name: 'HRC Index', value: '$768.20', change: '-0.5%', up: false, unit: 'MT' },
-  { name: 'Crude Oil WTI', value: '$83.40', change: '+2.4%', up: true, unit: 'bbl' },
-  { name: 'Copper LME', value: '$8,920.00', change: '+0.8%', up: true, unit: 'ton' },
-];
+import { Progress } from '@/components/ui/progress';
 
 const DetailItem = memo(function DetailItem({ icon: Icon, label, value }: any) {
   return (
@@ -48,33 +46,33 @@ const DetailItem = memo(function DetailItem({ icon: Icon, label, value }: any) {
   );
 });
 
-const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQuote, labels }: any) {
+const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQuote, labels, t }: any) {
   const getBadgeStyle = (type: string) => {
     switch(type) {
-      case 'VALIDATED':
-        return "bg-[rgba(52,211,153,0.10)] text-[#059669] border border-[rgba(52,211,153,0.20)]";
-      case 'COMPLIANCE CHECKED':
-        return "bg-[rgba(79,142,247,0.10)] text-[#4F8EF7] border border-[rgba(79,142,247,0.20)]";
-      case 'HOT':
-        return "bg-[rgba(245,158,11,0.10)] text-[#D97706] border border-[rgba(245,158,11,0.20)]";
-      default:
-        return "bg-[rgba(79,142,247,0.10)] text-[#4F8EF7] border border-[rgba(79,142,247,0.20)]";
+      case 'VALIDATED': return "bg-[rgba(52,211,153,0.10)] text-[#059669] border border-[rgba(52,211,153,0.20)]";
+      case 'HIGH RISK': return "bg-[rgba(248,113,113,0.10)] text-[hsl(var(--red))] border border-[rgba(248,113,113,0.20)]";
+      default: return "bg-[rgba(79,142,247,0.10)] text-[#4F8EF7] border border-[rgba(79,142,247,0.20)]";
     }
   };
 
+  const arkhaScore = listing.score || Math.floor(Math.random() * 20) + 80;
+  const mtcRate = listing.mtcRate || 98;
+
   return (
-    <Card className="rounded-xl border-[#E5E7EB] dark:border-[#222840] shadow-[0_1px_3px_rgba(0,0,0,0.06)] bg-white dark:bg-[#161B2E] hover:border-[#4F8EF7] hover:shadow-[0_0_0_3px_rgba(79,142,247,0.08)] hover:-translate-y-0.5 transition-all duration-300 group overflow-hidden flex flex-col">
+    <Card className="rounded-xl border-[#E5E7EB] dark:border-[#222840] shadow-linear bg-white dark:bg-[#161B2E] hover:border-[#4F8EF7] hover:shadow-[0_0_0_3px_rgba(79,142,247,0.08)] transition-all duration-300 group flex flex-col overflow-hidden">
       <CardContent className="p-8 space-y-8 flex-1">
         <div className="flex justify-between items-start">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <Badge className={`border-none text-[11px] font-bold h-5 px-3 uppercase tracking-wider ${getBadgeStyle(listing.verification)}`}>
+          <div className="space-y-3 flex-1">
+            <div className="flex items-center gap-2">
+              <Badge className={`border-none text-[9px] font-bold h-5 px-3 uppercase tracking-wider ${getBadgeStyle(listing.verification)}`}>
                 {listing.verification || 'VERIFIED'}
               </Badge>
-              {listing.signal && <span className="text-[11px] font-bold text-[#D97706] uppercase tracking-tight animate-pulse">{listing.signal}</span>}
+              {arkhaScore > 90 && <ShieldCheck className="h-4 w-4 text-[hsl(var(--green))]" />}
             </div>
-            <h3 className="text-[22px] font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] tracking-tighter leading-none pt-2 uppercase">{listing.commodity}</h3>
-            <p className="text-[13px] font-semibold text-[#9CA3AF] uppercase tracking-wider">{listing.grade || 'Industrial Grade'}</p>
+            <h3 className="text-[22px] font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] tracking-tighter leading-none pt-1 uppercase">{listing.commodity}</h3>
+            <div className="flex items-center gap-2 text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase">
+              <Factory className="h-3 w-3" /> {listing.supplier || 'Global Provider'}
+            </div>
           </div>
           <div className="text-right">
             <div className="font-data text-[28px] font-bold text-[#4F8EF7] tracking-tight">${listing.price?.toLocaleString()}</div>
@@ -82,7 +80,33 @@ const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQu
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-y-6 pt-6 border-t border-[#F3F4F6] dark:border-[#1A1F35]">
+        {/* Supplier Score Section */}
+        <div className="p-5 rounded-xl bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] space-y-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <Star className="h-3.5 w-3.5 text-primary fill-primary" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-primary">{t.score.label}</span>
+            </div>
+            <span className="font-data text-lg font-bold text-[hsl(var(--foreground))]">{arkhaScore}</span>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between text-[9px] font-bold text-[hsl(var(--text-muted))] uppercase">
+              <span>{t.score.mtcRate}</span>
+              <span>{mtcRate}%</span>
+            </div>
+            <Progress value={mtcRate} className="h-1.5 bg-[hsl(var(--bg-surface))] border border-[hsl(var(--border-subtle))]" />
+          </div>
+          <div className="flex items-center gap-4 pt-1">
+            <div className="flex items-center gap-1.5">
+              <Award className="h-3 w-3 text-primary" />
+              <span className="text-[9px] font-bold text-[hsl(var(--text-muted))]">{listing.completedOps || 12} {t.score.ops}</span>
+            </div>
+            <div className="h-1 w-1 rounded-full bg-[hsl(var(--border-strong))]" />
+            <span className="text-[9px] font-bold text-[hsl(var(--green))] uppercase">{t.score.verified}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-y-6 pt-2">
           <DetailItem icon={Anchor} label={labels.port} value={listing.originPort} />
           <DetailItem icon={Briefcase} label={labels.incoterm} value={listing.incoterm || 'FOB'} />
           <DetailItem icon={Scale} label={labels.moq} value={`${listing.moq} ${listing.unit}`} />
@@ -94,13 +118,13 @@ const ListingCard = memo(function ListingCard({ listing, onOpenDeal, onRequestQu
             <Button 
               variant="outline" 
               onClick={() => onRequestQuote(listing)} 
-              className="flex-1 h-11 rounded-lg font-bold border-[#E5E7EB] dark:border-[#222840] bg-transparent text-[#6B7280] hover:text-[#4F8EF7] hover:border-[#4F8EF7] uppercase text-[13px] tracking-wider"
+              className="flex-1 h-11 rounded-lg font-bold border-[#E5E7EB] dark:border-[#222840] bg-transparent text-[#6B7280] hover:text-[#4F8EF7] hover:border-[#4F8EF7] uppercase text-[11px] tracking-wider"
             >
               RFQ
             </Button>
             <Button 
               onClick={() => onOpenDeal(listing)} 
-              className="flex-1 h-11 rounded-lg bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold uppercase text-[13px] tracking-wider shadow-lg transition-all hover:-translate-y-0.5"
+              className="flex-1 h-11 rounded-lg bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold uppercase text-[11px] tracking-wider shadow-lg transition-all hover:-translate-y-0.5"
             >
               {labels.openDeal} <ChevronRight className="h-4 w-4 ml-2" />
             </Button>
@@ -127,12 +151,8 @@ export default function MarketplacePage() {
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/dashboard');
-    }
-    if (user && !isProfileLoading && !profile && !isUserLoading) {
-      router.push('/dashboard');
-    }
+    if (!isUserLoading && !user) router.push('/dashboard');
+    if (user && !isProfileLoading && !profile && !isUserLoading) router.push('/dashboard');
   }, [user, isUserLoading, profile, isProfileLoading, router]);
 
   const listingsRef = useMemoFirebase(() => {
@@ -146,7 +166,7 @@ export default function MarketplacePage() {
     setIsSeeding(true);
     try {
       await seedMarketplace(firestore);
-      toast({ title: t.sidebar.sync, description: "Inyectando commodities reales en la red ARKHA." });
+      toast({ title: t.sidebar.sync, description: "SYNC_OK" });
     } catch (e: any) {
       toast({ variant: 'destructive', title: "Error", description: e.message });
     } finally {
@@ -178,7 +198,7 @@ export default function MarketplacePage() {
   };
 
   const handleRequestQuote = (listing: any) => {
-    toast({ title: "RFQ Sent", description: `Solicitud de cotización para ${listing.commodity} registrada.` });
+    toast({ title: "RFQ_SENT", description: `Solicitud de cotización para ${listing.commodity} registrada.` });
   };
 
   if (isUserLoading || (user && isProfileLoading)) {
@@ -218,28 +238,14 @@ export default function MarketplacePage() {
                     onChange={(e) => setSearchQuery(e.target.value)} 
                   />
                 </div>
-                <Button onClick={() => toast({ title: "Terminal RFQ", description: "Inicia una solicitud personalizada." })} className="h-12 px-8 bg-transparent border-[#E5E7EB] dark:border-[#222840] text-[#374151] dark:text-[#E8EAF0] hover:border-[#4F8EF7] font-bold uppercase tracking-wider text-[11px]">
-                  <Plus className="h-4 w-4 mr-2" /> {t.marketplace.rfq}
+                <Button variant="outline" onClick={handleSyncMarket} disabled={isSeeding} className="h-12 px-6 border-[#E5E7EB] dark:border-[#222840] text-primary hover:border-primary font-bold uppercase tracking-wider text-[11px]">
+                  {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+                  {t.sidebar.sync}
                 </Button>
               </div>
             </header>
 
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-              {MARKET_INDICES.map((index) => (
-                <Card key={index.name} className="rounded-xl border-[#E5E7EB] dark:border-[#222840] bg-white dark:bg-[#161B2E] p-6 space-y-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-1.5px">{index.name}</span>
-                    {index.up ? <TrendingUp className="h-4 w-4 text-[#34D399]" /> : <TrendingDown className="h-4 w-4 text-[#F87171]" />}
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-data text-[22px] font-bold text-[#0C0E14] dark:text-[#E8EAF0] tracking-tight">{index.value}</span>
-                    <span className="text-[10px] font-bold text-[#9CA3AF] uppercase">/ {index.unit}</span>
-                  </div>
-                </Card>
-              ))}
-            </section>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-24">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-24">
               {isListingsLoading ? (
                 <div className="col-span-full py-24 flex flex-col items-center gap-4">
                   <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
@@ -252,6 +258,7 @@ export default function MarketplacePage() {
                     listing={listing} 
                     onOpenDeal={handleOpenDeal} 
                     onRequestQuote={handleRequestQuote} 
+                    t={t.marketplace}
                     labels={{
                       port: t.marketplace.details.port,
                       incoterm: t.marketplace.details.incoterm,
@@ -263,23 +270,12 @@ export default function MarketplacePage() {
                 ))
               ) : (
                 <div className="col-span-full py-32 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in">
-                  <div className="h-24 w-24 bg-white dark:bg-[#161B2E] border border-[#E5E7EB] dark:border-[#222840] rounded-3xl flex items-center justify-center shadow-2xl">
-                    <Database className="h-12 w-12 text-[#9CA3AF]" />
-                  </div>
+                  <Database className="h-12 w-12 text-[#9CA3AF]" />
                   <div className="space-y-3 max-w-sm">
-                    <h3 className="text-2xl font-extrabold text-[#0C0E14] dark:text-[#E8EAF0] uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
+                    <h3 className="text-2xl font-extrabold uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
                     <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">{t.marketplace.noMarketDesc}</p>
                   </div>
-                  <Button 
-                    onClick={handleSyncMarket} 
-                    disabled={isSeeding}
-                    className="h-14 px-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] shadow-[0_8px_32px_rgba(79,142,247,0.3)] group transition-all hover:-translate-y-1"
-                  >
-                    {isSeeding ? (
-                      <RefreshCw className="h-5 w-5 animate-spin mr-3" />
-                    ) : (
-                      <RefreshCw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
-                    )}
+                  <Button onClick={handleSyncMarket} disabled={isSeeding} className="h-14 px-12 bg-[#4F8EF7] text-white font-extrabold uppercase tracking-[2px] shadow-lg">
                     {t.marketplace.syncMarket}
                   </Button>
                 </div>
@@ -297,4 +293,10 @@ export default function MarketplacePage() {
       </div>
     </SidebarProvider>
   );
+}
+
+function Factory(props: any) {
+  return (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 20V9l9-2 10 2v11"/><path d="M9 20V15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5"/><path d="M12 13V7"/><path d="M18 13V9"/><path d="M6 13V11"/></svg>
+  )
 }

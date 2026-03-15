@@ -30,6 +30,8 @@ const ComplianceOutputSchema = z.object({
     grade: z.string().describe('Grade or specification.'),
     heat_number: z.string().describe('Heat Number, Batch ID or Cargo ID.'),
     quantity: z.string().describe('Batch size or quantity described.'),
+    date_emitted: z.string().describe('The emission date of the certificate found in the document.'),
+    signature_present: z.boolean().describe('Whether a signature or seal is visually present in the document.'),
   }),
   analysis: z.object({
     carbon: z.string().optional(),
@@ -69,7 +71,8 @@ TASKS:
 1. Extract structured data (Entities, Material, Technical Analysis).
 2. Identify entities involved (Supplier, Standard, Origin).
 3. Detect discrepancies or compliance risks (Illegible fields, missing identifiers, out-of-range values).
-4. Produce a strategic compliance recommendation.
+4. Identify emission date and if signature/seal is present.
+5. Produce a strategic compliance recommendation.
 
 OUTPUT LANGUAGE: {{{language}}}
 

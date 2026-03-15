@@ -15,7 +15,10 @@ export const COMMODITIES_SEED = [
     supplier: 'Ternium Global',
     verification: 'VALIDATED',
     status: 'ACTIVE',
-    sellerOrgId: 'org_arkha_suppliers'
+    sellerOrgId: 'org_arkha_suppliers',
+    score: 96,
+    mtcRate: 99,
+    completedOps: 142
   },
   {
     id: 'LIST_STEEL_02',
@@ -30,7 +33,10 @@ export const COMMODITIES_SEED = [
     supplier: 'Deacero Monterrey',
     verification: 'COMPLIANCE CHECKED',
     status: 'ACTIVE',
-    sellerOrgId: 'org_arkha_suppliers'
+    sellerOrgId: 'org_arkha_suppliers',
+    score: 88,
+    mtcRate: 94,
+    completedOps: 89
   },
   {
     id: 'LIST_STEEL_03',
@@ -45,7 +51,10 @@ export const COMMODITIES_SEED = [
     supplier: 'Grupo Simec',
     verification: 'VALIDATED',
     status: 'ACTIVE',
-    sellerOrgId: 'org_arkha_suppliers'
+    sellerOrgId: 'org_arkha_suppliers',
+    score: 92,
+    mtcRate: 97,
+    completedOps: 210
   },
   {
     id: 'LIST_STEEL_04',
@@ -61,7 +70,10 @@ export const COMMODITIES_SEED = [
     verification: 'VALIDATED',
     signal: 'HOT',
     status: 'ACTIVE',
-    sellerOrgId: 'org_arkha_suppliers'
+    sellerOrgId: 'org_arkha_suppliers',
+    score: 98,
+    mtcRate: 100,
+    completedOps: 345
   },
   {
     id: 'LIST_STEEL_05',
@@ -76,7 +88,10 @@ export const COMMODITIES_SEED = [
     supplier: 'Hylsa Norteamérica',
     verification: 'COMPLIANCE CHECKED',
     status: 'ACTIVE',
-    sellerOrgId: 'org_arkha_suppliers'
+    sellerOrgId: 'org_arkha_suppliers',
+    score: 85,
+    mtcRate: 91,
+    completedOps: 56
   }
 ];
 

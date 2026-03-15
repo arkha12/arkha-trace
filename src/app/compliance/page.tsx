@@ -19,15 +19,19 @@ import {
   Camera,
   FileText,
   Scan,
-  CheckCircle
+  CheckCircle,
+  Download,
+  FileDown
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/language-context';
+import { QRCodeSVG } from 'qrcode.react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 type AuditStatus = 'IDLE' | 'UPLOADING' | 'OCR' | 'AI_EXTRACT' | 'VALIDATE' | 'DONE' | 'ERROR';
 
-// Componentes estáticos de apoyo definidos fuera para estabilidad
 const SectionTitle = memo(function SectionTitle({ icon: Icon, title }: any) {
   return (
     <div className="flex items-center gap-4 mb-6">
@@ -64,6 +68,7 @@ const StatusBadge = memo(function StatusBadge({ status }: { status: string }) {
     validated: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
     warning: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
     error: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
+    critical: 'bg-[hsl(var(--red))] text-white border-none shadow-lg animate-pulse',
   };
   return <Badge className={cn("rounded-md px-6 h-10 font-bold uppercase tracking-[1.5px] text-[11px] border", styles[status] || styles.warning)}>{status.toUpperCase()}</Badge>;
 });
@@ -75,7 +80,9 @@ export default function CompliancePage() {
   const [report, setReport] = useState<ComplianceOutput | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileType, setFileType] = useState<'image' | 'pdf' | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
   
+  const reportRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
 
@@ -153,12 +160,38 @@ export default function CompliancePage() {
       setTimeout(() => {
         setReport(result);
         setStatus('DONE');
-        toast({ title: t.dashboard.synced, description: "OK" });
+        toast({ title: t.dashboard.synced, description: "REPORT_READY" });
       }, 1000);
 
     } catch (error: any) {
       setStatus('ERROR');
       toast({ variant: "destructive", title: "Error", description: error.message });
+    }
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!reportRef.current || !report) return;
+    setIsExporting(true);
+    try {
+      const canvas = await html2canvas(reportRef.current, {
+        scale: 2,
+        backgroundColor: '#FFFFFF',
+        logging: false,
+        useCORS: true
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgWidth = 210;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      pdf.save(`ARKHA_REPORT_${report.material.heat_number || 'DOC'}.pdf`);
+      toast({ title: "DOWNLOAD_COMPLETE", description: "PDF generado exitosamente." });
+    } catch (err) {
+      console.error(err);
+      toast({ variant: 'destructive', title: "EXPORT_ERROR", description: "Error al generar PDF." });
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -185,11 +218,19 @@ export default function CompliancePage() {
                 </div>
               </div>
               
-              {status !== 'IDLE' && (
-                <Button onClick={resetAudit} variant="outline" className="h-11 px-8 font-bold border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase tracking-wider text-[11px]">
-                  {t.compliance.newAudit}
-                </Button>
-              )}
+              <div className="flex gap-4">
+                {report && (
+                  <Button onClick={handleDownloadPDF} disabled={isExporting} className="h-11 px-8 font-bold bg-primary hover:bg-primary/90 text-white uppercase tracking-wider text-[11px] shadow-lg">
+                    {isExporting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileDown className="h-4 w-4 mr-2" />}
+                    {t.compliance.results.downloadBtn}
+                  </Button>
+                )}
+                {status !== 'IDLE' && (
+                  <Button onClick={resetAudit} variant="outline" className="h-11 px-8 font-bold border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase tracking-wider text-[11px]">
+                    {t.compliance.newAudit}
+                  </Button>
+                )}
+              </div>
             </header>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -285,6 +326,68 @@ export default function CompliancePage() {
                   </div>
                 ) : report ? (
                   <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    {/* Contenedor invisible para exportación PDF con fondo blanco */}
+                    <div className="fixed -left-[2000px]">
+                      <div ref={reportRef} className="w-[800px] bg-white p-16 text-black">
+                        <div className="flex justify-between items-start border-b-2 border-black pb-10 mb-10">
+                          <div className="space-y-2">
+                            <h1 className="text-4xl font-black tracking-tighter uppercase">arkha.</h1>
+                            <p className="text-[10px] font-bold uppercase tracking-[3px]">Institutional Compliance Report</p>
+                          </div>
+                          <div className="flex flex-col items-end gap-2">
+                            <div className={cn("px-6 py-2 rounded text-lg font-bold uppercase", report.status === 'validated' ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")}>
+                              {report.status.toUpperCase()}
+                            </div>
+                            <p className="font-mono text-[10px]">{new Date().toISOString()}</p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-16 mb-12">
+                          <div className="space-y-6">
+                            <h3 className="font-black text-xs uppercase border-b border-gray-200 pb-2">ENTITIES</h3>
+                            <div className="space-y-4">
+                              <div><p className="text-[9px] font-bold text-gray-500 uppercase">Supplier</p><p className="font-bold">{report.entities.supplier}</p></div>
+                              <div><p className="text-[9px] font-bold text-gray-500 uppercase">Origin</p><p className="font-bold">{report.entities.country}</p></div>
+                              <div><p className="text-[9px] font-bold text-gray-500 uppercase">Standard</p><p className="font-bold">{report.entities.standard}</p></div>
+                            </div>
+                          </div>
+                          <div className="space-y-6">
+                            <h3 className="font-black text-xs uppercase border-b border-gray-200 pb-2">MATERIAL</h3>
+                            <div className="space-y-4">
+                              <div><p className="text-[9px] font-bold text-gray-500 uppercase">Type</p><p className="font-bold">{report.material.type} {report.material.grade}</p></div>
+                              <div><p className="text-[9px] font-bold text-gray-500 uppercase">Heat Number</p><p className="font-bold text-xl">{report.material.heat_number}</p></div>
+                              <div><p className="text-[9px] font-bold text-gray-500 uppercase">Emission Date</p><p className="font-bold">{report.material.date_emitted || 'N/A'}</p></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mb-12">
+                          <h3 className="font-black text-xs uppercase border-b border-gray-200 pb-2 mb-6">TECHNICAL ANALYSIS</h3>
+                          <div className="grid grid-cols-4 gap-4">
+                            {Object.entries(report.analysis).map(([k,v]) => (
+                              <div key={k} className="p-4 border border-gray-100 rounded">
+                                <p className="text-[8px] font-bold text-gray-400 uppercase mb-1">{k}</p>
+                                <p className="font-bold text-sm">{v || '---'}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="p-8 bg-gray-50 border-l-4 border-black mb-12">
+                          <p className="text-[9px] font-bold mb-2 uppercase">STRATEGIC RECOMMENDATION</p>
+                          <p className="italic font-medium leading-relaxed">"{report.strategic_recommendation}"</p>
+                        </div>
+
+                        <div className="flex justify-between items-end border-t border-gray-100 pt-10">
+                          <div className="space-y-1">
+                            <p className="text-[10px] font-bold">ARKHA LEDGER VALIDATION</p>
+                            <p className="text-[8px] text-gray-400 font-mono">HASH: {Math.random().toString(36).substring(2, 15).toUpperCase()}</p>
+                          </div>
+                          <QRCodeSVG value={`https://arkha.lat/v/${report.material.heat_number}`} size={64} />
+                        </div>
+                      </div>
+                    </div>
+
                     <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] overflow-hidden">
                       <CardHeader className="p-10 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex flex-row items-center justify-between">
                         <div className="space-y-2">

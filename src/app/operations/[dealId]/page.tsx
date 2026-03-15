@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, memo, useRef } from 'react';
+import React, { useState, memo, useRef, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser, useFirebase, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
@@ -31,7 +31,9 @@ import {
   FileSearch,
   CheckCircle,
   Scan,
-  AlertTriangle
+  AlertTriangle,
+  XCircle,
+  Info
 } from 'lucide-react';
 import { updateDealStatus, uploadDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
@@ -142,46 +144,17 @@ const EscrowStepV1 = memo(function EscrowStepV1({ label, step, activeStep, icon:
   );
 });
 
-const HistoryEventV1 = memo(function HistoryEventV1({ event }: any) {
-  const icons: any = {
-    DOC_VALIDATED: <ShieldCheck className="h-4 w-4 text-[hsl(var(--green))]" />,
-    DOC_UPLOADED: <Upload className="h-4 w-4 text-primary" />,
-    FUNDS_DEPOSITED: <Wallet className="h-4 w-4 text-[hsl(var(--amber))]" />,
-    STATUS_CHANGED: <Zap className="h-4 w-4 text-primary" />,
-    DEAL_ROOM_OPENED: <Zap className="h-4 w-4 text-primary" />,
-    INSPECTION_OK: <CheckCircle className="h-4 w-4 text-[hsl(var(--green))]" />,
-    PAYMENT_RELEASED: <CheckCircle2 className="h-4 w-4 text-[hsl(var(--green))]" />,
-  };
-
+const RiskCheckItem = memo(function RiskCheckItem({ label, value, status }: any) {
   return (
-    <div className="flex gap-6 group">
-      <div className="h-10 w-10 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] flex items-center justify-center shrink-0 group-hover:border-primary/40 transition-colors">
-        {icons[event.meta?.type] || <Clock className="h-5 w-5 text-[hsl(var(--text-muted))]" />}
+    <div className="flex items-center justify-between p-3 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] group hover:border-primary/20 transition-all">
+      <div className="flex items-center gap-3">
+        {status === 'SUCCESS' ? <CheckCircle className="h-4 w-4 text-[hsl(var(--green))]" /> : status === 'ERROR' ? <XCircle className="h-4 w-4 text-[hsl(var(--red))]" /> : <Clock className="h-4 w-4 text-[hsl(var(--text-muted))]" />}
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[hsl(var(--text-primary))]">{label}</span>
       </div>
-      <div className="space-y-1.5 flex-1">
-        <div className="flex items-center justify-between">
-          <span className="font-data text-[10px] font-bold uppercase tracking-widest text-primary">
-            {event.meta?.user === 'system' ? 'SYSTEM' : (event.meta?.user === 'arkha.ai' ? 'ARKHA_AI' : 'OPERATOR')}
-          </span>
-          <span className="font-data text-[10px] text-[hsl(var(--text-muted))]">{new Date(event.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-        </div>
-        <p className="text-[12px] font-bold text-[hsl(var(--foreground))] uppercase tracking-wide leading-none">{event.meta?.type?.replace(/_/g, ' ') || 'LOG EVENT'}</p>
-        <p className="text-[12px] text-[hsl(var(--text-secondary))] font-medium leading-relaxed italic opacity-80">{event.message}</p>
-      </div>
+      <span className="text-[10px] font-data font-bold text-primary truncate max-w-[120px]">{value || '---'}</span>
     </div>
   );
 });
-
-function getStepFromStage(stage: string): number {
-  switch(stage) {
-    case 'CREATED': return 1;
-    case 'NEGOTIATION': return 1;
-    case 'FUNDED': return 2;
-    case 'INSPECTION': return 3;
-    case 'SETTLED': return 4;
-    default: return 1;
-  }
-}
 
 export default function DealRoomV1Page() {
   const { dealId } = useParams();
@@ -214,6 +187,15 @@ export default function DealRoomV1Page() {
     style: 'currency',
     currency: 'USD',
   }).format(Number(deal?.amountUsd || 0));
+
+  const mtcDoc = useMemo(() => documents?.find(d => d.name === 'MTC'), [documents]);
+  const bolDoc = useMemo(() => documents?.find(d => d.name === 'BILL_OF_LADING'), [documents]);
+
+  const isAsiaOrigin = useMemo(() => {
+    const countries = ['china', 'vietnam', 'taiwan', 'thailand', 'malaysia', 'indonesia'];
+    const origin = mtcDoc?.aiAnalysis?.entities?.country?.toLowerCase() || '';
+    return countries.some(c => origin.includes(k));
+  }, [mtcDoc]);
 
   const handleUpdateStatus = async (newStage: string) => {
     if (!profile?.orgId || !dealId || !user) return;
@@ -257,12 +239,6 @@ export default function DealRoomV1Page() {
     }
   };
 
-  const triggerUpload = (type: string) => {
-    const input = document.getElementById(`upload-${type}`) as HTMLInputElement;
-    if (input) input.click();
-  };
-
-  // UI States inside SidebarProvider to avoid context error
   if (isUserLoading || isDealLoading) {
     return (
       <SidebarProvider>
@@ -343,20 +319,6 @@ export default function DealRoomV1Page() {
               </div>
             </header>
 
-            <DealActionBanner 
-              stage={stage} 
-              amount={formattedAmount} 
-              onAction={() => handleUpdateStatus('FUNDED')} 
-              labels={{
-                action: t.dealRoom.actionRequired,
-                desc: t.dealRoom.actionDesc,
-                fund: t.dealRoom.fundBtn,
-                funded: t.dealRoom.status.funded,
-                inspection: t.dealRoom.status.inspection,
-                settled: t.dealRoom.status.settled
-              }}
-            />
-
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <KPIStat title={t.dealRoom.kpis.value} value={formattedAmount} icon={Wallet} color="blue" />
               <KPIStat title={t.dealRoom.kpis.logistics} value={deal.transportMode} icon={Zap} color="blue" />
@@ -389,7 +351,10 @@ export default function DealRoomV1Page() {
                         ].map((item) => (
                           <DropdownMenuItem 
                             key={item.id} 
-                            onClick={() => triggerUpload(item.id)}
+                            onClick={() => {
+                              const input = document.getElementById(`upload-${item.id}`) as HTMLInputElement;
+                              if (input) input.click();
+                            }}
                             className="font-bold text-[10px] uppercase tracking-widest cursor-pointer hover:bg-primary/10"
                           >
                             {item.label}
@@ -425,58 +390,77 @@ export default function DealRoomV1Page() {
                   </CardContent>
                 </Card>
 
-                <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8">
-                  <div className="flex items-center gap-4 mb-10">
-                    <Wallet className="h-5 w-5 text-primary" />
-                    <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.escrow.title}</h2>
-                  </div>
-                  <div className="relative flex justify-between px-6 mb-4">
-                    <div className="absolute top-6 left-12 right-12 h-[2px] bg-[hsl(var(--border-subtle))] -z-0" />
-                    <EscrowStepV1 label={t.dealRoom.escrow.step1} step={1} activeStep={getStepFromStage(stage)} icon={CheckCircle} />
-                    <EscrowStepV1 label={t.dealRoom.escrow.step2} step={2} activeStep={getStepFromStage(stage)} icon={Wallet} />
-                    <EscrowStepV1 label={t.dealRoom.escrow.step3} step={3} activeStep={getStepFromStage(stage)} icon={FileSearch} />
-                    <EscrowStepV1 label={t.dealRoom.escrow.step4} step={4} activeStep={getStepFromStage(stage)} icon={CheckCircle2} />
-                  </div>
-                  {stage === 'FUNDED' && (
-                    <div className="mt-12 flex justify-center">
-                      <Button onClick={() => handleUpdateStatus('INSPECTION')} className="h-11 px-10 font-bold uppercase tracking-widest text-[11px] bg-primary text-white shadow-[0_4px_12px_rgba(79,142,247,0.4)] transition-all active:scale-95">
-                        {t.dealRoom.escrow.inspectBtn}
-                      </Button>
+                {/* Risk Intelligence Panel */}
+                <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8 overflow-hidden relative">
+                  <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-4">
+                      <ShieldCheck className="h-5 w-5 text-primary" />
+                      <div className="space-y-1">
+                        <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.risk.title}</h2>
+                        <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest">{t.dealRoom.risk.subtitle}</p>
+                      </div>
                     </div>
-                  )}
-                  {stage === 'INSPECTION' && (
-                    <div className="mt-12 flex justify-center">
-                      <Button onClick={() => handleUpdateStatus('SETTLED')} className="h-11 px-10 font-bold uppercase tracking-widest text-[11px] bg-[hsl(var(--green))] text-white shadow-lg transition-all active:scale-95">
-                        {t.dealRoom.escrow.settleBtn}
-                      </Button>
+                    {isAsiaOrigin && (
+                      <Badge className="bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border border-[rgba(248,113,113,0.2)] font-bold text-[9px] uppercase tracking-widest px-3 h-6 animate-pulse">
+                        HIGH_RISK_ORIGIN
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <RiskCheckItem label={t.dealRoom.risk.origin} value={mtcDoc?.aiAnalysis?.entities?.country} status={mtcDoc?.aiAnalysis?.entities?.country ? 'SUCCESS' : 'PENDING'} />
+                    <RiskCheckItem label={t.dealRoom.risk.heat} value={mtcDoc?.aiAnalysis?.material?.heat_number} status={mtcDoc?.aiAnalysis?.material?.heat_number ? 'SUCCESS' : 'PENDING'} />
+                    <RiskCheckItem label={t.dealRoom.risk.recency} value={mtcDoc?.aiAnalysis?.material?.date_emitted} status={mtcDoc?.aiAnalysis?.material?.date_emitted ? 'SUCCESS' : 'PENDING'} />
+                    <RiskCheckItem label={t.dealRoom.risk.seal} value={mtcDoc?.aiAnalysis?.material?.signature_present ? 'VERIFIED' : 'NOT DETECTED'} status={mtcDoc?.aiAnalysis?.material?.signature_present ? 'SUCCESS' : 'ERROR'} />
+                  </div>
+
+                  {isAsiaOrigin && (
+                    <div className="mt-8 p-6 bg-[rgba(248,113,113,0.05)] border border-[hsl(var(--red))]/20 rounded-xl flex gap-6">
+                      <AlertTriangle className="h-10 w-10 text-[hsl(var(--red))] shrink-0" />
+                      <div className="space-y-2">
+                        <p className="text-[12px] font-bold text-[hsl(var(--red))] uppercase tracking-widest">{t.dealRoom.risk.asiaAlert}</p>
+                        <p className="text-[11px] text-[hsl(var(--text-secondary))] font-medium leading-relaxed uppercase">{t.dealRoom.risk.asiaDesc}</p>
+                      </div>
                     </div>
                   )}
                 </Card>
 
               </div>
 
-              <div className="lg:col-span-4 h-full">
-                <Card className="rounded-xl border-[hsl(var(--border-default))] shadow-linear bg-[hsl(var(--bg-elevated))] flex flex-col h-full overflow-hidden min-h-[500px]">
-                  <div className="p-6 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex justify-between items-center">
-                    <div className="flex items-center gap-4">
-                      <Clock className="h-5 w-5 text-primary" />
-                      <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.ledger.title}</h2>
-                    </div>
-                    <Badge className="bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border border-[rgba(52,211,153,0.2)] text-[10px] font-bold uppercase tracking-widest px-3 h-6">{t.dealRoom.ledger.synced}</Badge>
+              <div className="lg:col-span-4 space-y-8">
+                <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8">
+                  <div className="flex items-center gap-4 mb-10">
+                    <Wallet className="h-5 w-5 text-primary" />
+                    <h2 className="text-[15px] font-bold uppercase tracking-tight">{t.dealRoom.escrow.title}</h2>
                   </div>
-                  <CardContent className="p-8 flex-1 overflow-auto bg-white/[0.01]">
-                    <div className="space-y-10">
-                      {events && events.length > 0 ? (
-                        events.sort((a,b) => b.ts.localeCompare(a.ts)).map((e, i) => (
-                          <HistoryEventV1 key={i} event={e} />
-                        ))
-                      ) : (
-                        <div className="py-24 text-center space-y-4 opacity-20">
-                          <Loader2 className="h-10 w-10 animate-spin mx-auto text-[hsl(var(--text-muted))]" />
-                          <p className="font-data text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">{t.dealRoom.ledger.init}</p>
+                  <div className="relative flex flex-col gap-10">
+                    <div className="absolute left-[23px] top-6 bottom-6 w-[2px] bg-[hsl(var(--border-subtle))] -z-0" />
+                    <EscrowStepVertical label={t.dealRoom.escrow.step1} step={1} activeStep={getStepFromStage(stage)} icon={CheckCircle} />
+                    <EscrowStepVertical label={t.dealRoom.escrow.step2} step={2} activeStep={getStepFromStage(stage)} icon={Wallet} />
+                    <EscrowStepVertical label={t.dealRoom.escrow.step3} step={3} activeStep={getStepFromStage(stage)} icon={FileSearch} />
+                    <EscrowStepVertical label={t.dealRoom.escrow.step4} step={4} activeStep={getStepFromStage(stage)} icon={CheckCircle2} />
+                  </div>
+                </Card>
+
+                <Card className="rounded-xl border-[hsl(var(--border-default))] shadow-linear bg-[hsl(var(--bg-elevated))] flex flex-col overflow-hidden">
+                  <div className="p-6 border-b border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex justify-between items-center">
+                    <h2 className="text-[13px] font-bold uppercase tracking-tight">{t.dealRoom.ledger.title}</h2>
+                    <Badge className="bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border border-[rgba(52,211,153,0.2)] text-[9px] font-bold uppercase tracking-widest px-3 h-5">{t.dealRoom.ledger.synced}</Badge>
+                  </div>
+                  <CardContent className="p-6 space-y-6 max-h-[400px] overflow-auto">
+                    {events && events.length > 0 ? (
+                      events.sort((a,b) => b.ts.localeCompare(a.ts)).map((e, i) => (
+                        <div key={i} className="flex gap-4 group">
+                          <div className="h-2 w-2 rounded-full bg-primary mt-1.5 shrink-0" />
+                          <div className="space-y-1">
+                            <p className="text-[11px] font-bold text-[hsl(var(--foreground))] uppercase leading-tight">{e.message}</p>
+                            <p className="text-[9px] font-data text-[hsl(var(--text-muted))]">{new Date(e.ts).toLocaleTimeString()}</p>
+                          </div>
                         </div>
-                      )}
-                    </div>
+                      ))
+                    ) : (
+                      <p className="text-center text-[10px] text-[hsl(var(--text-muted))] py-10">NO_EVENTS_LOGGED</p>
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -488,42 +472,33 @@ export default function DealRoomV1Page() {
   );
 }
 
-function DealActionBanner({ stage, amount, onAction, labels }: any) {
-  if (stage === 'CREATED' || stage === 'NEGOTIATION') {
-    return (
-      <div className="bg-[hsl(var(--bg-overlay))] p-10 rounded-xl shadow-modal border border-primary/20 flex flex-col md:row justify-between items-center text-white gap-8 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-        <div className="flex items-center gap-8 relative z-10">
-          <div className="h-14 w-14 bg-primary/10 rounded-lg flex items-center justify-center border border-primary/20">
-            <AlertTriangle className="h-8 w-8 text-primary" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-2xl font-extrabold uppercase tracking-tighter leading-none text-primary">{labels.action}</h2>
-            <p className="text-[hsl(var(--text-secondary))] text-[12px] font-bold uppercase tracking-wider">{labels.desc.replace('{amount}', amount)}</p>
-          </div>
-        </div>
-        <Button onClick={onAction} className="bg-primary text-white hover:bg-[hsl(var(--primary))] font-bold h-12 px-12 rounded-lg uppercase tracking-wider text-[12px] shadow-[0_4px_12px_rgba(79,142,247,0.4)] transition-all hover:scale-105 active:scale-95 relative z-10">
-          {labels.fund} {amount}
-        </Button>
-      </div>
-    );
-  }
-
-  const stages: any = {
-    FUNDED: { color: 'bg-[hsl(var(--bg-elevated))] border border-primary/20', text: labels.funded, icon: Wallet, textColor: 'text-primary' },
-    INSPECTION: { color: 'bg-primary', text: labels.inspection, icon: Scan, textColor: 'text-white' },
-    SETTLED: { color: 'bg-[hsl(var(--green))]', text: labels.settled, icon: CheckCircle2, textColor: 'text-white' },
-  };
-
-  const current = stages[stage];
-  if (!current) return null;
-
+function EscrowStepVertical({ label, step, activeStep, icon: Icon }: any) {
+  const isDone = activeStep >= step;
   return (
-    <div className={cn("p-10 rounded-xl shadow-linear flex items-center gap-8 border-l-4 transition-all", current.color, current.textColor, stage === 'FUNDED' ? 'border-primary' : 'border-white/20')}>
-      <div className="h-12 w-12 bg-white/10 rounded-lg flex items-center justify-center">
-        <current.icon className="h-7 w-7" />
+    <div className="flex items-center gap-6 z-10">
+      <div className={cn(
+        "h-12 w-12 rounded-lg flex items-center justify-center transition-all duration-300 border",
+        isDone 
+          ? "bg-primary text-white border-primary shadow-[0_4px_12px_rgba(79,142,247,0.4)]" 
+          : "bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))] text-[hsl(var(--text-muted))]"
+      )}>
+        <Icon className="h-6 w-6" />
       </div>
-      <h2 className="text-[20px] font-extrabold uppercase tracking-tighter leading-none">{current.text}</h2>
+      <span className={cn(
+        "text-[11px] font-bold uppercase tracking-[1.5px] leading-tight",
+        isDone ? "text-primary" : "text-[hsl(var(--text-muted))]"
+      )}>{label}</span>
     </div>
   );
+}
+
+function getStepFromStage(stage: string): number {
+  switch(stage) {
+    case 'CREATED': return 1;
+    case 'NEGOTIATION': return 1;
+    case 'FUNDED': return 2;
+    case 'INSPECTION': return 3;
+    case 'SETTLED': return 4;
+    default: return 1;
+  }
 }

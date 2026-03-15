@@ -4,7 +4,7 @@ export const translations = {
       hero: {
         badge: "ARKHA NUCLEUS V2.5 ●",
         tagline: "La infraestructura digital para el comercio internacional de commodities",
-        subtitle: "Centraliza tus operaciones de importación. Valida certificados con IA antes de que zarpe el barco. Protege tu dinero con escrow.",
+        subtitle: "Centralize your import operations. Validate certificates with AI before the ship sails. Protect your money with escrow.",
         demoBtn: "SOLICITAR DEMO →",
         accessBtn: "VER LA PLATAFORMA"
       },
@@ -25,17 +25,6 @@ export const translations = {
         compliance: { title: "Compliance AI", desc: "Valida certificados MTC con IA en 10 segundos. Detecta fraudes antes de que zarpe el barco." },
         escrow: { title: "Escrow", desc: "Tu dinero protegido hasta que el material llegue correcto a tu almacén." },
         market: { title: "Commodity Market", desc: "Encuentra proveedores verificados con historial real de operaciones." }
-      },
-      forWhom: {
-        title: "¿Para quién es ARKHA?",
-        card1: "Constructoras que importan acero",
-        card2: "Maquiladoras que importan materiales",
-        card3: "Distribuidores de commodities"
-      },
-      cta: {
-        title: "¿Importas commodities en México?",
-        subtitle: "Agenda una demo de 20 minutos y te mostramos la plataforma en vivo.",
-        btn: "AGENDAR DEMO GRATUITA"
       }
     },
     nav: {
@@ -53,17 +42,13 @@ export const translations = {
       deals: "Operaciones (Deal Rooms)",
       marketplace: "Commodities Market",
       agent: "Agente de Cumplimiento",
-      border: "Operaciones de Frontera",
       audit: "Auditoría Universal",
-      branding: "Personalización",
-      payments: "Liquidación",
       logout: "Cerrar Sesión",
-      settings: "Configuración",
-      language: "Idioma",
       admin: "Administración",
       sync: "Sincronizar Datos",
       solar: "Modo Solar",
-      lunar: "Modo Lunar"
+      lunar: "Modo Lunar",
+      language: "Idioma"
     },
     dashboard: { 
       title: "CENTRO DE CONTROL",
@@ -99,6 +84,14 @@ export const translations = {
         incoterm: "INCOTERM",
         moq: "MIN. ORDER",
         leadTime: "LEAD TIME"
+      },
+      score: {
+        label: "ARKHA SCORE",
+        mtcRate: "% MTC APROBADOS",
+        ops: "OPS",
+        verified: "VERIFICADO",
+        review: "EN REVISIÓN",
+        critical: "RIESGO ALTO"
       }
     },
     dealRoom: {
@@ -146,6 +139,16 @@ export const translations = {
         step4: "PAGO_LIBERADO",
         inspectBtn: "INICIAR INSPECCIÓN TÉCNICA",
         settleBtn: "AUTORIZAR LIQUIDACIÓN FINAL"
+      },
+      risk: {
+        title: "INTELIGENCIA DE RIESGO",
+        subtitle: "Checklist de cumplimiento documental",
+        origin: "Coincidencia de origen",
+        heat: "Heat Number presente",
+        recency: "Vigencia (<3 años)",
+        seal: "Sello/Firma digital",
+        asiaAlert: "ORIGEN ASIÁTICO DETECTADO: RIESGO DE TRIANGULACIÓN",
+        asiaDesc: "Posible sanción antidumping. Revisar certificados de molino originales."
       }
     },
     compliance: {
@@ -175,7 +178,8 @@ export const translations = {
         strategy: "Análisis de Riesgo y Estrategia",
         recommendation: "RECOMENDACIÓN PROFESIONAL",
         terminalReady: "Terminal Lista",
-        syncPrompt: "Sincronice un certificado industrial para validación."
+        syncPrompt: "Sincronice un certificado industrial para validación.",
+        downloadBtn: "DESCARGAR REPORTE PDF"
       },
       labels: {
         carbon: "CARBONO",
@@ -185,48 +189,11 @@ export const translations = {
         silicon: "SILICIO",
         api_gravity: "GRAVEDAD API",
         viscosity: "VISCOSIDAD",
-        density: "DENSIDAD"
-      }
-    },
-    audit: {
-      title: "Auditoría Universal",
-      subtitle: "Gestión de expedientes y cumplimiento institucional.",
-      newBtn: "NUEVA AUDITORÍA",
-      search: "Buscar por referencia, proveedor o riesgo...",
-      noAudits: "Sin Auditorías Activas",
-      noAuditsDesc: "Comienza una nueva auditoría técnica para validar el cumplimiento de tus operaciones.",
-      card: {
-        updated: "ACTUALIZADO",
-        status: "Estado"
-      },
-      detail: {
-        notFound: "AUDIT NOT FOUND",
-        back: "BACK TO LIST",
-        reexecute: "RE-RUN AUDIT",
-        findings: "Critical Findings",
-        findingsDesc: "Automated analysis from ARKHA Compliance engine.",
-        repo: "Audit Repository",
-        addDoc: "Add Document",
-        history: "Live History"
-      }
-    },
-    wizard: {
-      title: "NUEVA OPERACIÓN",
-      subtitle: "CONFIGURACIÓN DE DEAL ROOM • PASO {step} DE 2",
-      fields: {
-        title: "Título de la Operación",
-        titlePlaceholder: "EJ: SUMINISTRO ACERO Q2 - TERNIUM",
-        commodity: "Commodity",
-        commodityPlaceholder: "STEEL PLATES",
-        counterpart: "Contraparte",
-        counterpartPlaceholder: "ENTERPRISE NAME",
-        amount: "Monto de Operación (USD)",
-        transport: "Modo de Transporte"
-      },
-      btns: {
-        back: "ANTERIOR",
-        next: "SIGUIENTE",
-        create: "CREAR DEAL ROOM"
+        density: "DENSIDAD",
+        heat: "Heat Number",
+        supplier: "Proveedor",
+        standard: "Norma",
+        country: "País Origen"
       }
     },
     auth: {
@@ -243,7 +210,6 @@ export const translations = {
         title: "REGISTRO INSTITUCIONAL",
         subtitle: "Accede a la red ARKHA",
         orgName: "Razón Social / Empresa",
-        rfc: "RFC (ID Fiscal)",
         email: "Email corporativo",
         password: "Contraseña",
         profile: "Perfil de Operación",
@@ -259,17 +225,9 @@ export const translations = {
       }
     },
     common: {
-      onboarding: "Registro Institucional",
-      orgName: "Razón Social / Empresa",
-      orgPlaceholder: "Ej: Aceros Industriales S.A.",
-      orgType: "Perfil de Operación",
-      buyer: "Comprador (Industrial)",
-      seller: "Vendedor (Distribuidor/Molino)",
-      logistics: "Logistics Operator",
-      activateNode: "ACTIVAR NODO ARKHA",
-      accessTerminal: "ACCEDER A LA PLATAFORMA",
       syncing: "Sincronizando Terminal...",
-      tagline: "La infraestructura para el comercio internacional de commodities"
+      tagline: "La infraestructura para el comercio internacional de commodities",
+      orgPlaceholder: "Ej: Aceros Industriales S.A."
     },
     system: {
       error: {
@@ -310,17 +268,6 @@ export const translations = {
         compliance: { title: "Compliance AI", desc: "Validate MTC certificates with AI in 10 seconds. Detect fraud before the ship sails." },
         escrow: { title: "Escrow", desc: "Your money protected until the material reaches your warehouse correctly." },
         market: { title: "Commodity Market", desc: "Find verified suppliers with real trade history." }
-      },
-      forWhom: {
-        title: "Who is ARKHA for?",
-        card1: "Construction companies importing steel",
-        card2: "Manufacturers importing materials",
-        card3: "Commodity distributors"
-      },
-      cta: {
-        title: "Do you import commodities in Mexico?",
-        subtitle: "Schedule a 20-minute demo and we'll show you the platform live.",
-        btn: "SCHEDULE FREE DEMO"
       }
     },
     nav: {
@@ -338,17 +285,13 @@ export const translations = {
       deals: "Active Trade Deals",
       marketplace: "Commodity Market",
       agent: "Compliance Agent",
-      border: "Border Operations",
       audit: "Universal Audit",
-      branding: "Personalization",
-      payments: "Settlement",
       logout: "Logout",
-      settings: "Settings",
-      language: "Language",
       admin: "Administration",
       sync: "Sync Data",
       solar: "Solar Mode",
-      lunar: "Lunar Mode"
+      lunar: "Lunar Mode",
+      language: "Language"
     },
     dashboard: { 
       title: "CONTROL CENTER",
@@ -384,6 +327,14 @@ export const translations = {
         incoterm: "INCOTERM",
         moq: "MIN. ORDER",
         leadTime: "LEAD TIME"
+      },
+      score: {
+        label: "ARKHA SCORE",
+        mtcRate: "MTC APPROVAL RATE",
+        ops: "OPS",
+        verified: "VERIFIED",
+        review: "IN REVIEW",
+        critical: "HIGH RISK"
       }
     },
     dealRoom: {
@@ -431,6 +382,16 @@ export const translations = {
         step4: "PAGO_LIBERADO",
         inspectBtn: "START TECHNICAL INSPECTION",
         settleBtn: "AUTHORIZE FINAL SETTLEMENT"
+      },
+      risk: {
+        title: "RISK INTELLIGENCE",
+        subtitle: "Documentary compliance checklist",
+        origin: "Origin Match",
+        heat: "Heat Number Present",
+        recency: "Validity (<3 years)",
+        seal: "Seal/Digital Signature",
+        asiaAlert: "ASIAN ORIGIN DETECTED: TRIANGULATION RISK",
+        asiaDesc: "Possible antidumping sanction. Review original mill test certificates."
       }
     },
     compliance: {
@@ -460,7 +421,8 @@ export const translations = {
         strategy: "Risk & Strategy Analysis",
         recommendation: "PROFESSIONAL RECOMMENDATION",
         terminalReady: "Terminal Ready",
-        syncPrompt: "Sync an industrial certificate for validation."
+        syncPrompt: "Sync an industrial certificate for validation.",
+        downloadBtn: "DOWNLOAD PDF REPORT"
       },
       labels: {
         carbon: "CARBON",
@@ -470,48 +432,11 @@ export const translations = {
         silicon: "SILICON",
         api_gravity: "API GRAVITY",
         viscosity: "VISCOSITY",
-        density: "DENSITY"
-      }
-    },
-    audit: {
-      title: "Universal Audit",
-      subtitle: "Institutional records and compliance management.",
-      newBtn: "NEW AUDIT",
-      search: "Search by reference, supplier or risk...",
-      noAudits: "No Active Audits",
-      noAuditsDesc: "Start a new technical audit to validate your operations' compliance.",
-      card: {
-        updated: "UPDATED",
-        status: "Status"
-      },
-      detail: {
-        notFound: "AUDIT NOT FOUND",
-        back: "BACK TO LIST",
-        reexecute: "RE-RUN AUDIT",
-        findings: "Critical Findings",
-        findingsDesc: "Automated analysis from ARKHA Compliance engine.",
-        repo: "Audit Repository",
-        addDoc: "Add Document",
-        history: "Live History"
-      }
-    },
-    wizard: {
-      title: "NEW OPERATION",
-      subtitle: "DEAL ROOM SETUP • STEP {step} OF 2",
-      fields: {
-        title: "Operation Title",
-        titlePlaceholder: "EX: STEEL SUPPLY Q2 - TERNIUM",
-        commodity: "Commodity",
-        commodityPlaceholder: "STEEL PLATES",
-        counterpart: "Counterpart",
-        counterpartPlaceholder: "ENTERPRISE NAME",
-        amount: "Operation Amount (USD)",
-        transport: "Transport Mode"
-      },
-      btns: {
-        back: "PREVIOUS",
-        next: "NEXT",
-        create: "CREATE DEAL ROOM"
+        density: "DENSITY",
+        heat: "Heat Number",
+        supplier: "Supplier",
+        standard: "Standard",
+        country: "Country Origin"
       }
     },
     auth: {
@@ -528,7 +453,6 @@ export const translations = {
         title: "INSTITUTIONAL REGISTRATION",
         subtitle: "Access the ARKHA network",
         orgName: "Company Name",
-        rfc: "Tax ID (RFC)",
         email: "Corporate email",
         password: "Password",
         profile: "Operation Profile",
@@ -544,17 +468,9 @@ export const translations = {
       }
     },
     common: {
-      onboarding: "Institutional Registration",
-      orgName: "Corporate Name / Company",
-      orgPlaceholder: "Ex: Industrial Steels Inc.",
-      orgType: "Operation Profile",
-      buyer: "Buyer (Industrial)",
-      seller: "Seller (Distributor/Mill)",
-      logistics: "Logistics Operator",
-      activateNode: "ACTIVATE ARKHA NODE",
-      accessTerminal: "ACCESS THE PLATFORM",
       syncing: "Syncing Terminal...",
-      tagline: "The infrastructure for international commodity trading"
+      tagline: "The infrastructure for international commodity trading",
+      orgPlaceholder: "Ex: Industrial Steels Inc."
     },
     system: {
       error: {
