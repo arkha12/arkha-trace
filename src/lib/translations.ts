@@ -428,7 +428,7 @@ export const translations = {
         step1: "ESCROW_INIT",
         step2: "FUNDS_DEPOSITED",
         step3: "DOCS_VALIDATED",
-        step4: "PAYMENT_RELEASED",
+        step4: "PAGO_LIBERADO",
         inspectBtn: "START TECHNICAL INSPECTION",
         settleBtn: "AUTHORIZE FINAL SETTLEMENT"
       }
@@ -470,7 +470,7 @@ export const translations = {
         silicon: "SILICON",
         api_gravity: "API GRAVITY",
         viscosity: "VISCOSITY",
-        density: "DENSENSITY"
+        density: "DENSITY"
       }
     },
     audit: {

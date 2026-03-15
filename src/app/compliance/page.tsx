@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import { runComplianceAudit, type ComplianceOutput } from '@/ai/flows/compliance-agent-flow';
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -27,7 +27,7 @@ import { useLanguage } from '@/components/language-context';
 
 type AuditStatus = 'IDLE' | 'UPLOADING' | 'OCR' | 'AI_EXTRACT' | 'VALIDATE' | 'DONE' | 'ERROR';
 
-// Componentes estáticos de apoyo
+// Componentes estáticos de apoyo definidos fuera para estabilidad
 const SectionTitle = memo(function SectionTitle({ icon: Icon, title }: any) {
   return (
     <div className="flex items-center gap-4 mb-6">
@@ -65,7 +65,7 @@ const StatusBadge = memo(function StatusBadge({ status }: { status: string }) {
     warning: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
     error: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
   };
-  return <Badge className={cn("rounded-md px-6 h-10 font-bold uppercase tracking-[1.5px] text-[11px] border", styles[status])}>{status.toUpperCase()}</Badge>;
+  return <Badge className={cn("rounded-md px-6 h-10 font-bold uppercase tracking-[1.5px] text-[11px] border", styles[status] || styles.warning)}>{status.toUpperCase()}</Badge>;
 });
 
 export default function CompliancePage() {
@@ -76,7 +76,6 @@ export default function CompliancePage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [fileType, setFileType] = useState<'image' | 'pdf' | null>(null);
   
-  // Camera refs
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
 
@@ -142,7 +141,6 @@ export default function CompliancePage() {
     setReport(null);
     
     try {
-      // Simulaciones de progreso visual
       setTimeout(() => setStatus('OCR'), 1000);
       setTimeout(() => setStatus('AI_EXTRACT'), 2500);
       

@@ -30,8 +30,10 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { useLanguage } from '@/components/language-context';
 import { DealWizard } from '@/components/deal-wizard';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-// Componentes estáticos extraídos para evitar re-renderizados innecesarios
+// Componentes estáticos extraídos
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive }: any) {
   return (
     <Card className="rounded-xl border border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] hover:border-primary transition-all duration-300 group p-6">
@@ -94,6 +96,8 @@ const EventItem = memo(function EventItem({ event }: any) {
 });
 
 const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: React.ReactNode, tagline: string }) {
+  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
+  
   return (
     <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
       <div className="hidden lg:flex w-1/2 bg-[#060608] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-[#222840]/30">
@@ -101,7 +105,15 @@ const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: R
         <div className="relative z-10 text-center space-y-12 max-w-md">
           <div className="space-y-6">
             <div className="h-20 w-20 relative mx-auto drop-shadow-[0_0_20px_rgba(79,142,247,0.3)]">
-              <Zap className="h-full w-full text-primary fill-primary animate-pulse" />
+              {arkhaLogo && (
+                <Image 
+                  src={arkhaLogo.imageUrl} 
+                  alt="ARKHA Logo" 
+                  fill 
+                  className="object-contain"
+                  data-ai-hint="arkha cube logo"
+                />
+              )}
             </div>
             <div className="space-y-4">
               <h1 className="text-[72px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
@@ -141,15 +153,14 @@ export default function ArkhaDashboard() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
+  const [onboardingOrgType, setOnboardingOrgType] = useState('BUYER');
 
-  // Perfil del usuario
   const profileRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return doc(firestore, 'userProfiles', user.uid);
   }, [firestore, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
-  // Datos para el dashboard (solo si hay perfil)
   const listingsRef = useMemoFirebase(() => {
     if (!user || !profile) return null;
     return collectionGroup(firestore, 'listings');
@@ -181,11 +192,10 @@ export default function ArkhaDashboard() {
 
     const formData = new FormData(e.currentTarget);
     const orgName = formData.get('orgName') as string || 'New Organization';
-    const orgType = formData.get('orgType') as string || 'BUYER';
+    const orgType = onboardingOrgType;
     const orgId = `org_${Math.random().toString(36).substring(2, 9)}`;
 
     try {
-      // 1. Crear Organización
       setDocumentNonBlocking(doc(firestore, 'organizations', orgId), {
         id: orgId,
         name: orgName,
@@ -193,7 +203,6 @@ export default function ArkhaDashboard() {
         createdAt: new Date().toISOString()
       }, { merge: true });
 
-      // 2. Crear Perfil de Usuario
       setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
         email: user.email || 'anonymous@arkha.ai',
@@ -211,7 +220,6 @@ export default function ArkhaDashboard() {
     }
   };
 
-  // 1. Pantalla de Carga
   if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[hsl(var(--bg-canvas))]">
@@ -221,7 +229,6 @@ export default function ArkhaDashboard() {
     );
   }
 
-  // 2. Flujo de Autenticación (Login / Registro inicial)
   if (!user && !isUserLoading) {
     return (
       <AuthLayout tagline={t.common.tagline}>
@@ -261,7 +268,7 @@ export default function ArkhaDashboard() {
               <button 
                 type="button"
                 onClick={() => setAuthMode('REGISTER')}
-                className="text-[11px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
+                className="text-[13px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
               >
                 {t.auth.login.noAccount}
               </button>
@@ -305,7 +312,7 @@ export default function ArkhaDashboard() {
               <button 
                 type="button"
                 onClick={() => setAuthMode('LOGIN')}
-                className="text-[11px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
+                className="text-[13px] font-bold text-primary hover:text-[#3B6FD4] uppercase tracking-[2px] transition-colors"
               >
                 {t.auth.register.hasAccount}
               </button>
@@ -316,7 +323,6 @@ export default function ArkhaDashboard() {
     );
   }
 
-  // 3. Flujo de Onboarding (Si el usuario existe pero no tiene perfil ARKHA)
   if (user && !isProfileLoading && !profile) {
     return (
       <AuthLayout tagline={t.common.tagline}>
@@ -333,7 +339,7 @@ export default function ArkhaDashboard() {
           
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.profile}</Label>
-            <Select name="orgType" defaultValue="BUYER">
+            <Select onValueChange={setOnboardingOrgType} defaultValue={onboardingOrgType}>
               <SelectTrigger className="h-12 border-slate-200 focus:ring-primary rounded-lg font-bold">
                 <SelectValue />
               </SelectTrigger>
@@ -353,7 +359,6 @@ export default function ArkhaDashboard() {
     );
   }
 
-  // 4. Dashboard Principal
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
