@@ -21,6 +21,11 @@ service cloud.firestore {
       // Permitimos leer/escribir si es su propia organización o si es el nodo global de proveedores para el demo
       allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
       
+      // Regla específica para los listados de productos (listings)
+      match /listings/{listingId} {
+        allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
+      }
+
       match /deals/{dealId} {
         allow read, write: if isSignedIn() && (
           orgId == 'org_arkha_suppliers' || 
