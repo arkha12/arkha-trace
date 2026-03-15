@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, memo, useMemo } from 'react';
@@ -175,18 +174,40 @@ export default function ArkhaDashboard() {
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsProcessing(true);
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    initiateEmailSignIn(auth, email, password);
+    
+    initiateEmailSignIn(auth, email, password).catch((err: any) => {
+      setIsProcessing(false);
+      toast({
+        variant: 'destructive',
+        title: "ERROR DE ACCESO",
+        description: err.code === 'auth/invalid-credential' 
+          ? "Credenciales incorrectas. Verifique su email y contraseña." 
+          : "No se pudo conectar con la red ARKHA. Verifique su conexión."
+      });
+    });
   };
 
   const handleRegister = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsProcessing(true);
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    initiateEmailSignUp(auth, email, password);
+    
+    initiateEmailSignUp(auth, email, password).catch((err: any) => {
+      setIsProcessing(false);
+      toast({
+        variant: 'destructive',
+        title: "ERROR DE REGISTRO",
+        description: err.code === 'auth/email-already-in-use' 
+          ? "Este email ya está vinculado a un nodo activo." 
+          : "Error al crear credenciales institucionales."
+      });
+    });
   };
 
   const handleOnboarding = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -264,8 +285,8 @@ export default function ArkhaDashboard() {
                 </label>
               </div>
 
-              <Button type="submit" className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg active:scale-95 transition-all">
-                {t.auth.login.btn}
+              <Button type="submit" disabled={isProcessing} className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg active:scale-95 transition-all">
+                {isProcessing ? <Loader2 className="h-5 w-5 animate-spin mx-auto" /> : t.auth.login.btn}
               </Button>
             </form>
 
@@ -302,8 +323,8 @@ export default function ArkhaDashboard() {
                 <Input name="password" type="password" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
               </div>
 
-              <Button type="submit" className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg mt-4 active:scale-95 transition-all">
-                {t.auth.register.btn}
+              <Button type="submit" disabled={isProcessing} className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg mt-4 active:scale-95 transition-all">
+                {isProcessing ? <Loader2 className="h-5 w-5 animate-spin mx-auto" /> : t.auth.register.btn}
               </Button>
             </form>
 
