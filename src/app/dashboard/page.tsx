@@ -33,7 +33,7 @@ import { DealWizard } from '@/components/deal-wizard';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-// Componentes estáticos extraídos
+// Componentes estáticos extraídos para evitar re-renders y reconciliaciones costosas
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive }: any) {
   return (
     <Card className="rounded-xl border border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] hover:border-primary transition-all duration-300 group p-6">
@@ -50,7 +50,7 @@ const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, co
       </div>
       <div className="space-y-1">
         <p className={`font-data text-[32px] font-semibold tracking-tight leading-none ${isPositive && color === 'green' ? 'text-[hsl(var(--green))]' : 'text-[hsl(var(--foreground))]'}`}>
-          {value}
+          {value || "0"}
         </p>
         <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[1.5px] mt-2">{title}</p>
         <p className="text-[13px] text-[hsl(var(--text-muted))] font-medium mt-1">{sublabel}</p>
@@ -66,7 +66,7 @@ const EventItem = memo(function EventItem({ event }: any) {
     DOCUMENT_UPLOADED: { color: 'bg-[hsl(var(--text-muted))]', icon: FileText },
     SYSTEM_ALERT: { color: 'bg-[hsl(var(--amber))]', icon: AlertTriangle },
   };
-  const config = configs[event.tipo] || configs.DOCUMENT_UPLOADED;
+  const config = configs[event?.tipo] || configs.DOCUMENT_UPLOADED;
   const Icon = config.icon;
 
   return (
@@ -78,14 +78,14 @@ const EventItem = memo(function EventItem({ event }: any) {
         </div>
         <div className="flex-1 space-y-1">
           <div className="flex justify-between items-start">
-            <p className="text-sm font-bold text-[hsl(var(--foreground))] leading-tight uppercase tracking-tight">{event.mensaje}</p>
-            <span className="text-[11px] font-medium text-[hsl(var(--text-muted))] whitespace-nowrap ml-4 uppercase">{event.tiempo}</span>
+            <p className="text-sm font-bold text-[hsl(var(--foreground))] leading-tight uppercase tracking-tight">{event?.mensaje}</p>
+            <span className="text-[11px] font-medium text-[hsl(var(--text-muted))] whitespace-nowrap ml-4 uppercase">{event?.tiempo}</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-widest">
-              {event.contraparte || event.resultado || 'SISTEMA'}
+              {event?.contraparte || event?.resultado || 'SISTEMA'}
             </span>
-            {event.resultado === 'APROBADO' && (
+            {event?.resultado === 'APROBADO' && (
               <Badge className="bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-none text-[8px] h-4 px-2 font-bold uppercase tracking-widest">VALIDADO</Badge>
             )}
           </div>
@@ -96,11 +96,11 @@ const EventItem = memo(function EventItem({ event }: any) {
 });
 
 const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: React.ReactNode, tagline: string }) {
-  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
+  const arkhaLogo = useMemo(() => PlaceHolderImages?.find(img => img.id === 'arkha-logo'), []);
   
   return (
     <div className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-white">
-      <div className="hidden lg:flex w-1/2 bg-[#060608] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-[#222840]/30">
+      <div className="hidden lg:flex w-1/2 bg-[#0C0E14] relative flex-col items-center justify-center p-12 overflow-hidden border-r border-primary/10">
         <div className="absolute inset-0 bg-grid-industrial opacity-20" />
         <div className="relative z-10 text-center space-y-12 max-w-md">
           <div className="space-y-6">
@@ -110,6 +110,7 @@ const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: R
                   src={arkhaLogo.imageUrl} 
                   alt="ARKHA Logo" 
                   fill 
+                  priority
                   className="object-contain"
                   data-ai-hint="arkha cube logo"
                 />
@@ -118,7 +119,7 @@ const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: R
             <div className="space-y-4">
               <h1 className="text-[72px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
               <p className="text-slate-400 font-bold uppercase tracking-[4px] text-[11px] leading-relaxed max-w-[280px] mx-auto">
-                {tagline}
+                {tagline || "INFRAESTRUCTURA DE COMMODITIES"}
               </p>
             </div>
           </div>
@@ -229,6 +230,7 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // Vista de Login / Registro
   if (!user && !isUserLoading) {
     return (
       <AuthLayout tagline={t.common.tagline}>
@@ -323,6 +325,7 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // Vista de Onboarding (Si el usuario no tiene perfil)
   if (user && !isProfileLoading && !profile) {
     return (
       <AuthLayout tagline={t.common.tagline}>
@@ -359,6 +362,7 @@ export default function ArkhaDashboard() {
     );
   }
 
+  // Dashboard Principal (Estado Final)
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">

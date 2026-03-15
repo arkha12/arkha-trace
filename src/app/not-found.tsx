@@ -8,7 +8,21 @@ import Link from 'next/link';
 import { useLanguage } from '@/components/language-context';
 
 export default function NotFound() {
-  const { t } = useLanguage();
+  let t;
+  try {
+    const lang = useLanguage();
+    t = lang.t;
+  } catch (e) {
+    t = {
+      system: {
+        notFound: {
+          title: "RECURSO NO ENCONTRADO",
+          desc: "La dirección solicitada no corresponde a un nodo activo en la red ARKHA.",
+          btn: "VOLVER AL INICIO"
+        }
+      }
+    };
+  }
 
   return (
     <div className="min-h-screen bg-[hsl(var(--bg-canvas))] flex items-center justify-center p-6">

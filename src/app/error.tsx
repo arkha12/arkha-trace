@@ -13,7 +13,23 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const { t } = useLanguage();
+  // Manejo seguro del contexto de idioma para evitar colapsos en el Error Boundary
+  let t;
+  try {
+    const lang = useLanguage();
+    t = lang.t;
+  } catch (e) {
+    // Fallback si el contexto no está disponible
+    t = {
+      system: {
+        error: {
+          title: "INCIDENCIA TÉCNICA",
+          desc: "Se ha interrumpido el flujo de datos en la red ARKHA.",
+          btn: "REINTENTAR CONEXIÓN"
+        }
+      }
+    };
+  }
 
   return (
     <div className="min-h-screen bg-[hsl(var(--bg-canvas))] flex items-center justify-center p-6">
@@ -34,7 +50,7 @@ export default function GlobalError({
         {process.env.NODE_ENV === 'development' && (
           <div className="p-4 bg-[hsl(var(--bg-input))] rounded-lg border border-[hsl(var(--border-subtle))] text-left">
             <p className="font-data text-[10px] text-[hsl(var(--red))] break-all uppercase">
-              DEBUG_LOG: {error.message}
+              DEBUG_LOG: {error?.message || "Unknown error"}
             </p>
           </div>
         )}
