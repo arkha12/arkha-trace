@@ -1,8 +1,6 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import { 
   Handshake, 
@@ -19,12 +17,10 @@ import {
   FileSearch,
   Lock,
   Menu,
-  X,
   Zap
 } from "lucide-react";
 import Link from 'next/link';
 import { useLanguage } from '@/components/language-context';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -43,7 +39,6 @@ import {
 export default function LandingPage() {
   const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
-  const arkhaLogo = PlaceHolderImages.find(img => img.id === 'arkha-logo');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -102,7 +97,7 @@ export default function LandingPage() {
               Solicitar Demo
             </Button>
           </Link>
-          <Link href="/dashboard">
+          <Link href="/auth">
             <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg shadow-primary/25">
               Acceder
             </Button>
@@ -127,7 +122,7 @@ export default function LandingPage() {
                   <MobileMenuSection title="Soluciones" items={solutionItems} />
                   <MobileMenuSection title="Plataforma" items={platformItems} />
                   <div className="space-y-4 pt-4">
-                    <Link href="/dashboard" className="block">
+                    <Link href="/auth" className="block">
                       <Button className="w-full bg-[#4F8EF7] text-white font-bold h-12 uppercase tracking-widest text-xs">Acceder</Button>
                     </Link>
                   </div>
@@ -138,31 +133,31 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* Hero Section (Tema Claro) */}
+      {/* Hero Section */}
       <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 px-6 md:px-8 overflow-hidden bg-[#F8FAFC]">
         <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.03] bg-grid-industrial-light" />
         
         <div className="max-w-7xl mx-auto text-center space-y-8 md:space-y-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 md:px-6 py-1.5 rounded-full bg-[#4F8EF7]/10 text-[#4F8EF7] border border-[#4F8EF7]/20 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="inline-flex items-center gap-2 px-4 md:px-6 py-1.5 rounded-full bg-[#4F8EF7]/10 text-[#4F8EF7] border border-[#4F8EF7]/20 shadow-sm">
             <div className="h-1.5 w-1.5 bg-[#4F8EF7] rounded-full animate-pulse" />
             <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-[2px] md:tracking-[3px]">{t.landing.hero.badge}</span>
           </div>
           
-          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-[#0F172A] animate-in fade-in slide-in-from-bottom-6 duration-700 uppercase">
+          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-[#0F172A] uppercase">
             {t.landing.hero.tagline}
           </h1>
           
-          <p className="text-[16px] md:text-[20px] text-[#64748B] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 px-4 md:px-0">
+          <p className="text-[16px] md:text-[20px] text-[#64748B] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed px-4 md:px-0">
             {t.landing.hero.subtitle}
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center pt-4 md:pt-8 animate-in fade-in slide-in-from-bottom-10 duration-1000 px-4 md:px-0">
+          <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center pt-4 md:pt-8 px-4 md:px-0">
             <Link href="mailto:hugo.ontiveros@arkha.lat" className="w-full sm:w-auto">
               <Button className="h-14 md:h-16 px-8 md:px-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-extrabold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm shadow-[0_20px_50px_rgba(79,142,247,0.25)] w-full transition-all hover:scale-105 active:scale-95">
                 {t.landing.hero.demoBtn}
               </Button>
             </Link>
-            <Link href="/dashboard" className="w-full sm:w-auto">
+            <Link href="/auth" className="w-full sm:w-auto">
               <Button variant="outline" className="h-14 md:h-16 px-8 md:px-12 border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm w-full transition-all">
                 {t.landing.hero.accessBtn}
               </Button>
@@ -204,42 +199,6 @@ export default function LandingPage() {
               />
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* For Whom Section */}
-      <section className="py-24 md:py-40 px-6 md:px-8 border-t border-slate-100 bg-white">
-        <div className="max-w-7xl mx-auto space-y-12 md:space-y-20">
-          <div className="text-center">
-            <h2 className="text-[24px] md:text-[32px] font-extrabold uppercase tracking-tighter text-[#0F172A]">{t.landing.forWhom.title}</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-10">
-            <PersonaCard icon={Building2} text={t.landing.forWhom.card1} />
-            <PersonaCard icon={Factory} text={t.landing.forWhom.card2} />
-            <div className="sm:col-span-2 md:col-span-1">
-              <PersonaCard icon={Truck} text={t.landing.forWhom.card3} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="py-24 md:py-40 px-6 md:px-8 bg-[#4F8EF7] relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[radial-gradient(circle_at_center,_white_1px,_transparent_1px)] bg-[size:24px_24px]" />
-        <div className="max-w-4xl mx-auto text-center space-y-8 md:space-y-12 relative z-10">
-          <div className="space-y-4 md:space-y-6">
-            <h2 className="text-3xl md:text-6xl font-extrabold tracking-tighter uppercase text-white">
-              {t.landing.cta.title}
-            </h2>
-            <p className="text-lg md:text-2xl text-white/80 font-bold uppercase tracking-wide px-4 md:px-0">
-              {t.landing.cta.subtitle}
-            </p>
-          </div>
-          <Link href="mailto:hugo.ontiveros@arkha.lat" className="block">
-            <Button className="h-16 md:h-20 px-10 md:px-16 bg-white text-[#4F8EF7] hover:bg-white/90 font-extrabold rounded-xl md:rounded-2xl uppercase tracking-[3px] md:tracking-[4px] text-sm md:text-base shadow-2xl transition-all hover:scale-110 active:scale-95 w-full sm:w-auto">
-              {t.landing.cta.btn}
-            </Button>
-          </Link>
         </div>
       </section>
 
@@ -285,38 +244,22 @@ function NavDropdown({ label, items }: { label: string, items: any[] }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent 
         align="center" 
-        className="w-80 bg-white border-slate-200 p-2 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
+        className="w-80 bg-white border-slate-200 p-2 shadow-2xl"
       >
         {items.map((item, idx) => (
           <DropdownMenuItem 
             key={idx} 
-            asChild={!!item.href}
             className="p-0 focus:bg-transparent focus:text-inherit"
           >
-            {item.href ? (
-              <a 
-                href={item.href}
-                className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer group/item w-full"
-              >
-                <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
-                  <item.icon className="h-5 w-5 text-[#4F8EF7]" />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[13px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
-                  <p className="text-[11px] text-[#64748B] leading-tight font-medium">{item.desc}</p>
-                </div>
-              </a>
-            ) : (
-              <div className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-default group/item w-full">
-                <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
-                  <item.icon className="h-5 w-5 text-[#4F8EF7]" />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[13px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
-                  <p className="text-[11px] text-[#64748B] leading-tight font-medium">{item.desc}</p>
-                </div>
+            <div className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-default group/item w-full">
+              <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
+                <item.icon className="h-5 w-5 text-[#4F8EF7]" />
               </div>
-            )}
+              <div className="space-y-1">
+                <p className="text-[13px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
+                <p className="text-[11px] text-[#64748B] leading-tight font-medium">{item.desc}</p>
+              </div>
+            </div>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -366,15 +309,6 @@ function ModuleCard({ icon: Icon, title, desc }: any) {
       <p className="text-[14px] md:text-[17px] text-[#64748B] leading-relaxed font-medium transition-colors">
         {desc}
       </p>
-    </div>
-  );
-}
-
-function PersonaCard({ icon: Icon, text }: { icon: any, text: string }) {
-  return (
-    <div className="p-8 md:p-10 rounded-2xl md:rounded-3xl bg-white border border-[#E2E8F0] flex flex-col items-center text-center gap-4 md:gap-6 group hover:border-[#4F8EF7]/40 transition-all shadow-sm h-full justify-center">
-      <Icon className="h-8 w-8 md:h-10 md:w-10 text-[#4F8EF7] opacity-60 group-hover:opacity-100 transition-all" />
-      <p className="text-[13px] md:text-[15px] font-bold uppercase tracking-widest text-[#64748B] group-hover:text-[#0F172A]">{text}</p>
     </div>
   );
 }
