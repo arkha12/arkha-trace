@@ -9,8 +9,6 @@ import {
   Store, 
   Mail,
   Building2,
-  Factory,
-  Truck,
   Target,
   ChevronDown,
   LayoutDashboard,
@@ -97,7 +95,7 @@ export default function LandingPage() {
               Solicitar Demo
             </Button>
           </Link>
-          <Link href="/auth">
+          <Link href="https://app.arkha.lat/auth">
             <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg shadow-primary/25">
               Acceder
             </Button>
@@ -122,7 +120,7 @@ export default function LandingPage() {
                   <MobileMenuSection title="Soluciones" items={solutionItems} />
                   <MobileMenuSection title="Plataforma" items={platformItems} />
                   <div className="space-y-4 pt-4">
-                    <Link href="/auth" className="block">
+                    <Link href="https://app.arkha.lat/auth" className="block">
                       <Button className="w-full bg-[#4F8EF7] text-white font-bold h-12 uppercase tracking-widest text-xs">Acceder</Button>
                     </Link>
                   </div>
@@ -157,7 +155,7 @@ export default function LandingPage() {
                 {t.landing.hero.demoBtn}
               </Button>
             </Link>
-            <Link href="/auth" className="w-full sm:w-auto">
+            <Link href="https://app.arkha.lat/auth" className="w-full sm:w-auto">
               <Button variant="outline" className="h-14 md:h-16 px-8 md:px-12 border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm w-full transition-all">
                 {t.landing.hero.accessBtn}
               </Button>
