@@ -124,6 +124,10 @@ export const translations = {
           invoice: "Factura Comercial",
           mtc: "Cert. de Calidad (MTC)",
           bol: "Bill of Lading"
+        },
+        preview: {
+          download: "DESCARGAR",
+          analyze: "ANALIZAR IA"
         }
       },
       ledger: {
@@ -163,7 +167,7 @@ export const translations = {
         updated: "ACTUALIZADO"
       },
       detail: {
-        notFound: "AUDITORÍA NO ENCONTRADA",
+        notFound: "AUDIT NOT FOUND",
         back: "VOLVER",
         reexecute: "RE-EJECUTAR IA",
         findings: "HALLAZGOS DE AUDITORÍA",
@@ -408,6 +412,10 @@ export const translations = {
           invoice: "Commercial Invoice",
           mtc: "Quality Cert (MTC)",
           bol: "Bill of Lading"
+        },
+        preview: {
+          download: "DOWNLOAD",
+          analyze: "AI ANALYZE"
         }
       },
       ledger: {

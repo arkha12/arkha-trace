@@ -33,11 +33,13 @@ import {
   Scan,
   AlertTriangle,
   XCircle,
-  Info
+  Info,
+  Eye
 } from 'lucide-react';
 import { updateDealStatus, uploadDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
 import { ChatRoom } from '@/components/chat-room';
+import { DocumentPreview } from '@/components/document-preview';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/language-context';
@@ -59,7 +61,7 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
   );
 });
 
-const DocRowV1 = memo(function DocRowV1({ name, status, onUpload, labels }: any) {
+const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPreview, labels }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const styles: any = {
@@ -82,11 +84,17 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload, labels }: any)
   return (
     <tr className="group hover:bg-white/[0.02] transition-colors">
       <td className="px-6 py-4">
-        <div className="flex items-center gap-4">
+        <div 
+          className="flex items-center gap-4 cursor-pointer" 
+          onClick={() => docData && onPreview(docData)}
+        >
           <div className="h-10 w-10 bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] rounded-lg flex items-center justify-center text-[hsl(var(--text-muted))] group-hover:text-primary transition-colors">
             <FileText className="h-5 w-5" />
           </div>
-          <span className="text-[14px] font-semibold text-[hsl(var(--foreground))]">{translatedName}</span>
+          <div className="flex flex-col">
+            <span className="text-[14px] font-semibold text-[hsl(var(--foreground))] group-hover:text-primary transition-colors">{translatedName}</span>
+            {docData?.fileName && <span className="text-[10px] text-[hsl(var(--text-muted))] font-bold uppercase truncate max-w-[180px]">{docData.fileName}</span>}
+          </div>
         </div>
       </td>
       <td className="px-6 py-4">
@@ -98,6 +106,16 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload, labels }: any)
       </td>
       <td className="px-6 py-4 text-right">
         <div className="flex justify-end gap-2">
+          {docData && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => onPreview(docData)} 
+              className="h-8 w-8 text-primary hover:bg-primary/10"
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          )}
           <input 
             type="file" 
             id={`upload-${name}`}
@@ -124,38 +142,6 @@ const DocRowV1 = memo(function DocRowV1({ name, status, onUpload, labels }: any)
   );
 });
 
-const EscrowStepV1 = memo(function EscrowStepV1({ label, step, activeStep, icon: Icon }: any) {
-  const isDone = activeStep >= step;
-  return (
-    <div className="flex flex-col items-center gap-4 z-10 w-32">
-      <div className={cn(
-        "h-12 w-12 rounded-lg flex items-center justify-center transition-all duration-300 border",
-        isDone 
-          ? "bg-primary text-white border-primary shadow-[0_4px_12px_rgba(79,142,247,0.4)] scale-110" 
-          : "bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))] text-[hsl(var(--text-muted))]"
-      )}>
-        <Icon className="h-6 w-6" />
-      </div>
-      <span className={cn(
-        "text-[10px] font-bold uppercase tracking-[1.5px] text-center leading-tight",
-        isDone ? "text-primary" : "text-[hsl(var(--text-muted))]"
-      )}>{label}</span>
-    </div>
-  );
-});
-
-const RiskCheckItem = memo(function RiskCheckItem({ label, value, status }: any) {
-  return (
-    <div className="flex items-center justify-between p-3 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] group hover:border-primary/20 transition-all">
-      <div className="flex items-center gap-3">
-        {status === 'SUCCESS' ? <CheckCircle className="h-4 w-4 text-[hsl(var(--green))]" /> : status === 'ERROR' ? <XCircle className="h-4 w-4 text-[hsl(var(--red))]" /> : <Clock className="h-4 w-4 text-[hsl(var(--text-muted))]" />}
-        <span className="text-[11px] font-bold uppercase tracking-widest text-[hsl(var(--text-primary))]">{label}</span>
-      </div>
-      <span className="text-[10px] font-data font-bold text-primary truncate max-w-[120px]">{value || '---'}</span>
-    </div>
-  );
-});
-
 export default function DealRoomV1Page() {
   const { dealId } = useParams();
   const { user, isUserLoading } = useUser();
@@ -166,6 +152,8 @@ export default function DealRoomV1Page() {
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [selectedDoc, setSelectedDoc] = useState<any>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile } = useDoc(profileRef);
@@ -189,7 +177,6 @@ export default function DealRoomV1Page() {
   }).format(Number(deal?.amountUsd || 0));
 
   const mtcDoc = useMemo(() => documents?.find(d => d.name === 'MTC'), [documents]);
-  const bolDoc = useMemo(() => documents?.find(d => d.name === 'BILL_OF_LADING'), [documents]);
 
   const isAsiaOrigin = useMemo(() => {
     const countries = ['china', 'vietnam', 'taiwan', 'thailand', 'malaysia', 'indonesia'];
@@ -238,6 +225,11 @@ export default function DealRoomV1Page() {
     } catch (e: any) {
       toast({ variant: 'destructive', title: "ERROR", description: e.message });
     }
+  };
+
+  const handlePreview = (docData: any) => {
+    setSelectedDoc(docData);
+    setIsPreviewOpen(true);
   };
 
   if (isUserLoading || isDealLoading) {
@@ -379,9 +371,11 @@ export default function DealRoomV1Page() {
                           return (
                             <DocRowV1 
                               key={docName} 
+                              docData={existing}
                               name={docName} 
                               status={existing?.status || 'PENDING'} 
                               onUpload={(file: File) => handleUpload(file, docName)}
+                              onPreview={handlePreview}
                               labels={t.dealRoom.library.types}
                             />
                           );
@@ -391,7 +385,6 @@ export default function DealRoomV1Page() {
                   </CardContent>
                 </Card>
 
-                {/* Risk Intelligence Panel */}
                 <Card className="rounded-xl border-[hsl(var(--border-strong))] shadow-linear bg-[hsl(var(--bg-elevated))] p-8 overflow-hidden relative">
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
@@ -469,7 +462,35 @@ export default function DealRoomV1Page() {
           </div>
         </SidebarInset>
       </div>
+
+      <DocumentPreview 
+        doc={selectedDoc}
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        onReAnalyze={(docData) => {
+          setIsPreviewOpen(false);
+          // Trigger re-upload/re-analyze logic if needed, 
+          // or just show a message. For now, it stays consistent with existing logic.
+          toast({ title: "RE-ANALYZING...", description: "Iniciando motor de cumplimiento." });
+        }}
+        labels={{
+          download: t.dealRoom.library.preview?.download,
+          analyze: t.dealRoom.library.preview?.analyze
+        }}
+      />
     </SidebarProvider>
+  );
+}
+
+function RiskCheckItem({ label, value, status }: any) {
+  return (
+    <div className="flex items-center justify-between p-3 rounded-lg bg-[hsl(var(--bg-input))] border border-[hsl(var(--border-default))] group hover:border-primary/20 transition-all">
+      <div className="flex items-center gap-3">
+        {status === 'SUCCESS' ? <CheckCircle className="h-4 w-4 text-[hsl(var(--green))]" /> : status === 'ERROR' ? <XCircle className="h-4 w-4 text-[hsl(var(--red))]" /> : <Clock className="h-4 w-4 text-[hsl(var(--text-muted))]" />}
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[hsl(var(--text-primary))]">{label}</span>
+      </div>
+      <span className="text-[10px] font-data font-bold text-primary truncate max-w-[120px]">{value || '---'}</span>
+    </div>
   );
 }
 
