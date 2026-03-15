@@ -83,6 +83,13 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
 
   const handleCreateDeal = async () => {
     if (!orgId || !user) return;
+    
+    // Validación mínima
+    if (!formData.title || !formData.commodityName) {
+      toast({ variant: 'destructive', title: "Faltan campos", description: "El título y el commodity son requeridos." });
+      return;
+    }
+
     setIsCreating(true);
     try {
       const dealId = await createDeal(firestore, orgId, {
@@ -93,13 +100,13 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
         },
         buyerOrgId: orgId,
         sellerOrgId: 'EXTERNAL',
-        counterpartName: formData.counterpart,
+        counterpartName: formData.counterpart || 'Empresa por asignar',
         amountUsd: parseFloat(formData.amount) || 0,
         currency: 'USD',
         transportMode: formData.transport as any,
         createdByUid: user.uid,
-        sourceMarketplace: initialData?.sourceMarketplace || false,
-        commodityId: initialData?.commodityId || undefined
+        sourceMarketplace: !!initialData?.sourceMarketplace,
+        commodityId: initialData?.commodityId || null // Asegurar que sea null y no undefined
       });
       
       toast({ title: t.dashboard.synced, description: "OK" });

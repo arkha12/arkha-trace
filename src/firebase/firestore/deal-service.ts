@@ -23,7 +23,27 @@ export interface DealPayload {
   transportMode: 'MARITIME' | 'TERRESTRIAL' | 'AIR';
   createdByUid: string;
   sourceMarketplace?: boolean;
-  commodityId?: string;
+  commodityId?: string | null;
+}
+
+/**
+ * Limpia un objeto de valores 'undefined' para evitar errores en Firestore.
+ */
+function cleanFirestoreData(data: any) {
+  const cleaned: any = {};
+  Object.keys(data).forEach(key => {
+    const value = data[key];
+    if (value !== undefined) {
+      if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+        cleaned[key] = cleanFirestoreData(value);
+      } else {
+        cleaned[key] = value;
+      }
+    } else {
+      cleaned[key] = null; // Convertir undefined a null para Firestore
+    }
+  });
+  return cleaned;
 }
 
 /**
@@ -33,7 +53,7 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
   const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
   const dealRef = doc(db, 'organizations', orgId, 'deals', dealId);
 
-  const dealData = {
+  const rawData = {
     ...payload,
     id: dealId,
     orgId,
@@ -43,12 +63,14 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
     updatedAt: new Date().toISOString(),
   };
 
+  const dealData = cleanFirestoreData(rawData);
+
   setDocumentNonBlocking(dealRef, dealData, { merge: true });
 
   // Registrar evento inicial
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Operación ${payload.transportMode} Iniciada desde Marketplace.`,
+    message: `Operación ${payload.transportMode} Iniciada.`,
     meta: { type: 'DEAL_ROOM_OPENED', user: 'system' }
   });
 
@@ -103,7 +125,8 @@ export async function uploadDealDocument(
   dealId: string,
   file: File,
   docType: string,
-  userUid: string
+  userUid: string,
+  language: string = 'es'
 ) {
   // 1. Validar tamaño (Firestore limit is 1MB total per doc, we cap at 900KB for safety)
   if (file.size > 900000) {
@@ -127,7 +150,7 @@ export async function uploadDealDocument(
     });
 
     // 4. Preparar datos base
-    const data: any = {
+    const rawData: any = {
       id: docId,
       name: docType,
       fileName: file.name,
@@ -142,14 +165,17 @@ export async function uploadDealDocument(
     if (docType === 'MTC') {
       setDocumentNonBlocking(docRef, { status: 'ANALIZANDO' }, { merge: true });
       
-      const aiResult = await runComplianceAudit({ documentDataUri: base64 });
+      const aiResult = await runComplianceAudit({ 
+        documentDataUri: base64,
+        language: language === 'es' ? 'Spanish' : 'English'
+      });
       
-      data.status = aiResult.status === 'validated' ? 'VALIDATED' : 'WARNING';
-      data.aiAnalysis = aiResult;
+      rawData.status = aiResult.status === 'validated' ? 'VALIDATED' : 'WARNING';
+      rawData.aiAnalysis = aiResult;
 
       addDealEvent(db, orgId, dealId, {
-        level: data.status === 'VALIDATED' ? 'INFO' : 'WARNING',
-        message: `MTC analizado por ARKHA AI. Resultado: ${data.status.toUpperCase()}. ${aiResult.strategic_recommendation}`,
+        level: rawData.status === 'VALIDATED' ? 'INFO' : 'WARNING',
+        message: `MTC analizado por ARKHA AI. Resultado: ${rawData.status.toUpperCase()}. ${aiResult.strategic_recommendation}`,
         meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
       });
     } else {
@@ -160,6 +186,7 @@ export async function uploadDealDocument(
       });
     }
 
+    const data = cleanFirestoreData(rawData);
     setDocumentNonBlocking(docRef, data, { merge: true });
     return docId;
 
