@@ -1,8 +1,9 @@
+
 'use client';
 
-import React, { useState, memo, useMemo, useEffect } from 'react';
+import React, { useState, memo, useMemo } from 'react';
 import { useUser, useFirebase, useDoc, useMemoFirebase, useCollection } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { doc, collection, collectionGroup } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Loader2, 
-  Zap, 
   Handshake, 
   Store, 
   ShieldCheck, 
@@ -19,7 +19,8 @@ import {
   Plus,
   FileText,
   AlertTriangle,
-  Activity
+  Activity,
+  Zap
 } from "lucide-react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -104,17 +105,8 @@ const AuthLayout = memo(function AuthLayout({ children, tagline }: { children: R
         <div className="absolute inset-0 bg-grid-industrial opacity-20" />
         <div className="relative z-10 text-center space-y-12 max-w-md">
           <div className="space-y-6">
-            <div className="h-20 w-20 relative mx-auto drop-shadow-[0_0_20px_rgba(79,142,247,0.3)]">
-              {arkhaLogo && (
-                <Image 
-                  src={arkhaLogo.imageUrl} 
-                  alt="ARKHA Logo" 
-                  fill 
-                  priority
-                  className="object-contain"
-                  data-ai-hint="arkha cube logo"
-                />
-              )}
+            <div className="h-20 w-20 relative mx-auto">
+              <Zap className="h-20 w-20 text-[#4F8EF7] drop-shadow-[0_0_20px_rgba(79,142,247,0.3)]" />
             </div>
             <div className="space-y-4">
               <h1 className="text-[72px] font-extrabold text-white tracking-tighter leading-none uppercase">arkha.</h1>
@@ -181,9 +173,20 @@ export default function ArkhaDashboard() {
     { tipo: "SYSTEM_ALERT", mensaje: language === 'es' ? "Operación Limpieza: 350 importadoras suspendidas" : "System Alert: 350 importers suspended", tiempo: language === 'es' ? "Hace 8 horas" : "8h ago" }
   ], [language]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    initiateAnonymousSignIn(auth);
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+    initiateEmailSignIn(auth, email, password);
+  };
+
+  const handleRegister = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+    initiateEmailSignUp(auth, email, password);
   };
 
   const handleOnboarding = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -206,7 +209,7 @@ export default function ArkhaDashboard() {
 
       setDocumentNonBlocking(doc(firestore, 'userProfiles', user.uid), {
         id: user.uid,
-        email: user.email || 'anonymous@arkha.ai',
+        email: user.email,
         orgId: orgId,
         role: 'ADMIN',
         createdAt: new Date().toISOString()
@@ -244,14 +247,14 @@ export default function ArkhaDashboard() {
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.login.email}</Label>
-                <Input type="email" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" placeholder="nombre@empresa.com" />
+                <Input name="email" type="email" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" placeholder="nombre@empresa.com" />
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between items-end px-1">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px]">{t.auth.login.password}</Label>
                   <Button type="button" variant="link" className="h-auto p-0 text-[10px] font-bold uppercase text-primary tracking-wider">¿Olvidaste tu contraseña?</Button>
                 </div>
-                <Input type="password" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
+                <Input name="password" type="password" required className="h-12 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
               </div>
               
               <div className="flex items-center space-x-2 px-1">
@@ -283,26 +286,20 @@ export default function ArkhaDashboard() {
               <p className="text-slate-500 font-bold text-sm uppercase tracking-wide">{t.auth.register.subtitle}</p>
             </div>
 
-            <form onSubmit={(e) => { e.preventDefault(); initiateAnonymousSignIn(auth); }} className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.orgName}</Label>
-                  <Input required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.rfc}</Label>
-                  <Input required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-data" placeholder="ABC123456XY1" />
-                </div>
+            <form onSubmit={handleRegister} className="space-y-5">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.orgName}</Label>
+                <Input name="orgName" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" />
               </div>
               
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.email}</Label>
-                <Input type="email" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" />
+                <Input name="email" type="email" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg font-medium" />
               </div>
 
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-[1.5px] ml-1">{t.auth.register.password}</Label>
-                <Input type="password" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
+                <Input name="password" type="password" required className="h-11 border-slate-200 focus:ring-primary focus:border-primary rounded-lg" />
               </div>
 
               <Button type="submit" className="w-full h-12 bg-primary hover:bg-[#3B6FD4] text-white font-extrabold uppercase tracking-[2px] rounded-lg shadow-lg mt-4 active:scale-95 transition-all">
