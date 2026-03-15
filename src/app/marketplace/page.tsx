@@ -34,6 +34,33 @@ import { seedMarketplace } from '@/lib/seed-market';
 import { useLanguage } from '@/components/language-context';
 import { Progress } from '@/components/ui/progress';
 
+const PriceTicker = memo(function PriceTicker() {
+  const prices = [
+    { label: 'STEEL PLATE ASTM A36', price: '$850/MT', change: '+2.3%', up: true },
+    { label: 'HOT ROLLED COIL', price: '$780/MT', change: '-1.1%', up: false },
+    { label: 'VARILLA G60', price: '$720/MT', change: '+0.8%', up: true },
+    { label: 'PLACA A572', price: '$695/MT', change: '+1.5%', up: true },
+    { label: 'TUBO A500', price: '$610/MT', change: '-0.5%', up: false },
+  ];
+
+  return (
+    <div className="w-full bg-[#0C0E14] border-y border-white/5 py-3 overflow-hidden">
+      <div className="animate-marquee">
+        {[...prices, ...prices].map((item, i) => (
+          <div key={i} className="flex items-center gap-4 px-8 border-r border-white/10">
+            <span className="text-[11px] font-bold text-white uppercase tracking-wider whitespace-nowrap">{item.label}</span>
+            <span className="font-data text-[13px] font-bold text-[#4F8EF7] whitespace-nowrap">{item.price}</span>
+            <span className={`flex items-center gap-1 font-data text-[11px] font-bold ${item.up ? 'text-[hsl(var(--green))]' : 'text-[hsl(var(--red))]'} whitespace-nowrap`}>
+              {item.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+              {item.change}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
 const DetailItem = memo(function DetailItem({ icon: Icon, label, value }: any) {
   return (
     <div className="space-y-1.5">
@@ -217,69 +244,73 @@ export default function MarketplacePage() {
       <div className="flex h-screen w-full bg-[#F4F6FA] dark:bg-[#0C0E14] overflow-hidden transition-colors duration-300">
         <AppSidebar />
         <SidebarInset className="flex-1 overflow-auto bg-transparent">
-          <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
-            
-            <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
-              <div className="flex items-start gap-6">
-                <SidebarTrigger className="h-12 w-12 text-[#6B7280] hover:text-[#4F8EF7] mt-1" />
-                <div className="space-y-4">
-                  <h1 className="text-[32px] font-extrabold tracking-tighter text-[#0C0E14] dark:text-[#E8EAF0] uppercase">{t.marketplace.title}</h1>
-                  <p className="text-[#9CA3AF] font-medium text-sm italic opacity-80 uppercase tracking-[2px]">{t.marketplace.subtitle}</p>
-                </div>
-              </div>
-              
-              <div className="flex-1 max-w-2xl w-full flex gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF]" />
-                  <Input 
-                    className="h-12 pl-12 bg-white dark:bg-[#0E1119] border-[#E5E7EB] dark:border-[#222840] text-[#0C0E14] dark:text-[#E8EAF0] focus:ring-[#4F8EF7] font-medium" 
-                    placeholder={t.marketplace.search} 
-                    value={searchQuery} 
-                    onChange={(e) => setSearchQuery(e.target.value)} 
-                  />
-                </div>
-                <Button variant="outline" onClick={handleSyncMarket} disabled={isSeeding} className="h-12 px-6 border-[#E5E7EB] dark:border-[#222840] text-primary hover:border-primary font-bold uppercase tracking-wider text-[11px]">
-                  {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
-                  {t.sidebar.sync}
-                </Button>
-              </div>
-            </header>
+          <div className="p-0 space-y-0">
+            {/* Real-time Ticker */}
+            <PriceTicker />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-24">
-              {isListingsLoading ? (
-                <div className="col-span-full py-24 flex flex-col items-center gap-4">
-                  <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
-                  <p className="font-data text-[11px] font-bold text-[#6B7280] uppercase tracking-[3px]">{t.common.syncing}</p>
-                </div>
-              ) : filteredListings.length > 0 ? (
-                filteredListings.map((listing) => (
-                  <ListingCard 
-                    key={listing.id} 
-                    listing={listing} 
-                    onOpenDeal={handleOpenDeal} 
-                    onRequestQuote={handleRequestQuote} 
-                    t={t.marketplace}
-                    labels={{
-                      port: t.marketplace.details.port,
-                      incoterm: t.marketplace.details.incoterm,
-                      moq: t.marketplace.details.moq,
-                      leadTime: t.marketplace.details.leadTime,
-                      openDeal: t.marketplace.openDeal
-                    }}
-                  />
-                ))
-              ) : (
-                <div className="col-span-full py-32 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in">
-                  <Database className="h-12 w-12 text-[#9CA3AF]" />
-                  <div className="space-y-3 max-w-sm">
-                    <h3 className="text-2xl font-extrabold uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
-                    <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">{t.marketplace.noMarketDesc}</p>
+            <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
+              <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
+                <div className="flex items-start gap-6">
+                  <SidebarTrigger className="h-12 w-12 text-[#6B7280] hover:text-[#4F8EF7] mt-1" />
+                  <div className="space-y-4">
+                    <h1 className="text-[32px] font-extrabold tracking-tighter text-[#0C0E14] dark:text-[#E8EAF0] uppercase">{t.marketplace.title}</h1>
+                    <p className="text-[#9CA3AF] font-medium text-sm italic opacity-80 uppercase tracking-[2px]">{t.marketplace.subtitle}</p>
                   </div>
-                  <Button onClick={handleSyncMarket} disabled={isSeeding} className="h-14 px-12 bg-[#4F8EF7] text-white font-extrabold uppercase tracking-[2px] shadow-lg">
-                    {t.marketplace.syncMarket}
+                </div>
+                
+                <div className="flex-1 max-w-2xl w-full flex gap-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF]" />
+                    <Input 
+                      className="h-12 pl-12 bg-white dark:bg-[#0E1119] border-[#E5E7EB] dark:border-[#222840] text-[#0C0E14] dark:text-[#E8EAF0] focus:ring-[#4F8EF7] font-medium" 
+                      placeholder={t.marketplace.search} 
+                      value={searchQuery} 
+                      onChange={(e) => setSearchQuery(e.target.value)} 
+                    />
+                  </div>
+                  <Button variant="outline" onClick={handleSyncMarket} disabled={isSeeding} className="h-12 px-6 border-[#E5E7EB] dark:border-[#222840] text-primary hover:border-primary font-bold uppercase tracking-wider text-[11px]">
+                    {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+                    {t.sidebar.sync}
                   </Button>
                 </div>
-              )}
+              </header>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-24">
+                {isListingsLoading ? (
+                  <div className="col-span-full py-24 flex flex-col items-center gap-4">
+                    <Loader2 className="h-10 w-10 animate-spin text-[#4F8EF7]" />
+                    <p className="font-data text-[11px] font-bold text-[#6B7280] uppercase tracking-[3px]">{t.common.syncing}</p>
+                  </div>
+                ) : filteredListings.length > 0 ? (
+                  filteredListings.map((listing) => (
+                    <ListingCard 
+                      key={listing.id} 
+                      listing={listing} 
+                      onOpenDeal={handleOpenDeal} 
+                      onRequestQuote={handleRequestQuote} 
+                      t={t.marketplace}
+                      labels={{
+                        port: t.marketplace.details.port,
+                        incoterm: t.marketplace.details.incoterm,
+                        moq: t.marketplace.details.moq,
+                        leadTime: t.marketplace.details.leadTime,
+                        openDeal: t.marketplace.openDeal
+                      }}
+                    />
+                  ))
+                ) : (
+                  <div className="col-span-full py-32 flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in">
+                    <Database className="h-12 w-12 text-[#9CA3AF]" />
+                    <div className="space-y-3 max-w-sm">
+                      <h3 className="text-2xl font-extrabold uppercase tracking-tighter">{t.marketplace.noMarket}</h3>
+                      <p className="text-[#9CA3AF] text-sm font-medium uppercase tracking-widest leading-relaxed">{t.marketplace.noMarketDesc}</p>
+                    </div>
+                    <Button onClick={handleSyncMarket} disabled={isSeeding} className="h-14 px-12 bg-[#4F8EF7] text-white font-extrabold uppercase tracking-[2px] shadow-lg">
+                      {t.marketplace.syncMarket}
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </SidebarInset>
