@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Dialog, 
   DialogContent, 
@@ -29,15 +29,13 @@ import {
   Settings, 
   Leaf,
   ChevronDown,
-  Check,
-  Cpu
+  Check
 } from 'lucide-react';
 import { createDeal } from '@/firebase/firestore/deal-service';
 import { useFirebase, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/components/language-context';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -121,6 +119,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
   const [isCreating, setIsCreating] = useState(false);
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const selectorRef = useRef<HTMLDivElement>(null);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -130,6 +129,19 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
     amount: '',
     transport: 'MARITIME'
   });
+
+  // Lógica Click Outside con mousedown como solicitado
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (selectorRef.current && !selectorRef.current.contains(event.target as Node)) {
+        setIsSelectorOpen(false);
+      }
+    }
+    if (isSelectorOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isSelectorOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -238,24 +250,26 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 />
               </div>
 
-              <div className="space-y-2 relative">
+              {/* Selector de Commodity unificado en un solo contenedor ref */}
+              <div className="space-y-2 relative" ref={selectorRef}>
                 <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
                   {t.wizard?.fields?.commodity}
                 </Label>
                 
-                <Popover open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
-                  <PopoverTrigger asChild>
-                    <Button 
-                      variant="outline" 
-                      className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group text-left"
-                    >
-                      <span className="truncate">
-                        {formData.commodityName || t.wizard?.fields?.commodityPlaceholder || 'Seleccionar commodity...'}
-                      </span>
-                      <ChevronDown className="h-4 w-4 opacity-50 shrink-0 group-hover:text-primary transition-colors" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[448px] max-w-[90vw] p-0 bg-[#111520] border-[#222840] shadow-2xl" align="start">
+                <Button 
+                  type="button"
+                  variant="outline" 
+                  onClick={() => setIsSelectorOpen(!isSelectorOpen)}
+                  className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group text-left"
+                >
+                  <span className="truncate">
+                    {formData.commodityName || t.wizard?.fields?.commodityPlaceholder || 'Seleccionar commodity...'}
+                  </span>
+                  <ChevronDown className={cn("h-4 w-4 opacity-50 shrink-0 group-hover:text-primary transition-all", isSelectorOpen && "rotate-180")} />
+                </Button>
+
+                {isSelectorOpen && (
+                  <div className="absolute bottom-full left-0 w-full mb-2 z-50 bg-[#111520] border border-[#222840] shadow-2xl rounded-md overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
                     <div className="p-4 border-b border-[#222840]">
                       <div className="flex items-center gap-3 px-3 h-10 bg-[#161B2E] rounded-md border border-[#222840]">
                         <Search className="h-4 w-4 text-primary" />
@@ -264,6 +278,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                           placeholder="FILTRAR POR NOMBRE..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
+                          autoFocus
                         />
                       </div>
                     </div>
@@ -280,6 +295,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                             {cat.items.map((item) => (
                               <button
                                 key={item.name}
+                                type="button"
                                 onClick={() => {
                                   setFormData({ 
                                     ...formData, 
@@ -304,8 +320,8 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                         </div>
                       ))}
                     </ScrollArea>
-                  </PopoverContent>
-                </Popover>
+                  </div>
+                )}
               </div>
               
               <div className="space-y-2">
