@@ -130,7 +130,6 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
     transport: 'MARITIME'
   });
 
-  // Lógica Click Outside con mousedown como solicitado
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (selectorRef.current && !selectorRef.current.contains(event.target as Node)) {
@@ -250,7 +249,6 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 />
               </div>
 
-              {/* Selector de Commodity unificado en un solo contenedor ref */}
               <div className="space-y-2 relative" ref={selectorRef}>
                 <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
                   {t.wizard?.fields?.commodity}
@@ -269,12 +267,12 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </Button>
 
                 {isSelectorOpen && (
-                  <div className="absolute bottom-full left-0 w-full mb-2 z-50 bg-[#111520] border border-[#222840] shadow-2xl rounded-md overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
-                    <div className="p-4 border-b border-[#222840]">
+                  <div className="absolute bottom-full left-0 w-full mb-2 z-[9999] bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_32px_rgba(79,142,247,0.15)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+                    <div className="p-4 border-b border-[#4F8EF7]/20 bg-[#0D1117]">
                       <div className="flex items-center gap-3 px-3 h-10 bg-[#161B2E] rounded-md border border-[#222840]">
-                        <Search className="h-4 w-4 text-primary" />
+                        <Search className="h-4 w-4 text-[#4F8EF7]" />
                         <input 
-                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-white placeholder:text-slate-500"
+                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-white placeholder:text-[#A0AEC0]/50"
                           placeholder="FILTRAR POR NOMBRE..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
@@ -286,8 +284,8 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                       {filteredCatalog.map((cat) => (
                         <div key={cat.category} className="p-2">
                           <div className="flex items-center gap-2 px-3 py-2 mb-1">
-                            <cat.icon className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-[9px] font-black text-slate-500 uppercase tracking-[2px]">
+                            <cat.icon className="h-3.5 w-3.5 text-[#4F8EF7]" />
+                            <span className="text-[11px] font-bold text-[#4F8EF7] uppercase tracking-[0.1em]">
                               {cat.category}
                             </span>
                           </div>
@@ -308,11 +306,11 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                                 className={cn(
                                   "w-full flex items-center justify-between px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
                                   formData.commodityName === item.name 
-                                    ? "bg-primary text-white shadow-lg" 
-                                    : "text-slate-300 hover:bg-[#161B2E] hover:text-primary"
+                                    ? "bg-[#4F8EF7] text-white shadow-lg" 
+                                    : "text-[#A0AEC0] hover:bg-[#4F8EF7] hover:text-white"
                                 )}
                               >
-                                <span>{item.name}</span>
+                                <span className="font-['Plus_Jakarta_Sans']">{item.name}</span>
                                 {formData.commodityName === item.name && <Check className="h-3 w-3" />}
                               </button>
                             ))}
