@@ -16,12 +16,9 @@ service cloud.firestore {
     }
 
     match /organizations/{orgId} {
-      // Permitimos crear organizaciones si está autenticado
       allow create: if isSignedIn();
-      // Permitimos leer/escribir si es su propia organización o si es el nodo global de proveedores para el demo
       allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
       
-      // Regla específica para los listados de productos (listings)
       match /listings/{listingId} {
         allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
       }
@@ -51,21 +48,19 @@ service cloud.firestore {
         allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
         
         match /documents/{docId} {
-          allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
+          allow read, write: if isSignedIn();
         }
         
         match /events/{eventId} {
-          allow read, write: if isSignedIn() && (orgId == 'org_arkha_suppliers' || getUserOrgId() == orgId);
+          allow read, write: if isSignedIn();
         }
       }
     }
 
-    // Soporte para descubrimiento de listings en el Marketplace global
     match /{path=**}/listings/{listingId} {
       allow read: if isSignedIn();
     }
 
-    // Regla global para sub-colecciones operativas para evitar fallos de nesting
     match /{path=**}/messages/{messageId} {
       allow read, write: if isSignedIn();
     }

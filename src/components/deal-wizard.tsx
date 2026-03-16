@@ -134,7 +134,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
         setFormData({
           title: initialData.title || '',
           commodityName: initialData.commodityName || '',
-          commodityType: 'STEEL', // Default for marketplace logic
+          commodityType: 'STEEL',
           counterpart: initialData.counterpart || '',
           amount: initialData.amount?.toString() || '',
           transport: initialData.transport || 'MARITIME'
@@ -203,9 +203,9 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
       <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg overflow-hidden">
         <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
           <div className="space-y-2">
-            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">{t.wizard.title}</DialogTitle>
+            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">{t.wizard?.title || 'NUEVA OPERACIÓN'}</DialogTitle>
             <DialogDescription className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">
-              {t.wizard.subtitle.replace('{step}', step.toString())}
+              {t.wizard?.subtitle?.replace('{step}', step.toString()) || `PASO ${step} DE 2`}
             </DialogDescription>
           </div>
         </DialogHeader>
@@ -214,22 +214,22 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           {step === 1 ? (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.title}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.title}</Label>
                 <Input 
                   value={formData.title} 
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-primary font-semibold" 
-                  placeholder={t.wizard.fields.titlePlaceholder} 
+                  placeholder={t.wizard?.fields?.titlePlaceholder} 
                 />
               </div>
 
               <div className="space-y-2 relative">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.commodity}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.commodity}</Label>
                 
                 <Popover open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group">
-                      <span className="truncate">{formData.commodityName || t.wizard.fields.commodityPlaceholder}</span>
+                    <Button variant="outline" className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group text-left">
+                      <span className="truncate">{formData.commodityName || t.wizard?.fields?.commodityPlaceholder || 'Seleccionar...'}</span>
                       <ChevronDown className="h-4 w-4 opacity-50 shrink-0 group-hover:text-primary transition-colors" />
                     </Button>
                   </PopoverTrigger>
@@ -274,31 +274,25 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                           </div>
                         </div>
                       ))}
-                      {filteredCatalog.length === 0 && (
-                        <div className="p-12 text-center opacity-40">
-                          <Search className="h-8 w-8 mx-auto mb-3" />
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Sin resultados</p>
-                        </div>
-                      )}
                     </ScrollArea>
                   </PopoverContent>
                 </Popover>
               </div>
               
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.counterpart}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.counterpart}</Label>
                 <Input 
                   value={formData.counterpart} 
                   onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
                   className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-primary font-semibold" 
-                  placeholder={t.wizard.fields.counterpartPlaceholder} 
+                  placeholder={t.wizard?.fields?.counterpartPlaceholder} 
                 />
               </div>
             </div>
           ) : (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.amount}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.amount}</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
                   <Input 
@@ -311,7 +305,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.transport}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.transport}</Label>
                 <Select value={formData.transport} onValueChange={(v) => setFormData({...formData, transport: v})}>
                   <SelectTrigger className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] font-bold uppercase text-xs">
                     <SelectValue />
@@ -330,7 +324,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
         <DialogFooter className="p-8 border-t border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex gap-4">
           {step === 2 && (
             <Button variant="outline" onClick={() => setStep(1)} className="h-12 flex-1 font-bold border-[hsl(var(--border-strong))] bg-transparent text-[hsl(var(--text-muted))] hover:text-primary uppercase tracking-widest text-[10px]">
-              {t.wizard.btns.back}
+              {t.wizard?.btns?.back}
             </Button>
           )}
           <Button 
@@ -338,7 +332,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
             disabled={isCreating}
             className="h-12 flex-1 bg-primary hover:bg-primary/90 text-white font-extrabold uppercase tracking-[2px] text-[11px] shadow-lg active:scale-95 transition-all"
           >
-            {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? t.wizard.btns.next : t.wizard.btns.create)}
+            {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? t.wizard?.btns?.next : t.wizard?.btns?.create)}
           </Button>
         </DialogFooter>
       </DialogContent>

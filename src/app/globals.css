@@ -5,56 +5,87 @@
 @layer base {
   :root {
     /* MODO CLARO - Estética "Linear / Stripe" Premium */
-    --bg-canvas: 220 33% 97%;    /* #F4F6FA */
-    --bg-base: 220 33% 97%;      /* #F4F6FA */
-    --bg-surface: 0 0% 100%;     /* #FFFFFF */
-    --bg-elevated: 0 0% 100%;    /* #FFFFFF */
-    --bg-overlay: 0 0% 100%;     /* #FFFFFF */
-    --bg-input: 210 20% 99%;     /* #F9FAFB */
-
-    --border: 210 20% 92%;         /* #E5E7EB */
-    --border-subtle: 210 20% 95%;  /* #F3F4F6 */
-    --border-default: 210 20% 92%; /* #E5E7EB */
-    --border-strong: 210 10% 85%;  /* #D1D5DB */
-
-    --primary: 217 91% 64%;        /* #4F8EF7 Azul Eléctrico */
+    --background: 220 33% 97%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 217 91% 64%;
     --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 20% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
     
-    --green: 158 64% 45%;          
-    --amber: 38 92% 50%;           
-    --red: 0 91% 60%;              
+    /* ARKHA Palette */
+    --bg-canvas: 220 33% 97%;
+    --bg-base: 220 33% 97%;
+    --bg-surface: 0 0% 100%;
+    --bg-elevated: 0 0% 100%;
+    --bg-overlay: 0 0% 100%;
+    --bg-input: 210 20% 99%;
 
-    --foreground: 222 47% 11%;     /* #0C0E14 */
-    --text-secondary: 215 16% 47%; /* #6B7280 */
-    --text-muted: 215 13% 75%;     
+    --border-subtle: 210 20% 95%;
+    --border-default: 210 20% 92%;
+    --border-strong: 210 10% 85%;
+
+    --green: 158 64% 45%;
+    --amber: 38 92% 50%;
+    --red: 0 91% 60%;
+
+    --text-secondary: 215 16% 47%;
+    --text-muted: 215 13% 75%;
 
     --radius: 0.5rem;
   }
 
   .dark {
     /* MODO OSCURO - Estética "Industrial Linear" */
-    --bg-canvas: 240 25% 2%;    /* #060608 */
-    --bg-base: 225 25% 7%;      /* #0C0E14 */
-    --bg-surface: 225 30% 10%;  /* #111520 */
-    --bg-elevated: 228 35% 14%; /* #161B2E */
-    --bg-overlay: 230 40% 18%;  /* #1C2340 */
-    --bg-input: 225 28% 8%;     /* #0E1119 */
-
-    --border: 230 30% 20%;        /* #1A1F35 */
-    --border-subtle: 230 35% 15%;  
-    --border-default: 230 30% 20%; 
-    --border-strong: 230 35% 28%;  
-
-    --primary: 217 91% 64%;        /* #4F8EF7 Azul Eléctrico */
+    --background: 225 25% 7%;
+    --foreground: 225 20% 93%;
+    --card: 225 30% 10%;
+    --card-foreground: 225 20% 93%;
+    --popover: 225 30% 10%;
+    --popover-foreground: 225 20% 93%;
+    --primary: 217 91% 64%;
     --primary-foreground: 0 0% 100%;
-    
-    --green: 158 64% 52%;          
-    --amber: 38 92% 50%;           
-    --red: 0 91% 71%;              
+    --secondary: 225 30% 15%;
+    --secondary-foreground: 225 20% 93%;
+    --muted: 225 30% 15%;
+    --muted-foreground: 225 10% 68%;
+    --accent: 225 30% 15%;
+    --accent-foreground: 225 20% 93%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 225 20% 93%;
+    --border: 230 30% 20%;
+    --input: 230 30% 20%;
+    --ring: 221.2 83.2% 53.3%;
 
-    --foreground: 225 20% 93%;     
-    --text-secondary: 225 10% 68%; 
-    --text-muted: 225 15% 25%;     
+    --bg-canvas: 240 25% 2%;
+    --bg-base: 225 25% 7%;
+    --bg-surface: 225 30% 10%;
+    --bg-elevated: 228 35% 14%;
+    --bg-overlay: 230 40% 18%;
+    --bg-input: 225 28% 8%;
+
+    --border-subtle: 230 35% 15%;
+    --border-default: 230 30% 20%;
+    --border-strong: 230 35% 28%;
+
+    --green: 158 64% 52%;
+    --amber: 38 92% 50%;
+    --red: 0 91% 71%;
+
+    --text-secondary: 225 10% 68%;
+    --text-muted: 225 15% 25%;
   }
 }
 

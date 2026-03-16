@@ -162,7 +162,6 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* Stats Sub-section */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 pt-16 md:pt-24 max-w-5xl mx-auto divide-y md:divide-y-0 md:divide-x divide-slate-200">
             <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
             <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
@@ -181,22 +180,6 @@ export default function LandingPage() {
             {t.landing.problem.text}
           </h2>
           <div className="h-1 w-16 md:w-24 bg-[#4F8EF7]/20 mx-auto mt-8 md:mt-12" />
-        </div>
-      </section>
-
-      {/* Modules Grid */}
-      <section className="py-24 md:py-40 px-6 md:px-8 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-            {solutionItems.map((item, idx) => (
-              <ModuleCard 
-                key={idx}
-                icon={item.icon} 
-                title={item.title} 
-                desc={item.desc} 
-              />
-            ))}
-          </div>
         </div>
       </section>
 
