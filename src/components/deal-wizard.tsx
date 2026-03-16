@@ -28,7 +28,8 @@ import {
   Zap, 
   Settings, 
   Leaf,
-  ChevronDown
+  ChevronDown,
+  Check
 } from 'lucide-react';
 import { createDeal } from '@/firebase/firestore/deal-service';
 import { useFirebase, useUser } from '@/firebase';
@@ -118,6 +119,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
   const [isCreating, setIsCreating] = useState(false);
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  
   const [formData, setFormData] = useState({
     title: '',
     commodityName: '',
@@ -164,7 +166,11 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
     if (!orgId || !user) return;
     
     if (!formData.title || !formData.commodityName) {
-      toast({ variant: 'destructive', title: "CAMPOS REQUERIDOS", description: "El título y el commodity son obligatorios." });
+      toast({ 
+        variant: 'destructive', 
+        title: "DATOS REQUERIDOS", 
+        description: "Debes asignar un título y seleccionar un commodity." 
+      });
       return;
     }
 
@@ -203,7 +209,9 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
       <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg overflow-hidden">
         <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
           <div className="space-y-2">
-            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">{t.wizard?.title || 'NUEVA OPERACIÓN'}</DialogTitle>
+            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">
+              {t.wizard?.title || 'NUEVA OPERACIÓN'}
+            </DialogTitle>
             <DialogDescription className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">
               {t.wizard?.subtitle?.replace('{step}', step.toString()) || `PASO ${step} DE 2`}
             </DialogDescription>
@@ -214,7 +222,9 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           {step === 1 ? (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.title}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
+                  {t.wizard?.fields?.title}
+                </Label>
                 <Input 
                   value={formData.title} 
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
@@ -224,22 +234,29 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
               </div>
 
               <div className="space-y-2 relative">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.commodity}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
+                  {t.wizard?.fields?.commodity}
+                </Label>
                 
                 <Popover open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group text-left">
-                      <span className="truncate">{formData.commodityName || t.wizard?.fields?.commodityPlaceholder || 'Seleccionar...'}</span>
+                    <Button 
+                      variant="outline" 
+                      className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group text-left"
+                    >
+                      <span className="truncate">
+                        {formData.commodityName || t.wizard?.fields?.commodityPlaceholder || 'Seleccionar commodity...'}
+                      </span>
                       <ChevronDown className="h-4 w-4 opacity-50 shrink-0 group-hover:text-primary transition-colors" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-[448px] p-0 bg-[#111520] border-[#222840] shadow-2xl" align="start">
+                  <PopoverContent className="w-[448px] max-w-[90vw] p-0 bg-[#111520] border-[#222840] shadow-2xl" align="start">
                     <div className="p-4 border-b border-[#222840]">
                       <div className="flex items-center gap-3 px-3 h-10 bg-[#161B2E] rounded-md border border-[#222840]">
                         <Search className="h-4 w-4 text-primary" />
                         <input 
                           className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-white placeholder:text-slate-500"
-                          placeholder="FILTRAR COMMODITIES..."
+                          placeholder="FILTRAR POR NOMBRE..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                         />
@@ -250,25 +267,32 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                         <div key={cat.category} className="p-2">
                           <div className="flex items-center gap-2 px-3 py-2 mb-1">
                             <cat.icon className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-[9px] font-black text-slate-500 uppercase tracking-[2px]">{cat.category}</span>
+                            <span className="text-[9px] font-black text-slate-500 uppercase tracking-[2px]">
+                              {cat.category}
+                            </span>
                           </div>
                           <div className="space-y-0.5">
                             {cat.items.map((item) => (
                               <button
                                 key={item.name}
                                 onClick={() => {
-                                  setFormData({ ...formData, commodityName: item.name, commodityType: item.type });
+                                  setFormData({ 
+                                    ...formData, 
+                                    commodityName: item.name, 
+                                    commodityType: item.type 
+                                  });
                                   setIsSelectorOpen(false);
                                   setSearchQuery('');
                                 }}
                                 className={cn(
-                                  "w-full text-left px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
+                                  "w-full flex items-center justify-between px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
                                   formData.commodityName === item.name 
                                     ? "bg-primary text-white shadow-lg" 
                                     : "text-slate-300 hover:bg-[#161B2E] hover:text-primary"
                                 )}
                               >
-                                {item.name}
+                                <span>{item.name}</span>
+                                {formData.commodityName === item.name && <Check className="h-3 w-3" />}
                               </button>
                             ))}
                           </div>
@@ -280,7 +304,9 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
               </div>
               
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.counterpart}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
+                  {t.wizard?.fields?.counterpart}
+                </Label>
                 <Input 
                   value={formData.counterpart} 
                   onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
@@ -292,7 +318,9 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           ) : (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.amount}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
+                  {t.wizard?.fields?.amount}
+                </Label>
                 <div className="relative">
                   <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
                   <Input 
@@ -305,7 +333,9 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard?.fields?.transport}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">
+                  {t.wizard?.fields?.transport}
+                </Label>
                 <Select value={formData.transport} onValueChange={(v) => setFormData({...formData, transport: v})}>
                   <SelectTrigger className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] font-bold uppercase text-xs">
                     <SelectValue />

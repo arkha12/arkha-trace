@@ -141,7 +141,6 @@ export function addDealEvent(db: Firestore, orgId: string, dealId: string, event
 
 /**
  * Sube un documento convirtiéndolo a Base64 y guardándolo en Firestore.
- * Si es MTC, ejecuta el flujo de Compliance IA.
  */
 export async function uploadDealDocument(
   db: Firestore,
@@ -152,20 +151,17 @@ export async function uploadDealDocument(
   userUid: string,
   language: string = 'es'
 ) {
-  // 1. Validar tamaño (Firestore limit is 1MB total per doc, we cap at 900KB for safety)
   if (file.size > 900000) {
-    throw new Error("Archivo demasiado grande. Máximo 900KB permitido para almacenamiento en Ledger.");
+    throw new Error("Archivo demasiado grande. Máximo 900KB permitido.");
   }
 
   const docsRef = collection(db, 'organizations', orgId, 'deals', dealId, 'documents');
   const docId = docType.toLowerCase();
   const docRef = doc(docsRef, docId);
 
-  // 2. Marcar como UPLOADING usando set con merge para asegurar que exista
   setDocumentNonBlocking(docRef, { status: 'UPLOADING' }, { merge: true });
 
   try {
-    // 3. Convertir a Base64
     const base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
@@ -173,19 +169,17 @@ export async function uploadDealDocument(
       reader.onerror = reject;
     });
 
-    // 4. Preparar datos base
     const rawData: any = {
       id: docId,
       name: docType,
       fileName: file.name,
-      base64: base64, // Almacenado directamente en Firestore
+      base64: base64,
       status: 'READY',
       uploadedAt: new Date().toISOString(),
       uploadedBy: userUid,
       mimeType: file.type
     };
 
-    // 5. Si es MTC, disparar IA
     if (docType === 'MTC') {
       setDocumentNonBlocking(docRef, { status: 'ANALIZANDO' }, { merge: true });
       
@@ -199,13 +193,13 @@ export async function uploadDealDocument(
 
       addDealEvent(db, orgId, dealId, {
         level: rawData.status === 'VALIDATED' ? 'INFO' : 'WARNING',
-        message: `MTC analizado por ARKHA AI. Resultado: ${rawData.status.toUpperCase()}. ${aiResult.strategic_recommendation}`,
+        message: `MTC analizado por ARKHA AI. Resultado: ${rawData.status.toUpperCase()}.`,
         meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
       });
     } else {
       addDealEvent(db, orgId, dealId, {
         level: 'INFO',
-        message: `Documento ${docType} cargado exitosamente al Ledger.`,
+        message: `Documento ${docType} cargado al Ledger.`,
         meta: { type: 'DOC_UPLOADED', docId, user: userUid }
       });
     }
