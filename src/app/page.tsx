@@ -95,7 +95,7 @@ export default function LandingPage() {
               Solicitar Demo
             </Button>
           </Link>
-          <Link href="https://app.arkha.lat/auth">
+          <Link href="/auth">
             <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg shadow-primary/25">
               Acceder
             </Button>
@@ -120,7 +120,7 @@ export default function LandingPage() {
                   <MobileMenuSection title="Soluciones" items={solutionItems} />
                   <MobileMenuSection title="Plataforma" items={platformItems} />
                   <div className="space-y-4 pt-4">
-                    <Link href="https://app.arkha.lat/auth" className="block">
+                    <Link href="/auth" className="block">
                       <Button className="w-full bg-[#4F8EF7] text-white font-bold h-12 uppercase tracking-widest text-xs">Acceder</Button>
                     </Link>
                   </div>
@@ -155,7 +155,7 @@ export default function LandingPage() {
                 {t.landing.hero.demoBtn}
               </Button>
             </Link>
-            <Link href="https://app.arkha.lat/auth" className="w-full sm:w-auto">
+            <Link href="/auth" className="w-full sm:w-auto">
               <Button variant="outline" className="h-14 md:h-16 px-8 md:px-12 border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm w-full transition-all">
                 {t.landing.hero.accessBtn}
               </Button>
@@ -274,22 +274,6 @@ function StatItem({ value, label }: { value: string, label: string }) {
     <div className="text-center py-8 md:py-0 md:px-8 space-y-3 md:space-y-4 flex-1">
       <p className="font-data text-[40px] md:text-[64px] font-bold text-[#4F8EF7] leading-none tracking-tighter">{value}</p>
       <p className="text-[10px] md:text-[12px] font-bold text-[#64748B] uppercase tracking-[3px] md:tracking-[4px] px-4 md:px-0">{label}</p>
-    </div>
-  );
-}
-
-function ModuleCard({ icon: Icon, title, desc }: any) {
-  return (
-    <div className="p-8 md:p-10 rounded-2xl md:rounded-3xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-xl transition-all duration-500 group flex flex-col h-full">
-      <div className="h-12 w-12 md:h-16 md:w-16 rounded-xl md:rounded-2xl bg-[#4F8EF7]/10 flex items-center justify-center mb-6 md:mb-10 border border-[#4F8EF7]/20 group-hover:bg-[#4F8EF7] group-hover:border-[#4F8EF7] transition-all duration-500">
-        <Icon className="h-6 w-6 md:h-8 md:w-8 text-[#4F8EF7] group-hover:text-white transition-colors" />
-      </div>
-      <h3 className="text-[22px] md:text-[28px] font-bold uppercase tracking-tight mb-4 md:mb-6 group-hover:text-[#4F8EF7] transition-colors text-[#0F172A]">
-        {title}
-      </h3>
-      <p className="text-[14px] md:text-[17px] text-[#64748B] leading-relaxed font-medium transition-colors">
-        {desc}
-      </p>
     </div>
   );
 }
