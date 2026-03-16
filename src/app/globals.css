@@ -12,6 +12,7 @@
     --bg-overlay: 0 0% 100%;     /* #FFFFFF */
     --bg-input: 210 20% 99%;     /* #F9FAFB */
 
+    --border: 210 20% 92%;         /* #E5E7EB */
     --border-subtle: 210 20% 95%;  /* #F3F4F6 */
     --border-default: 210 20% 92%; /* #E5E7EB */
     --border-strong: 210 10% 85%;  /* #D1D5DB */
@@ -39,6 +40,7 @@
     --bg-overlay: 230 40% 18%;  /* #1C2340 */
     --bg-input: 225 28% 8%;     /* #0E1119 */
 
+    --border: 230 30% 20%;        /* #1A1F35 */
     --border-subtle: 230 35% 15%;  
     --border-default: 230 30% 20%; 
     --border-strong: 230 35% 28%;  

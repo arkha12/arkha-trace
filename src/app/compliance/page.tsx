@@ -44,10 +44,11 @@ const SectionTitle = memo(function SectionTitle({ icon: Icon, title }: any) {
 });
 
 const DataRow = memo(function DataRow({ label, value, highlight }: any) {
+  const displayValue = (value !== undefined && value !== null && value !== '') ? value : 'NOT DETECTED';
   return (
     <div className="space-y-2">
       <p className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[1.5px]">{label}</p>
-      <p className={cn("text-[16px] font-bold", highlight ? 'text-primary' : 'text-[hsl(var(--foreground))]')}>{value || 'NOT DETECTED'}</p>
+      <p className={cn("text-[16px] font-bold", highlight ? 'text-primary' : 'text-[hsl(var(--foreground))]')}>{displayValue}</p>
     </div>
   );
 });
@@ -421,22 +422,22 @@ export default function CompliancePage() {
                           <div className="grid grid-cols-4 gap-2">
                             {Object.entries(report.analysis).map(([key, value]) => {
                               const labels: Record<string, string> = {
-                                carbon: t.compliance.labels.carbon,
-                                manganese: t.compliance.labels.manganese,
-                                phosphorus: t.compliance.labels.phosphorus,
-                                sulfur: t.compliance.labels.sulfur,
-                                silicon: t.compliance.labels.silicon,
-                                api_gravity: t.compliance.labels.api,
-                                viscosity: t.compliance.labels.viscosity,
-                                density: t.compliance.labels.density
+                                carbon: t.compliance?.labels?.carbon || 'CARBON',
+                                manganese: t.compliance?.labels?.manganese || 'MANGANESE',
+                                phosphorus: t.compliance?.labels?.phosphorus || 'PHOSPHORUS',
+                                sulfur: t.compliance?.labels?.sulfur || 'SULFUR',
+                                silicon: t.compliance?.labels?.silicon || 'SILICON',
+                                api_gravity: t.compliance?.labels?.api || 'API GRAVITY',
+                                viscosity: t.compliance?.labels?.viscosity || 'VISCOSITY',
+                                density: t.compliance?.labels?.density || 'DENSITY'
                               };
                               return (
                                 <div key={key} className="p-3 bg-[hsl(var(--bg-input))] rounded-xl border border-[hsl(var(--border-strong))] group hover:border-primary/40 transition-all text-center min-w-0 overflow-hidden">
                                   <p className={cn(
                                     "font-data font-bold text-[hsl(var(--foreground))] truncate group-hover:text-primary transition-colors",
-                                    value === 'NOT DETECTED' ? 'text-[11px] text-[hsl(var(--text-muted))]' : 'text-[20px]'
+                                    (value === undefined || value === null || value === '') ? 'text-[11px] text-[hsl(var(--text-muted))]' : 'text-[20px]'
                                   )}>
-                                    {value || '---'}
+                                    {(value !== undefined && value !== null && value !== '') ? value : '---'}
                                   </p>
                                   <p className="text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[0.5px] truncate w-full block mt-1">
                                     {labels[key] || key.toUpperCase()}

@@ -4,8 +4,11 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { useLanguage } from '@/components/language-context';
 
+/**
+ * Root Error Boundary for the ARKHA platform.
+ * It must be a Client Component and include <html>/<body> tags as it replaces the entire layout.
+ */
 export default function GlobalError({
   error,
   reset,
@@ -13,56 +16,52 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // Manejo seguro del contexto de idioma para evitar colapsos en el Error Boundary
-  let t;
-  try {
-    const lang = useLanguage();
-    t = lang.t;
-  } catch (e) {
-    // Fallback si el contexto no está disponible
-    t = {
-      system: {
-        error: {
-          title: "INCIDENCIA TÉCNICA",
-          desc: "Se ha interrumpido el flujo de datos en la red ARKHA.",
-          btn: "REINTENTAR CONEXIÓN"
-        }
-      }
-    };
-  }
+  // Static fallbacks to ensure the error screen renders even if context providers fail.
+  const labels = {
+    title: "INCIDENCIA TÉCNICA DETECTADA",
+    desc: "Se ha interrumpido el flujo de datos en la red ARKHA. El sistema está intentando reconectar los nodos operativos.",
+    btn: "REINTENTAR CONEXIÓN"
+  };
 
   return (
-    <div className="min-h-screen bg-[hsl(var(--bg-canvas))] flex items-center justify-center p-6">
-      <Card className="max-w-md w-full border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] rounded-2xl p-10 shadow-modal text-center space-y-8">
-        <div className="h-16 w-16 bg-[hsl(var(--red))] text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg">
-          <AlertTriangle className="h-8 w-8" />
-        </div>
-        
-        <div className="space-y-3">
-          <h1 className="text-2xl font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter leading-none">
-            {t.system.error.title}
-          </h1>
-          <p className="text-[hsl(var(--text-secondary))] text-xs font-bold uppercase tracking-widest leading-relaxed">
-            {t.system.error.desc}
-          </p>
-        </div>
+    <html lang="es">
+      <head>
+        <title>ARKHA | Error de Sistema</title>
+      </head>
+      <body className="antialiased bg-[#F4F6FA] text-[#0C0E14]">
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <Card className="max-w-md w-full border-[#D1D5DB] bg-white rounded-2xl p-10 shadow-2xl text-center space-y-8">
+            <div className="h-16 w-16 bg-[#EF4444] text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg">
+              <AlertTriangle className="h-8 w-8" />
+            </div>
+            
+            <div className="space-y-3">
+              <h1 className="text-2xl font-extrabold uppercase tracking-tighter leading-none">
+                {labels.title}
+              </h1>
+              <p className="text-[#6B7280] text-xs font-bold uppercase tracking-widest leading-relaxed">
+                {labels.desc}
+              </p>
+            </div>
 
-        {process.env.NODE_ENV === 'development' && (
-          <div className="p-4 bg-[hsl(var(--bg-input))] rounded-lg border border-[hsl(var(--border-subtle))] text-left">
-            <p className="font-data text-[10px] text-[hsl(var(--red))] break-all uppercase">
-              DEBUG_LOG: {error?.message || "Unknown error"}
-            </p>
-          </div>
-        )}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 text-left overflow-hidden">
+                <p className="font-mono text-[9px] text-[#EF4444] break-all uppercase">
+                  DEBUG_LOG: {error?.message || "Unknown error"}
+                </p>
+              </div>
+            )}
 
-        <Button 
-          onClick={() => reset()}
-          className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg uppercase tracking-wider text-xs shadow-lg flex gap-3"
-        >
-          <RefreshCw className="h-4 w-4" />
-          {t.system.error.btn}
-        </Button>
-      </Card>
-    </div>
+            <Button 
+              onClick={() => reset()}
+              className="w-full h-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold rounded-lg uppercase tracking-wider text-xs shadow-lg flex gap-3"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {labels.btn}
+            </Button>
+          </Card>
+        </div>
+      </body>
+    </html>
   );
 }
