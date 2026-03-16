@@ -29,7 +29,8 @@ import {
   Settings, 
   Leaf,
   ChevronDown,
-  Check
+  Check,
+  Cpu
 } from 'lucide-react';
 import { createDeal } from '@/firebase/firestore/deal-service';
 import { useFirebase, useUser } from '@/firebase';
@@ -39,6 +40,7 @@ import { useLanguage } from '@/components/language-context';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 export interface DealWizardProps {
   isOpen: boolean;
@@ -208,13 +210,16 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg overflow-hidden">
         <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
-          <div className="space-y-2">
-            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">
-              {t.wizard?.title || 'NUEVA OPERACIÓN'}
-            </DialogTitle>
-            <DialogDescription className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">
-              {t.wizard?.subtitle?.replace('{step}', step.toString()) || `PASO ${step} DE 2`}
-            </DialogDescription>
+          <div className="flex items-center justify-between">
+            <div className="space-y-2">
+              <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">
+                {t.wizard?.title || 'NUEVA OPERACIÓN'}
+              </DialogTitle>
+              <DialogDescription className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">
+                {t.wizard?.subtitle?.replace('{step}', step.toString()) || `PASO ${step} DE 2`}
+              </DialogDescription>
+            </div>
+            <Badge variant="outline" className="h-6 bg-primary/10 text-primary border-primary/20 font-data text-[9px]">LOCAL_DEV V1.1</Badge>
           </div>
         </DialogHeader>
         

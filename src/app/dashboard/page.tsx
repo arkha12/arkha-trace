@@ -16,7 +16,8 @@ import {
   Plus,
   FileText,
   AlertTriangle,
-  Activity
+  Activity,
+  Monitor
 } from "lucide-react";
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -159,6 +160,7 @@ export default function ArkhaDashboard() {
                       <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
                       <span className="text-[10px] font-bold text-[hsl(var(--green))] uppercase tracking-widest">{t.dashboard.systemActive}</span>
                     </div>
+                    <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-data text-[9px] h-6 px-3">TERMINAL_LOCAL V1.1</Badge>
                   </div>
                   <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.dashboard.welcome}</p>
                 </div>
