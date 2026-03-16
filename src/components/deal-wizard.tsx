@@ -267,12 +267,12 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </Button>
 
                 {isSelectorOpen && (
-                  <div className="absolute bottom-full left-0 w-full mb-2 z-[9999] bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_32px_rgba(79,142,247,0.15)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
-                    <div className="p-4 border-b border-[#4F8EF7]/20 bg-[#0D1117]">
-                      <div className="flex items-center gap-3 px-3 h-10 bg-[#161B2E] rounded-md border border-[#222840]">
+                  <div className="absolute bottom-full left-0 w-full mb-2 z-[9999] bg-white dark:bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_24px_rgba(79,142,247,0.12)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+                    <div className="p-4 border-b border-[#4F8EF7]/20 bg-white dark:bg-[#0D1117]">
+                      <div className="flex items-center gap-3 px-3 h-10 bg-slate-50 dark:bg-[#161B2E] rounded-md border border-slate-200 dark:border-[#222840]">
                         <Search className="h-4 w-4 text-[#4F8EF7]" />
                         <input 
-                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-white placeholder:text-[#A0AEC0]/50"
+                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-[#1A202C] dark:text-white placeholder:text-[#A0AEC0]/50"
                           placeholder="FILTRAR POR NOMBRE..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
@@ -307,7 +307,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                                   "w-full flex items-center justify-between px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
                                   formData.commodityName === item.name 
                                     ? "bg-[#4F8EF7] text-white shadow-lg" 
-                                    : "text-[#A0AEC0] hover:bg-[#4F8EF7] hover:text-white"
+                                    : "text-[#1A202C] dark:text-[#E2E8F0] hover:bg-[#EBF4FF] hover:text-[#4F8EF7] dark:hover:bg-[#4F8EF7] dark:hover:text-white"
                                 )}
                               >
                                 <span className="font-['Plus_Jakarta_Sans']">{item.name}</span>
