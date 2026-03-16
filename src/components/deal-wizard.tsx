@@ -131,12 +131,10 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
     if (isOpen) {
       setStep(1);
       if (initialData) {
-        // Intentar detectar el tipo basado en el nombre si viene del marketplace
-        let detectedType = 'STEEL'; // Default marketplace behavior
         setFormData({
           title: initialData.title || '',
           commodityName: initialData.commodityName || '',
-          commodityType: detectedType,
+          commodityType: 'STEEL', // Default for marketplace logic
           counterpart: initialData.counterpart || '',
           amount: initialData.amount?.toString() || '',
           transport: initialData.transport || 'MARITIME'
@@ -166,7 +164,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
     if (!orgId || !user) return;
     
     if (!formData.title || !formData.commodityName) {
-      toast({ variant: 'destructive', title: "Faltan campos", description: "El título y el commodity son requeridos." });
+      toast({ variant: 'destructive', title: "CAMPOS REQUERIDOS", description: "El título y el commodity son obligatorios." });
       return;
     }
 
@@ -181,7 +179,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
         },
         buyerOrgId: orgId,
         sellerOrgId: 'EXTERNAL',
-        counterpartName: formData.counterpart || 'Empresa por asignar',
+        counterpartName: formData.counterpart || 'TBD',
         amountUsd: parseFloat(formData.amount) || 0,
         currency: 'USD',
         transportMode: formData.transport as any,
@@ -190,11 +188,11 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
         commodityId: initialData?.commodityId || null
       });
       
-      toast({ title: t.dashboard.synced, description: "CONFIGURACIÓN DE NODO_OK" });
+      toast({ title: t.dashboard.synced, description: "OPERACIÓN REGISTRADA EN EL LEDGER" });
       onClose();
       router.push(`/operations/${dealId}`);
     } catch (e: any) {
-      toast({ variant: 'destructive', title: "Error", description: e.message });
+      toast({ variant: 'destructive', title: "ERROR_FIREBASE", description: e.message });
     } finally {
       setIsCreating(false);
     }
@@ -202,11 +200,13 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg">
-        <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))] rounded-t-xl">
+      <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg overflow-hidden">
+        <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
           <div className="space-y-2">
-            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-[hsl(var(--blue-bright))]">{t.wizard.title}</DialogTitle>
-            <DialogDescription className="text-[hsl(var(--text-secondary))] font-bold text-[11px] uppercase tracking-[2px]">{t.wizard.subtitle.replace('{step}', step.toString())}</DialogDescription>
+            <DialogTitle className="text-2xl font-extrabold uppercase tracking-tighter text-primary">{t.wizard.title}</DialogTitle>
+            <DialogDescription className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[3px]">
+              {t.wizard.subtitle.replace('{step}', step.toString())}
+            </DialogDescription>
           </div>
         </DialogHeader>
         
@@ -214,110 +214,112 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
           {step === 1 ? (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.title}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.title}</Label>
                 <Input 
                   value={formData.title} 
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
-                  className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))]" 
+                  className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-primary font-semibold" 
                   placeholder={t.wizard.fields.titlePlaceholder} 
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2 relative">
-                  <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.commodity}</Label>
-                  
-                  <Popover open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
-                    <PopoverTrigger asChild>
-                      <Button variant="outline" className="w-full h-11 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-3 font-normal">
-                        <span className="truncate">{formData.commodityName || t.wizard.fields.commodityPlaceholder}</span>
-                        <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0 bg-[#111520] border-[#222840] shadow-2xl" align="start">
-                      <div className="p-3 border-b border-[#222840]">
-                        <div className="flex items-center gap-2 px-2 h-9 bg-[#161B2E] rounded-md border border-[#222840]">
-                          <Search className="h-4 w-4 text-muted-foreground" />
-                          <input 
-                            className="flex-1 bg-transparent border-none outline-none text-xs text-white placeholder:text-muted-foreground"
-                            placeholder="Buscar commodity..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <ScrollArea className="h-72">
-                        {filteredCatalog.map((cat) => (
-                          <div key={cat.category} className="p-2">
-                            <div className="flex items-center gap-2 px-2 py-1.5 mb-1">
-                              <cat.icon className="h-3 w-3 text-[hsl(var(--blue-bright))]" />
-                              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{cat.category}</span>
-                            </div>
-                            <div className="space-y-0.5">
-                              {cat.items.map((item) => (
-                                <button
-                                  key={item.name}
-                                  onClick={() => {
-                                    setFormData({ ...formData, commodityName: item.name, commodityType: item.type });
-                                    setIsSelectorOpen(false);
-                                    setSearchQuery('');
-                                  }}
-                                  className={cn(
-                                    "w-full text-left px-3 py-2 rounded-md text-[11px] font-bold uppercase transition-colors",
-                                    formData.commodityName === item.name ? "bg-[hsl(var(--blue-bright))] text-black" : "text-slate-300 hover:bg-[#161B2E]"
-                                  )}
-                                >
-                                  {item.name}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                        {filteredCatalog.length === 0 && (
-                          <div className="p-8 text-center">
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sin resultados</p>
-                          </div>
-                        )}
-                      </ScrollArea>
-                    </PopoverContent>
-                  </Popover>
-                </div>
+
+              <div className="space-y-2 relative">
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.commodity}</Label>
                 
-                <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.counterpart}</Label>
-                  <Input 
-                    value={formData.counterpart} 
-                    onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
-                    className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))]" 
-                    placeholder={t.wizard.fields.counterpartPlaceholder} 
-                  />
-                </div>
+                <Popover open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group">
+                      <span className="truncate">{formData.commodityName || t.wizard.fields.commodityPlaceholder}</span>
+                      <ChevronDown className="h-4 w-4 opacity-50 shrink-0 group-hover:text-primary transition-colors" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[448px] p-0 bg-[#111520] border-[#222840] shadow-2xl" align="start">
+                    <div className="p-4 border-b border-[#222840]">
+                      <div className="flex items-center gap-3 px-3 h-10 bg-[#161B2E] rounded-md border border-[#222840]">
+                        <Search className="h-4 w-4 text-primary" />
+                        <input 
+                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-white placeholder:text-slate-500"
+                          placeholder="FILTRAR COMMODITIES..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <ScrollArea className="h-80">
+                      {filteredCatalog.map((cat) => (
+                        <div key={cat.category} className="p-2">
+                          <div className="flex items-center gap-2 px-3 py-2 mb-1">
+                            <cat.icon className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-[9px] font-black text-slate-500 uppercase tracking-[2px]">{cat.category}</span>
+                          </div>
+                          <div className="space-y-0.5">
+                            {cat.items.map((item) => (
+                              <button
+                                key={item.name}
+                                onClick={() => {
+                                  setFormData({ ...formData, commodityName: item.name, commodityType: item.type });
+                                  setIsSelectorOpen(false);
+                                  setSearchQuery('');
+                                }}
+                                className={cn(
+                                  "w-full text-left px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
+                                  formData.commodityName === item.name 
+                                    ? "bg-primary text-white shadow-lg" 
+                                    : "text-slate-300 hover:bg-[#161B2E] hover:text-primary"
+                                )}
+                              >
+                                {item.name}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      {filteredCatalog.length === 0 && (
+                        <div className="p-12 text-center opacity-40">
+                          <Search className="h-8 w-8 mx-auto mb-3" />
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Sin resultados</p>
+                        </div>
+                      )}
+                    </ScrollArea>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.counterpart}</Label>
+                <Input 
+                  value={formData.counterpart} 
+                  onChange={(e) => setFormData({...formData, counterpart: e.target.value})}
+                  className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-primary font-semibold" 
+                  placeholder={t.wizard.fields.counterpartPlaceholder} 
+                />
               </div>
             </div>
           ) : (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.amount}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.amount}</Label>
                 <div className="relative">
-                  <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[hsl(var(--blue-bright))]" />
+                  <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
                   <Input 
                     type="number"
                     value={formData.amount} 
                     onChange={(e) => setFormData({...formData, amount: e.target.value})}
-                    className="h-11 pl-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] focus:ring-[hsl(var(--blue-bright))]" 
+                    className="h-14 pl-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-2xl font-data font-bold text-primary focus:ring-primary" 
                     placeholder="0.00" 
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[1.5px] ml-1">{t.wizard.fields.transport}</Label>
+                <Label className="text-[10px] font-bold uppercase text-[hsl(var(--text-secondary))] tracking-[2px] ml-1">{t.wizard.fields.transport}</Label>
                 <Select value={formData.transport} onValueChange={(v) => setFormData({...formData, transport: v})}>
-                  <SelectTrigger className="h-11 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))]">
+                  <SelectTrigger className="h-12 bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] font-bold uppercase text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-[hsl(var(--bg-overlay))] border-[hsl(var(--border-strong))] text-[hsl(var(--text-primary))]">
-                    <SelectItem value="MARITIME" className="font-bold py-3 uppercase">Maritime</SelectItem>
-                    <SelectItem value="TERRESTRIAL" className="font-bold py-3 uppercase">Terrestrial</SelectItem>
-                    <SelectItem value="AIR" className="font-bold py-3 uppercase">Air</SelectItem>
+                    <SelectItem value="MARITIME" className="font-bold py-3 uppercase text-xs">Maritime</SelectItem>
+                    <SelectItem value="TERRESTRIAL" className="font-bold py-3 uppercase text-xs">Terrestrial</SelectItem>
+                    <SelectItem value="AIR" className="font-bold py-3 uppercase text-xs">Air</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -327,12 +329,14 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
 
         <DialogFooter className="p-8 border-t border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] flex gap-4">
           {step === 2 && (
-            <Button variant="outline" onClick={() => setStep(1)} className="h-11 flex-1 font-bold border-[hsl(var(--border-strong))] bg-transparent text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] uppercase tracking-wider text-[11px]">{t.wizard.btns.back}</Button>
+            <Button variant="outline" onClick={() => setStep(1)} className="h-12 flex-1 font-bold border-[hsl(var(--border-strong))] bg-transparent text-[hsl(var(--text-muted))] hover:text-primary uppercase tracking-widest text-[10px]">
+              {t.wizard.btns.back}
+            </Button>
           )}
           <Button 
             onClick={step === 1 ? () => setStep(2) : handleCreateDeal} 
             disabled={isCreating}
-            className="h-11 flex-1 bg-[hsl(var(--blue-bright))] hover:bg-[hsl(var(--blue-mid))] text-black font-bold uppercase tracking-wider text-[11px] shadow-lg transition-all active:scale-95"
+            className="h-12 flex-1 bg-primary hover:bg-primary/90 text-white font-extrabold uppercase tracking-[2px] text-[11px] shadow-lg active:scale-95 transition-all"
           >
             {isCreating ? <Loader2 className="h-5 w-5 animate-spin" /> : (step === 1 ? t.wizard.btns.next : t.wizard.btns.create)}
           </Button>
