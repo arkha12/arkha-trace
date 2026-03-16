@@ -261,6 +261,7 @@ export default function DealRoomV1Page() {
   }
 
   const stage = deal.status || deal.stage || 'CREATED';
+  const requiredDocs = deal.requiredDocs || ['CONTRACT', 'INVOICE', 'BOL', 'PACKING_LIST', 'CO'];
 
   return (
     <SidebarProvider>
@@ -315,7 +316,7 @@ export default function DealRoomV1Page() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <KPIStat title={t.dealRoom.kpis.value} value={formattedAmount} icon={Wallet} color="blue" />
               <KPIStat title={t.dealRoom.kpis.logistics} value={deal.transportMode} icon={Zap} color="blue" />
-              <KPIStat title={t.dealRoom.kpis.docs} value={(documents?.length || 0).toString()} icon={FileText} color="gray" />
+              <KPIStat title={t.dealRoom.kpis.docs} value={`${documents?.length || 0} / ${requiredDocs.length}`} icon={FileText} color="gray" />
               <KPIStat title={t.dealRoom.kpis.verification} value={`${deal.verificationPct || 85}%`} icon={ShieldCheck} color="green" />
             </div>
 
@@ -336,21 +337,16 @@ export default function DealRoomV1Page() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-strong))]">
-                        {[
-                          { id: 'CONTRACT', label: `📄 ${t.dealRoom.library.types.contract}` },
-                          { id: 'INVOICE', label: `🧾 ${t.dealRoom.library.types.invoice}` },
-                          { id: 'MTC', label: `🔬 ${t.dealRoom.library.types.mtc}` },
-                          { id: 'BILL_OF_LADING', label: `🚢 ${t.dealRoom.library.types.bol}` }
-                        ].map((item) => (
+                        {requiredDocs.map((docType: string) => (
                           <DropdownMenuItem 
-                            key={item.id} 
+                            key={docType} 
                             onClick={() => {
-                              const input = document.getElementById(`upload-${item.id}`) as HTMLInputElement;
+                              const input = document.getElementById(`upload-${docType}`) as HTMLInputElement;
                               if (input) input.click();
                             }}
                             className="font-bold text-[10px] uppercase tracking-widest cursor-pointer hover:bg-primary/10"
                           >
-                            {item.label}
+                            📄 {t.dealRoom.library.types[docType.toLowerCase()] || docType}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuContent>
@@ -366,7 +362,7 @@ export default function DealRoomV1Page() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
-                        {['CONTRACT', 'INVOICE', 'MTC', 'BILL_OF_LADING'].map((docName) => {
+                        {requiredDocs.map((docName: string) => {
                           const existing = documents?.find(d => d.name === docName);
                           return (
                             <DocRowV1 

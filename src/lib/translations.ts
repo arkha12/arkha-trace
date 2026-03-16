@@ -123,7 +123,14 @@ export const translations = {
           contract: "Contrato",
           invoice: "Factura Comercial",
           mtc: "Cert. de Calidad (MTC)",
-          bol: "Bill of Lading"
+          bol: "Bill of Lading",
+          packing_list: "Packing List",
+          co: "Certificado de Origen",
+          pedimento: "Pedimento Aduanal",
+          coq: "Certificado de Calidad (CoQ)",
+          msds: "Ficha MSDS (Químicos)",
+          fitosanitario: "Cert. Fitosanitario",
+          factory_invoice: "Factura de Fabricante"
         },
         preview: {
           download: "DESCARGAR",
@@ -411,7 +418,14 @@ export const translations = {
           contract: "Contract",
           invoice: "Commercial Invoice",
           mtc: "Quality Cert (MTC)",
-          bol: "Bill of Lading"
+          bol: "Bill of Lading",
+          packing_list: "Packing List",
+          co: "Certificate of Origin",
+          pedimento: "Customs Pedimento",
+          coq: "Cert of Quality (CoQ)",
+          msds: "MSDS Sheet",
+          fitosanitario: "Phytosanitary Cert",
+          factory_invoice: "Factory Invoice"
         },
         preview: {
           download: "DOWNLOAD",
@@ -522,7 +536,7 @@ export const translations = {
         silicon: "SILICON",
         api_gravity: "API GRAVITY",
         viscosity: "VISCOSITY",
-        density: "DENSITY",
+        density: "DENSIDAD",
         heat: "Heat Number",
         supplier: "Supplier",
         standard: "Standard",

@@ -13,6 +13,7 @@ export interface DealPayload {
   commodity: {
     name: string;
     category: string;
+    type?: string;
     spec?: string;
   };
   buyerOrgId: string;
@@ -46,11 +47,32 @@ function cleanFirestoreData(data: any): any {
 }
 
 /**
- * Crea una nueva operación comercial (Deal) unificada.
+ * Crea una nueva operación comercial (Deal) unificada con configuración automática.
  */
 export async function createDeal(db: Firestore, orgId: string, payload: DealPayload) {
   const dealId = `deal_${Math.random().toString(36).substring(2, 9)}`;
   const dealRef = doc(db, 'organizations', orgId, 'deals', dealId);
+
+  // Lógica de configuración automática basada en el tipo de commodity
+  const type = payload.commodity.type || 'GENERIC';
+  
+  const docRequirements: Record<string, string[]> = {
+    STEEL: ['CONTRACT', 'INVOICE', 'MTC', 'BOL', 'PACKING_LIST', 'CO', 'PEDIMENTO'],
+    CLINKER: ['CONTRACT', 'INVOICE', 'COQ', 'BOL', 'PACKING_LIST', 'CO'],
+    ENERGY: ['CONTRACT', 'INVOICE', 'COQ', 'BOL', 'MSDS', 'CO'],
+    MACHINERY: ['CONTRACT', 'INVOICE', 'PACKING_LIST', 'CO', 'PEDIMENTO', 'FACTORY_INVOICE'],
+    AGRO: ['CONTRACT', 'INVOICE', 'FITOSANITARIO', 'BOL', 'COQ', 'CO'],
+    GENERIC: ['CONTRACT', 'INVOICE', 'BOL', 'PACKING_LIST', 'CO']
+  };
+
+  const riskAlerts: Record<string, string[]> = {
+    STEEL: ['HEAT_NUMBER', 'ASTM_STANDARD', 'TRIANGULATION'],
+    CLINKER: ['CLINKER_PCT', 'TRANS_TEMP'],
+    ENERGY: ['API_GRAVITY', 'SULFUR_LEVEL', 'STORAGE_TEMP'],
+    MACHINERY: ['IATA_PROTOCOL', 'LITHIUM_BATTERY'],
+    AGRO: ['MOISTURE', 'TEMP_CONTROL', 'PEST_FREE'],
+    GENERIC: ['DOC_CONSISTENCY']
+  };
 
   const rawData = {
     ...payload,
@@ -58,9 +80,10 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
     orgId,
     status: 'CREATED',
     stage: 'CREATED',
+    requiredDocs: docRequirements[type] || docRequirements.GENERIC,
+    alertsConfig: riskAlerts[type] || riskAlerts.GENERIC,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    // Asegurar que commodityId nunca sea undefined
     commodityId: payload.commodityId || null
   };
 
@@ -71,7 +94,7 @@ export async function createDeal(db: Firestore, orgId: string, payload: DealPayl
   // Registrar evento inicial
   addDealEvent(db, orgId, dealId, {
     level: 'INFO',
-    message: `Operación ${payload.transportMode} Iniciada.`,
+    message: `Operación ${payload.transportMode} Iniciada para ${payload.commodity.name}. Terminal configurada automáticamente.`,
     meta: { type: 'DEAL_ROOM_OPENED', user: 'system' }
   });
 
