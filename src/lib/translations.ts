@@ -4,7 +4,7 @@ export const translations = {
       hero: {
         badge: "ARKHA NUCLEUS V2.5 ●",
         tagline: "La infraestructura digital para el comercio internacional de commodities",
-        subtitle: "Centralize your import operations. Validate certificates with AI before the ship sails. Protect your money with escrow.",
+        subtitle: "Centraliza tus operaciones de importación. Valida certificados con IA antes de que zarpe el barco. Protege tu capital con escrow institucional.",
         demoBtn: "SOLICITAR DEMO →",
         accessBtn: "VER LA PLATAFORMA"
       },
@@ -99,14 +99,6 @@ export const translations = {
       counterpart: "CONTRAPARTE",
       chat: "CHAT ROOM",
       auditIA: "AUDITORÍA IA",
-      actionRequired: "ACCIÓN REQUERIDA: FONDEAR OPERACIÓN",
-      actionDesc: "DEPOSITA EN EL ESCROW DE ARKHA PARA ACTIVAR LOS NODOS DE LOGÍSTICA.",
-      fundBtn: "FONDEAR",
-      status: {
-        funded: "OPERACIÓN FONDEADA • ESPERANDO INSPECCIÓN",
-        inspection: "INSPECCIÓN EN CURSO • VALIDANDO DATOS MTC",
-        settled: "OPERACIÓN LIQUIDADA • FLUJO CONCLUIDO"
-      },
       kpis: {
         value: "VALOR OPERACIÓN",
         logistics: "LOGÍSTICA",
@@ -139,17 +131,14 @@ export const translations = {
       },
       ledger: {
         title: "HISTORIAL [LEDGER]",
-        synced: "SINCRONIZADO",
-        init: "INICIALIZANDO LEDGER"
+        synced: "SINCRONIZADO"
       },
       escrow: {
         title: "FLUJO FINANCIERO [ESCROW]",
         step1: "ESCROW_INIT",
         step2: "FONDOS_DEPOSITADOS",
         step3: "DOCS_VALIDADOS",
-        step4: "PAGO_LIBERADO",
-        inspectBtn: "INICIAR INSPECCIÓN TÉCNICA",
-        settleBtn: "AUTORIZAR LIQUIDACIÓN FINAL"
+        step4: "PAGO_LIBERADO"
       },
       risk: {
         title: "INTELIGENCIA DE RIESGO",
@@ -165,7 +154,6 @@ export const translations = {
     audit: { 
       title: "Compliance Agent",
       subtitle: "Terminal de Auditoría ARKHA v2.5",
-      newAudit: "NUEVA AUDITORÍA",
       newBtn: "NUEVA AUDITORÍA",
       noAudits: "SIN AUDITORÍAS ACTIVAS",
       noAuditsDesc: "Inicia un nuevo expediente técnico para validación industrial.",
@@ -174,11 +162,11 @@ export const translations = {
         updated: "ACTUALIZADO"
       },
       detail: {
-        notFound: "AUDIT NOT FOUND",
+        notFound: "AUDITORÍA NO ENCONTRADA",
         back: "VOLVER",
         reexecute: "RE-EJECUTAR IA",
-        findings: "HALLAZGOS DE AUDITORÍA",
-        findingsDesc: "Discrepancias críticas detectadas por el motor ARKHA.",
+        findings: "HALLAZGOS DE IA",
+        findingsDesc: "Discrepancias detectadas por el motor ARKHA.",
         repo: "REPOSITORIO DE EVIDENCIAS",
         addDoc: "AÑADIR_DOC",
         history: "HISTORIAL VIVO"
@@ -191,7 +179,7 @@ export const translations = {
         title: "TÍTULO DEL TRATO",
         titlePlaceholder: "Ej: Suministro Acero Q2",
         commodity: "COMMODITY",
-        commodityPlaceholder: "Ej: Placa A36",
+        commodityPlaceholder: "Seleccionar commodity...",
         counterpart: "CONTRAPARTE",
         counterpartPlaceholder: "Nombre de la empresa",
         amount: "VALOR ESTIMADO (USD)",
@@ -280,18 +268,6 @@ export const translations = {
       syncing: "Sincronizando Terminal...",
       tagline: "La infraestructura para el comercio internacional de commodities",
       orgPlaceholder: "Ej: Aceros Industriales S.A."
-    },
-    system: {
-      error: {
-        title: "INCIDENCIA TÉCNICA DETECTADA",
-        desc: "Se ha interrumpido el flujo de datos. El sistema está intentando reconectar los nodos.",
-        btn: "REINTENTAR CONEXIÓN"
-      },
-      notFound: {
-        title: "RECURSO NO ENCONTRADO",
-        desc: "La dirección solicitada no corresponde a un nodo activo en la red ARKHA.",
-        btn: "VOLVER AL CENTRO DE CONTROL"
-      }
     }
   },
   en: {
@@ -299,7 +275,7 @@ export const translations = {
       hero: {
         badge: "ARKHA NUCLEUS V2.5 ●",
         tagline: "The digital infrastructure for international commodity trading",
-        subtitle: "Centralize your import operations. Validate certificates with AI before the ship sails. Protect your money with escrow.",
+        subtitle: "Centralize your import operations. Validate certificates with AI before the ship sails. Protect your money with institutional escrow.",
         demoBtn: "REQUEST DEMO →",
         accessBtn: "VIEW PLATFORM"
       },
@@ -394,14 +370,6 @@ export const translations = {
       counterpart: "COUNTERPART",
       chat: "CHAT ROOM",
       auditIA: "AI AUDIT",
-      actionRequired: "ACTION REQUIRED: FUND OPERATION",
-      actionDesc: "DEPOSIT INTO ARKHA ESCROW TO ACTIVATE LOGISTICS NODES.",
-      fundBtn: "FUND",
-      status: {
-        funded: "OPERATION FUNDED • AWAITING INSPECTION",
-        inspection: "INSPECTION IN PROGRESS • VALIDATING MTC DATA",
-        settled: "OPERATION SETTLED • FLOW CONCLUDED"
-      },
       kpis: {
         value: "OPERATION VALUE",
         logistics: "LOGISTICS",
@@ -434,17 +402,14 @@ export const translations = {
       },
       ledger: {
         title: "HISTORY [LEDGER]",
-        synced: "SYNCED",
-        init: "INITIALIZING LEDGER"
+        synced: "SYNCED"
       },
       escrow: {
         title: "FINANCIAL FLOW [ESCROW]",
         step1: "ESCROW_INIT",
         step2: "FUNDS_DEPOSITED",
         step3: "DOCS_VALIDATED",
-        step4: "PAGO_LIBERADO",
-        inspectBtn: "START TECHNICAL INSPECTION",
-        settleBtn: "AUTHORIZE FINAL SETTLEMENT"
+        step4: "PAGO_LIBERADO"
       },
       risk: {
         title: "RISK INTELLIGENCE",
@@ -460,7 +425,6 @@ export const translations = {
     audit: { 
       title: "Compliance Agent",
       subtitle: "ARKHA Audit Terminal v2.5",
-      newAudit: "NEW AUDIT",
       newBtn: "NEW AUDIT",
       noAudits: "NO ACTIVE AUDITS",
       noAuditsDesc: "Start a new technical file for industrial validation.",
@@ -472,8 +436,8 @@ export const translations = {
         notFound: "AUDIT NOT FOUND",
         back: "BACK",
         reexecute: "RE-EXECUTE AI",
-        findings: "AUDIT FINDINGS",
-        findingsDesc: "Critical discrepancies detected by the ARKHA engine.",
+        findings: "AI FINDINGS",
+        findingsDesc: "Discrepancies detected by the ARKHA engine.",
         repo: "EVIDENCE REPOSITORY",
         addDoc: "ADD_DOC",
         history: "LIVE HISTORY"
@@ -486,7 +450,7 @@ export const translations = {
         title: "DEAL TITLE",
         titlePlaceholder: "Ex: Q2 Steel Supply",
         commodity: "COMMODITY",
-        commodityPlaceholder: "Ex: A36 Plate",
+        commodityPlaceholder: "Select commodity...",
         counterpart: "COUNTERPART",
         counterpartPlaceholder: "Company name",
         amount: "ESTIMATED VALUE (USD)",
@@ -575,18 +539,6 @@ export const translations = {
       syncing: "Syncing Terminal...",
       tagline: "The infrastructure for international commodity trading",
       orgPlaceholder: "Ex: Industrial Steels Inc."
-    },
-    system: {
-      error: {
-        title: "TECHNICAL INCIDENT DETECTED",
-        desc: "Data flow interrupted. System is attempting to reconnect nodes.",
-        btn: "RETRY CONNECTION"
-      },
-      notFound: {
-        title: "RESOURCE NOT FOUND",
-        desc: "Requested address does not correspond to an active node in the ARKHA network.",
-        btn: "BACK TO CONTROL CENTER"
-      }
     }
   }
 };

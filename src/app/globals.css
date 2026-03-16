@@ -97,10 +97,6 @@
   body {
     @apply bg-[hsl(var(--bg-base))] text-foreground antialiased selection:bg-primary/30;
   }
-  
-  h1 { @apply text-[32px] font-extrabold tracking-[-0.025em] leading-tight; }
-  h2 { @apply text-[20px] font-bold tracking-[-0.02em]; }
-  h3 { @apply text-[15px] font-semibold tracking-[-0.01em]; }
 }
 
 .font-data { font-family: 'JetBrains Mono', monospace; }
@@ -111,33 +107,6 @@
   background-size: 64px 64px;
 }
 
-.bg-grid-industrial-light {
-  background-image: linear-gradient(to right, #E2E8F0 1px, transparent 1px),
-                    linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { 
-  background: hsl(var(--border-strong)); 
-  border-radius: 10px; 
-}
-::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
-
-@keyframes scan-line {
-  0% { top: 0%; opacity: 0.1; }
-  50% { opacity: 0.8; }
-  100% { top: 100%; opacity: 0.1; }
-}
-.animate-scan { animation: scan-line 4s ease-in-out infinite; }
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.9); }
-}
-.pulse-dot { animation: pulse 2s infinite; }
-
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
@@ -147,6 +116,13 @@
   width: max-content;
   animation: marquee 30s linear infinite;
 }
+
+@keyframes scan-line {
+  0% { top: 0%; opacity: 0.1; }
+  50% { opacity: 0.8; }
+  100% { top: 100%; opacity: 0.1; }
+}
+.animate-scan { animation: scan-line 4s ease-in-out infinite; }
 
 .shadow-linear {
   box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.02);

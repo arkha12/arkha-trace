@@ -16,7 +16,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // Static fallbacks to ensure the error screen renders even if context providers fail.
+  // Static labels to avoid context dependency errors during fatal crashes
   const labels = {
     title: "INCIDENCIA TÉCNICA DETECTADA",
     desc: "Se ha interrumpido el flujo de datos en la red ARKHA. El sistema está intentando reconectar los nodos operativos.",
@@ -25,9 +25,6 @@ export default function GlobalError({
 
   return (
     <html lang="es">
-      <head>
-        <title>ARKHA | Error de Sistema</title>
-      </head>
       <body className="antialiased bg-[#F4F6FA] text-[#0C0E14]">
         <div className="min-h-screen flex items-center justify-center p-6">
           <Card className="max-w-md w-full border-[#D1D5DB] bg-white rounded-2xl p-10 shadow-2xl text-center space-y-8">
