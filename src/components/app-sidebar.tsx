@@ -61,6 +61,7 @@ export function AppSidebar() {
     { icon: LayoutDashboard, label: t.sidebar.control, href: '/dashboard' },
     { icon: Handshake, label: t.sidebar.deals, href: '/operations' },
     { icon: Store, label: t.sidebar.marketplace, href: '/marketplace' },
+    { icon: Globe, label: t.sidebar.network, href: '/network' },
     { icon: ShieldCheck, label: t.sidebar.agent, href: '/compliance' },
     { icon: FileSearch, label: t.sidebar.audit, href: '/audit' },
   ];

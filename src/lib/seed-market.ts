@@ -1,3 +1,4 @@
+
 import { Firestore, doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
@@ -95,6 +96,73 @@ export const COMMODITIES_SEED = [
   }
 ];
 
+export const NETWORK_SEED = [
+  {
+    id: 'net_mex_01',
+    nombre: 'Aceros de México S.A.',
+    pais: 'México',
+    ciudad: 'Monterrey',
+    commodities: ['Acero Estructural (ASTM A36)', 'Placa A572'],
+    website: 'https://acerosmx.com',
+    rfc: 'AME990101XYZ',
+    descripcion: 'Distribuidor líder de acero estructural en el norte de México con más de 20 años de experiencia.',
+    userId: 'system',
+    createdAt: new Date(Date.now() - 180 * 86400000).toISOString(),
+    operacionesCompletadas: 45,
+    docsAprobados: 98,
+    score: 95,
+    verificado: true
+  },
+  {
+    id: 'net_mex_02',
+    nombre: 'Metales Industriales del Centro',
+    pais: 'México',
+    ciudad: 'Querétaro',
+    commodities: ['Varilla Corrugada G60', 'Aluminio'],
+    website: 'https://metalescentro.mx',
+    rfc: 'MIC050505ABC',
+    descripcion: 'Soluciones integrales en metales para la industria de la construcción.',
+    userId: 'system',
+    createdAt: new Date(Date.now() - 90 * 86400000).toISOString(),
+    operacionesCompletadas: 12,
+    docsAprobados: 85,
+    score: 82,
+    verificado: true
+  },
+  {
+    id: 'net_col_01',
+    nombre: 'Energía de los Andes',
+    pais: 'Colombia',
+    ciudad: 'Bogotá',
+    commodities: ['Petróleo Crudo', 'Gas Natural'],
+    website: 'https://andesenergy.co',
+    rfc: 'NIT-900123456-1',
+    descripcion: 'Operador logístico y comercializador de derivados de petróleo en la región andina.',
+    userId: 'system',
+    createdAt: new Date(Date.now() - 120 * 86400000).toISOString(),
+    operacionesCompletadas: 28,
+    docsAprobados: 92,
+    score: 88,
+    verificado: true
+  },
+  {
+    id: 'net_chi_01',
+    nombre: 'AgroExport del Sur',
+    pais: 'Chile',
+    ciudad: 'Santiago',
+    commodities: ['Granos (Maíz, Trigo, Sorgo)', 'Aceites Vegetales'],
+    website: 'https://agroexport.cl',
+    rfc: '76.123.456-K',
+    descripcion: 'Exportadora consolidada de granos y aceites con certificación fitosanitaria premium.',
+    userId: 'system',
+    createdAt: new Date(Date.now() - 45 * 86400000).toISOString(),
+    operacionesCompletadas: 5,
+    docsAprobados: 78,
+    score: 65,
+    verificado: true
+  }
+];
+
 export async function seedMarketplace(db: Firestore) {
   const orgId = 'org_arkha_suppliers';
   
@@ -111,6 +179,14 @@ export async function seedMarketplace(db: Firestore) {
     setDocumentNonBlocking(listingRef, item, { merge: true });
   }
 
+  return true;
+}
+
+export async function seedNetwork(db: Firestore) {
+  for (const item of NETWORK_SEED) {
+    const companyRef = doc(db, 'network', item.id);
+    setDocumentNonBlocking(companyRef, item, { merge: true });
+  }
   return true;
 }
 

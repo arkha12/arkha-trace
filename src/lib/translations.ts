@@ -1,3 +1,4 @@
+
 export const translations = {
   es: {
     landing: {
@@ -41,6 +42,7 @@ export const translations = {
       control: "Centro de Control",
       deals: "Operaciones (Deal Rooms)",
       marketplace: "Commodities Market",
+      network: "ARKHA Network",
       agent: "Agente de Cumplimiento",
       audit: "Auditoría Universal",
       logout: "Cerrar Sesión",
@@ -49,6 +51,42 @@ export const translations = {
       solar: "Modo Solar",
       lunar: "Modo Lunar",
       language: "Idioma"
+    },
+    network: {
+      title: "ARKHA NETWORK",
+      subtitle: "RED VERIFICADA DE OPERADORES DE COMMODITIES",
+      registerBtn: "REGISTRAR MI EMPRESA",
+      search: "Buscar empresa, commodity o país...",
+      filters: {
+        category: "Commodity",
+        country: "País",
+        minScore: "Score Mínimo"
+      },
+      card: {
+        completedOps: "Ops. Completadas",
+        verified: "VERIFICADO",
+        pending: "PENDIENTE",
+        docsRate: "Docs. Aprobados",
+        viewProfile: "Ver Perfil",
+        contact: "Contactar"
+      },
+      modal: {
+        title: "REGISTRAR EMPRESA",
+        desc: "Únete a la red verificada de ARKHA para conectar con socios globales.",
+        name: "Nombre de la empresa",
+        country: "País",
+        city: "Ciudad",
+        commodities: "Commodities que opera",
+        website: "Sitio Web (opcional)",
+        taxId: "RFC / Número Fiscal",
+        about: "Descripción breve",
+        submit: "REGISTRAR EN LA RED"
+      },
+      profile: {
+        memberSince: "Miembro desde",
+        startDeal: "INICIAR DEAL",
+        history: "HISTORIAL DE OPERACIONES PÚBLICAS"
+      }
     },
     dashboard: { 
       title: "CENTRO DE CONTROL",
@@ -162,7 +200,7 @@ export const translations = {
         updated: "ACTUALIZADO"
       },
       detail: {
-        notFound: "AUDITORÍA NO ENCONTRADA",
+        notFound: "AUDIT NOT FOUND",
         back: "VOLVER",
         reexecute: "RE-EJECUTAR IA",
         findings: "HALLAZGOS DE IA",
@@ -312,6 +350,7 @@ export const translations = {
       control: "Control Center",
       deals: "Active Trade Deals",
       marketplace: "Commodity Market",
+      network: "ARKHA Network",
       agent: "Compliance Agent",
       audit: "Universal Audit",
       logout: "Logout",
@@ -320,6 +359,42 @@ export const translations = {
       solar: "Solar Mode",
       lunar: "Lunar Mode",
       language: "Language"
+    },
+    network: {
+      title: "ARKHA NETWORK",
+      subtitle: "VERIFIED COMMODITY OPERATORS NETWORK",
+      registerBtn: "REGISTER MY COMPANY",
+      search: "Search company, commodity or country...",
+      filters: {
+        category: "Commodity",
+        country: "Country",
+        minScore: "Min Score"
+      },
+      card: {
+        completedOps: "Completed Ops",
+        verified: "VERIFIED",
+        pending: "PENDING",
+        docsRate: "Approved Docs",
+        viewProfile: "View Profile",
+        contact: "Contact"
+      },
+      modal: {
+        title: "REGISTER COMPANY",
+        desc: "Join ARKHA's verified network to connect with global partners.",
+        name: "Company Name",
+        country: "Country",
+        city: "City",
+        commodities: "Operated Commodities",
+        website: "Website (optional)",
+        taxId: "Tax ID / Registration",
+        about: "Brief Description",
+        submit: "REGISTER IN NETWORK"
+      },
+      profile: {
+        memberSince: "Member since",
+        startDeal: "START DEAL",
+        history: "PUBLIC OPERATIONS HISTORY"
+      }
     },
     dashboard: { 
       title: "CONTROL CENTER",

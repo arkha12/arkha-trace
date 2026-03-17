@@ -74,6 +74,28 @@
         "createdByUid": { "type": "string" }
       },
       "required": ["id", "orgId", "title", "status"]
+    },
+    "NetworkCompany": {
+      "title": "NetworkCompany",
+      "type": "object",
+      "description": "Empresa registrada en el directorio ARKHA Network.",
+      "properties": {
+        "id": { "type": "string" },
+        "nombre": { "type": "string" },
+        "pais": { "type": "string" },
+        "ciudad": { "type": "string" },
+        "commodities": { "type": "array", "items": { "type": "string" } },
+        "website": { "type": "string" },
+        "rfc": { "type": "string" },
+        "descripcion": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "operacionesCompletadas": { "type": "number" },
+        "docsAprobados": { "type": "number" },
+        "score": { "type": "number" },
+        "verificado": { "type": "boolean" }
+      },
+      "required": ["id", "nombre", "pais", "ciudad", "commodities"]
     }
   },
   "auth": {
@@ -104,6 +126,11 @@
       "path": "/organizations/{orgId}/audits/{auditId}",
       "schema": { "$ref": "#/entities/Audit" },
       "description": "Auditorías de cumplimiento."
+    },
+    "network": {
+      "path": "/network/{companyId}",
+      "schema": { "$ref": "#/entities/NetworkCompany" },
+      "description": "Directorio de empresas de la red."
     }
   }
 }
