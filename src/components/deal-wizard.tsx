@@ -168,10 +168,11 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
   }, [isOpen, initialData]);
 
   const filteredCatalog = useMemo(() => {
-    if (!searchQuery) return COMMODITIES_CATALOG;
+    const query = searchQuery.toLowerCase().trim();
+    if (!query) return COMMODITIES_CATALOG;
     return COMMODITIES_CATALOG.map(cat => ({
       ...cat,
-      items: cat.items.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()))
+      items: cat.items.filter(i => i.name.toLowerCase().includes(query))
     })).filter(cat => cat.items.length > 0);
   }, [searchQuery]);
 
@@ -219,7 +220,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg overflow-hidden">
+      <DialogContent className="p-0 border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-overlay))] shadow-modal max-w-lg overflow-visible">
         <DialogHeader className="p-8 bg-[hsl(var(--bg-surface))] border-b border-[hsl(var(--border-subtle))]">
           <div className="flex items-center justify-between">
             <div className="space-y-2">
@@ -257,7 +258,10 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 <Button 
                   type="button"
                   variant="outline" 
-                  onClick={() => setIsSelectorOpen(!isSelectorOpen)}
+                  onClick={() => {
+                    setIsSelectorOpen(!isSelectorOpen);
+                    if (!isSelectorOpen) setSearchQuery('');
+                  }}
                   className="w-full h-12 justify-between bg-[hsl(var(--bg-input))] border-[hsl(var(--border-default))] text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-surface))] px-4 font-semibold group text-left"
                 >
                   <span className="truncate">
@@ -267,12 +271,12 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </Button>
 
                 {isSelectorOpen && (
-                  <div className="absolute bottom-full left-0 w-full mb-2 z-[9999] bg-white dark:bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_24px_rgba(79,142,247,0.12)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+                  <div className="absolute bottom-full left-0 w-full mb-2 z-[9999] bg-white dark:bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_24px_rgba(79,142,247,0.15)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
                     <div className="p-4 border-b border-[#4F8EF7]/20 bg-white dark:bg-[#0D1117]">
-                      <div className="flex items-center gap-3 px-3 h-10 bg-slate-50 dark:bg-[#161B2E] rounded-md border border-slate-200 dark:border-[#222840]">
+                      <div className="flex items-center gap-3 px-3 h-10 bg-[#F7FAFF] dark:bg-[#1A2030] rounded-md border border-[#4F8EF7]">
                         <Search className="h-4 w-4 text-[#4F8EF7]" />
                         <input 
-                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-[#1A202C] dark:text-white placeholder:text-[#A0AEC0]/50"
+                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-[#1A202C] dark:text-[#E2E8F0] placeholder:text-[#A0AEC0]/50"
                           placeholder="FILTRAR POR NOMBRE..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
@@ -280,43 +284,49 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                         />
                       </div>
                     </div>
-                    <ScrollArea className="h-80">
-                      {filteredCatalog.map((cat) => (
-                        <div key={cat.category} className="p-2">
-                          <div className="flex items-center gap-2 px-3 py-2 mb-1">
-                            <cat.icon className="h-3.5 w-3.5 text-[#4F8EF7]" />
-                            <span className="text-[11px] font-bold text-[#4F8EF7] uppercase tracking-[0.1em]">
-                              {cat.category}
-                            </span>
+                    <ScrollArea className="max-h-[280px]">
+                      {filteredCatalog.length > 0 ? (
+                        filteredCatalog.map((cat) => (
+                          <div key={cat.category} className="p-2">
+                            <div className="flex items-center gap-2 px-3 py-2 mb-1">
+                              <cat.icon className="h-3.5 w-3.5 text-[#4F8EF7]" />
+                              <span className="text-[11px] font-bold text-[#4F8EF7] uppercase tracking-[0.1em]">
+                                {cat.category}
+                              </span>
+                            </div>
+                            <div className="space-y-0.5">
+                              {cat.items.map((item) => (
+                                <button
+                                  key={item.name}
+                                  type="button"
+                                  onClick={() => {
+                                    setFormData({ 
+                                      ...formData, 
+                                      commodityName: item.name, 
+                                      commodityType: item.type 
+                                    });
+                                    setIsSelectorOpen(false);
+                                    setSearchQuery('');
+                                  }}
+                                  className={cn(
+                                    "w-full flex items-center justify-between px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
+                                    formData.commodityName === item.name 
+                                      ? "bg-[#EBF4FF] dark:bg-[#4F8EF7] text-[#4F8EF7] dark:text-white" 
+                                      : "text-[#1A202C] dark:text-[#E2E8F0] hover:bg-[#EBF4FF] dark:hover:bg-[#4F8EF7] hover:text-[#4F8EF7] dark:hover:text-white"
+                                  )}
+                                >
+                                  <span className="font-['Plus_Jakarta_Sans']">{item.name}</span>
+                                  {formData.commodityName === item.name && <Check className="h-3.5 w-3.5 text-[#4F8EF7] dark:text-white" />}
+                                </button>
+                              ))}
+                            </div>
                           </div>
-                          <div className="space-y-0.5">
-                            {cat.items.map((item) => (
-                              <button
-                                key={item.name}
-                                type="button"
-                                onClick={() => {
-                                  setFormData({ 
-                                    ...formData, 
-                                    commodityName: item.name, 
-                                    commodityType: item.type 
-                                  });
-                                  setIsSelectorOpen(false);
-                                  setSearchQuery('');
-                                }}
-                                className={cn(
-                                  "w-full flex items-center justify-between px-4 py-2.5 rounded-md text-[11px] font-bold uppercase transition-all duration-200",
-                                  formData.commodityName === item.name 
-                                    ? "bg-[#4F8EF7] text-white shadow-lg" 
-                                    : "text-[#1A202C] dark:text-[#E2E8F0] hover:bg-[#EBF4FF] hover:text-[#4F8EF7] dark:hover:bg-[#4F8EF7] dark:hover:text-white"
-                                )}
-                              >
-                                <span className="font-['Plus_Jakarta_Sans']">{item.name}</span>
-                                {formData.commodityName === item.name && <Check className="h-3 w-3" />}
-                              </button>
-                            ))}
-                          </div>
+                        ))
+                      ) : (
+                        <div className="py-10 text-center">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-[#A0AEC0]">Sin resultados</p>
                         </div>
-                      ))}
+                      )}
                     </ScrollArea>
                   </div>
                 )}
