@@ -1,7 +1,7 @@
 'use server';
 /**
  * @fileOverview ARKHA Document Validation AI.
- * Handles specialized visual validation for trade and logistics documents.
+ * Handles specialized visual validation for trade and logistics documents using Gemini 2.5 Flash.
  */
 
 import { ai } from '@/ai/genkit';
@@ -22,16 +22,16 @@ export async function validateDocument(input: { documentDataUri: string, documen
 }
 
 const prompts: Record<string, string> = {
-  "Contrato": "¿Este documento es un contrato comercial válido? Verifica que tenga: partes involucradas, objeto del contrato, valor o condiciones económicas, firmas o sellos. Responde VÁLIDO o INVÁLIDO y una razón breve en español.",
-  "Factura Comercial": "¿Este documento es una factura comercial? Verifica: emisor, receptor, descripción de mercancía, valor total, fecha. Responde VÁLIDO o INVÁLIDO y razón breve en español.",
-  "Certificado de Calidad (CoQ)": "¿Este documento es un certificado de calidad o CoQ? Verifica: producto, especificaciones técnicas, laboratorio o emisor certificado, fecha. Responde VÁLIDO o INVÁLIDO y razón breve en español.",
-  "Bill of Lading": "¿Este documento es un Bill of Lading (BL)? Verifica: shipper, consignee, descripción de carga, puerto origen y destino, número de BL. Responde VÁLIDO o INVÁLIDO y razón breve.",
-  "Ficha MSDS (Químicos)": "¿Este documento es una ficha MSDS o SDS de seguridad química? Verifica: nombre del producto, sección de riesgos, composición, empresa emisora. Responde VÁLIDO o INVÁLIDO y razón breve en español.",
-  "Certificado de Origen": "¿Este documento es un certificado de origen? Verifica: país de origen, producto, exportador, autoridad emisora. Responde VÁLIDO o INVÁLIDO y razón breve.",
-  "Cert. de Calidad (MTC)": "¿Este documento es un Mill Test Certificate (MTC) de acero? Verifica: Heat Number, análisis químico (C, Mn, P, S), norma (ej. ASTM A36) y sellos del molino. Responde VÁLIDO o INVÁLIDO y razón breve en español."
+  "Contrato": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE un contrato comercial con: partes involucradas, cláusulas, objeto y firmas o fecha. Si es presentación, factura, certificado u otro tipo distinto, responde INVÁLIDO. Formato obligatorio: VÁLIDO: [razón breve] o INVÁLIDO: [razón breve]",
+  "Factura Comercial": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE una factura comercial con: número, emisor, receptor, productos con precios y total. Si es otro tipo de documento, responde INVÁLIDO. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]",
+  "Certificado de Calidad (CoQ)": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE un certificado de calidad con: producto, especificaciones técnicas, entidad certificadora y fecha. Si es otro tipo, responde INVÁLIDO. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]",
+  "Cert. de Calidad (MTC)": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE un Mill Test Certificate (MTC) de acero con: Heat Number, análisis químico (C, Mn, P, S), norma (ej. ASTM A36) y sellos del molino. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]",
+  "Bill of Lading": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE un Bill of Lading con: número BL, shipper, consignee, carga y puertos. Si es otro tipo, responde INVÁLIDO. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]",
+  "Ficha MSDS (Químicos)": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE una ficha MSDS/SDS con: nombre del químico, secciones de seguridad numeradas. Si es otro tipo, responde INVÁLIDO. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]",
+  "Certificado de Origen": "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si ES CLARAMENTE un certificado de origen con: país de origen, producto, exportador y autoridad emisora. Si es otro tipo, responde INVÁLIDO. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]"
 };
 
-const defaultPrompt = "¿Este documento es un documento comercial o logístico válido y legible? Responde VÁLIDO o INVÁLIDO y razón breve en español.";
+const defaultPrompt = "Analiza este documento con criterio estricto. SOLO responde VÁLIDO si es un documento comercial o logístico claramente identificable. Si es presentación genérica o archivo no comercial, responde INVÁLIDO. Formato: VÁLIDO: [razón] o INVÁLIDO: [razón]";
 
 const validateDocumentFlow = ai.defineFlow(
   {
@@ -42,16 +42,28 @@ const validateDocumentFlow = ai.defineFlow(
   async (input) => {
     const promptText = prompts[input.documentType] || defaultPrompt;
     
-    const { output } = await ai.generate({
-      prompt: [
-        { media: { url: input.documentDataUri, contentType: 'image/jpeg' } },
-        { text: promptText },
-      ],
-      output: {
-        schema: DocumentValidationOutputSchema,
-      }
-    });
+    // Extraer MIME type del data URI
+    const mimeType = input.documentDataUri.split(';')[0].split(':')[1] || 'image/jpeg';
+    
+    try {
+      const { output } = await ai.generate({
+        prompt: [
+          { media: { url: input.documentDataUri, contentType: mimeType } },
+          { text: promptText },
+        ],
+        output: {
+          schema: DocumentValidationOutputSchema,
+        }
+      });
 
-    return output!;
+      if (!output) {
+        return { isValid: false, reason: "No se pudo verificar el contenido por restricciones del sistema." };
+      }
+
+      return output;
+    } catch (error) {
+      console.error("Gemini Validation Error:", error);
+      return { isValid: false, reason: "Error técnico durante el análisis de visión." };
+    }
   }
 );

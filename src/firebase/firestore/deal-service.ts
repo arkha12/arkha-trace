@@ -181,7 +181,7 @@ export async function uploadDealDocument(
       mimeType: file.type
     };
 
-    // 1. Ejecutar Validación General IA para todos los tipos
+    // 1. Ejecutar Validación General IA Estricta con Gemini 2.5 Flash
     const validationResult = await validateDocument({
       documentDataUri: base64,
       documentType: docType
@@ -190,7 +190,7 @@ export async function uploadDealDocument(
     rawData.status = validationResult.isValid ? 'READY' : 'REJECTED';
     rawData.aiReason = validationResult.reason;
 
-    // 2. Si es MTC, ejecutar además la Auditoría de Cumplimiento detallada
+    // 2. Si es MTC, ejecutar además la Auditoría de Cumplimiento detallada si pasó la validación inicial
     if (docType === 'MTC' && validationResult.isValid) {
       const aiResult = await runComplianceAudit({ 
         documentDataUri: base64,
@@ -202,7 +202,7 @@ export async function uploadDealDocument(
 
     addDealEvent(db, orgId, dealId, {
       level: rawData.status === 'REJECTED' ? 'ERROR' : (rawData.status === 'WARNING' ? 'WARNING' : 'INFO'),
-      message: `Documento ${docType} validado por ARKHA AI. Resultado: ${rawData.status}. ${validationResult.reason}`,
+      message: `Documento ${docType} procesado por ARKHA AI. Resultado: ${rawData.status}. ${validationResult.reason}`,
       meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
     });
 
