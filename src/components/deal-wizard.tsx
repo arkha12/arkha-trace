@@ -271,12 +271,12 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                 </Button>
 
                 {isSelectorOpen && (
-                  <div className="absolute bottom-full left-0 w-full mb-2 z-[9999] bg-white dark:bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_24px_rgba(79,142,247,0.15)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
-                    <div className="p-4 border-b border-[#4F8EF7]/20 bg-white dark:bg-[#0D1117]">
+                  <div className="absolute top-full left-0 w-full mt-2 z-[9999] bg-white dark:bg-[#0D1117] border border-[#4F8EF7] shadow-[0_8px_24px_rgba(79,142,247,0.15)] rounded-[8px] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150 max-h-[320px] flex flex-col">
+                    <div className="p-4 border-b border-[#4F8EF7]/20 bg-white dark:bg-[#0D1117] shrink-0">
                       <div className="flex items-center gap-3 px-3 h-10 bg-[#F7FAFF] dark:bg-[#1A2030] rounded-md border border-[#4F8EF7]">
                         <Search className="h-4 w-4 text-[#4F8EF7]" />
                         <input 
-                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-[#1A202C] dark:text-[#E2E8F0] placeholder:text-[#A0AEC0]/50"
+                          className="flex-1 bg-transparent border-none outline-none text-[11px] font-bold uppercase text-[#1A202C] dark:text-[#E2E8F0] placeholder:text-[#A0AEC0]/50 w-full"
                           placeholder="FILTRAR POR NOMBRE..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
@@ -284,7 +284,7 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                         />
                       </div>
                     </div>
-                    <ScrollArea className="max-h-[280px]">
+                    <ScrollArea className="flex-1 overflow-y-auto">
                       {filteredCatalog.length > 0 ? (
                         filteredCatalog.map((cat) => (
                           <div key={cat.category} className="p-2">
@@ -315,8 +315,8 @@ export function DealWizard({ isOpen, onClose, orgId, initialData }: DealWizardPr
                                       : "text-[#1A202C] dark:text-[#E2E8F0] hover:bg-[#EBF4FF] dark:hover:bg-[#4F8EF7] hover:text-[#4F8EF7] dark:hover:text-white"
                                   )}
                                 >
-                                  <span className="font-['Plus_Jakarta_Sans']">{item.name}</span>
-                                  {formData.commodityName === item.name && <Check className="h-3.5 w-3.5 text-[#4F8EF7] dark:text-white" />}
+                                  <span className="font-['Plus_Jakarta_Sans'] truncate text-left">{item.name}</span>
+                                  {formData.commodityName === item.name && <Check className="h-3.5 w-3.5 text-[#4F8EF7] dark:text-white shrink-0 ml-2" />}
                                 </button>
                               ))}
                             </div>
