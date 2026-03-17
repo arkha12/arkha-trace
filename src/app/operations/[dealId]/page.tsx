@@ -42,9 +42,10 @@ import {
   Info,
   Eye,
   FileDown,
-  Download
+  Download,
+  Trash2
 } from 'lucide-react';
-import { updateDealStatus, uploadDealDocument } from '@/firebase/firestore/deal-service';
+import { updateDealStatus, uploadDealDocument, deleteDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
 import { ChatRoom } from '@/components/chat-room';
 import { DocumentPreview } from '@/components/document-preview';
@@ -72,7 +73,7 @@ const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) 
   );
 });
 
-const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPreview, labels }: any) {
+const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPreview, onDelete, labels }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const styles: any = {
@@ -91,6 +92,12 @@ const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPre
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) onUpload(file);
+  };
+
+  const handleDelete = () => {
+    if (window.confirm("¿Eliminar este documento? Esta acción no se puede deshacer.")) {
+      onDelete(name);
+    }
   };
 
   return (
@@ -160,9 +167,46 @@ const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPre
           >
             <Upload className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(var(--text-muted))] hover:text-[hsl(var(--foreground))]">
-            <MoreVertical className="h-4 w-4" />
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-[hsl(var(--text-muted))] hover:text-[hsl(var(--foreground))]">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent 
+              align="end" 
+              className="w-56 bg-[#FFFFFF] dark:bg-[#0D1117] border-[#E2E8F0] dark:border-[#2D3748] rounded-[8px] shadow-[0_4px_16px_rgba(0,0,0,0.12)] p-1 z-[9999]"
+            >
+              <DropdownMenuItem 
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-2 px-3 py-2.5 font-bold text-[10px] uppercase tracking-widest cursor-pointer hover:bg-primary/5 transition-colors rounded-[6px]"
+              >
+                <Upload className="h-3.5 w-3.5 text-primary" />
+                <span>Reemplazar documento</span>
+              </DropdownMenuItem>
+              
+              {status === 'REJECTED' && (
+                <DropdownMenuItem 
+                  onClick={() => onPreview(docData)}
+                  className="flex items-center gap-2 px-3 py-2.5 font-bold text-[10px] uppercase tracking-widest cursor-pointer hover:bg-primary/5 transition-colors rounded-[6px]"
+                >
+                  <Info className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Ver razón de rechazo</span>
+                </DropdownMenuItem>
+              )}
+
+              {docData && (
+                <DropdownMenuItem 
+                  onClick={handleDelete}
+                  className="flex items-center gap-2 px-3 py-2.5 font-bold text-[10px] uppercase tracking-widest cursor-pointer text-[#EF4444] focus:text-[#EF4444] hover:bg-red-500/5 transition-colors rounded-[6px]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Eliminar</span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </td>
     </tr>
@@ -277,6 +321,16 @@ export default function DealRoomV1Page() {
       toast({ title: "UPLOADING...", description: `REGISTRANDO ${type}...` });
       await uploadDealDocument(firestore, profile.orgId, dealId as string, file, type, user.uid, language);
       toast({ title: t.dashboard.synced, description: "DOCUMENTO REGISTRADO." });
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: "ERROR", description: e.message });
+    }
+  };
+
+  const handleDeleteDoc = async (docType: string) => {
+    if (!profile?.orgId || !dealId || !user) return;
+    try {
+      deleteDealDocument(firestore, profile.orgId, dealId as string, docType, user.uid);
+      toast({ title: t.dashboard.synced, description: "DOCUMENTO ELIMINADO." });
     } catch (e: any) {
       toast({ variant: 'destructive', title: "ERROR", description: e.message });
     }
@@ -436,6 +490,7 @@ export default function DealRoomV1Page() {
                               status={existing?.status || 'PENDING'} 
                               onUpload={(file: File) => handleUpload(file, docName)}
                               onPreview={handlePreview}
+                              onDelete={handleDeleteDoc}
                               labels={t.dealRoom.library.types}
                             />
                           );

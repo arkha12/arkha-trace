@@ -16,7 +16,8 @@ import {
   X, 
   ExternalLink,
   Loader2,
-  FileSearch
+  FileSearch,
+  XCircle
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -99,28 +100,42 @@ export function DocumentPreview({ doc, isOpen, onClose, onReAnalyze, labels }: D
               <p className="font-data text-[11px] font-bold uppercase tracking-[3px]">SYNCING_LEDGER</p>
             </div>
           ) : doc.base64 ? (
-            <div className="w-full h-full rounded-xl border border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-elevated))] overflow-hidden shadow-linear">
-              {isPDF ? (
-                <iframe 
-                  src={doc.base64} 
-                  className="w-full h-full border-none" 
-                  title="PDF Preview"
-                />
-              ) : isImage ? (
-                <div className="w-full h-full flex items-center justify-center p-4">
-                  <img 
+            <div className="w-full h-full flex flex-col">
+              <div className="flex-1 rounded-xl border border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-elevated))] overflow-hidden shadow-linear">
+                {isPDF ? (
+                  <iframe 
                     src={doc.base64} 
-                    alt="Document Preview" 
-                    className="max-w-full max-h-full object-contain"
+                    className="w-full h-full border-none" 
+                    title="PDF Preview"
                   />
-                </div>
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center space-y-6 opacity-40 p-12 text-center">
-                  <FileSearch className="h-20 w-20 text-[hsl(var(--text-muted))]" />
-                  <div className="space-y-2">
-                    <p className="text-lg font-bold uppercase tracking-tighter">PREVISUALIZACIÓN NO DISPONIBLE</p>
-                    <p className="text-xs font-bold uppercase tracking-widest">Utilice el botón de descarga para revisar el archivo localmente.</p>
+                ) : isImage ? (
+                  <div className="w-full h-full flex items-center justify-center p-4">
+                    <img 
+                      src={doc.base64} 
+                      alt="Document Preview" 
+                      className="max-w-full max-h-full object-contain"
+                    />
                   </div>
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center space-y-6 opacity-40 p-12 text-center">
+                    <FileSearch className="h-20 w-20 text-[hsl(var(--text-muted))]" />
+                    <div className="space-y-2">
+                      <p className="text-lg font-bold uppercase tracking-tighter">PREVISUALIZACIÓN NO DISPONIBLE</p>
+                      <p className="text-xs font-bold uppercase tracking-widest">Utilice el botón de descarga para revisar el archivo localmente.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {doc.status === 'REJECTED' && doc.aiReason && (
+                <div className="mt-6 p-5 rounded-lg bg-red-500/5 border border-red-500/20 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <div className="flex items-center gap-3 mb-2">
+                    <XCircle className="h-4 w-4 text-red-500" />
+                    <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">Razón del rechazo (ARKHA AI)</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[hsl(var(--foreground))] leading-relaxed italic">
+                    "{doc.aiReason}"
+                  </p>
                 </div>
               )}
             </div>

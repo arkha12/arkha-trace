@@ -5,7 +5,7 @@ import {
   doc, 
   Firestore, 
 } from 'firebase/firestore';
-import { setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { runComplianceAudit } from '@/ai/flows/compliance-agent-flow';
 import { validateDocument } from '@/ai/flows/validate-document-flow';
 
@@ -137,6 +137,22 @@ export function addDealEvent(db: Firestore, orgId: string, dealId: string, event
   addDocumentNonBlocking(eventsRef, {
     ts: new Date().toISOString(),
     ...event
+  });
+}
+
+/**
+ * Elimina un documento de la operación y registra el evento.
+ */
+export function deleteDealDocument(db: Firestore, orgId: string, dealId: string, docType: string, userUid: string) {
+  const docId = docType.toLowerCase();
+  const docRef = doc(db, 'organizations', orgId, 'deals', dealId, 'documents', docId);
+  
+  deleteDocumentNonBlocking(docRef);
+
+  addDealEvent(db, orgId, dealId, {
+    level: 'WARNING',
+    message: `Documento ${docType} eliminado por el usuario.`,
+    meta: { type: 'DOC_DELETED', docId, user: userUid }
   });
 }
 
