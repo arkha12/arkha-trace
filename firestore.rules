@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     match /clasificaciones/{classId} {
-      allow read, create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
