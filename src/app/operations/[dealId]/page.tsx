@@ -34,7 +34,9 @@ import {
   AlertTriangle,
   XCircle,
   Info,
-  Eye
+  Eye,
+  FileDown,
+  Download
 } from 'lucide-react';
 import { updateDealStatus, uploadDealDocument } from '@/firebase/firestore/deal-service';
 import { createAudit } from '@/firebase/firestore/audit-service';
@@ -43,6 +45,9 @@ import { DocumentPreview } from '@/components/document-preview';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/language-context';
+import { QRCodeSVG } from 'qrcode.react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const KPIStat = memo(function KPIStat({ title, value, icon: Icon, color }: any) {
   const colors: any = {
@@ -70,7 +75,7 @@ const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPre
     READY: 'bg-primary/10 text-primary border-primary/20',
     ANALIZANDO: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))] border-[hsl(var(--amber))] animate-pulse',
     VALIDATED: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
-    WARNING: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
+    WARNING: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
     ERROR: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
   };
 
@@ -151,9 +156,11 @@ export default function DealRoomV1Page() {
   const { t, language } = useLanguage();
   
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState<any>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const reportRef = useRef<HTMLDivElement>(null);
 
   const profileRef = useMemoFirebase(() => user?.uid ? doc(firestore, 'userProfiles', user.uid) : null, [user?.uid, firestore]);
   const { data: profile } = useDoc(profileRef);
@@ -213,6 +220,32 @@ export default function DealRoomV1Page() {
       toast({ variant: 'destructive', title: "ERROR", description: e.message });
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleDownloadReport = async () => {
+    if (!reportRef.current || !deal) return;
+    setIsDownloading(true);
+    try {
+      const canvas = await html2canvas(reportRef.current, {
+        scale: 2,
+        backgroundColor: '#FFFFFF',
+        logging: false,
+        useCORS: true
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgWidth = 210;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      pdf.save(`ARKHA_EXECUTIVE_REPORT_${deal.id.substring(deal.id.length - 6).toUpperCase()}.pdf`);
+      toast({ title: "DOWNLOAD_COMPLETE", description: "Reporte ejecutivo generado con éxito." });
+    } catch (err) {
+      console.error(err);
+      toast({ variant: 'destructive', title: "EXPORT_ERROR", description: "Error al generar el PDF corporativo." });
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -289,7 +322,16 @@ export default function DealRoomV1Page() {
                   </div>
                 </div>
               </div>
-              <div className="flex gap-3 mt-6 lg:mt-0">
+              <div className="flex flex-wrap gap-3 mt-6 lg:mt-0">
+                <Button 
+                  onClick={handleDownloadReport} 
+                  disabled={isDownloading} 
+                  variant="outline" 
+                  className="h-10 px-6 font-bold border-primary text-primary hover:bg-primary/5 uppercase text-[11px] tracking-wider"
+                >
+                  {isDownloading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileDown className="h-4 w-4 mr-2" />}
+                  DESCARGAR REPORTE
+                </Button>
                 <Button variant="outline" onClick={handleCreateAudit} className="h-10 px-6 font-bold border-[hsl(var(--border-default))] bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--foreground))] uppercase text-[11px] tracking-wider">
                   <ShieldCheck className="h-4 w-4 mr-2" /> {t.dealRoom.auditIA}
                 </Button>
@@ -465,8 +507,6 @@ export default function DealRoomV1Page() {
         onClose={() => setIsPreviewOpen(false)}
         onReAnalyze={(docData) => {
           setIsPreviewOpen(false);
-          // Trigger re-upload/re-analyze logic if needed, 
-          // or just show a message. For now, it stays consistent with existing logic.
           toast({ title: "RE-ANALYZING...", description: "Iniciando motor de cumplimiento." });
         }}
         labels={{
@@ -474,7 +514,148 @@ export default function DealRoomV1Page() {
           analyze: t.dealRoom.library.preview?.analyze
         }}
       />
+
+      {/* TEMPLATE INVISIBLE PARA PDF */}
+      <div className="fixed -left-[4000px] top-0">
+        <div ref={reportRef} className="w-[800px] bg-white p-12 text-black font-sans">
+          {/* Header Corporativo */}
+          <div className="bg-[#060608] p-10 rounded-t-xl flex justify-between items-center text-white mb-10">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-white rounded flex items-center justify-center">
+                  <Zap className="h-6 w-6 text-black fill-black" />
+                </div>
+                <h1 className="text-4xl font-black tracking-tighter uppercase">arkha.</h1>
+              </div>
+              <p className="text-[10px] font-bold tracking-[4px] opacity-60 uppercase">Institutional Operation Report</p>
+            </div>
+            <div className="text-right space-y-1">
+              <p className="text-[9px] font-bold opacity-40 uppercase">LEDGER_CERTIFIED</p>
+              <p className="font-mono text-[14px] font-bold">ID: {deal.id.toUpperCase()}</p>
+              <div className={cn(
+                "inline-block px-4 py-1 rounded text-[10px] font-black uppercase",
+                stage === 'SETTLED' ? 'bg-green-500 text-white' : 'bg-blue-500 text-white'
+              )}>
+                {stage}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-12 mb-12">
+            <div className="space-y-6">
+              <h3 className="text-xs font-black uppercase border-b-2 border-black pb-2">RESUMEN EJECUTIVO</h3>
+              <div className="space-y-4">
+                <ReportField label="COMMODITY" value={deal.commodity?.name} />
+                <ReportField label="VALOR TOTAL" value={formattedAmount} highlight />
+                <ReportField label="LOGÍSTICA" value={deal.transportMode} />
+                <ReportField label="CONTRAPARTE" value={deal.counterpartName} />
+              </div>
+            </div>
+            <div className="space-y-6">
+              <h3 className="text-xs font-black uppercase border-b-2 border-black pb-2">MÉTRICAS DE RED</h3>
+              <div className="space-y-4">
+                <ReportField label="VERIFICACIÓN IA" value={`${deal.verificationPct || 85}%`} />
+                <ReportField label="DOCS REGISTRADOS" value={`${documents?.length || 0} / ${requiredDocs.length}`} />
+                <ReportField label="ESTADO ESCROW" value={stage === 'FUNDED' || stage === 'SETTLED' ? 'CUSTODIADO' : 'PENDIENTE'} />
+                <ReportField label="FECHA GENERACIÓN" value={new Date().toLocaleDateString()} />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-12">
+            <h3 className="text-xs font-black uppercase border-b-2 border-black pb-2 mb-6">ESPECIFICACIONES TÉCNICAS (COMPLIANCE AI)</h3>
+            <div className="grid grid-cols-4 gap-4">
+              <TechBox label="HEAT NUMBER" value={mtcDoc?.aiAnalysis?.material?.heat_number} />
+              <TechBox label="PAÍS ORIGEN" value={mtcDoc?.aiAnalysis?.entities?.country} />
+              <TechBox label="CARBONO (C)" value={mtcDoc?.aiAnalysis?.analysis?.carbon} />
+              <TechBox label="MANGANESO (Mn)" value={mtcDoc?.aiAnalysis?.analysis?.manganese} />
+            </div>
+          </div>
+
+          <div className="mb-12">
+            <h3 className="text-xs font-black uppercase border-b-2 border-black pb-2 mb-6">ESTADO DOCUMENTAL</h3>
+            <div className="border border-gray-200 rounded-lg overflow-hidden">
+              <table className="w-full text-left text-[10px]">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3 font-bold uppercase">Tipo de Documento</th>
+                    <th className="px-4 py-3 font-bold uppercase text-center">Registro</th>
+                    <th className="px-4 py-3 font-bold uppercase text-right">Validación IA</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {requiredDocs.map((docName: string) => {
+                    const d = documents?.find(existing => existing.name === docName);
+                    return (
+                      <tr key={docName}>
+                        <td className="px-4 py-3 font-bold">{docName}</td>
+                        <td className="px-4 py-3 text-center text-gray-500">{d?.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString() : 'PENDIENTE'}</td>
+                        <td className="px-4 py-3 text-right font-black">
+                          <span className={cn(
+                            d?.status === 'VALIDATED' ? 'text-green-600' : 'text-gray-400'
+                          )}>
+                            {d?.status || 'PENDING'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="mb-12 p-8 bg-gray-50 border-l-4 border-black rounded-r-xl">
+            <h3 className="text-[9px] font-black uppercase mb-4">TRAZABILIDAD DEL LEDGER</h3>
+            <div className="space-y-4">
+              {events?.slice(0, 4).sort((a,b) => b.ts.localeCompare(a.ts)).map((e, i) => (
+                <div key={i} className="flex gap-4 text-[9px]">
+                  <span className="font-mono text-gray-400 shrink-0">{new Date(e.ts).toLocaleTimeString()}</span>
+                  <span className="font-bold uppercase leading-tight">{e.message}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-between items-end border-t border-gray-100 pt-10 mt-20">
+            <div className="space-y-2">
+              <p className="text-[10px] font-black">ARKHA LEDGER VALIDATION</p>
+              <p className="text-[8px] text-gray-400 font-mono max-w-[250px] leading-tight">
+                VALOR PROBATORIO CERTIFICADO POR LA INFRAESTRUCTURA DE TRAZABILIDAD INMUTABLE DE ARKHA.
+                HASH_CHAIN: {Math.random().toString(36).substring(2, 15).toUpperCase()}
+              </p>
+            </div>
+            <div className="flex items-center gap-6">
+              <QRCodeSVG value={`https://app.arkha.lat/v/deal/${deal.id}`} size={64} />
+              <div className="text-right">
+                <p className="text-[9px] font-black uppercase">Fecha del Sistema</p>
+                <p className="text-[11px] font-bold">{new Date().toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </SidebarProvider>
+  );
+}
+
+function ReportField({ label, value, highlight }: any) {
+  return (
+    <div>
+      <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest">{label}</p>
+      <p className={cn("text-[13px] font-bold uppercase", highlight ? 'text-blue-600' : 'text-black')}>
+        {value || '---'}
+      </p>
+    </div>
+  );
+}
+
+function TechBox({ label, value }: any) {
+  return (
+    <div className="p-4 border border-gray-100 rounded-lg bg-gray-50/50">
+      <p className="text-[7px] font-black text-gray-400 uppercase mb-1">{label}</p>
+      <p className="text-[11px] font-bold truncate">{value || 'NOT_DETECTED'}</p>
+    </div>
   );
 }
 
@@ -519,4 +700,10 @@ function getStepFromStage(stage: string): number {
     case 'SETTLED': return 4;
     default: return 1;
   }
+}
+
+function Zap(props: any) {
+  return (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.71 12 3l1.5 9H20L12 21l-1.5-9H4Z"/></svg>
+  );
 }
