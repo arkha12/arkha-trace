@@ -7,6 +7,7 @@ import {
 } from 'firebase/firestore';
 import { setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { runComplianceAudit } from '@/ai/flows/compliance-agent-flow';
+import { validateDocument } from '@/ai/flows/validate-document-flow';
 
 export interface DealPayload {
   title: string;
@@ -159,7 +160,7 @@ export async function uploadDealDocument(
   const docId = docType.toLowerCase();
   const docRef = doc(docsRef, docId);
 
-  setDocumentNonBlocking(docRef, { status: 'UPLOADING' }, { merge: true });
+  setDocumentNonBlocking(docRef, { status: 'ANALYZING' }, { merge: true });
 
   try {
     const base64 = await new Promise<string>((resolve, reject) => {
@@ -174,35 +175,36 @@ export async function uploadDealDocument(
       name: docType,
       fileName: file.name,
       base64: base64,
-      status: 'READY',
+      status: 'ANALYZING',
       uploadedAt: new Date().toISOString(),
       uploadedBy: userUid,
       mimeType: file.type
     };
 
-    if (docType === 'MTC') {
-      setDocumentNonBlocking(docRef, { status: 'ANALIZANDO' }, { merge: true });
-      
+    // 1. Ejecutar Validación General IA para todos los tipos
+    const validationResult = await validateDocument({
+      documentDataUri: base64,
+      documentType: docType
+    });
+
+    rawData.status = validationResult.isValid ? 'READY' : 'REJECTED';
+    rawData.aiReason = validationResult.reason;
+
+    // 2. Si es MTC, ejecutar además la Auditoría de Cumplimiento detallada
+    if (docType === 'MTC' && validationResult.isValid) {
       const aiResult = await runComplianceAudit({ 
         documentDataUri: base64,
         language: language === 'es' ? 'Spanish' : 'English'
       });
-      
-      rawData.status = aiResult.status === 'validated' ? 'VALIDATED' : 'WARNING';
       rawData.aiAnalysis = aiResult;
-
-      addDealEvent(db, orgId, dealId, {
-        level: rawData.status === 'VALIDATED' ? 'INFO' : 'WARNING',
-        message: `MTC analizado por ARKHA AI. Resultado: ${rawData.status.toUpperCase()}.`,
-        meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
-      });
-    } else {
-      addDealEvent(db, orgId, dealId, {
-        level: 'INFO',
-        message: `Documento ${docType} cargado al Ledger.`,
-        meta: { type: 'DOC_UPLOADED', docId, user: userUid }
-      });
+      rawData.status = aiResult.status === 'validated' ? 'READY' : 'WARNING';
     }
+
+    addDealEvent(db, orgId, dealId, {
+      level: rawData.status === 'REJECTED' ? 'ERROR' : (rawData.status === 'WARNING' ? 'WARNING' : 'INFO'),
+      message: `Documento ${docType} validado por ARKHA AI. Resultado: ${rawData.status}. ${validationResult.reason}`,
+      meta: { type: 'DOC_VALIDATED', docId, user: 'arkha.ai' }
+    });
 
     const data = cleanFirestoreData(rawData);
     setDocumentNonBlocking(docRef, data, { merge: true });

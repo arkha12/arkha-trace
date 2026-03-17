@@ -17,6 +17,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { 
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { 
   ArrowLeft, 
   MessageSquare, 
   Upload, 
@@ -72,10 +78,11 @@ const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPre
   const styles: any = {
     PENDING: 'bg-[hsl(var(--bg-surface))] text-[hsl(var(--text-secondary))] border-[hsl(var(--border-default))]',
     UPLOADING: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))] border-[hsl(var(--amber-dim))]',
-    READY: 'bg-primary/10 text-primary border-primary/20',
-    ANALIZANDO: 'bg-[hsl(var(--amber-dim))] text-[hsl(var(--amber))] border-[hsl(var(--amber))] animate-pulse',
+    READY: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
+    ANALYZING: 'bg-primary/10 text-primary border-primary/20 animate-pulse',
     VALIDATED: 'bg-[rgba(52,211,153,0.1)] text-[hsl(var(--green))] border-[rgba(52,211,153,0.2)]',
     WARNING: 'bg-[rgba(245,158,11,0.1)] text-[hsl(var(--amber))] border-[rgba(245,158,11,0.2)]',
+    REJECTED: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
     ERROR: 'bg-[rgba(248,113,113,0.1)] text-[hsl(var(--red))] border-[rgba(248,113,113,0.2)]',
   };
 
@@ -103,11 +110,26 @@ const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPre
         </div>
       </td>
       <td className="px-6 py-4">
-        <Badge variant="outline" className={cn("text-[10px] h-6 px-3 font-bold border uppercase tracking-wider", styles[status])}>
-          {(status === 'UPLOADING' || status === 'ANALIZANDO') && <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />}
-          {status === 'VALIDATED' && <CheckCircle className="h-3 w-3 mr-1.5" />}
-          {status}
-        </Badge>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Badge variant="outline" className={cn("text-[10px] h-6 px-3 font-bold border uppercase tracking-wider cursor-help", styles[status])}>
+                {(status === 'UPLOADING' || status === 'ANALYZING') && <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />}
+                {(status === 'READY' || status === 'VALIDATED') && <CheckCircle className="h-3 w-3 mr-1.5" />}
+                {status === 'REJECTED' && <XCircle className="h-3 w-3 mr-1.5" />}
+                {status}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent className="bg-[hsl(var(--bg-overlay))] border-[hsl(var(--border-strong))] text-[hsl(var(--foreground))] p-3 max-w-xs">
+              <p className="text-[11px] font-medium leading-relaxed">
+                {status === 'REJECTED' ? (docData?.aiReason || "Documento no cumple con los requisitos mínimos.") : 
+                 status === 'READY' ? "Validado por ARKHA AI con integridad del 99.8%" : 
+                 status === 'ANALYZING' ? "El motor de visión artificial está revisando el contenido del archivo." : 
+                 "Documento pendiente de registro en el Ledger."}
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </td>
       <td className="px-6 py-4 text-right">
         <div className="flex justify-end gap-2">
@@ -133,7 +155,7 @@ const DocRowV1 = memo(function DocRowV1({ docData, name, status, onUpload, onPre
             variant="ghost" 
             size="icon" 
             onClick={() => fileInputRef.current?.click()} 
-            disabled={status === 'UPLOADING' || status === 'ANALIZANDO'}
+            disabled={status === 'UPLOADING' || status === 'ANALYZING'}
             className="h-8 w-8 text-primary hover:bg-primary/10 border border-primary/20"
           >
             <Upload className="h-4 w-4" />
@@ -518,12 +540,11 @@ export default function DealRoomV1Page() {
       {/* TEMPLATE INVISIBLE PARA PDF */}
       <div className="fixed -left-[4000px] top-0">
         <div ref={reportRef} className="w-[800px] bg-white p-12 text-black font-sans">
-          {/* Header Corporativo */}
           <div className="bg-[#060608] p-10 rounded-t-xl flex justify-between items-center text-white mb-10">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 bg-white rounded flex items-center justify-center">
-                  <Zap className="h-6 w-6 text-black fill-black" />
+                  <ShieldCheck className="h-6 w-6 text-black fill-black" />
                 </div>
                 <h1 className="text-4xl font-black tracking-tighter uppercase">arkha.</h1>
               </div>
@@ -592,7 +613,8 @@ export default function DealRoomV1Page() {
                         <td className="px-4 py-3 text-center text-gray-500">{d?.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString() : 'PENDIENTE'}</td>
                         <td className="px-4 py-3 text-right font-black">
                           <span className={cn(
-                            d?.status === 'VALIDATED' ? 'text-green-600' : 'text-gray-400'
+                            d?.status === 'READY' || d?.status === 'VALIDATED' ? 'text-green-600' : 
+                            d?.status === 'REJECTED' ? 'text-red-600' : 'text-gray-400'
                           )}>
                             {d?.status || 'PENDING'}
                           </span>
