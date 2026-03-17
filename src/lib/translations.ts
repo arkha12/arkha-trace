@@ -43,6 +43,7 @@ export const translations = {
       deals: "Operaciones (Deal Rooms)",
       marketplace: "Commodities Market",
       network: "ARKHA Network",
+      classifier: "Clasificador Arancelario",
       agent: "Agente de Cumplimiento",
       audit: "Auditoría Universal",
       logout: "Cerrar Sesión",
@@ -306,6 +307,28 @@ export const translations = {
       syncing: "Sincronizando Terminal...",
       tagline: "La infraestructura para el comercio internacional de commodities",
       orgPlaceholder: "Ej: Aceros Industriales S.A."
+    },
+    classifier: {
+      title: "CLASIFICADOR ARANCELARIO",
+      subtitle: "TERMINAL DE FRACCIONES HS · ARKHA AI",
+      input: {
+        descLabel: "Describe tu mercancía en lenguaje natural...",
+        descPlaceholder: "Ej: Placas de acero laminado en caliente grado estructural ASTM A572, espesor 12mm, para construcción industrial",
+        countryLabel: "País de origen",
+        tlcLabel: "TLCs a evaluar",
+        submit: "CLASIFICAR",
+        loading: "Analizando mercancía..."
+      },
+      history: "MIS CONSULTAS RECIENTES",
+      results: {
+        section1: "FRACCIÓN ARANCELARIA",
+        section2: "CALCULADORA DE IMPUESTOS",
+        section3: "DOCUMENTOS REQUERIDOS",
+        section4: "PERMISOS Y NORMAS",
+        section5: "REGLA DE ORIGEN",
+        section6: "ADVERTENCIAS",
+        noPermits: "Sin permisos especiales requeridos"
+      }
     }
   },
   en: {
@@ -351,6 +374,7 @@ export const translations = {
       deals: "Active Trade Deals",
       marketplace: "Commodity Market",
       network: "ARKHA Network",
+      classifier: "HS Classifier",
       agent: "Compliance Agent",
       audit: "Universal Audit",
       logout: "Logout",
@@ -556,7 +580,7 @@ export const translations = {
       results: {
         title: "Extracted Intelligence",
         subtitle: "ARKHA Institutional Report.",
-        entities: "ENTITIES",
+        entities: "ENTIDADES",
         material: "MATERIAL",
         technical: "TECHNICAL ANALYSIS",
         discrepancies: "Discrepancy Engine",
@@ -614,6 +638,28 @@ export const translations = {
       syncing: "Syncing Terminal...",
       tagline: "The infrastructure for international commodity trading",
       orgPlaceholder: "Ex: Industrial Steels Inc."
+    },
+    classifier: {
+      title: "TRADE CLASSIFIER",
+      subtitle: "HS CODE TERMINAL · ARKHA AI",
+      input: {
+        descLabel: "Describe your commodity in natural language...",
+        descPlaceholder: "Ex: Structural grade ASTM A572 hot rolled steel plates, 12mm thickness, for industrial construction",
+        countryLabel: "Country of origin",
+        tlcLabel: "Treaties to evaluate",
+        submit: "CLASSIFY",
+        loading: "Analyzing goods..."
+      },
+      history: "MY RECENT QUERIES",
+      results: {
+        section1: "HS CODE / TARIFF FRACTION",
+        section2: "TAX CALCULATOR",
+        section3: "REQUIRED DOCUMENTS",
+        section4: "PERMITS & STANDARDS",
+        section5: "RULE OF ORIGIN",
+        section6: "WARNINGS",
+        noPermits: "No special permits required"
+      }
     }
   }
 };

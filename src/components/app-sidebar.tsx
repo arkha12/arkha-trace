@@ -14,7 +14,8 @@ import {
   FileSearch,
   Sun,
   Moon,
-  Database
+  Database,
+  Tag
 } from 'lucide-react';
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -62,6 +63,7 @@ export function AppSidebar() {
     { icon: Handshake, label: t.sidebar.deals, href: '/operations' },
     { icon: Store, label: t.sidebar.marketplace, href: '/marketplace' },
     { icon: Globe, label: t.sidebar.network, href: '/network' },
+    { icon: Tag, label: t.sidebar.classifier, href: '/clasificador' },
     { icon: ShieldCheck, label: t.sidebar.agent, href: '/compliance' },
     { icon: FileSearch, label: t.sidebar.audit, href: '/audit' },
   ];
