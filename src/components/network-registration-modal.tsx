@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -27,6 +26,7 @@ import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/components/language-context';
+import { cn } from '@/lib/utils';
 
 export interface NetworkRegistrationModalProps {
   isOpen: boolean;
