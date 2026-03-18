@@ -25,6 +25,7 @@ service cloud.firestore {
     match /clasificaciones/{classId} {
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
     match /organizations/{orgId} {
