@@ -15,196 +15,278 @@ import {
   FileSearch,
   Lock,
   Menu,
-  Zap
+  Zap,
+  Globe,
+  Tag,
+  Check,
+  ArrowRight,
+  Calculator,
+  Activity,
+  FileText
 } from "lucide-react";
 import Link from 'next/link';
-import { useLanguage } from '@/components/language-context';
 import { cn } from '@/lib/utils';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 
 export default function LandingPage() {
-  const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [typedLines, setTypedLines] = useState<string[]>([]);
+
+  const fullLines = [
+    "> SISTEMA ACTIVO ●",
+    "> Operaciones activas: 10",
+    "> Documentos validados: 47",
+    "> Integridad de red: 94%",
+    "> Último MTR analizado: APROBADO ✓"
+  ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    
+    let currentLine = 0;
+    const timer = setInterval(() => {
+      if (currentLine < fullLines.length) {
+        setTypedLines(prev => [...prev, fullLines[currentLine]]);
+        currentLine++;
+      } else {
+        clearInterval(timer);
+      }
+    }, 600);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearInterval(timer);
+    };
   }, []);
 
-  const solutionItems = [
-    { icon: Handshake, title: t.landing?.modules?.deals?.title || "Deal Rooms", desc: t.landing?.modules?.deals?.desc || "Gestiona operaciones con trazabilidad completa" },
-    { icon: ShieldCheck, title: t.landing?.modules?.compliance?.title || "Compliance AI", desc: t.landing?.modules?.compliance?.desc || "Valida certificados MTC con IA" },
-    { icon: Wallet, title: t.landing?.modules?.escrow?.title || "Escrow", desc: t.landing?.modules?.escrow?.desc || "Protege tus pagos hasta la entrega" },
-    { icon: Store, title: t.landing?.modules?.market?.title || "Commodity Market", desc: t.landing?.modules?.market?.desc || "Encuentra proveedores verificados" },
-  ];
-
-  const platformItems = [
-    { icon: LayoutDashboard, title: t.sidebar?.control || "Centro de Control", desc: t.dashboard?.liveHistoryDesc || "Dashboard en tiempo real" },
-    { icon: FileSearch, title: t.sidebar?.audit || "Auditoría Universal", desc: t.audit?.subtitle || "Historial completo de operaciones" },
-    { icon: ShieldCheck, title: t.sidebar?.agent || "Agente de Cumplimiento", desc: t.compliance?.subtitle || "Análisis técnico automatizado" },
-  ];
-
-  const whyItems = [
-    { icon: Building2, title: "Nuestra Historia", desc: "Construido en Tijuana para el corredor T-MEC" },
-    { icon: Lock, title: "Seguridad", desc: "Infraestructura de grado enterprise" },
-    { icon: Mail, title: "Contacto", desc: "hugo.ontiveros@arkha.lat", href: "mailto:hugo.ontiveros@arkha.lat" },
-  ];
-
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] selection:bg-[#4F8EF7]/30 font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-white font-['Inter'] overflow-x-hidden">
       
-      {/* Navigation */}
+      {/* NAVBAR */}
       <nav className={cn(
-        "fixed top-0 w-full z-50 h-16 px-6 md:px-12 flex items-center justify-between transition-all duration-300",
+        "fixed top-0 w-full z-[100] h-16 px-6 md:px-12 flex items-center justify-between transition-all duration-300",
         isScrolled 
-          ? "bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm" 
-          : "bg-white border-b border-slate-100"
+          ? "bg-[#060B18]/90 backdrop-blur-xl border-b border-white/5" 
+          : "bg-[#060B18] border-b border-white/5"
       )}>
-        <div className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-[#4F8EF7] rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
-            <Zap className="h-5 w-5 text-white fill-white" />
-          </div>
-          <span className="text-xl font-extrabold tracking-tighter uppercase text-[#0F172A]">arkha.</span>
+        <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-1">
+            <span className="text-xl font-black tracking-tighter text-white uppercase italic">ARKHA<span className="text-[#4F8EF7]">.</span></span>
+          </Link>
         </div>
 
-        {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-8">
-          <NavDropdown label={t.nav?.solutions || "Soluciones"} items={solutionItems} />
-          <NavDropdown label={t.nav?.platform || "Plataforma"} items={platformItems} />
-          <NavDropdown label={t.nav?.why || "¿Por qué ARKHA?"} items={whyItems} />
+          <NavLink label="Soluciones" />
+          <NavLink label="Plataforma" />
+          <NavLink label="Precios" />
+          <NavLink label="Empresa" />
         </div>
 
         <div className="flex items-center gap-4">
-          <Link href="mailto:hugo.ontiveros@arkha.lat" className="hidden sm:block">
-            <Button variant="ghost" className="text-[12px] font-bold uppercase tracking-wider text-slate-600 hover:text-primary">
-              Solicitar Demo
+          <Link href="/auth">
+            <Button variant="ghost" className="text-white hover:bg-white/10 font-semibold text-[14px] px-6 border border-white/20 rounded-md">
+              Iniciar sesión
             </Button>
           </Link>
           <Link href="/auth">
-            <Button className="bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-bold h-10 px-8 rounded-lg uppercase tracking-wider text-[12px] shadow-lg shadow-primary/25">
-              Acceder
+            <Button className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold h-10 px-6 rounded-md text-[14px] shadow-[0_4px_14px_rgba(37,99,235,0.4)]">
+              Comenzar gratis
             </Button>
           </Link>
-          
-          {/* Mobile Menu Trigger */}
-          <div className="md:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-[#0F172A]">
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] bg-white p-0">
-                <SheetHeader className="p-6 border-b border-slate-100">
-                  <SheetTitle className="flex items-center gap-3">
-                    <Zap className="h-6 w-6 text-[#4F8EF7]" />
-                    <span className="text-xl font-extrabold tracking-tighter uppercase">arkha.</span>
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="p-6 space-y-8 overflow-y-auto max-h-[calc(100vh-80px)]">
-                  <MobileMenuSection title="Soluciones" items={solutionItems} />
-                  <MobileMenuSection title="Plataforma" items={platformItems} />
-                  <div className="space-y-4 pt-4">
-                    <Link href="/auth" className="block">
-                      <Button className="w-full bg-[#4F8EF7] text-white font-bold h-12 uppercase tracking-widest text-xs">Acceder</Button>
-                    </Link>
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 px-6 md:px-8 overflow-hidden bg-[#F8FAFC]">
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.03] bg-grid-industrial-light" />
+      {/* HERO SECTION */}
+      <section className="relative min-h-screen pt-32 pb-20 px-6 bg-[#060B18] flex flex-col items-center justify-center text-center overflow-hidden">
+        {/* GRID PATTERN */}
+        <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" 
+             style={{ 
+               backgroundImage: 'linear-gradient(rgba(79,142,247,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(79,142,247,0.3) 1px, transparent 1px)',
+               backgroundSize: '40px 40px' 
+             }} 
+        />
         
-        <div className="max-w-7xl mx-auto text-center space-y-8 md:space-y-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 md:px-6 py-1.5 rounded-full bg-[#4F8EF7]/10 text-[#4F8EF7] border border-[#4F8EF7]/20 shadow-sm">
-            <div className="h-1.5 w-1.5 bg-[#4F8EF7] rounded-full animate-pulse" />
-            <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-[2px] md:tracking-[3px]">{t.landing.hero.badge}</span>
+        <div className="relative z-10 max-w-6xl mx-auto space-y-10">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2563EB]/15 border border-[#2563EB]/30 shadow-sm animate-in fade-in slide-in-from-top-4 duration-1000">
+            <div className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
+            <span className="text-[11px] font-semibold text-[#93C5FD] uppercase tracking-[0.08em]">NUEVA LEY ADUANERA 2026 · ARKHA TE PROTEGE</span>
           </div>
-          
-          <h1 className="text-[40px] md:text-[84px] font-extrabold tracking-tighter leading-[1.1] md:leading-[0.95] max-w-5xl mx-auto text-[#0F172A] uppercase">
-            {t.landing.hero.tagline}
+
+          <h1 className="text-[40px] md:text-[64px] font-black tracking-[-0.03em] leading-[1.05] text-white max-w-4xl mx-auto uppercase">
+            Infraestructura Digital para el Comercio de <span className="bg-gradient-to-r from-[#4F8EF7] to-[#34D399] bg-clip-text text-transparent">Commodities</span> en LATAM
           </h1>
-          
-          <p className="text-[16px] md:text-[20px] text-[#64748B] font-medium max-w-3xl mx-auto tracking-wide leading-relaxed px-4 md:px-0">
-            {t.landing.hero.subtitle}
+
+          <p className="text-[18px] md:text-[20px] text-[#94A3B8] font-medium max-w-2xl mx-auto leading-relaxed">
+            Valida documentos con IA, gestiona operaciones y cumple la regulación aduanal desde una sola plataforma profesional.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center pt-4 md:pt-8 px-4 md:px-0">
-            <Link href="mailto:hugo.ontiveros@arkha.lat" className="w-full sm:w-auto">
-              <Button className="h-14 md:h-16 px-8 md:px-12 bg-[#4F8EF7] hover:bg-[#3B6FD4] text-white font-extrabold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm shadow-[0_20px_50px_rgba(79,142,247,0.25)] w-full transition-all hover:scale-105 active:scale-95">
-                {t.landing.hero.demoBtn}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <Link href="/auth">
+              <Button className="h-14 px-10 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold uppercase tracking-wider text-[15px] rounded-lg shadow-[0_8px_24px_rgba(37,99,235,0.4)] transition-all hover:scale-[1.02]">
+                COMENZAR GRATIS →
               </Button>
             </Link>
-            <Link href="/auth" className="w-full sm:w-auto">
-              <Button variant="outline" className="h-14 md:h-16 px-8 md:px-12 border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-xl md:rounded-2xl uppercase tracking-[2px] md:tracking-[3px] text-xs md:text-sm w-full transition-all">
-                {t.landing.hero.accessBtn}
+            <Link href="mailto:hugo.ontiveros@arkha.lat">
+              <Button variant="outline" className="h-14 px-10 border-white/20 bg-transparent text-white font-bold uppercase tracking-wider text-[15px] rounded-lg hover:bg-white/5">
+                VER DEMO
               </Button>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 pt-16 md:pt-24 max-w-5xl mx-auto divide-y md:divide-y-0 md:divide-x divide-slate-200">
-            <StatItem value={t.landing.stats.vol} label={t.landing.stats.volLabel} />
-            <StatItem value={t.landing.stats.time} label={t.landing.stats.timeLabel} />
-            <StatItem value={t.landing.stats.acc} label={t.landing.stats.accLabel} />
+          <div className="flex items-center justify-center gap-4 text-[#64748B] text-[13px] font-medium">
+            <span>✓ Sin tarjeta de crédito</span>
+            <span className="opacity-30">·</span>
+            <span>✓ Deploy en 5 minutos</span>
+            <span className="opacity-30">·</span>
+            <span>✓ Cumple Ley Aduanera 2026</span>
+          </div>
+
+          {/* TERMINAL MOCKUP */}
+          <div className="hidden md:block mt-16 max-w-2xl mx-auto transform hover:-translate-y-2 transition-transform duration-500">
+            <div className="bg-[#0D1117] border border-[#4F8EF7]/20 rounded-xl shadow-[0_32px_64px_rgba(0,0,0,0.4),0_0_0_1px_rgba(79,142,247,0.1)] overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 bg-[#161B22] border-b border-white/5">
+                <div className="flex gap-1.5">
+                  <div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
+                </div>
+                <span className="font-['JetBrains_Mono'] text-[10px] text-white/40 uppercase tracking-widest">ARKHA Terminal v1.0</span>
+              </div>
+              <div className="p-6 text-left space-y-2 font-['JetBrains_Mono'] text-[13px]">
+                {typedLines.map((line, i) => (
+                  <p key={i} className={cn(
+                    "leading-relaxed",
+                    line.includes('✓') || line.includes('ACTIVO') || line.includes('APROBADO') ? 'text-[#34D399]' : 'text-[#4F8EF7]'
+                  )}>
+                    {line}
+                  </p>
+                ))}
+                <div className="h-4 w-2 bg-[#4F8EF7] animate-pulse inline-block ml-1" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Problem Section */}
-      <section className="py-24 md:py-40 px-6 md:px-8 bg-white relative border-y border-slate-100">
-        <div className="max-w-5xl mx-auto text-center space-y-8 md:space-y-12">
-          <div className="inline-flex items-center gap-3 text-[#4F8EF7] uppercase font-bold tracking-[4px] text-[10px] md:text-xs">
-            <Target className="h-4 w-4" /> {t.landing.problem.title}
-          </div>
-          <h2 className="text-[24px] md:text-[52px] font-extrabold text-[#0F172A] leading-tight tracking-tighter uppercase max-w-4xl mx-auto px-4 md:px-0">
-            {t.landing.problem.text}
-          </h2>
-          <div className="h-1 w-16 md:w-24 bg-[#4F8EF7]/20 mx-auto mt-8 md:mt-12" />
+      {/* METRICS SECTION */}
+      <section className="bg-[#0F172A] py-16 border-y border-white/5">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-white/10">
+          <MetricItem value="220,000+" label="empresas potenciales LATAM" />
+          <MetricItem value="$50M" label="ARR objetivo 2030" />
+          <MetricItem value="6" label="módulos activos" />
+          <MetricItem value="99.9%" label="uptime garantizado" />
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-16 md:py-24 px-6 md:px-8 bg-[#0F172A] text-white">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
-          <div className="space-y-6 text-center md:text-left">
-            <div className="flex items-center gap-3 justify-center md:justify-start">
-              <Zap className="h-8 w-8 text-[#4F8EF7]" />
-              <span className="text-2xl font-bold uppercase tracking-tighter">arkha.</span>
-            </div>
-            <div className="space-y-2">
-              <p className="text-[10px] md:text-[11px] font-bold text-slate-400 uppercase tracking-[2px] md:tracking-[3px]">
-                ARKHA INDUSTRIAL TECHNOLOGIES © 2026
-              </p>
-              <p className="text-[9px] md:text-[10px] font-medium text-slate-500 uppercase tracking-[1.5px] md:tracking-[2px]">
-                Built in Tijuana, MX — Silicon Valley Level Infra
-              </p>
+      {/* PROBLEM SECTION */}
+      <section className="bg-[#EEF2FF] py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-16">
+            <h2 className="text-[32px] md:text-[42px] font-black tracking-[-0.02em] text-[#0F172A] uppercase leading-tight max-w-2xl">
+              El comercio de commodities sigue operando por WhatsApp
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <ProblemCard 
+              title="Documentos inválidos detienen operaciones"
+              desc="Multas de hasta 300% del valor en aduana por errores en certificados de origen o MTC."
+            />
+            <ProblemCard 
+              title="Sin trazabilidad ni auditoría"
+              desc="Disputas sin evidencia documental, fraudes en el origen y falta de control sobre el historial del Ledger."
+            />
+            <ProblemCard 
+              title="Financiamiento imposible para PYMES"
+              desc="Sin un expediente digital íntegro, el acceso a crédito puente o factoring se vuelve una barrera insuperable."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* SOLUTIONS GRID */}
+      <section className="bg-[#060B18] py-24 px-6 relative">
+        <div className="max-w-7xl mx-auto space-y-16">
+          <div className="space-y-4">
+            <span className="text-[#4F8EF7] font-bold text-[11px] uppercase tracking-[0.1em]">LA PLATAFORMA</span>
+            <h2 className="text-[32px] md:text-[42px] font-black text-white uppercase tracking-tight leading-tight">
+              Todo lo que necesitas para operar commodities
+            </h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <ModuleCard icon={Handshake} name="Deal Rooms" desc="Sala de operaciones aislada por contrato con trazabilidad inmutable." />
+            <ModuleCard icon={ShieldCheck} name="Compliance Agent" desc="Validación mediante IA de certificados MTC y assays industriales." />
+            <ModuleCard icon={Tag} name="Clasificador Arancelario" desc="Determinación de fracciones HS precisas impulsada por Gemini." />
+            <ModuleCard icon={Globe} name="ARKHA Network" desc="Directorio verificado de operadores y proveedores globales en tiempo real." />
+            <ModuleCard icon={FileSearch} name="Auditoría Universal" desc="Log histórico centralizado de cada evento comercial y logístico." />
+            <ModuleCard icon={Wallet} name="Flujo Escrow" desc="Liberación de fondos condicionada a la validación técnica de documentos." />
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING SECTION */}
+      <section className="bg-[#EEF2FF] py-24 px-6">
+        <div className="max-w-7xl mx-auto space-y-16">
+          <div className="text-center">
+            <h2 className="text-[32px] md:text-[42px] font-black text-[#0F172A] uppercase tracking-tight">Precios que escalan con tu operación</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <PricingCard 
+              tier="Starter" 
+              price="299" 
+              features={["2 Deal Rooms activos", "Compliance AI Basic", "Clasificador Arancelario", "Soporte vía Email"]} 
+            />
+            <PricingCard 
+              tier="Pro" 
+              price="799" 
+              popular 
+              features={["Deal Rooms ilimitados", "Compliance AI Pro (Vision)", "ARKHA Network Access", "Auditoría Universal", "Soporte Prioritario"]} 
+            />
+            <PricingCard 
+              tier="Enterprise" 
+              price="Custom" 
+              features={["Custom Modules", "API Integración", "Escrow Fee Preferencial", "Account Manager dedicado"]} 
+            />
+          </div>
+          <div className="flex justify-center">
+            <div className="bg-[#2563EB]/10 border border-[#2563EB]/20 px-6 py-2 rounded-full">
+              <p className="text-[#2563EB] font-bold text-[12px] uppercase tracking-wider">+ 0.5-1% sobre operaciones con Escrow</p>
             </div>
           </div>
-          <div className="flex flex-col items-center md:items-end gap-6 w-full md:w-auto">
-            <p className="text-[13px] font-bold text-slate-300 tracking-widest">arkha.lat</p>
-            <Link href="mailto:hugo.ontiveros@arkha.lat" className="text-[11px] md:text-[12px] font-bold text-slate-400 hover:text-[#4F8EF7] uppercase tracking-[2px] flex items-center gap-3 transition-colors break-all text-center">
-              <Mail className="h-4 w-4 shrink-0" /> hugo.ontiveros@arkha.lat
-            </Link>
+        </div>
+      </section>
+
+      {/* REGULATION SECTION */}
+      <section className="bg-gradient-to-b from-[#060B18] to-[#0F172A] py-24 px-6">
+        <div className="max-w-5xl mx-auto bg-[#0F172A] border border-[#2563EB]/30 rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-10">
+          <div className="h-20 w-20 rounded-2xl bg-[#2563EB]/20 flex items-center justify-center shrink-0">
+            <Lock className="h-10 w-10 text-[#4F8EF7]" />
+          </div>
+          <div className="space-y-4 flex-1">
+            <h3 className="text-2xl font-black text-white uppercase tracking-tight">Nueva Ley Aduanera 2026</h3>
+            <p className="text-[#94A3B8] font-medium leading-relaxed">
+              Las empresas sin trazabilidad documental íntegra pueden perder su padrón de importadores. ARKHA garantiza el cumplimiento mediante evidencia inmutable en el Ledger.
+            </p>
+          </div>
+          <Button className="h-14 px-8 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold uppercase tracking-widest whitespace-nowrap">
+            Conocer más →
+          </Button>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-[#060B18] py-16 px-6 border-t border-white/5">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="space-y-4 text-center md:text-left">
+            <span className="text-2xl font-black tracking-tighter text-white uppercase italic">ARKHA<span className="text-[#4F8EF7]">.</span></span>
+            <p className="text-[#64748B] text-[13px] font-medium">
+              © 2026 ARKHA. Infraestructura para el comercio de commodities en LATAM.
+            </p>
+          </div>
+          <div className="flex gap-8 text-[13px] font-bold text-[#64748B] uppercase tracking-widest">
+            <Link href="#" className="hover:text-white transition-colors">Plataforma</Link>
+            <Link href="#" className="hover:text-white transition-colors">Pricing</Link>
+            <Link href="#" className="hover:text-white transition-colors">Contacto</Link>
           </div>
         </div>
       </footer>
@@ -212,68 +294,85 @@ export default function LandingPage() {
   );
 }
 
-function NavDropdown({ label, items }: { label: string, items: any[] }) {
+function NavLink({ label }: { label: string }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <div className="flex items-center gap-1.5 cursor-pointer group outline-none">
-          <span className="text-[13px] font-bold uppercase tracking-widest text-[#0F172A] group-hover:text-[#4F8EF7] transition-colors">
-            {label}
-          </span>
-          <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-[#4F8EF7] transition-colors" />
-        </div>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent 
-        align="center" 
-        className="w-80 bg-white border-slate-200 p-2 shadow-2xl"
-      >
-        {items.map((item, idx) => (
-          <DropdownMenuItem 
-            key={idx} 
-            className="p-0 focus:bg-transparent focus:text-inherit"
-          >
-            <div className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors cursor-default group/item w-full">
-              <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover/item:border-[#4F8EF7]/40 transition-all">
-                <item.icon className="h-5 w-5 text-[#4F8EF7]" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-[13px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
-                <p className="text-[11px] text-[#64748B] leading-tight font-medium">{item.desc}</p>
-              </div>
-            </div>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Link href="#" className="text-[#93C5FD] hover:text-white font-semibold text-[14px] transition-colors duration-150 uppercase tracking-wider">
+      {label}
+    </Link>
   );
 }
 
-function MobileMenuSection({ title, items }: { title: string, items: any[] }) {
+function MetricItem({ value, label }: { value: string, label: string }) {
   return (
-    <div className="space-y-4">
-      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[3px] border-b border-slate-100 pb-2">{title}</p>
-      <div className="grid grid-cols-1 gap-4">
-        {items.map((item, idx) => (
-          <div key={idx} className="flex items-center gap-4">
-            <div className="h-9 w-9 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
-              <item.icon className="h-4 w-4 text-[#4F8EF7]" />
-            </div>
-            <div>
-              <p className="text-[12px] font-bold text-[#0F172A] uppercase tracking-tight">{item.title}</p>
-              <p className="text-[10px] text-slate-500 font-medium line-clamp-1">{item.desc}</p>
-            </div>
-          </div>
-        ))}
+    <div className="px-8 py-4 space-y-2 text-center md:text-left">
+      <p className="font-['JetBrains_Mono'] font-extrabold text-[40px] text-white leading-none tracking-tighter">{value}</p>
+      <p className="text-[#64748B] font-semibold text-[11px] uppercase tracking-[0.08em]">{label}</p>
+    </div>
+  );
+}
+
+function ProblemCard({ title, desc }: { title: string, desc: string }) {
+  return (
+    <div className="bg-white border border-[#E2E8F0] p-8 rounded-xl space-y-4 hover:shadow-xl transition-all duration-300">
+      <div className="h-12 w-12 rounded-full bg-red-50 flex items-center justify-center">
+        <Target className="h-6 w-6 text-red-500" />
+      </div>
+      <h3 className="text-[18px] font-bold text-[#0F172A] tracking-tight">{title}</h3>
+      <p className="text-[14px] text-[#64748B] leading-relaxed font-medium">{desc}</p>
+    </div>
+  );
+}
+
+function ModuleCard({ icon: Icon, name, desc }: any) {
+  return (
+    <div className="bg-white/5 border border-white/[0.06] p-6 rounded-xl space-y-4 hover:border-[#4F8EF7]/40 hover:bg-[#4F8EF7]/5 transition-all duration-300 group">
+      <div className="flex justify-between items-start">
+        <div className="h-10 w-10 rounded-lg bg-[#1E3A5F] flex items-center justify-center">
+          <Icon className="h-5 w-5 text-[#4F8EF7]" />
+        </div>
+        <div className="bg-[#34D399]/10 px-2 py-0.5 rounded text-[#34D399] font-bold text-[8px] uppercase tracking-widest">ACTIVO</div>
+      </div>
+      <div className="space-y-1">
+        <h3 className="text-white font-bold text-[16px] tracking-tight">{name}</h3>
+        <p className="text-[#64748B] text-[13px] leading-relaxed font-medium">{desc}</p>
       </div>
     </div>
   );
 }
 
-function StatItem({ value, label }: { value: string, label: string }) {
+function PricingCard({ tier, price, features, popular }: any) {
   return (
-    <div className="text-center py-8 md:py-0 md:px-8 space-y-3 md:space-y-4 flex-1">
-      <p className="font-data text-[40px] md:text-[64px] font-bold text-[#4F8EF7] leading-none tracking-tighter">{value}</p>
-      <p className="text-[10px] md:text-[12px] font-bold text-[#64748B] uppercase tracking-[3px] md:tracking-[4px] px-4 md:px-0">{label}</p>
+    <div className={cn(
+      "bg-white p-8 rounded-2xl space-y-8 flex flex-col border transition-all duration-300",
+      popular ? "border-[#2563EB] shadow-[0_8px_32px_rgba(37,99,235,0.15)] relative scale-105 z-10" : "border-[#E2E8F0]"
+    )}>
+      {popular && (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#2563EB] text-white font-black text-[10px] px-4 py-1 rounded-full uppercase tracking-widest">
+          MÁS POPULAR
+        </div>
+      )}
+      <div className="space-y-2">
+        <h3 className="text-[14px] font-bold text-[#64748B] uppercase tracking-widest">{tier}</h3>
+        <div className="flex items-baseline gap-1">
+          <span className="text-[18px] font-bold text-[#0F172A]">$</span>
+          <span className="font-['JetBrains_Mono'] font-extrabold text-[40px] text-[#0F172A] leading-none">{price}</span>
+          {price !== 'Custom' && <span className="text-[14px] font-bold text-[#64748B]">/mes</span>}
+        </div>
+      </div>
+      <div className="space-y-4 flex-1">
+        {features.map((f: string, i: number) => (
+          <div key={i} className="flex items-center gap-3 text-[14px] font-medium text-[#0F172A]">
+            <Check className="h-4 w-4 text-[#34D399] shrink-0" />
+            <span>{f}</span>
+          </div>
+        ))}
+      </div>
+      <Button className={cn(
+        "w-full h-12 font-bold uppercase tracking-wider text-[12px] rounded-lg",
+        popular ? "bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-lg" : "bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#2563EB]"
+      )}>
+        Seleccionar Plan
+      </Button>
     </div>
   );
 }
