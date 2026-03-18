@@ -156,7 +156,7 @@ export default function LandingPage() {
                 {typedLines.map((line, i) => (
                   <p key={i} className={cn(
                     "leading-relaxed",
-                    line.includes('✓') || line.includes('ACTIVO') || line.includes('APROBADO') ? 'text-[#34D399]' : 'text-[#4F8EF7]'
+                    line && (line.includes('✓') || line.includes('ACTIVO') || line.includes('APROBADO')) ? 'text-[#34D399]' : 'text-[#4F8EF7]'
                   )}>
                     {line}
                   </p>
