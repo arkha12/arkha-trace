@@ -6,8 +6,7 @@ import { collection, query, where, orderBy, limit, doc } from 'firebase/firestor
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -31,11 +30,11 @@ import {
   History,
   Info,
   ShieldCheck,
-  ChevronDown,
   Copy,
   Check,
   ExternalLink,
-  Shield
+  Shield,
+  Search
 } from 'lucide-react';
 import { classifyTradeCommodity, type ClassifierOutput } from '@/ai/flows/trade-classifier-flow';
 import { useToast } from '@/hooks/use-toast';
@@ -43,12 +42,20 @@ import { useLanguage } from '@/components/language-context';
 import { cn } from '@/lib/utils';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import jsPDF from 'jspdf';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-const COUNTRIES = ["China", "USA", "Alemania", "Japón", "Corea del Sur", "Brasil", "México", "India", "Otro"];
+const COUNTRIES = [
+  "China", "Estados Unidos", "Alemania", "Japón", // Principales
+  "Alemania", "Argentina", "Bélgica", "Brasil", "Canadá", "Chile", "Colombia", 
+  "Corea del Sur", "España", "Estados Unidos", "Francia", "India", "Italia", 
+  "Japón", "México", "Países Bajos", "Perú", "Reino Unido", "Turquía", "Taiwan", "Vietnam", "Otro"
+].filter((v, i, a) => a.indexOf(v) === i); // Unicos
+
 const TREATIES = [
-  { id: "T-MEC", label: "T-MEC (México-USA-Canadá)" },
-  { id: "TLCUEM", label: "TLCUEM (México-Unión Europea)" },
-  { id: "ALIANZA_PACIFICO", label: "Alianza del Pacífico" }
+  { id: "T-MEC", label: "T-MEC" },
+  { id: "TLCUEM", label: "TLCUEM" },
+  { id: "ALIANZA_PACIFICO", label: "ALIANZA PACÍFICO" }
 ];
 
 export default function TradeClassifierPage() {
@@ -79,7 +86,7 @@ export default function TradeClassifierPage() {
       limit(5)
     );
   }, [firestore, user?.uid]);
-  const { data: history } = useCollection(historyRef);
+  const { data: history, isLoading: isHistoryLoading } = useCollection(historyRef);
 
   const handleClassify = async () => {
     if (!formData.description.trim()) {
@@ -170,24 +177,26 @@ export default function TradeClassifierPage() {
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[hsl(var(--bg-base))] overflow-hidden">
         <AppSidebar />
-        <SidebarInset className="flex-1 overflow-auto bg-[hsl(var(--bg-base))]">
-          <div className="p-8 md:p-12 max-w-7xl mx-auto w-full space-y-12">
+        <SidebarInset className="flex-1 overflow-hidden bg-[hsl(var(--bg-base))] flex flex-col">
+          <div className="flex-1 flex flex-col overflow-hidden">
             
-            <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-              <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.classifier.title}</h1>
-                  <Badge className="bg-primary text-white font-bold text-[10px] h-6 px-3 tracking-widest uppercase">POWERED BY GEMINI</Badge>
+            <header className="p-8 md:p-12 pb-4 shrink-0">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <h1 className="text-[32px] font-extrabold tracking-tighter text-[hsl(var(--foreground))] uppercase">{t.classifier.title}</h1>
+                    <Badge className="bg-primary text-white font-bold text-[10px] h-6 px-3 tracking-widest uppercase">POWERED BY GEMINI</Badge>
+                  </div>
+                  <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.classifier.subtitle}</p>
                 </div>
-                <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.classifier.subtitle}</p>
               </div>
             </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden px-8 md:px-12 pb-8 gap-10">
               
               {/* COLUMNA IZQUIERDA: ENTRADA */}
-              <div className="lg:col-span-5 space-y-8">
-                <Card className="rounded-xl border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-elevated))] shadow-linear p-8 space-y-8">
+              <div className="lg:col-span-5 flex flex-col gap-8 overflow-hidden">
+                <Card className="rounded-xl border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-elevated))] shadow-linear p-8 space-y-8 shrink-0">
                   <div className="space-y-4">
                     <label className="text-[11px] font-bold uppercase tracking-[2px] text-[hsl(var(--text-secondary))] ml-1">
                       {t.classifier.input.descLabel}
@@ -200,7 +209,7 @@ export default function TradeClassifierPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-6">
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-secondary))]">{t.classifier.input.countryLabel}</label>
                       <Select value={formData.country} onValueChange={(v) => setFormData({...formData, country: v})}>
@@ -212,26 +221,33 @@ export default function TradeClassifierPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2">
+                    
+                    <div className="space-y-3">
                       <label className="text-[10px] font-bold uppercase tracking-[1.5px] text-[hsl(var(--text-secondary))]">{t.classifier.input.tlcLabel}</label>
-                      <div className="flex flex-col gap-2">
-                        {TREATIES.map(t => (
-                          <button
-                            key={t.id}
-                            onClick={() => {
-                              const next = formData.selectedTreaties.includes(t.id) 
-                                ? formData.selectedTreaties.filter(id => id !== t.id)
-                                : [...formData.selectedTreaties, t.id];
-                              setFormData({...formData, selectedTreaties: next});
-                            }}
-                            className={cn(
-                              "px-3 py-2 text-left rounded-lg text-[9px] font-bold uppercase border transition-all",
-                              formData.selectedTreaties.includes(t.id) ? "bg-primary text-white border-primary" : "bg-[hsl(var(--bg-input))] text-[hsl(var(--text-muted))] border-[hsl(var(--border-default))] hover:border-primary/40"
-                            )}
-                          >
-                            {t.id}
-                          </button>
-                        ))}
+                      <div className="flex flex-wrap gap-2">
+                        {TREATIES.map(treaty => {
+                          const isActive = formData.selectedTreaties.includes(treaty.id);
+                          return (
+                            <button
+                              key={treaty.id}
+                              onClick={() => {
+                                const next = isActive 
+                                  ? formData.selectedTreaties.filter(id => id !== treaty.id)
+                                  : [...formData.selectedTreaties, treaty.id];
+                                setFormData({...formData, selectedTreaties: next});
+                              }}
+                              className={cn(
+                                "px-4 py-2 rounded-full text-[10px] font-bold uppercase border transition-all flex items-center gap-2",
+                                isActive 
+                                  ? "bg-[#0D1A2D] text-primary border-primary scale-105" 
+                                  : "bg-[#1E293B] text-[#94A3B8] border-[#2D3748] hover:border-primary/40"
+                              )}
+                            >
+                              {isActive && <Check className="h-3 w-3" />}
+                              {treaty.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -245,38 +261,67 @@ export default function TradeClassifierPage() {
                   </Button>
                 </Card>
 
-                {/* HISTORIAL RECIENTE */}
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3 ml-2">
+                {/* HISTORIAL RECIENTE - TARJETAS COMPACTAS */}
+                <div className="flex flex-col flex-1 overflow-hidden">
+                  <div className="flex items-center gap-3 ml-2 mb-4 shrink-0">
                     <History className="h-4 w-4 text-primary" />
                     <h3 className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-[2px]">{t.classifier.history}</h3>
                   </div>
-                  <div className="space-y-3">
-                    {history && history.map((h) => (
-                      <Card key={h.id} className="p-4 bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))] hover:border-primary/30 transition-all cursor-pointer group" onClick={() => setResult(h.result)}>
-                        <div className="flex justify-between items-center">
-                          <div className="space-y-1">
-                            <p className="font-data text-[13px] font-bold text-primary">{h.fraccionHS}</p>
-                            <p className="text-[10px] text-[hsl(var(--text-muted))] uppercase truncate max-w-[200px]">{h.description}</p>
+                  <ScrollArea className="flex-1 pr-4">
+                    <div className="space-y-3">
+                      {isHistoryLoading ? (
+                        [1,2,3].map(i => <div key={i} className="h-20 bg-[hsl(var(--bg-elevated))] rounded-xl animate-pulse border border-[hsl(var(--border-default))]" />)
+                      ) : history && history.length > 0 ? history.map((h) => (
+                        <Card 
+                          key={h.id} 
+                          className="p-4 bg-[hsl(var(--bg-elevated))] border-[hsl(var(--border-default))] hover:border-primary/30 transition-all cursor-pointer group" 
+                          onClick={() => {
+                            setResult(h.result);
+                            setFormData({
+                              ...formData,
+                              description: h.description || '',
+                              country: h.result.paisOrigen || h.result.countryOfOrigin || 'China'
+                            });
+                          }}
+                        >
+                          <div className="flex justify-between items-start gap-4">
+                            <div className="space-y-1 min-w-0">
+                              <p className="font-data text-[14px] font-bold text-primary">{h.fraccionHS}</p>
+                              <p className="text-[10px] text-[hsl(var(--text-secondary))] uppercase truncate leading-relaxed">
+                                {h.description || 'Sin descripción'}
+                              </p>
+                              <p className="text-[8px] font-bold text-[hsl(var(--text-muted))] uppercase mt-1">
+                                {h.timestamp ? formatDistanceToNow(new Date(h.timestamp), { addSuffix: true, locale: es }) : 'Recientemente'}
+                              </p>
+                            </div>
+                            <Badge className={cn(
+                              "text-[8px] font-bold px-2 py-0.5 rounded-sm uppercase shrink-0",
+                              h.result.riesgoClasificacion === 'BAJO' ? 'bg-[#34D399]/10 text-[#34D399]' : 
+                              h.result.riesgoClasificacion === 'MEDIO' ? 'bg-[#F97316]/10 text-[#F97316]' : 'bg-[#EF4444]/10 text-[#EF4444]'
+                            )}>
+                              {h.result.riesgoClasificacion}
+                            </Badge>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-[hsl(var(--text-muted))] group-hover:text-primary transition-colors" />
+                        </Card>
+                      )) : (
+                        <div className="py-10 text-center border-2 border-dashed border-[hsl(var(--border-strong))] rounded-xl opacity-20">
+                          <p className="text-[10px] font-bold uppercase tracking-widest">{t.classifier.historyEmpty || 'Sin consultas aún'}</p>
                         </div>
-                      </Card>
-                    ))}
-                  </div>
+                      )}
+                    </div>
+                  </ScrollArea>
                 </div>
               </div>
 
               {/* COLUMNA DERECHA: RESULTADO */}
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-7 flex flex-col overflow-hidden bg-[#0D1117] rounded-xl border border-[hsl(var(--border-strong))] shadow-2xl relative">
                 {result ? (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                    
+                  <>
                     {/* DISCLAIMER BANNER */}
-                    <div className="p-4 rounded-lg bg-[#1A1A0A] border border-[#F59E0B] flex items-center justify-between gap-4 sticky top-0 z-10 shadow-lg">
+                    <div className="p-3 bg-[#1A1A0A] border-b border-[#F59E0B] flex items-center justify-between gap-4 shrink-0 z-20">
                       <div className="flex items-center gap-3">
-                        <AlertTriangle className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                        <p className="text-[10px] font-medium text-[#F59E0B] leading-tight uppercase">
+                        <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
+                        <p className="text-[9px] font-medium text-[#F59E0B] leading-tight uppercase">
                           ⚡ Los aranceles y fracciones son orientativos basados en IA. Verifica siempre en el Sistema SIAVI del SAT antes del despacho. arkha.lat no se responsabiliza por cambios arancelarios posteriores.
                         </p>
                       </div>
@@ -284,54 +329,56 @@ export default function TradeClassifierPage() {
                         href="https://www.siavi.economia.gob.mx" 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-[9px] font-bold text-[#F59E0B] whitespace-nowrap hover:underline flex items-center gap-1"
+                        className="text-[9px] font-bold text-[#F59E0B] whitespace-nowrap hover:underline flex items-center gap-1 shrink-0"
                       >
                         VERIFICAR EN SIAVI <ExternalLink className="h-2.5 w-2.5" />
                       </a>
                     </div>
 
-                    <Card className="rounded-xl border-[hsl(var(--border-strong))] bg-[#0D1117] overflow-hidden shadow-2xl max-h-[85vh] overflow-y-auto">
-                      <div className="p-10 border-b border-[#1E293B] space-y-6">
-                        <div className="flex justify-between items-start">
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-3">
-                              <Tag className="h-4 w-4 text-primary" />
-                              <span className="text-[10px] font-bold text-primary uppercase tracking-[3px]">{t.classifier.results.section1}</span>
+                    <ScrollArea className="flex-1">
+                      <div className="p-10 space-y-10 pb-32">
+                        
+                        {/* SECCIÓN 1: FRACCIÓN */}
+                        <div className="space-y-6 animate-in fade-in duration-300">
+                          <div className="flex justify-between items-start">
+                            <div className="space-y-3">
+                              <div className="flex items-center gap-3">
+                                <Tag className="h-4 w-4 text-primary" />
+                                <span className="text-[10px] font-bold text-primary uppercase tracking-[3px]">{t.classifier.results.section1}</span>
+                              </div>
+                              <div className="flex items-center gap-6">
+                                <h2 className="font-data text-[48px] font-bold text-primary tracking-tighter leading-none">{result.fraccionHS}</h2>
+                                <div className="flex gap-2">
+                                  <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    onClick={handleCopyHS}
+                                    className="h-10 w-10 text-white/40 hover:text-primary hover:bg-primary/10 rounded-full border border-white/5"
+                                  >
+                                    {copied ? <Check className="h-5 w-5 text-green-500" /> : <Copy className="h-5 w-5" />}
+                                  </Button>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <Badge variant="outline" className="bg-[#0D1A2D] text-primary border-primary/30 font-data text-[10px] px-3 h-6">
+                                  UNIDAD: {result.unidadMedida}
+                                </Badge>
+                                <Badge className={cn(
+                                  "px-4 h-6 font-bold text-[10px] uppercase tracking-widest border-none",
+                                  result.riesgoClasificacion === 'BAJO' ? 'bg-[#064E3B] text-[#34D399]' : 
+                                  result.riesgoClasificacion === 'MEDIO' ? 'bg-[#451A03] text-[#F97316]' : 'bg-[#450A0A] text-[#EF4444]'
+                                )}>
+                                  RIESGO: {result.riesgoClasificacion}
+                                </Badge>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-4">
-                              <h2 className="font-data text-[40px] md:text-[48px] font-bold text-primary tracking-tighter leading-none">{result.fraccionHS}</h2>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={handleCopyHS}
-                                className="h-10 w-10 text-white/40 hover:text-primary hover:bg-primary/10 rounded-full"
-                              >
-                                {copied ? <Check className="h-5 w-5 text-green-500" /> : <Copy className="h-5 w-5" />}
-                              </Button>
-                            </div>
-                            <Badge variant="outline" className="bg-primary/5 text-primary border-primary/30 font-data text-[10px] px-3">
-                              UNIDAD: {result.unidadMedida}
-                            </Badge>
                           </div>
-                          <Badge className={cn(
-                            "px-4 h-8 font-bold text-[11px] uppercase tracking-widest",
-                            result.riesgoClasificacion === 'BAJO' ? 'bg-[#34D399]/10 text-[#34D399] border-[#34D399]/20' : 
-                            result.riesgoClasificacion === 'MEDIO' ? 'bg-[#F97316]/10 text-[#F97316] border-[#F97316]/20' : 'bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/20'
-                          )}>
-                            RIESGO: {result.riesgoClasificacion}
-                          </Badge>
+                          <p className="text-[16px] text-white/80 font-medium leading-relaxed uppercase">{result.descripcionOficial}</p>
                         </div>
-                        <p className="text-[16px] text-white/80 font-medium leading-relaxed uppercase">{result.descripcionOficial}</p>
-                        
-                        <div className="flex gap-6 pt-4 border-t border-white/5">
-                          <div className="space-y-1"><p className="text-[9px] font-bold text-white/40 uppercase">IVA</p><p className="font-data font-bold text-white">{result.iva}%</p></div>
-                          <div className="space-y-1"><p className="text-[9px] font-bold text-white/40 uppercase">DTA</p><p className="font-data font-bold text-white">{result.dta}%</p></div>
-                        </div>
-                      </div>
 
-                      <CardContent className="p-10 space-y-10 bg-[hsl(var(--bg-elevated))]">
-                        
-                        {/* TAX CALCULATOR */}
+                        <div className="h-px bg-[#1E293B]" />
+
+                        {/* SECCIÓN 2: CALCULADORA */}
                         <div className="space-y-6 animate-in fade-in duration-500">
                           <div className="flex items-center gap-3">
                             <Calculator className="h-4 w-4 text-primary" />
@@ -373,11 +420,11 @@ export default function TradeClassifierPage() {
                                 <span>+</span>
                                 <span>IVA 16%</span>
                                 <span>+</span>
-                                <span>DTA</span>
+                                <span>DTA 0.8%</span>
                               </div>
                             </div>
                             <div className="text-right">
-                              <span className="font-data text-[32px] md:text-[40px] font-bold text-[#34D399] leading-none">{result.impuestoTotal}%</span>
+                              <span className="font-data text-[32px] font-bold text-[#34D399] leading-none">{result.impuestoTotal}%</span>
                               <p className="text-[9px] font-black text-[#34D399] uppercase tracking-widest mt-1">TOTAL LIGIE 2026</p>
                             </div>
                           </div>
@@ -385,33 +432,39 @@ export default function TradeClassifierPage() {
 
                         <div className="h-px bg-[#1E293B]" />
 
+                        {/* SECCIÓN 3 y 4: DOCS Y PERMISOS */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                          {/* DOCS */}
                           <div className="space-y-6 animate-in fade-in duration-700">
                             <div className="flex items-center gap-3">
                               <FileText className="h-4 w-4 text-primary" />
                               <h3 className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[2px]">{t.classifier.results.section3}</h3>
                             </div>
-                            <ul className="space-y-3">
+                            <div className="space-y-2">
                               {result.documentosRequeridos.map((d, i) => (
-                                <li key={i} className="flex items-center gap-3 text-[13px] font-medium group">
-                                  <CheckCircle2 className="h-4 w-4 text-[#34D399] shrink-0" /> 
-                                  <span className="text-[hsl(var(--foreground))]">{d}</span>
-                                </li>
+                                <div key={i} className="flex items-center justify-between group p-3 rounded-lg hover:bg-white/[0.02] transition-colors border border-transparent hover:border-white/5">
+                                  <div className="flex items-center gap-3">
+                                    <div className="h-5 w-5 rounded-full border border-[#34D399] flex items-center justify-center">
+                                      <Check className="h-3 w-3 text-[#34D399]" />
+                                    </div>
+                                    <span className="text-[11px] font-bold text-[#E2E8F0] uppercase truncate">{d}</span>
+                                  </div>
+                                  <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Plus className="h-3 w-3 text-primary" />
+                                  </Button>
+                                </div>
                               ))}
-                            </ul>
+                            </div>
                           </div>
 
-                          {/* PERMITS */}
                           <div className="space-y-6 animate-in fade-in duration-700">
                             <div className="flex items-center gap-3">
                               <ShieldCheck className="h-4 w-4 text-primary" />
                               <h3 className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[2px]">{t.classifier.results.section4}</h3>
                             </div>
-                            <ScrollArea className="max-h-[200px] pr-4">
+                            <ScrollArea className="max-h-[200px] pr-4 border border-[#1E293B] rounded-lg p-4 bg-[#0D1117]">
                               <div className="space-y-6">
                                 <div>
-                                  <p className="text-[8px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest mb-3">PERMISOS PREVIOS</p>
+                                  <p className="text-[8px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest mb-3 border-b border-[#1E293B] pb-1">PERMISOS PREVIOS</p>
                                   {result.permisosPrevios.length > 0 ? (
                                     <div className="space-y-2">
                                       {result.permisosPrevios.map((p, i) => (
@@ -425,7 +478,7 @@ export default function TradeClassifierPage() {
                                   )}
                                 </div>
                                 <div>
-                                  <p className="text-[8px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest mb-3">NORMAS OFICIALES</p>
+                                  <p className="text-[8px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-widest mb-3 border-b border-[#1E293B] pb-1">NORMAS OFICIALES</p>
                                   {result.normasAplicables.length > 0 ? (
                                     <div className="space-y-2">
                                       {result.normasAplicables.map((n, i) => (
@@ -445,14 +498,17 @@ export default function TradeClassifierPage() {
 
                         <div className="h-px bg-[#1E293B]" />
 
-                        {/* REGLA DE ORIGEN */}
-                        <div className="space-y-4 p-8 bg-[hsl(var(--bg-input))] rounded-xl border border-[hsl(var(--border-default))] animate-in fade-in duration-1000">
+                        {/* SECCIÓN 5: REGLA DE ORIGEN */}
+                        <div className="space-y-4 animate-in fade-in duration-1000">
                           <div className="flex items-center gap-3">
                             <Info className="h-4 w-4 text-primary" />
                             <h3 className="text-[11px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-[2px]">{t.classifier.results.section5}</h3>
                           </div>
-                          <p className="text-[14px] text-[hsl(var(--foreground))] font-medium leading-relaxed italic">"{result.reglasDeOrigen}"</p>
-                          <p className="text-[12px] text-[hsl(var(--text-secondary))] mt-4 leading-relaxed uppercase">{result.notasAduanales}</p>
+                          <div className="p-6 bg-[hsl(var(--bg-input))] rounded-xl border border-[#1E293B]">
+                            <p className="text-[14px] text-[hsl(var(--foreground))] font-medium leading-relaxed italic">"{result.reglasDeOrigen}"</p>
+                            <div className="h-px bg-[#1E293B] my-4" />
+                            <p className="text-[12px] text-[hsl(var(--text-secondary))] leading-relaxed uppercase">{result.notasAduanales}</p>
+                          </div>
                         </div>
 
                         {/* ADVERTENCIAS */}
@@ -472,32 +528,35 @@ export default function TradeClassifierPage() {
                             </div>
                           </div>
                         )}
-                      </CardContent>
+                      </div>
+                    </ScrollArea>
 
-                      <div className="p-8 bg-[hsl(var(--bg-surface))] border-t border-[hsl(var(--border-subtle))] flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex gap-4">
-                          <Button onClick={handleExportPDF} variant="outline" className="h-11 px-6 border-primary text-primary hover:bg-primary/5 font-bold uppercase tracking-wider text-[10px]">
-                            <FileDown className="h-4 w-4 mr-2" /> EXPORTAR PDF
-                          </Button>
-                          <Button onClick={handleSaveQuery} disabled={isSaving} variant="outline" className="h-11 px-6 border-[hsl(var(--border-default))] text-[hsl(var(--text-muted))] hover:text-[hsl(var(--foreground))] font-bold uppercase tracking-wider text-[10px]">
-                            {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />} GUARDAR
-                          </Button>
-                        </div>
-
-                        <Button className="h-12 px-10 border-2 border-[#34D399] text-[#34D399] bg-transparent hover:bg-[#34D399] hover:text-[#060608] font-extrabold uppercase tracking-[2px] text-[11px] rounded-lg transition-all shadow-sm">
-                          AGREGAR A DEAL ROOM
+                    {/* BOTONES DE ACCIÓN FIJOS */}
+                    <div className="p-4 bg-[#060608] border-t border-[#1E293B] flex flex-wrap items-center justify-between gap-4 z-30">
+                      <div className="flex gap-3">
+                        <Button onClick={handleExportPDF} className="h-11 px-6 bg-primary hover:bg-primary/90 text-white font-extrabold uppercase tracking-wider text-[10px] rounded-lg">
+                          <FileDown className="h-4 w-4 mr-2" /> EXPORTAR PDF
                         </Button>
-
-                        <Button onClick={resetQuery} className="h-11 px-6 bg-white text-black font-extrabold uppercase tracking-wider text-[10px]">
-                          NUEVA CONSULTA
+                        <Button onClick={handleSaveQuery} disabled={isSaving} variant="outline" className="h-11 px-6 border-[hsl(var(--border-default))] text-[hsl(var(--text-muted))] hover:text-[hsl(var(--foreground))] font-bold uppercase tracking-wider text-[10px] rounded-lg">
+                          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />} GUARDAR
                         </Button>
                       </div>
-                    </Card>
-                  </div>
+
+                      <Button className="h-12 px-10 border-2 border-[#34D399] text-[#34D399] bg-transparent hover:bg-[#34D399] hover:text-[#060608] font-extrabold uppercase tracking-[2px] text-[11px] rounded-lg transition-all shadow-sm">
+                        AGREGAR A DEAL ROOM
+                      </Button>
+
+                      <Button onClick={resetQuery} variant="outline" className="h-11 px-6 border-[#2D3748] text-[#94A3B8] font-extrabold uppercase tracking-wider text-[10px] rounded-lg">
+                        NUEVA CONSULTA
+                      </Button>
+                    </div>
+                  </>
                 ) : (
-                  <div className="h-full flex flex-col items-center justify-center bg-[hsl(var(--bg-elevated))] rounded-xl border border-dashed border-[hsl(var(--border-strong))] p-24 text-center opacity-20">
-                    <Tag className="h-16 w-16 text-[hsl(var(--text-secondary))] mb-8" />
-                    <h2 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter">Terminal de Clasificación</h2>
+                  <div className="h-full flex flex-col items-center justify-center p-24 text-center opacity-20">
+                    <div className="h-24 w-24 rounded-full bg-[#1E293B] flex items-center justify-center mb-8">
+                      <Search className="h-12 w-12 text-[hsl(var(--text-secondary))]" />
+                    </div>
+                    <h2 className="text-[32px] font-extrabold text-[hsl(var(--foreground))] uppercase tracking-tighter">Terminal Lista</h2>
                     <p className="text-[hsl(var(--text-secondary))] font-bold text-sm uppercase tracking-widest mt-4">Describe la mercancía para iniciar la auditoría de Gemini AI.</p>
                   </div>
                 )}
@@ -513,17 +572,19 @@ export default function TradeClassifierPage() {
 function TariffCard({ label, value, isRecommended, isZero }: { label: string, value: number, isRecommended?: boolean, isZero?: boolean }) {
   return (
     <div className={cn(
-      "p-5 rounded-xl border transition-all duration-300 bg-[#0D1117]",
-      isRecommended ? "border-[#4F8EF7] bg-[#0D1A2D]" : "border-white/5",
-      isZero && "border-[#34D399]/50"
+      "p-5 rounded-lg border transition-all duration-300 bg-[#0D1117] flex flex-col justify-between h-24",
+      isRecommended ? "border-primary bg-[#0D1A2D]" : "border-[#1E293B]",
+      isZero && !isRecommended && "border-[#34D399]/50"
     )}>
-      <div className="flex justify-between items-start mb-4">
+      <div className="flex justify-between items-start">
         <div className="space-y-1">
-          <p className={cn("text-[11px] font-bold uppercase", isRecommended ? "text-primary" : "text-white/40")}>{label}</p>
-          {isRecommended && <Badge className="bg-primary text-white text-[8px] font-black h-4 uppercase rounded-sm">RECOMENDADO</Badge>}
-          {isZero && <Badge className="bg-[#34D399] text-black text-[8px] font-black h-4 uppercase rounded-sm ml-1">CONVENIENTE</Badge>}
+          <p className={cn("text-[10px] font-bold uppercase", isRecommended ? "text-primary" : "text-white/40")}>{label}</p>
+          <div className="flex gap-1">
+            {isRecommended && <Badge className="bg-primary text-white text-[7px] font-black h-3.5 uppercase rounded-sm border-none">RECOMENDADO</Badge>}
+            {isZero && <Badge className="bg-[#34D399] text-black text-[7px] font-black h-3.5 uppercase rounded-sm border-none">CONVENIENTE</Badge>}
+          </div>
         </div>
-        <span className={cn("font-data text-xl font-bold", isRecommended || isZero ? "text-[#34D399]" : "text-white/80")}>
+        <span className={cn("font-data text-[18px] font-bold", isZero || isRecommended ? "text-[#34D399]" : "text-white/80")}>
           {value}%
         </span>
       </div>
