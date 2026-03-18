@@ -69,8 +69,7 @@ export default function TradeClassifierPage() {
   const historyRef = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return query(
-      collection(firestore, 'clasificaciones'),
-      where('userId', '==', user.uid),
+      collection(firestore, 'userProfiles', user.uid, 'clasificaciones'),
       orderBy('timestamp', 'desc'),
       limit(5)
     );
@@ -105,7 +104,8 @@ export default function TradeClassifierPage() {
     setIsSaving(true);
     const id = `class_${Date.now()}`;
     try {
-      setDocumentNonBlocking(doc(firestore, 'clasificaciones', id), {
+      const classRef = doc(firestore, 'userProfiles', user.uid, 'clasificaciones', id);
+      setDocumentNonBlocking(classRef, {
         id,
         userId: user.uid,
         description: formData.description,

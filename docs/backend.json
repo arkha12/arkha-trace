@@ -96,6 +96,20 @@
         "verificado": { "type": "boolean" }
       },
       "required": ["id", "nombre", "pais", "ciudad", "commodities"]
+    },
+    "Classification": {
+      "title": "Classification",
+      "type": "object",
+      "description": "Resultado de clasificación arancelaria.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "description": { "type": "string" },
+        "fraccionHS": { "type": "string" },
+        "result": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "fraccionHS", "result", "timestamp"]
     }
   },
   "auth": {
@@ -131,6 +145,11 @@
       "path": "/network/{companyId}",
       "schema": { "$ref": "#/entities/NetworkCompany" },
       "description": "Directorio de empresas de la red."
+    },
+    "clasificaciones": {
+      "path": "/userProfiles/{userId}/clasificaciones/{classId}",
+      "schema": { "$ref": "#/entities/Classification" },
+      "description": "Historial de clasificaciones por usuario."
     }
   }
 }

@@ -14,18 +14,16 @@ service cloud.firestore {
 
     match /userProfiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
+      
+      match /clasificaciones/{classId} {
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
+      }
     }
 
     match /network/{companyId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || request.auth.uid == 'system');
-    }
-
-    match /clasificaciones/{classId} {
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
     match /organizations/{orgId} {
