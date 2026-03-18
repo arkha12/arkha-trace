@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, memo } from 'react';
@@ -18,6 +17,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Tag, 
   Loader2, 
