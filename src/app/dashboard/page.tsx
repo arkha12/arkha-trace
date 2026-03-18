@@ -34,10 +34,11 @@ import Link from 'next/link';
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive, isLoading }: any) {
   const getIntegrityColor = () => {
     if (title.includes('INTEGRIDAD')) {
+      if (value === 'N/A' || value === '--') return 'text-[#94A3B8]';
       const val = parseInt(value);
+      if (val < 50) return 'text-[hsl(var(--red))]';
       if (val > 80) return 'text-[hsl(var(--green))]';
-      if (val > 50) return 'text-[hsl(var(--amber))]';
-      return 'text-[hsl(var(--red))]';
+      return 'text-[hsl(var(--amber))]';
     }
     return color === 'green' ? 'text-[hsl(var(--green))]' : color === 'blue' ? 'text-primary' : 'text-[hsl(var(--text-secondary))]';
   };
@@ -48,7 +49,7 @@ const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, co
         <div className={`h-10 w-10 rounded-lg flex items-center justify-center border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-surface))] group-hover:bg-primary/5 transition-all`}>
           <Icon className={`h-5 w-5 ${color === 'green' ? 'text-[hsl(var(--green))]' : color === 'blue' ? 'text-primary' : 'text-[hsl(var(--text-secondary))]'}`} />
         </div>
-        {!isLoading && isPositive && (
+        {!isLoading && isPositive && value !== 'N/A' && value !== '--' && (
           <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[rgba(52,211,153,0.1)] border border-[rgba(52,211,153,0.2)]">
             <div className="h-1.5 w-1.5 bg-[hsl(var(--green))] rounded-full pulse-dot" />
             <span className="text-[10px] font-bold text-[hsl(var(--green))] uppercase tracking-widest">LIVE</span>
@@ -143,34 +144,40 @@ export default function ArkhaDashboard() {
   }, [firestore, profile?.orgId, user]);
   const { data: deals, isLoading: isDealsLoading } = useCollection(dealsRef);
 
-  // Consultar todos los documentos de la organización para el monitor de integridad
   const allDocsRef = useMemoFirebase(() => {
     if (!user || !profile?.orgId) return null;
     return collectionGroup(firestore, 'documents');
   }, [firestore, user, profile?.orgId]);
   const { data: allDocs, isLoading: isDocsLoading } = useCollection(allDocsRef);
 
-  // Filtrar documentos que pertenecen a esta organización (Firestore SDK no permite filtrar collectionGroup por path de forma nativa sin campos específicos)
   const orgDocs = useMemo(() => {
     if (!allDocs || !profile?.orgId) return [];
-    // En un entorno real, los documentos tendrían un campo orgId. Aquí los filtramos para el prototipo.
     return allDocs; 
   }, [allDocs, profile?.orgId]);
 
-  // Cálculos de métricas reales
   const metrics = useMemo(() => {
-    if (!deals) return { commodities: '0', integrity: '0%', escrow: '$0.00', active: '0' };
+    if (!deals) return { commodities: '0', integrity: '0%', integritySub: '', escrow: '$0.00', active: '0' };
     
     const activeDeals = deals.filter(d => d.status !== 'SETTLED');
     const commoditiesCount = new Set(activeDeals.map(d => d.commodity?.name)).size;
     
-    const dealsWithAllDocsReady = deals.filter(deal => {
-      const dealDocs = orgDocs.filter(doc => doc.id.includes(deal.id) || (doc as any).dealId === deal.id);
-      if (dealDocs.length === 0) return false;
-      return dealDocs.every(doc => doc.status === 'READY' || doc.status === 'VALIDATED');
-    }).length;
-
-    const integrityPct = deals.length > 0 ? Math.round((dealsWithAllDocsReady / deals.length) * 100) : 100;
+    // Integrity calculation logic
+    let integrityVal = "0%";
+    let integritySub = t.dashboard.stats.latency;
+    
+    const totalDocsCount = orgDocs.length;
+    
+    if (totalDocsCount === 0) {
+      integrityVal = deals.length > 0 ? "--" : "N/A";
+      integritySub = "Sin documentos aún";
+    } else {
+      const dealsWithAllDocsReady = deals.filter(deal => {
+        const dealDocs = orgDocs.filter(doc => doc.id.includes(deal.id) || (doc as any).dealId === deal.id);
+        if (dealDocs.length === 0) return false;
+        return dealDocs.every(doc => doc.status === 'READY' || doc.status === 'VALIDATED');
+      }).length;
+      integrityVal = `${Math.round((dealsWithAllDocsReady / deals.length) * 100)}%`;
+    }
     
     const totalEscrow = deals
       .filter(d => d.status === 'FUNDED' || d.status === 'NEGOTIATION')
@@ -178,31 +185,63 @@ export default function ArkhaDashboard() {
 
     return {
       commodities: commoditiesCount.toString(),
-      integrity: `${integrityPct}%`,
+      integrity: integrityVal,
+      integritySub: integritySub,
       escrow: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalEscrow),
       active: activeDeals.length.toString()
     };
-  }, [deals, orgDocs]);
+  }, [deals, orgDocs, t]);
 
   const urgentDeals = useMemo(() => {
     if (!deals) return [];
     return deals.filter(deal => {
+      const name = (deal.title || deal.commodity?.name || "").trim();
+      const counterpart = deal.counterpartName || "";
+      
+      // Clean test data filter
+      const isJunk = name.length <= 5 || 
+                     (!name.includes(' ') && /^[A-Z0-9]+$/.test(name)) || 
+                     name.toLowerCase() === counterpart.toLowerCase();
+      
+      if (isJunk) return false;
+
       const dealDocs = orgDocs.filter(doc => doc.id.includes(deal.id) || (doc as any).dealId === deal.id);
-      return dealDocs.some(doc => doc.status === 'REJECTED') || dealDocs.length === 0;
+      
+      // Calculate inactivity
+      const lastUpdate = deal.updatedAt ? new Date(deal.updatedAt).getTime() : 0;
+      const hoursInactive = (Date.now() - lastUpdate) / (1000 * 60 * 60);
+      
+      return dealDocs.some(doc => doc.status === 'REJECTED') || 
+             dealDocs.length === 0 || 
+             (deal.status !== 'SETTLED' && hoursInactive > 72);
     }).slice(0, 3);
   }, [deals, orgDocs]);
+
+  const welcomeMessage = useMemo(() => {
+    if (isDealsLoading) return t.dashboard.welcome;
+    if (!deals || deals.length === 0) return "Bienvenido a ARKHA. Crea tu primera operación.";
+    
+    const rejectedDeals = deals.filter(deal => {
+      const dealDocs = orgDocs.filter(doc => doc.id.includes(deal.id) || (doc as any).dealId === deal.id);
+      return dealDocs.some(doc => doc.status === 'REJECTED');
+    });
+
+    if (rejectedDeals.length > 0) {
+      return `Tienes ${rejectedDeals.length} operaciones que requieren atención.`;
+    }
+
+    const activeDealsCount = deals.filter(d => d.status !== 'SETTLED' && d.status !== 'CLOSED').length;
+    if (activeDealsCount > 0) {
+      return `Tienes ${activeDealsCount} operaciones activas en curso.`;
+    }
+
+    return "Tu red opera sin incidencias.";
+  }, [deals, orgDocs, isDealsLoading, t.dashboard.welcome]);
 
   const pendingDocs = useMemo(() => {
     if (!orgDocs) return [];
     return orgDocs.filter(doc => doc.status === 'PENDING' || doc.status === 'REJECTED');
   }, [orgDocs]);
-
-  const exampleEvents = useMemo(() => [
-    { tipo: "DEAL_CREATED", mensaje: language === 'es' ? "Nueva operación iniciada: Steel Plate ASTM A36" : "New deal initiated: Steel Plate ASTM A36", contraparte: "Ternium Global", tiempo: language === 'es' ? "Hace 2 horas" : "2h ago", dealId: 'demo' },
-    { tipo: "COMPLIANCE_VALIDATED", mensaje: language === 'es' ? "MTR validado por IA: Certificado PSS-2026-02-MX" : "AI Validation: Certificate PSS-2026-02-MX", resultado: "APROBADO", tiempo: language === 'es' ? "Hace 3 horas" : "3h ago" },
-    { tipo: "DOCUMENT_UPLOADED", mensaje: language === 'es' ? "Bill of Lading subido a Deal Room D1F5V0" : "Bill of Lading uploaded to Room D1F5V0", tiempo: language === 'es' ? "Hace 5 horas" : "5h ago", dealId: 'demo' },
-    { tipo: "SYSTEM_ALERT", mensaje: language === 'es' ? "Operación Limpieza: 350 importadoras suspendidas" : "System Alert: 350 importers suspended", tiempo: language === 'es' ? "Hace 8 horas" : "8h ago" }
-  ], [language]);
 
   useEffect(() => {
     if (!isUserLoading && !user) router.push('/auth');
@@ -238,7 +277,7 @@ export default function ArkhaDashboard() {
                     </div>
                     <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-data text-[9px] h-6 px-3">TERMINAL_LOCAL V1.1</Badge>
                   </div>
-                  <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{t.dashboard.welcome}</p>
+                  <p className="text-[hsl(var(--text-secondary))] font-bold text-sm italic opacity-60 uppercase tracking-[2px]">{welcomeMessage}</p>
                 </div>
                 
                 <div className="flex items-center gap-4 px-6 py-3 bg-[hsl(var(--bg-elevated))] rounded-xl border border-[hsl(var(--border-strong))] shadow-sm">
@@ -273,7 +312,7 @@ export default function ArkhaDashboard() {
               <StatCard 
                 title={t.dashboard.stats.integrity} 
                 value={metrics.integrity} 
-                sublabel={t.dashboard.stats.latency} 
+                sublabel={metrics.integritySub} 
                 icon={ShieldCheck} 
                 color="green" 
                 isPositive 
@@ -304,31 +343,56 @@ export default function ArkhaDashboard() {
                 {isDealsLoading ? (
                   [1,2,3].map(i => <Skeleton key={i} className="h-40 rounded-xl" />)
                 ) : urgentDeals.length > 0 ? (
-                  urgentDeals.map((deal) => (
-                    <Card key={deal.id} className="rounded-xl border border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-elevated))] p-6 shadow-sm hover:border-red-500/30 transition-all group">
-                      <div className="space-y-4">
-                        <div className="flex justify-between items-start">
-                          <Badge className="bg-red-500/10 text-red-500 border-none text-[9px] font-bold uppercase px-2 h-5">BLOQUEO DETECTADO</Badge>
-                          <AlertTriangle className="h-4 w-4 text-red-500" />
+                  urgentDeals.map((deal) => {
+                    const dealDocs = orgDocs.filter(doc => doc.id.includes(deal.id) || (doc as any).dealId === deal.id);
+                    const hasRejected = dealDocs.some(d => d.status === 'REJECTED');
+                    const hasAnalyzing = dealDocs.some(d => d.status === 'ANALYZING');
+                    const allPending = dealDocs.length > 0 && dealDocs.every(d => d.status === 'PENDING');
+                    
+                    let badgeLabel = "PENDIENTE INICIO";
+                    let badgeStyle = "bg-slate-100 text-slate-500";
+                    let isAlert = false;
+
+                    if (hasRejected) {
+                      badgeLabel = "DOCS RECHAZADOS";
+                      badgeStyle = "bg-[#FEF2F2] text-[#DC2626]";
+                      isAlert = true;
+                    } else if (hasAnalyzing) {
+                      badgeLabel = "EN REVISIÓN";
+                      badgeStyle = "bg-[#EFF6FF] text-[#4F8EF7]";
+                    } else if (dealDocs.length === 0) {
+                      badgeLabel = "SIN DOCUMENTOS";
+                      badgeStyle = "bg-slate-100 text-slate-500";
+                    }
+
+                    return (
+                      <Card key={deal.id} className={`rounded-xl border border-[hsl(var(--border-strong))] bg-[hsl(var(--bg-elevated))] p-6 shadow-sm transition-all group ${isAlert ? 'border-red-500/30' : 'hover:border-primary/30'}`}>
+                        <div className="space-y-4">
+                          <div className="flex justify-between items-start">
+                            <Badge className={`border-none text-[9px] font-bold uppercase px-2 h-5 ${badgeStyle}`}>
+                              {badgeLabel}
+                            </Badge>
+                            {isAlert ? <AlertTriangle className="h-4 w-4 text-red-500" /> : <Clock className="h-4 w-4 text-[hsl(var(--text-muted))]" />}
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-bold text-[hsl(var(--foreground))] uppercase truncate">{deal.title || deal.commodity?.name}</h4>
+                            <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-wider mt-1">{deal.counterpartName}</p>
+                          </div>
+                          <div className="pt-2 border-t border-[hsl(var(--border-subtle))] flex justify-between items-center">
+                            <span className="text-[10px] font-bold text-[hsl(var(--text-secondary))] uppercase">Acción requerida</span>
+                            <Button 
+                              onClick={() => router.push(`/operations/${deal.id}`)}
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-8 px-3 text-primary font-bold text-[10px] uppercase hover:bg-primary/5"
+                            >
+                              Ver Deal <ArrowRight className="h-3 w-3 ml-2" />
+                            </Button>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-[hsl(var(--foreground))] uppercase truncate">{deal.title || deal.commodity?.name}</h4>
-                          <p className="text-[10px] font-bold text-[hsl(var(--text-muted))] uppercase tracking-wider mt-1">{deal.counterpartName}</p>
-                        </div>
-                        <div className="pt-2 border-t border-[hsl(var(--border-subtle))] flex justify-between items-center">
-                          <span className="text-[10px] font-bold text-red-500 uppercase">Documentos críticos</span>
-                          <Button 
-                            onClick={() => router.push(`/operations/${deal.id}`)}
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-8 px-3 text-primary font-bold text-[10px] uppercase hover:bg-primary/5"
-                          >
-                            Ver Deal <ArrowRight className="h-3 w-3 ml-2" />
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  ))
+                      </Card>
+                    );
+                  })
                 ) : (
                   <div className="col-span-full py-10 bg-[hsl(var(--bg-elevated))] rounded-xl border border-dashed border-[hsl(var(--border-strong))] flex items-center justify-center gap-3">
                     <CheckCircle2 className="h-5 w-5 text-[hsl(var(--green))]" />
