@@ -31,6 +31,38 @@ import { DealWizard } from '@/components/deal-wizard';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+// Mock data for live history events
+const exampleEvents = [
+  {
+    tipo: 'DEAL_CREATED',
+    mensaje: 'Nueva operación de suministro de acero detectada',
+    contraparte: 'Ternium Global',
+    tiempo: 'Hace 5 min',
+    dealId: 'deal_demo_ternium_2026'
+  },
+  {
+    tipo: 'COMPLIANCE_VALIDATED',
+    mensaje: 'Certificado MTC validado por motor de IA',
+    resultado: 'APROBADO',
+    tiempo: 'Hace 12 min',
+    dealId: 'deal_demo_ternium_2026'
+  },
+  {
+    tipo: 'DOCUMENT_UPLOADED',
+    mensaje: 'Bill of Lading registrado en el Ledger',
+    contraparte: 'Maersk Logistics',
+    tiempo: 'Hace 45 min',
+    dealId: 'deal_demo_ternium_2026'
+  },
+  {
+    tipo: 'SYSTEM_ALERT',
+    mensaje: 'Detección de inactividad en nodo de negociación',
+    resultado: 'ALERTA',
+    tiempo: 'Hace 2 horas',
+    dealId: 'deal_demo_ternium_2026'
+  }
+];
+
 const StatCard = memo(function StatCard({ title, value, sublabel, icon: Icon, color, isPositive, isLoading }: any) {
   const getIntegrityColor = () => {
     if (title.includes('INTEGRIDAD')) {
