@@ -66,12 +66,12 @@ export default function LandingPage() {
       <nav className={cn(
         "fixed top-0 w-full z-[100] h-16 px-6 md:px-12 flex items-center justify-between transition-all duration-300",
         isScrolled 
-          ? "bg-[#060B18]/90 backdrop-blur-xl border-b border-white/5" 
-          : "bg-[#060B18] border-b border-white/5"
+          ? "bg-white/90 backdrop-blur-xl border-b border-[#E2E8F0] shadow-sm" 
+          : "bg-white border-b border-[#E2E8F0]"
       )}>
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-1">
-            <span className="text-xl font-black tracking-tighter text-white uppercase italic">ARKHA<span className="text-[#4F8EF7]">.</span></span>
+            <span className="text-xl font-black tracking-tighter text-[#0F172A] uppercase italic">ARKHA<span className="text-[#4F8EF7]">.</span></span>
           </Link>
         </div>
 
@@ -84,7 +84,7 @@ export default function LandingPage() {
 
         <div className="flex items-center gap-4">
           <Link href="/auth">
-            <Button variant="ghost" className="text-white hover:bg-white/10 font-semibold text-[14px] px-6 border border-white/20 rounded-md">
+            <Button variant="ghost" className="text-[#0F172A] hover:bg-[#F8FAFC] font-semibold text-[14px] px-6 border border-[#E2E8F0] rounded-md transition-colors">
               Iniciar sesión
             </Button>
           </Link>
@@ -97,26 +97,26 @@ export default function LandingPage() {
       </nav>
 
       {/* HERO SECTION */}
-      <section className="relative min-h-screen pt-32 pb-20 px-6 bg-[#060B18] flex flex-col items-center justify-center text-center overflow-hidden">
+      <section className="relative min-h-screen pt-32 pb-20 px-6 bg-white flex flex-col items-center justify-center text-center overflow-hidden">
         {/* GRID PATTERN */}
         <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" 
              style={{ 
-               backgroundImage: 'linear-gradient(rgba(79,142,247,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(79,142,247,0.3) 1px, transparent 1px)',
+               backgroundImage: 'linear-gradient(rgba(79,142,247,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(79,142,247,0.06) 1px, transparent 1px)',
                backgroundSize: '40px 40px' 
              }} 
         />
         
         <div className="relative z-10 max-w-6xl mx-auto space-y-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2563EB]/15 border border-[#2563EB]/30 shadow-sm animate-in fade-in slide-in-from-top-4 duration-1000">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] shadow-sm animate-in fade-in slide-in-from-top-4 duration-1000">
             <div className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
-            <span className="text-[11px] font-semibold text-[#93C5FD] uppercase tracking-[0.08em]">NUEVA LEY ADUANERA 2026 · ARKHA TE PROTEGE</span>
+            <span className="text-[11px] font-bold text-[#1D4ED8] uppercase tracking-[0.08em]">NUEVA LEY ADUANERA 2026 · ARKHA TE PROTEGE</span>
           </div>
 
-          <h1 className="text-[40px] md:text-[64px] font-black tracking-[-0.03em] leading-[1.05] text-white max-w-4xl mx-auto uppercase">
+          <h1 className="text-[40px] md:text-[64px] font-black tracking-[-0.03em] leading-[1.05] text-[#0F172A] max-w-4xl mx-auto uppercase">
             Infraestructura Digital para el Comercio de <span className="bg-gradient-to-r from-[#4F8EF7] to-[#34D399] bg-clip-text text-transparent">Commodities</span> en LATAM
           </h1>
 
-          <p className="text-[18px] md:text-[20px] text-[#94A3B8] font-medium max-w-2xl mx-auto leading-relaxed">
+          <p className="text-[18px] md:text-[20px] text-[#64748B] font-medium max-w-2xl mx-auto leading-relaxed">
             Valida documentos con IA, gestiona operaciones y cumple la regulación aduanal desde una sola plataforma profesional.
           </p>
 
@@ -127,7 +127,7 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="mailto:hugo.ontiveros@arkha.lat">
-              <Button variant="outline" className="h-14 px-10 border-white/20 bg-transparent text-white font-bold uppercase tracking-wider text-[15px] rounded-lg hover:bg-white/5">
+              <Button variant="outline" className="h-14 px-10 border-[#CBD5E1] bg-transparent text-[#0F172A] font-bold uppercase tracking-wider text-[15px] rounded-lg hover:bg-[#F8FAFC] transition-colors">
                 VER DEMO
               </Button>
             </Link>
@@ -141,9 +141,9 @@ export default function LandingPage() {
             <span>✓ Cumple Ley Aduanera 2026</span>
           </div>
 
-          {/* TERMINAL MOCKUP */}
+          {/* TERMINAL MOCKUP - Mantener oscuro para contraste */}
           <div className="hidden md:block mt-16 max-w-2xl mx-auto transform hover:-translate-y-2 transition-transform duration-500">
-            <div className="bg-[#0D1117] border border-[#4F8EF7]/20 rounded-xl shadow-[0_32px_64px_rgba(0,0,0,0.4),0_0_0_1px_rgba(79,142,247,0.1)] overflow-hidden">
+            <div className="bg-[#0D1117] border border-[#4F8EF7]/20 rounded-xl shadow-[0_32px_64px_rgba(0,0,0,0.12),0_0_0_1px_rgba(79,142,247,0.1)] overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 bg-[#161B22] border-b border-white/5">
                 <div className="flex gap-1.5">
                   <div className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
@@ -168,7 +168,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* METRICS SECTION */}
+      {/* METRICS SECTION - Mantener oscuro para contraste */}
       <section className="bg-[#0F172A] py-16 border-y border-white/5">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-white/10">
           <MetricItem value="220,000+" label="empresas potenciales LATAM" />
@@ -179,7 +179,7 @@ export default function LandingPage() {
       </section>
 
       {/* PROBLEM SECTION */}
-      <section className="bg-[#EEF2FF] py-24 px-6">
+      <section className="bg-white py-24 px-6 border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto">
           <div className="mb-16">
             <h2 className="text-[32px] md:text-[42px] font-black tracking-[-0.02em] text-[#0F172A] uppercase leading-tight max-w-2xl">
@@ -204,11 +204,11 @@ export default function LandingPage() {
       </section>
 
       {/* SOLUTIONS GRID */}
-      <section className="bg-[#060B18] py-24 px-6 relative">
+      <section className="bg-[#F8FAFC] py-24 px-6 relative">
         <div className="max-w-7xl mx-auto space-y-16">
           <div className="space-y-4">
-            <span className="text-[#4F8EF7] font-bold text-[11px] uppercase tracking-[0.1em]">LA PLATAFORMA</span>
-            <h2 className="text-[32px] md:text-[42px] font-black text-white uppercase tracking-tight leading-tight">
+            <span className="text-[#2563EB] font-bold text-[11px] uppercase tracking-[0.1em]">LA PLATAFORMA</span>
+            <h2 className="text-[32px] md:text-[42px] font-black text-[#0F172A] uppercase tracking-tight leading-tight">
               Todo lo que necesitas para operar commodities
             </h2>
           </div>
@@ -225,7 +225,7 @@ export default function LandingPage() {
       </section>
 
       {/* PRICING SECTION */}
-      <section className="bg-[#EEF2FF] py-24 px-6">
+      <section className="bg-white py-24 px-6">
         <div className="max-w-7xl mx-auto space-y-16">
           <div className="text-center">
             <h2 className="text-[32px] md:text-[42px] font-black text-[#0F172A] uppercase tracking-tight">Precios que escalan con tu operación</h2>
@@ -257,14 +257,14 @@ export default function LandingPage() {
       </section>
 
       {/* REGULATION SECTION */}
-      <section className="bg-gradient-to-b from-[#060B18] to-[#0F172A] py-24 px-6">
-        <div className="max-w-5xl mx-auto bg-[#0F172A] border border-[#2563EB]/30 rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-10">
-          <div className="h-20 w-20 rounded-2xl bg-[#2563EB]/20 flex items-center justify-center shrink-0">
-            <Lock className="h-10 w-10 text-[#4F8EF7]" />
+      <section className="bg-white py-24 px-6">
+        <div className="max-w-5xl mx-auto bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-10">
+          <div className="h-20 w-20 rounded-2xl bg-[#2563EB]/10 flex items-center justify-center shrink-0">
+            <Lock className="h-10 w-10 text-[#2563EB]" />
           </div>
           <div className="space-y-4 flex-1">
-            <h3 className="text-2xl font-black text-white uppercase tracking-tight">Nueva Ley Aduanera 2026</h3>
-            <p className="text-[#94A3B8] font-medium leading-relaxed">
+            <h3 className="text-2xl font-black text-[#0F172A] uppercase tracking-tight">Nueva Ley Aduanera 2026</h3>
+            <p className="text-[#475569] font-medium leading-relaxed">
               Las empresas sin trazabilidad documental íntegra pueden perder su padrón de importadores. ARKHA garantiza el cumplimiento mediante evidencia inmutable en el Ledger.
             </p>
           </div>
@@ -274,16 +274,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-[#060B18] py-16 px-6 border-t border-white/5">
+      {/* FOOTER - Mantener oscuro */}
+      <footer className="bg-[#0F172A] py-16 px-6 border-t border-white/5">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="space-y-4 text-center md:text-left">
             <span className="text-2xl font-black tracking-tighter text-white uppercase italic">ARKHA<span className="text-[#4F8EF7]">.</span></span>
-            <p className="text-[#64748B] text-[13px] font-medium">
+            <p className="text-[#94A3B8] text-[13px] font-medium">
               © 2026 ARKHA. Infraestructura para el comercio de commodities en LATAM.
             </p>
           </div>
-          <div className="flex gap-8 text-[13px] font-bold text-[#64748B] uppercase tracking-widest">
+          <div className="flex gap-8 text-[13px] font-bold text-[#94A3B8] uppercase tracking-widest">
             <Link href="#" className="hover:text-white transition-colors">Plataforma</Link>
             <Link href="#" className="hover:text-white transition-colors">Pricing</Link>
             <Link href="#" className="hover:text-white transition-colors">Contacto</Link>
@@ -296,7 +296,7 @@ export default function LandingPage() {
 
 function NavLink({ label }: { label: string }) {
   return (
-    <Link href="#" className="text-[#93C5FD] hover:text-white font-semibold text-[14px] transition-colors duration-150 uppercase tracking-wider">
+    <Link href="#" className="text-[#475569] hover:text-[#2563EB] font-semibold text-[14px] transition-colors duration-150 uppercase tracking-wider">
       {label}
     </Link>
   );
@@ -306,14 +306,14 @@ function MetricItem({ value, label }: { value: string, label: string }) {
   return (
     <div className="px-8 py-4 space-y-2 text-center md:text-left">
       <p className="font-['JetBrains_Mono'] font-extrabold text-[40px] text-white leading-none tracking-tighter">{value}</p>
-      <p className="text-[#64748B] font-semibold text-[11px] uppercase tracking-[0.08em]">{label}</p>
+      <p className="text-[#94A3B8] font-semibold text-[11px] uppercase tracking-[0.08em]">{label}</p>
     </div>
   );
 }
 
 function ProblemCard({ title, desc }: { title: string, desc: string }) {
   return (
-    <div className="bg-white border border-[#E2E8F0] p-8 rounded-xl space-y-4 hover:shadow-xl transition-all duration-300">
+    <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-8 rounded-xl space-y-4 hover:shadow-xl transition-all duration-300">
       <div className="h-12 w-12 rounded-full bg-red-50 flex items-center justify-center">
         <Target className="h-6 w-6 text-red-500" />
       </div>
@@ -325,15 +325,15 @@ function ProblemCard({ title, desc }: { title: string, desc: string }) {
 
 function ModuleCard({ icon: Icon, name, desc }: any) {
   return (
-    <div className="bg-white/5 border border-white/[0.06] p-6 rounded-xl space-y-4 hover:border-[#4F8EF7]/40 hover:bg-[#4F8EF7]/5 transition-all duration-300 group">
+    <div className="bg-white border border-[#E2E8F0] p-6 rounded-xl space-y-4 hover:border-[#4F8EF7] hover:shadow-[0_8px_32px_rgba(79,142,247,0.12)] transition-all duration-300 group">
       <div className="flex justify-between items-start">
-        <div className="h-10 w-10 rounded-lg bg-[#1E3A5F] flex items-center justify-center">
-          <Icon className="h-5 w-5 text-[#4F8EF7]" />
+        <div className="h-10 w-10 rounded-lg bg-[#2563EB]/10 flex items-center justify-center">
+          <Icon className="h-5 w-5 text-[#2563EB]" />
         </div>
         <div className="bg-[#34D399]/10 px-2 py-0.5 rounded text-[#34D399] font-bold text-[8px] uppercase tracking-widest">ACTIVO</div>
       </div>
       <div className="space-y-1">
-        <h3 className="text-white font-bold text-[16px] tracking-tight">{name}</h3>
+        <h3 className="text-[#0F172A] font-bold text-[16px] tracking-tight">{name}</h3>
         <p className="text-[#64748B] text-[13px] leading-relaxed font-medium">{desc}</p>
       </div>
     </div>
